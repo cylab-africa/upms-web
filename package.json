@@ -1,9 +1,5 @@
 {
-<<<<<<< HEAD
-  "name": "ceb-frontend1",
-=======
   "name": "ceb-frontend",
->>>>>>> 6845bc360ea81d41fd436c68d751876a8730a1e9
   "version": "0.1.0",
   "private": true,
   "scripts": {
