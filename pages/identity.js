@@ -1,23 +1,17 @@
-import React from 'react'
-import { Typography, Paper, TextField, Box } from '@mui/material';
-import Button from '../components/Button/Button';
+import { Paper, Box } from '@mui/material';
+import styles from '../styles/Identity.module.scss';
+import VerifyForm from '../components/VerifyForm/VerifyForm';
+
 export default function identity() {
-  return (
-	  <Box className={styles.container}>
-		  <Paper className={styles.paperContainer} elevation={5}>
-			  <Typography variant="h6" gutterBottom component="div">
-				  Press your finger to the scanner
-			  </Typography>
-			  <Box component="form" className={styles.form} action='#' onSubmit={handleFormSubmit}>
-				  <Typography variant="h6" gutterBottom component="div">
-					  Press your finger to the scanner
-				  </Typography>
-				  <TextField className={styles.input} id="password" fullWidth label="Password" type="password" variant="outlined" />
-				  <Box className={styles.buttonContainer}>
-					  <Button>Login</Button>
-				  </Box>
-			  </Box>
-		  </Paper>
-	  </Box>
-  )
+
+	const handleFormSubmit = () => {
+		console.log("here")
+	}
+	return (
+		<Box className={styles.container}>
+			<Paper className={styles.paperContainer} elevation={5}>
+				<VerifyForm />
+			</Paper>
+		</Box>
+	)
 }

@@ -3,10 +3,13 @@ import Meta from '../components/Meta';
 import styles from '../styles/Login.module.scss'
 import { Typography, Paper, TextField, Box } from '@mui/material';
 import Button from '../components/Button/Button';
+import { useRouter } from 'next/router';
 
 export default function Login() {
+	const router = useRouter()
 	const handleFormSubmit = () => {
-
+		router.push("/identity");
+		console.log("here")
 	}
 
 	return (
@@ -22,7 +25,7 @@ export default function Login() {
 							<TextField className={styles.input} id="email" fullWidth label="Email" variant="outlined" />
 							<TextField className={styles.input} id="password" fullWidth label="Password" type="password" variant="outlined" />
 							<Box className={styles.buttonContainer}>
-								<Button>Login</Button>
+								<Button onClick={handleFormSubmit}>Login</Button>
 							</Box>
 						</Box>
 					</Paper>
