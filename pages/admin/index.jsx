@@ -1,7 +1,17 @@
+import { Box } from "@mui/material";
+import DashboardCard from "../../components/DashboardCard/DashboardCard";
 import Layout from "../../components/Layout/Layout";
+import EventIcon from '@mui/icons-material/Event';
+import styles from "./styles/Index.module.scss"
+import UserIcon from '@mui/icons-material/SupervisorAccount';
 
 export default function Dashboard(){
 	return	<Layout>
-		<h1> Welcome to the Dashboard</h1>
+		<Box className={styles.CardContainer}>
+			<DashboardCard number="127" text="Events" Icon={<EventIcon />} />
+			<DashboardCard number="50" text="Admins" Icon={<UserIcon />} />
+			<DashboardCard number="17" text="Cordinators" Icon={<UserIcon />} />
+		</Box>
+		
 	</Layout>
 }

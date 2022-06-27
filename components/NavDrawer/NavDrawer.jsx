@@ -2,19 +2,20 @@ import React, { useState } from "react"
 import Image from 'next/image'
 import List from '@mui/material/List';
 import { Divider, Typography } from '@mui/material';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
+import UserIcon from '@mui/icons-material/SupervisorAccount';
+import DashboardIcon from '@mui/icons-material/Dashboard';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import InboxIcon from '@mui/icons-material/MoveToInbox';
+import MenuIcon from '@mui/icons-material/Menu';
 import MailIcon from '@mui/icons-material/Mail';
 import MuiDrawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
-import MenuIcon from '@mui/icons-material/Menu';
 import { styled, useTheme } from '@mui/material/styles';
 import styles from './NavDrawer.module.scss'
+import Link from "next/link";
 
 export default function NavDrawer(items) {
 	const drawerWidth = 240;
@@ -24,6 +25,10 @@ export default function NavDrawer(items) {
 	const handleDrawerOpen = () => {
 		setOpen(true);
 	};
+
+	const handleDrawerSwitch = () => {
+		setOpen(!open);
+	}
 
 	const handleDrawerClose = () => {
 		setOpen(false);
@@ -78,14 +83,17 @@ export default function NavDrawer(items) {
 	return (
 		<Drawer variant="permanent" open={open}>
 			<DrawerHeader className={styles.DrawerHeader} >
-				<IconButton onClick={handleDrawerClose}>
-					<Image src="/favicon.ico" alt="CMU" width={50} height={50}/>
+				<IconButton onClick={handleDrawerSwitch} title={open ? "Click to Collapse" : "Click to Expand"}>
+					<MenuIcon />
 				</IconButton>
-				<Typography variant="h4" >CMU</Typography>
+				<a href={"/"} sx={{opacity : open ? 1 : 0 }} className={styles.HeaderLink}>
+					<Image src="/favicon.ico" alt="CMU Events" className={styles.img} width={open ? 35 : 30} height={open ? 35 : 30} />
+					<Typography variant="h6" sx={{ opacity: open ? 1 : 0, marginLeft: 1 }} >CMU Events</Typography>
+				</a>
 			</DrawerHeader>
 			<Divider />
-			<List>
-				<ListItem key={"Test"} disablePadding sx={{ display: 'block' }}>
+			<List className={styles.MainList}>
+				<ListItem key={"Overview"} disablePadding sx={{ display: 'block' }}>
 					<ListItemButton
 						sx={{
 							minHeight: 48,
@@ -100,36 +108,74 @@ export default function NavDrawer(items) {
 								justifyContent: 'center',
 							}}
 						>
-
+							<DashboardIcon />
 						</ListItemIcon>
-						<ListItemText primary={"Test"} />
+						<ListItemText primary={"Overview"} sx={{ opacity: open ? 1 : 0 }} />
 					</ListItemButton>
 				</ListItem>
-			</List>
-			<Divider />
-			<List>
-				{['All mail', 'Trash', 'Spam'].map((text, index) => (
-					<ListItem key={text} disablePadding sx={{ display: 'block' }}>
-						<ListItemButton
+				<Divider />
+				<ListItem key={"Events"} disablePadding sx={{ display: 'block' }}>
+					<ListItemButton
+						sx={{
+							minHeight: 48,
+							justifyContent: open ? 'initial' : 'center',
+							px: 2.5,
+						}}
+					>
+						<ListItemIcon
 							sx={{
-								minHeight: 48,
-								justifyContent: open ? 'initial' : 'center',
-								px: 2.5,
+								minWidth: 0,
+								mr: open ? 3 : 'auto',
+								justifyContent: 'center',
 							}}
 						>
-							<ListItemIcon
-								sx={{
-									minWidth: 0,
-									mr: open ? 3 : 'auto',
-									justifyContent: 'center',
-								}}
-							>
-
-							</ListItemIcon>
-							<ListItemText primary={text} sx={{ opacity: open ? 1 : 0 }} />
-						</ListItemButton>
-					</ListItem>
-				))}
+							<InsertInvitationIcon />
+						</ListItemIcon>
+						<ListItemText primary={"Events"} sx={{ opacity: open ? 1 : 0 }} />
+					</ListItemButton>
+				</ListItem>
+				<Divider />
+				<ListItem key={"Admins"} disablePadding sx={{ display: 'block' }}>
+					<ListItemButton
+						sx={{
+							minHeight: 48,
+							justifyContent: open ? 'initial' : 'center',
+							px: 2.5,
+						}}
+					>
+						<ListItemIcon
+							sx={{
+								minWidth: 0,
+								mr: open ? 3 : 'auto',
+								justifyContent: 'center',
+							}}
+						>
+							<UserIcon />
+						</ListItemIcon>
+						<ListItemText primary={"Admins"} sx={{ opacity: open ? 1 : 0 }} />
+					</ListItemButton>
+				</ListItem>
+				<Divider />
+				<ListItem key={"Coordinators"} disablePadding sx={{ display: 'block' }}>
+					<ListItemButton
+						sx={{
+							minHeight: 48,
+							justifyContent: open ? 'initial' : 'center',
+							px: 2.5,
+						}}
+					>
+						<ListItemIcon
+							sx={{
+								minWidth: 0,
+								mr: open ? 3 : 'auto',
+								justifyContent: 'center',
+							}}
+						>
+							<UserIcon />
+						</ListItemIcon>
+						<ListItemText primary={"Coordinators"} sx={{ opacity: open ? 1 : 0 }} />
+					</ListItemButton>
+				</ListItem>
 			</List>
 		</Drawer>
 	)

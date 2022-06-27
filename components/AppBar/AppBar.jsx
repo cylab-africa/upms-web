@@ -35,7 +35,7 @@ const AppBar = () => {
 	};
 
 	return (
-		<ResponsiveAppBar position="static">
+		<ResponsiveAppBar position="static" >
 			<Container maxWidth="xl">
 				<Toolbar disableGutters>
 					<AdbIcon sx={{ display: { xs: 'none', md: 'flex' }, mr: 1 }} />

@@ -21,29 +21,9 @@ import ListItemText from '@mui/material/ListItemText';
 import InboxIcon from '@mui/icons-material/MoveToInbox';
 import MailIcon from '@mui/icons-material/Mail';
 import NavDrawer from '../NavDrawer/NavDrawer';
+import AppBar from '../AppBar/AppBar';
 
 const drawerWidth = 240;
-
-const openedMixin = (theme) => ({
-	width: drawerWidth,
-	transition: theme.transitions.create('width', {
-		easing: theme.transitions.easing.sharp,
-		duration: theme.transitions.duration.enteringScreen,
-	}),
-	overflowX: 'hidden',
-});
-
-const closedMixin = (theme) => ({
-	transition: theme.transitions.create('width', {
-		easing: theme.transitions.easing.sharp,
-		duration: theme.transitions.duration.leavingScreen,
-	}),
-	overflowX: 'hidden',
-	width: `calc(${theme.spacing(7)} + 1px)`,
-	[theme.breakpoints.up('sm')]: {
-		width: `calc(${theme.spacing(8)} + 1px)`,
-	},
-});
 
 const DrawerHeader = styled('div')(({ theme }) => ({
 	display: 'flex',
@@ -54,47 +34,22 @@ const DrawerHeader = styled('div')(({ theme }) => ({
 	...theme.mixins.toolbar,
 }));
 
-const AppBar = styled(MuiAppBar, {
-	shouldForwardProp: (prop) => prop !== 'open',
-})(({ theme, open }) => ({
-	zIndex: theme.zIndex.drawer + 1,
-	transition: theme.transitions.create(['width', 'margin'], {
-		easing: theme.transitions.easing.sharp,
-		duration: theme.transitions.duration.leavingScreen,
-	}),
-	...(open && {
-		marginLeft: drawerWidth,
-		width: `calc(100% - ${drawerWidth}px)`,
-		transition: theme.transitions.create(['width', 'margin'], {
-			easing: theme.transitions.easing.sharp,
-			duration: theme.transitions.duration.enteringScreen,
-		}),
-	}),
-}));
 
 
-
-export default function Layout({children}) {
-	const theme = useTheme();
+export default function Layout({ children }) {
 	const [open, setOpen] = React.useState(false);
-
-	const handleDrawerOpen = () => {
-		setOpen(true);
-	};
-
-	const handleDrawerClose = () => {
-		setOpen(false);
-	};
-
 	return (
 		<>
 			<Meta />
 			<Box sx={{ display: 'flex' }}>
 				<CssBaseline />
 				<NavDrawer />
-				<Box component="main" sx={{ flexGrow: 1, p: 3 }}>
-					<DrawerHeader />
-					{children}
+				<Box>
+					<AppBar />
+					<Box component="main" sx={{ flexGrow: 1, p: 3 }}>
+						<DrawerHeader />
+						{children}
+					</Box>
 				</Box>
 			</Box>
 		</>
