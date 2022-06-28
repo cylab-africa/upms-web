@@ -44,10 +44,9 @@ export default function Layout({ children }) {
 			<Box sx={{ display: 'flex' }}>
 				<CssBaseline />
 				<NavDrawer />
-				<Box>
+				<Box component="main" sx={{ width: "100%" }}>
 					<AppBar />
-					<Box component="main" sx={{ flexGrow: 1, p: 3 }}>
-						<DrawerHeader />
+					<Box component="section" sx={{ flexGrow: 1, p: 3}}>
 						{children}
 					</Box>
 				</Box>

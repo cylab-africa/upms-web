@@ -7,10 +7,10 @@ import UserIcon from '@mui/icons-material/SupervisorAccount';
 
 export default function Dashboard(){
 	return	<Layout>
-		<Box className={styles.CardContainer}>
-			<DashboardCard number="127" text="Events" Icon={<EventIcon />} />
-			<DashboardCard number="50" text="Admins" Icon={<UserIcon />} />
-			<DashboardCard number="17" text="Cordinators" Icon={<UserIcon />} />
+		<Box component="section" className={styles.CardContainer}>
+			<DashboardCard className={styles.Card} number="127" text="Events" Icon={<EventIcon />} />
+			<DashboardCard className={styles.Card} number="50" text="Admins" Icon={<UserIcon />} />
+			<DashboardCard className={styles.Card} number="17" text="Cordinators" Icon={<UserIcon />} />
 		</Box>
 		
 	</Layout>

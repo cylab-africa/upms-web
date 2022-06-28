@@ -1,24 +1,15 @@
 import * as React from 'react';
-import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import CardActions from '@mui/material/CardActions';
-import CardContent from '@mui/material/CardContent';
-import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
+import { Card, CardContent, CardActionArea, Typography, Button, Box } from '@mui/material';
 import NumbersIcon from '@mui/icons-material/Numbers';
+import styles from "./Dashboard.module.scss"
 
-const bull = (
-	<Box
-		component="span"
-		sx={{ display: 'inline-block', mx: '2px', transform: 'scale(0.8)' }}
-	>
-		•
-	</Box>
-);
+export default function DashboardCard({ number, text, Icon = <NumbersIcon />, link="#" }) {
+	const openLink = () => {
 
-export default function DashboardCard({ number, text, Icon }) {
+	}
 	return (
-		<Card sx={{ minWidth: 275 }}>
+		<Card raised className={styles.Card} sx={{ minWidth: 200 }}>
+			<CardActionArea onClick={openLink}>
 			<CardContent>
 				<Typography sx={{ fontSize: 14 }} color="text.secondary" gutterBottom>
 					{number}
@@ -28,6 +19,7 @@ export default function DashboardCard({ number, text, Icon }) {
 					{text}
 				</Typography>
 			</CardContent>
+			</CardActionArea>
 		</Card>
 	);
 }

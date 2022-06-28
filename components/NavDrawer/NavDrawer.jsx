@@ -22,17 +22,9 @@ export default function NavDrawer(items) {
 	const theme = useTheme();
 	const [open, setOpen] = React.useState(true);
 
-	const handleDrawerOpen = () => {
-		setOpen(true);
-	};
-
 	const handleDrawerSwitch = () => {
 		setOpen(!open);
 	}
-
-	const handleDrawerClose = () => {
-		setOpen(false);
-	};
 
 	const openedMixin = (theme) => ({
 		width: drawerWidth,
@@ -86,7 +78,7 @@ export default function NavDrawer(items) {
 				<IconButton onClick={handleDrawerSwitch} title={open ? "Click to Collapse" : "Click to Expand"}>
 					<MenuIcon />
 				</IconButton>
-				<a href={"/"} sx={{opacity : open ? 1 : 0 }} className={styles.HeaderLink}>
+				<a href={"/"} sx={{ opacity: open ? 1 : 0 }} className={styles.HeaderLink}>
 					<Image src="/favicon.ico" alt="CMU Events" className={styles.img} width={open ? 35 : 30} height={open ? 35 : 30} />
 					<Typography variant="h6" sx={{ opacity: open ? 1 : 0, marginLeft: 1 }} >CMU Events</Typography>
 				</a>
@@ -176,6 +168,7 @@ export default function NavDrawer(items) {
 						<ListItemText primary={"Coordinators"} sx={{ opacity: open ? 1 : 0 }} />
 					</ListItemButton>
 				</ListItem>
+				<Divider />
 			</List>
 		</Drawer>
 	)
