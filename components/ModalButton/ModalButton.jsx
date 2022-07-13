@@ -27,11 +27,8 @@ export default function ModalButton({children, text}) {
 							<CloseIcon />
 						</IconButton>
 					</Box>
-					
+
 					{children}
-					<Typography id="modal-modal-title" variant="h6" component="h2">
-						Text in a modal
-					</Typography>
 				</Box>
 			</Modal>
 		</div>

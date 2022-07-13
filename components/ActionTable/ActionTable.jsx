@@ -22,30 +22,22 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import { visuallyHidden } from '@mui/utils';
 
-function createData(name, calories, fat, carbs, protein) {
+function createData(name, description, date, time) {
 	return {
 		name,
-		calories,
-		fat,
-		carbs,
-		protein,
+		description,
+		date,
+		time,
 	};
 }
 
 const rows = [
-	createData('Cupcake', 305, 3.7, 67, 4.3),
-	createData('Donut', 452, 25.0, 51, 4.9),
-	createData('Eclair', 262, 16.0, 24, 6.0),
-	createData('Frozen yoghurt', 159, 6.0, 24, 4.0),
-	createData('Gingerbread', 356, 16.0, 49, 3.9),
-	createData('Honeycomb', 408, 3.2, 87, 6.5),
-	createData('Ice cream sandwich', 237, 9.0, 37, 4.3),
-	createData('Jelly Bean', 375, 0.0, 94, 0.0),
-	createData('KitKat', 518, 26.0, 65, 7.0),
-	createData('Lollipop', 392, 0.2, 98, 0.0),
-	createData('Marshmallow', 318, 0, 81, 2.0),
-	createData('Nougat', 360, 19.0, 9, 37.0),
-	createData('Oreo', 437, 18.0, 63, 4.0),
+	createData('Lunch', "Students allowed to eat lunch", "05/07/2022", "5:pm"),
+	createData('Lunch', "Students allowed to eat lunch", "24/06/2022", "10:00am"),
+	createData('Lunch', "Students allowed to eat lunch", "14/05/2022", "9:00am"),
+	createData('Lunch', "Students allowed to eat lunch", "04/09/2022", "1:00pm"),
+	createData('Lunch', "Students allowed to eat lunch", "05/11/2022", "10:0pam"),
+	createData('Lunch', "Students allowed to eat lunch", "07/12/2022", "10:00pm"),
 ];
 
 function descendingComparator(a, b, orderBy) {
@@ -87,22 +79,16 @@ const headCells = [
 	},
 	{
 		id: 'description',
-		numeric: true,
+		numeric: false,
 		disablePadding: false,
 		label: 'Description',
 	},
 	{
 		id: 'date',
-		numeric: true,
+		numeric: false,
 		disablePadding: false,
-		label: 'Date',
-	},
-	{
-		id: 'time',
-		numeric: true,
-		disablePadding: false,
-		label: 'Time',
-	},
+		label: 'Date/Time',
+	}
 ];
 
 function EnhancedTableHead(props) {
@@ -162,7 +148,8 @@ EnhancedTableHead.propTypes = {
 };
 
 const EnhancedTableToolbar = (props) => {
-	const { numSelected } = props;
+	const { numSelected, title } = props;
+	console.log(props);
 
 	return (
 		<Toolbar
@@ -191,7 +178,7 @@ const EnhancedTableToolbar = (props) => {
 					id="tableTitle"
 					component="div"
 				>
-					Nutrition
+					{title}
 				</Typography>
 			)}
 
@@ -216,7 +203,7 @@ EnhancedTableToolbar.propTypes = {
 	numSelected: PropTypes.number.isRequired,
 };
 
-export default function ActionTable() {
+export default function ActionTable({ title, data }) {
 	const [order, setOrder] = React.useState('asc');
 	const [orderBy, setOrderBy] = React.useState('calories');
 	const [selected, setSelected] = React.useState([]);
@@ -277,7 +264,7 @@ export default function ActionTable() {
 	return (
 		<Box sx={{ width: '100%' }}>
 			<Paper sx={{ width: '100%', mb: 2 }}>
-				<EnhancedTableToolbar numSelected={selected.length} />
+				<EnhancedTableToolbar numSelected={selected.length} title={title}/>
 				<TableContainer>
 					<Table
 						sx={{ minWidth: 750 }}
@@ -326,10 +313,8 @@ export default function ActionTable() {
 											>
 												{row.name}
 											</TableCell>
-											<TableCell align="right">{row.calories}</TableCell>
-											<TableCell align="right">{row.fat}</TableCell>
-											<TableCell align="right">{row.carbs}</TableCell>
-											<TableCell align="right">{row.protein}</TableCell>
+											<TableCell>{row.description}</TableCell>
+											<TableCell align="right">{row.date} - {row.time} </TableCell>
 										</TableRow>
 									);
 								})}

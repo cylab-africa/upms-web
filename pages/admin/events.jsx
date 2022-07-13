@@ -1,5 +1,6 @@
 import { Box } from "@mui/material";
 import ActionTable from "../../components/ActionTable/ActionTable";
+import AddEventForm from "../../components/AddEventForm/AddEventForm";
 import Button from "../../components/Button/Button";
 import Layout from "../../components/Layout/Layout";
 import ModalButton from "../../components/ModalButton/ModalButton";
@@ -13,11 +14,11 @@ export default function Events() {
 	return <Layout>
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Event"}>
-				<h1>It works!</h1>
+				<AddEventForm title={"Events"}/>
 			</ModalButton>
 		</Box>
 		<Box component={"section"}>
-			<ActionTable />
+			<ActionTable title={"Events"} />
 		</Box>
 	</Layout>
 }
