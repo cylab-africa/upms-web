@@ -2,10 +2,13 @@ import * as React from 'react';
 import { Card, CardContent, CardActionArea, Typography, Button, Box } from '@mui/material';
 import NumbersIcon from '@mui/icons-material/Numbers';
 import styles from "./Dashboard.module.scss"
+import { useRouter } from 'next/router';
 
 export default function DashboardCard({ number, text, Icon = <NumbersIcon />, link="#" }) {
-	const openLink = () => {
+	const router = useRouter();
 
+	const openLink = () => {
+		router.push(link);
 	}
 	return (
 		<Card raised className={styles.Card} sx={{ minWidth: 200 }}>

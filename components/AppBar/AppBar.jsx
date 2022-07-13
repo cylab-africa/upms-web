@@ -5,17 +5,22 @@ import Toolbar from '@mui/material/Toolbar';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import Menu from '@mui/material/Menu';
-import MenuIcon from '@mui/icons-material/Menu';
 import Container from '@mui/material/Container';
 import Avatar from '@mui/material/Avatar';
-import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
-import AdbIcon from '@mui/icons-material/Adb';
+import { useRouter } from 'next/router';
+import styles from './Index.module.scss'
 
 const settings = ['Profile', 'Account', 'Dashboard', 'Logout'];
 
-const AppBar = () => {
+const AppBar = ({title =""}) => {
+	const router = useRouter();
+	if(title === ""){
+		let res = router.pathname;
+		res = res.split("/");
+		title = res[res.length - 1].toLocaleUpperCase();
+	}
 	const [anchorElNav, setAnchorElNav] = React.useState(null);
 	const [anchorElUser, setAnchorElUser] = React.useState(null);
 
@@ -37,8 +42,7 @@ const AppBar = () => {
 	return (
 		<ResponsiveAppBar position="static" >
 			<Container maxWidth="xl">
-				<Toolbar disableGutters>
-					<AdbIcon sx={{ display: { xs: 'none', md: 'flex' }, mr: 1 }} />
+				<Toolbar disableGutters className={styles.Content}>
 					<Typography
 						variant="h6"
 						noWrap
@@ -54,7 +58,7 @@ const AppBar = () => {
 							textDecoration: 'none',
 						}}
 					>
-						LOGO
+						{title}
 					</Typography>
 
 					<Box sx={{ flexGrow: 1, display: { xs: 'flex', md: 'none' } }}>
@@ -66,10 +70,9 @@ const AppBar = () => {
 							onClick={handleOpenNavMenu}
 							color="inherit"
 						>
-							<MenuIcon />
 						</IconButton>
 					</Box>
-					<AdbIcon sx={{ display: { xs: 'flex', md: 'none' }, mr: 1 }} />
+
 					<Typography
 						variant="h5"
 						noWrap
@@ -86,7 +89,7 @@ const AppBar = () => {
 							textDecoration: 'none',
 						}}
 					>
-						LOGO
+						{title}
 					</Typography>
 
 					<Box sx={{ flexGrow: 0 }}>
@@ -118,6 +121,7 @@ const AppBar = () => {
 							))}
 						</Menu>
 					</Box>
+
 				</Toolbar>
 			</Container>
 		</ResponsiveAppBar>

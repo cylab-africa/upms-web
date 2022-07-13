@@ -6,10 +6,11 @@ import Button from '../components/Button/Button';
 import { useRouter } from 'next/router';
 
 export default function Login() {
-	const router = useRouter()
+	const router = useRouter();
+
 	const handleFormSubmit = () => {
 		router.push("/identity");
-		console.log("here")
+		console.log("here");
 	}
 
 	return (

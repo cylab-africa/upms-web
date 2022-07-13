@@ -1,6 +1,6 @@
 import React, { useState } from "react"
 import Meta from '../Meta'
-import styles from './Layout.module.scss'
+//import styles from './Layout.module.scss'
 import { styled, useTheme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import MuiDrawer from '@mui/material/Drawer';
@@ -45,7 +45,7 @@ export default function Layout({ children }) {
 				<CssBaseline />
 				<NavDrawer />
 				<Box component="main" sx={{ width: "100%" }}>
-					<AppBar />
+					<AppBar/>
 					<Box component="section" sx={{ flexGrow: 1, p: 3}}>
 						{children}
 					</Box>

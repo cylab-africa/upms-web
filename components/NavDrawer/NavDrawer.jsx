@@ -16,8 +16,10 @@ import IconButton from '@mui/material/IconButton';
 import { styled, useTheme } from '@mui/material/styles';
 import styles from './NavDrawer.module.scss'
 import Link from "next/link";
+import { useRouter } from 'next/router';
 
 export default function NavDrawer(items) {
+	const router = useRouter();
 	const drawerWidth = 240;
 	const theme = useTheme();
 	const [open, setOpen] = React.useState(true);
@@ -85,7 +87,7 @@ export default function NavDrawer(items) {
 			</DrawerHeader>
 			<Divider />
 			<List className={styles.MainList}>
-				<ListItem key={"Overview"} disablePadding sx={{ display: 'block' }}>
+				<ListItem key={"Overview"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/"); }} >
 					<ListItemButton
 						sx={{
 							minHeight: 48,
@@ -106,7 +108,7 @@ export default function NavDrawer(items) {
 					</ListItemButton>
 				</ListItem>
 				<Divider />
-				<ListItem key={"Events"} disablePadding sx={{ display: 'block' }}>
+				<ListItem key={"Events"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/events"); }}>
 					<ListItemButton
 						sx={{
 							minHeight: 48,
@@ -127,7 +129,7 @@ export default function NavDrawer(items) {
 					</ListItemButton>
 				</ListItem>
 				<Divider />
-				<ListItem key={"Admins"} disablePadding sx={{ display: 'block' }}>
+				<ListItem key={"Admins"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/admins"); }}>
 					<ListItemButton
 						sx={{
 							minHeight: 48,
@@ -148,7 +150,7 @@ export default function NavDrawer(items) {
 					</ListItemButton>
 				</ListItem>
 				<Divider />
-				<ListItem key={"Coordinators"} disablePadding sx={{ display: 'block' }}>
+				<ListItem key={"Coordinators"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/coordinators"); }}>
 					<ListItemButton
 						sx={{
 							minHeight: 48,
