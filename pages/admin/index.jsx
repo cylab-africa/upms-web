@@ -5,10 +5,8 @@ import EventIcon from '@mui/icons-material/Event';
 import styles from "./styles/Index.module.scss"
 import SimpleTable from '../../components/Table/SimpleTable';
 import UserIcon from '@mui/icons-material/SupervisorAccount';
-import { useRouter } from 'next/router';
 
 export default function Dashboard(){
-
 
 	return	<Layout>
 		<Box component="section" className={styles.CardContainer}>

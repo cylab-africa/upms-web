@@ -83,31 +83,25 @@ const headCells = [
 		id: 'name',
 		numeric: false,
 		disablePadding: true,
-		label: 'Dessert (100g serving)',
+		label: 'Name',
 	},
 	{
-		id: 'calories',
+		id: 'description',
 		numeric: true,
 		disablePadding: false,
-		label: 'Calories',
+		label: 'Description',
 	},
 	{
-		id: 'fat',
+		id: 'date',
 		numeric: true,
 		disablePadding: false,
-		label: 'Fat (g)',
+		label: 'Date',
 	},
 	{
-		id: 'carbs',
+		id: 'time',
 		numeric: true,
 		disablePadding: false,
-		label: 'Carbs (g)',
-	},
-	{
-		id: 'protein',
-		numeric: true,
-		disablePadding: false,
-		label: 'Protein (g)',
+		label: 'Time',
 	},
 ];
 
@@ -299,8 +293,6 @@ export default function ActionTable() {
 							rowCount={rows.length}
 						/>
 						<TableBody>
-							{/* if you don't need to support IE11, you can replace the `stableSort` call with:
-                 rows.slice().sort(getComparator(order, orderBy)) */}
 							{stableSort(rows, getComparator(order, orderBy))
 								.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
 								.map((row, index) => {
