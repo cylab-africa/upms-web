@@ -40,7 +40,7 @@ const AppBar = ({title =""}) => {
 	};
 
 	return (
-		<ResponsiveAppBar position="static" >
+		<ResponsiveAppBar position="static" className={styles.MainSection}>
 			<Container maxWidth="xl">
 				<Toolbar disableGutters className={styles.Content}>
 					<Typography

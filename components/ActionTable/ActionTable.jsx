@@ -32,13 +32,15 @@ function createData(name, description, date, time) {
 }
 
 const rows = [
-	createData('Lunch', "Students allowed to eat lunch", "05/07/2022", "5:pm"),
+	createData('Lunch', "Students allowed to eat lunch", "05/07/2022", "5:15pm"),
 	createData('Lunch', "Students allowed to eat lunch", "24/06/2022", "10:00am"),
 	createData('Lunch', "Students allowed to eat lunch", "14/05/2022", "9:00am"),
 	createData('Lunch', "Students allowed to eat lunch", "04/09/2022", "1:00pm"),
 	createData('Lunch', "Students allowed to eat lunch", "05/11/2022", "10:0pam"),
 	createData('Lunch', "Students allowed to eat lunch", "07/12/2022", "10:00pm"),
 ];
+
+let genKey = parseInt(Math.random().toString().substring(5)) % 100
 
 function descendingComparator(a, b, orderBy) {
 	if (b[orderBy] < a[orderBy]) {
@@ -114,7 +116,7 @@ function EnhancedTableHead(props) {
 				</TableCell>
 				{headCells.map((headCell) => (
 					<TableCell
-						key={headCell.id}
+						key={genKey++}
 						align={headCell.numeric ? 'right' : 'left'}
 						padding={headCell.disablePadding ? 'none' : 'normal'}
 						sortDirection={orderBy === headCell.id ? order : false}
@@ -149,8 +151,6 @@ EnhancedTableHead.propTypes = {
 
 const EnhancedTableToolbar = (props) => {
 	const { numSelected, title } = props;
-	console.log(props);
-
 	return (
 		<Toolbar
 			sx={{
@@ -293,7 +293,7 @@ export default function ActionTable({ title, data }) {
 											role="checkbox"
 											aria-checked={isItemSelected}
 											tabIndex={-1}
-											key={row.name}
+											key={genKey++}
 											selected={isItemSelected}
 										>
 											<TableCell padding="checkbox">
@@ -314,12 +314,13 @@ export default function ActionTable({ title, data }) {
 												{row.name}
 											</TableCell>
 											<TableCell>{row.description}</TableCell>
-											<TableCell align="right">{row.date} - {row.time} </TableCell>
+											<TableCell align="left">{row.date} - {row.time} </TableCell>
 										</TableRow>
 									);
 								})}
 							{emptyRows > 0 && (
 								<TableRow
+									key={genKey++}
 									style={{
 										height: 53 * emptyRows,
 									}}

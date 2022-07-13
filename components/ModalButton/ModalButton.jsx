@@ -23,12 +23,13 @@ export default function ModalButton({children, text}) {
 			>
 				<Box className={styles.Modal}>
 					<Box className={styles.CloseButton}>
-						<IconButton>
+						<IconButton onClick={handleClose}>
 							<CloseIcon />
 						</IconButton>
 					</Box>
-
-					{children}
+					<Box className={styles.ContentWrapper}>
+						{children}
+					</Box>
 				</Box>
 			</Modal>
 		</div>
