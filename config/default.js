@@ -1,3 +1,3 @@
 export const defaultConfig = {
-	mainApi : "http://localhost:3000/"
+	mainApi : "http://localhost:3000"
 }

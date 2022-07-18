@@ -1,0 +1,15 @@
+.CardContainer {
+	display: flex;
+	flex-flow: row wrap;
+	justify-content:flex-start;
+}
+.TableSection{
+	margin-top: 2em;
+	margin-bottom: 1em;
+}
+
+.TopSection{
+	margin-bottom: 1em;
+	display: flex;
+    justify-content: flex-end;
+}

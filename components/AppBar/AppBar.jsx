@@ -11,19 +11,30 @@ import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
 import { useRouter } from 'next/router';
 import styles from './Index.module.scss'
+import AuthenticationManager from '../../lib/AuthenticationManager';
 
-const settings = ['Profile', 'Account', 'Dashboard', 'Logout'];
+const settings = ["Dashboard", "Logout"];
 
-const AppBar = ({title =""}) => {
+const AppBar = ({ title = "", userLetter = "U" }) => {
 	const router = useRouter();
-	if(title === ""){
+	if (title === "") {
 		let res = router.pathname;
 		res = res.split("/");
 		title = res[res.length - 1].toLocaleUpperCase();
 	}
 	const [anchorElNav, setAnchorElNav] = React.useState(null);
 	const [anchorElUser, setAnchorElUser] = React.useState(null);
+	const handleLogoutClick = () => {
+		handleCloseUserMenu();
+		AuthenticationManager.deleteSavedUser();
+		router.push("/");
 
+	}
+	const handleDashboardMenuClick = () => {
+		handleCloseUserMenu();
+		const user = AuthenticationManager.getLoggedUser();
+		router.push("/" + user.role);
+	}
 	const handleOpenNavMenu = (event) => {
 		setAnchorElNav(event.currentTarget);
 	};
@@ -95,7 +106,7 @@ const AppBar = ({title =""}) => {
 					<Box sx={{ flexGrow: 0 }}>
 						<Tooltip title="Open settings">
 							<IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-								<Avatar>C</Avatar>
+								<Avatar>{userLetter}</Avatar>
 							</IconButton>
 						</Tooltip>
 						<Menu
@@ -114,14 +125,14 @@ const AppBar = ({title =""}) => {
 							open={Boolean(anchorElUser)}
 							onClose={handleCloseUserMenu}
 						>
-							{settings.map((setting) => (
-								<MenuItem key={setting} onClick={handleCloseUserMenu}>
-									<Typography textAlign="center">{setting}</Typography>
-								</MenuItem>
-							))}
+							<MenuItem key="dashboard" onClick={handleDashboardMenuClick}>
+								<Typography textAlign="center">Dashboard</Typography>
+							</MenuItem>
+							<MenuItem key="logout" onClick={handleLogoutClick}>
+								<Typography textAlign="center">Logout</Typography>
+							</MenuItem>
 						</Menu>
 					</Box>
-
 				</Toolbar>
 			</Container>
 		</ResponsiveAppBar>
