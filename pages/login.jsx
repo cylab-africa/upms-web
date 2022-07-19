@@ -48,6 +48,7 @@ export default function Login() {
 			}
 			).catch(err => {
 				console.log(err);
+				NotificationManager.notify({ message: "Internal Server Error", type: "error" })
 			})
 	}
 	const handleEmailChange = (evt) => {

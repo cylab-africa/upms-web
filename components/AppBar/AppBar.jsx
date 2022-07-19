@@ -13,8 +13,6 @@ import { useRouter } from 'next/router';
 import styles from './Index.module.scss'
 import AuthenticationManager from '../../lib/AuthenticationManager';
 
-const settings = ["Dashboard", "Logout"];
-
 const AppBar = ({ title = "", userLetter = "U" }) => {
 	const router = useRouter();
 	if (title === "") {
@@ -83,7 +81,6 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
 						>
 						</IconButton>
 					</Box>
-
 					<Typography
 						variant="h5"
 						noWrap

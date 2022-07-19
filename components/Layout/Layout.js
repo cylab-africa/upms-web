@@ -22,6 +22,9 @@ import InboxIcon from '@mui/icons-material/MoveToInbox';
 import MailIcon from '@mui/icons-material/Mail';
 import NavDrawer from '../NavDrawer/NavDrawer';
 import AppBar from '../AppBar/AppBar';
+import { useEffect } from 'react';
+import AuthenticationManager from '../../lib/AuthenticationManager';
+import { useRouter } from "next/router";
 
 const drawerWidth = 240;
 
@@ -33,7 +36,6 @@ const DrawerHeader = styled('div')(({ theme }) => ({
 	// necessary for content to be below app bar
 	...theme.mixins.toolbar,
 }));
-
 
 
 export default function Layout({ children }) {
