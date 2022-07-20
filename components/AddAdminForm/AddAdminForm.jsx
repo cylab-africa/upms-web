@@ -12,6 +12,7 @@ export default function AddAdminForm() {
 		email: "",
 		password: ""
 	});
+	const [errorMessage, setErrorMessage] = useState("");
 	const handleChange = (evt) => {
 		setformData({
 			...formData,
@@ -36,7 +37,7 @@ export default function AddAdminForm() {
 					setErrorMessage(res.message)
 					NotificationManager.notify({ message: res.message, type: "error" })
 				} else {
-					NotificationManager.notify({ message: "Coordinator added successfully.", type: "success" })
+					NotificationManager.notify({ message: "Admin added successfully.", type: "success" })
 				}
 			}
 			).catch(err => {
@@ -49,6 +50,11 @@ export default function AddAdminForm() {
 			component="form" onSubmit={handleFormSubmission}
 		>
 			<Typography variant='h5'>Add Admin</Typography>
+			{errorMessage !== "" &&
+				<Typography variant="subtitle2" sx={{ color: "#C00" }} component="div">
+					{errorMessage}
+				</Typography>
+			}
 			<FormControl className={styles.FormControl} fullWidth variant='outlined'>
 				<TextField id="name" name="full_name" size="small" onChange={handleChange} fullWidth label="Name" variant="outlined" />
 				<FormHelperText margin="dense" id="nameLabel">Enter name</FormHelperText>

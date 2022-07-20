@@ -4,12 +4,22 @@ import AddCoordinatorForm from "../../components/AddCoordinator/AddCoordinatorFo
 import Layout from "../../components/Layout/Layout";
 import ModalButton from "../../components/ModalButton/ModalButton";
 import styles from "./styles/Event.module.scss"
+import AuthenticationManager from '../../lib/AuthenticationManager';
+import { useEffect } from 'react';
+import { useRouter } from "next/router"
 
 export default function Coordinators() {
+	const router = useRouter();
 	const handleFormSubmit = () => {
 
 	}
-
+	useEffect(() => {
+		const user = AuthenticationManager.getLoggedUser();
+		if (!user || user.role !== "admin") {
+			AuthenticationManager.deleteSavedUser();
+			router.push("/")
+		}
+	}, []);
 	return <Layout>
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Coordinator"}>

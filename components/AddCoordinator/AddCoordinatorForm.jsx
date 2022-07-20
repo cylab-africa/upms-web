@@ -12,6 +12,7 @@ export default function AddCoordinatorForm() {
 		email: "",
 		password: ""
 	});
+	const [errorMessage, setErrorMessage] = useState("");
 	const handleChange = (evt) => {
 		setformData({
 			...formData,
@@ -49,6 +50,11 @@ export default function AddCoordinatorForm() {
 			component="form" onSubmit={handleFormSubmission}
 		>
 			<Typography variant='h5'>Add Coordinator</Typography>
+			{errorMessage !== "" &&
+				<Typography variant="subtitle2" sx={{ color: "#C00" }} component="div">
+					{errorMessage}
+				</Typography>
+			}
 			<FormControl className={styles.FormControl} fullWidth variant='outlined'>
 				<TextField id="name" name="full_name" size="small" onChange={handleChange} fullWidth label="Name" variant="outlined" />
 				<FormHelperText margin="dense" id="nameLabel">Enter name</FormHelperText>

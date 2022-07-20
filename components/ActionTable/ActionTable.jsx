@@ -71,30 +71,8 @@ function stableSort(array, comparator) {
 	});
 	return stabilizedThis.map((el) => el[0]);
 }
-
-const headCells = [
-	{
-		id: 'name',
-		numeric: false,
-		disablePadding: true,
-		label: 'Name',
-	},
-	{
-		id: 'description',
-		numeric: false,
-		disablePadding: false,
-		label: 'Description',
-	},
-	{
-		id: 'date',
-		numeric: false,
-		disablePadding: false,
-		label: 'Date/Time',
-	}
-];
-
 function EnhancedTableHead(props) {
-	const { onSelectAllClick, order, orderBy, numSelected, rowCount, onRequestSort } =
+	const { onSelectAllClick, order, orderBy, numSelected, rowCount, onRequestSort, headCells } =
 		props;
 	const createSortHandler = (property) => (event) => {
 		onRequestSort(event, property);
@@ -203,7 +181,7 @@ EnhancedTableToolbar.propTypes = {
 	numSelected: PropTypes.number.isRequired,
 };
 
-export default function ActionTable({ title, data }) {
+export default function ActionTable({ title, headCells=[], data }) {
 	const [order, setOrder] = React.useState('asc');
 	const [orderBy, setOrderBy] = React.useState('calories');
 	const [selected, setSelected] = React.useState([]);
@@ -278,6 +256,7 @@ export default function ActionTable({ title, data }) {
 							onSelectAllClick={handleSelectAllClick}
 							onRequestSort={handleRequestSort}
 							rowCount={rows.length}
+							headCells={headCells}
 						/>
 						<TableBody>
 							{stableSort(rows, getComparator(order, orderBy))
