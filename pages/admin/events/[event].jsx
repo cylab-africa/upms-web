@@ -1,0 +1,130 @@
+import { Box, Typography, Grid, Skeleton, Modal, IconButton } from "@mui/material";
+import { GridActionsCellItem } from '@mui/x-data-grid';
+import AddEventForm from "../../../components/AddEventForm/AddEventForm";
+import VerificationController from '../../../components/VerificationController/VerificationController';
+import Layout from "../../../components/Layout/Layout";
+//import ModalButton from "../../../components/ModalButton/ModalButton";
+import styles from "./Event.module.scss"
+import AuthenticationManager from '../../../lib/AuthenticationManager';
+import { useEffect, useState } from 'react';
+import { useRouter } from "next/router"
+import { defaultConfig } from '../../../config/default';
+import NotificationManager from '../../../lib/NotificationManager';
+import DataTable from "../../../components/DataTable/DataTable";
+import { Security as SecurityIcon, Close as CloseIcon } from '@mui/icons-material';
+
+export default function EventDetails() {
+	const router = useRouter();
+	const [event, setEvent] = useState([]);
+	const event_id = router.query.event;
+	const handleFormSubmit = () => {
+
+	}
+	const authicateUser = (id) => {
+		return () => handleModalOpen();
+	}
+	const headCells = [
+		{ field: 'name', headerName: 'Name', width: 250 },
+		{ field: 'andrewID', headerName: 'AndrewID', width: 200 },
+		{ field: 'VID', headerName: 'VID', width: 250 },
+		{ field: 'createdAt', headerName: 'Created At', width: 200 },
+		{
+			field: 'actions',
+			type: 'actions',
+			width: 80,
+			getActions: (params) => [
+				<GridActionsCellItem
+					icon={<SecurityIcon />}
+					label="Authenticate"
+					onClick={authicateUser(params.id)}
+				/>
+			],
+		},
+	];
+
+	const [openModal, setOpenModal] = useState(false);
+	const handleModalOpen = () => setOpenModal(true);
+	const handleModalClose = () => setOpenModal(false);
+
+	useEffect(() => {
+		const user = AuthenticationManager.getLoggedUser();
+		if (!user || user.role !== "admin") {
+			AuthenticationManager.deleteSavedUser();
+			router.push("/")
+		}
+		setOpenModal(false)
+		if (event_id)
+			fetch(defaultConfig.mainApi + "/events/" + event_id, {
+				cache: "no-cache",
+				method: "GET",
+				headers: {
+					"Content-Type": "application/json",
+					"Accept": "application/json",
+					"auth-token": AuthenticationManager.getUserToken()
+				}
+			})
+				.then(res => res.json())
+				.then(res => {
+					setEvent(res.data);
+					setOpenModal(false);
+				})
+				.catch(err => {
+					console.log(err);
+					NotificationManager.notify({ message: "Failed to fetch event from server" });
+				})
+	}, [event_id]);
+	return <Layout>
+		<Box component={"section"} mb={5}>
+			<Grid container spacing={2}>
+				<Grid item xs={6} md={6}>
+					<Typography variant="subtitle2">Name:</Typography>
+					<Typography variant="body1">{event.name ? event.name : <Skeleton />}</Typography>
+				</Grid>
+				<Grid item xs={6} md={6}>
+					<Typography variant="subtitle2">Description:</Typography>
+					<Typography variant="body1">{event.description ? event.description : <Skeleton />}</Typography>
+				</Grid>
+				<Grid item xs={6} md={6}>
+					<Typography variant="subtitle2">Start Date:</Typography>
+					<Typography variant="body1">{event.set_date ? event.set_date : <Skeleton />}</Typography>
+				</Grid>
+				<Grid item xs={6} md={6}>
+					<Typography variant="subtitle2">End Date:</Typography>
+					<Typography variant="body1">{event.expiry_date ? event.expiry_date : <Skeleton />}</Typography>
+				</Grid>
+				<Grid item xs={6} md={6}>
+					<Typography variant="subtitle2">Allow Duplicates:</Typography>
+					<Typography variant="body1">{event.duplicate ? event.duplicate ? "Yes" : "No" : <Skeleton />}</Typography>
+				</Grid>
+			</Grid>
+		</Box>
+		<Box>
+			{event.attendees ?
+				<DataTable title={"Event Attendees"} columns={headCells} rows={event.attendees} pageSize={10} height={"60vh"} />
+				: <Skeleton
+					animation="wave"
+					variant="rectangular"
+					width={"100%"}
+					height={"40vh"}
+				/>
+			}
+		</Box>
+		<Modal
+			open={openModal}
+			onClose={handleModalClose}
+			aria-labelledby="modal-modal-title"
+			aria-describedby="modal-modal-description"
+		>
+			<Box className={styles.Modal}>
+				<Box className={styles.CloseButton}>
+					<IconButton onClick={handleModalClose}>
+						<CloseIcon />
+					</IconButton>
+				</Box>
+				<Box className={styles.ContentWrapper}>
+					<VerificationController />
+				</Box>
+			</Box>
+		</Modal>
+	</Layout>
+}

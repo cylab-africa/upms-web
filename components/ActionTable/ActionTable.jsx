@@ -181,7 +181,7 @@ EnhancedTableToolbar.propTypes = {
 	numSelected: PropTypes.number.isRequired,
 };
 
-export default function ActionTable({ title, headCells=[], data }) {
+export default function ActionTable({ title, headCells=[], rowsData=[] }) {
 	const [order, setOrder] = React.useState('asc');
 	const [orderBy, setOrderBy] = React.useState('calories');
 	const [selected, setSelected] = React.useState([]);
@@ -259,7 +259,7 @@ export default function ActionTable({ title, headCells=[], data }) {
 							headCells={headCells}
 						/>
 						<TableBody>
-							{stableSort(rows, getComparator(order, orderBy))
+							{/* {stableSort(rows, getComparator(order, orderBy))
 								.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
 								.map((row, index) => {
 									const isItemSelected = isSelected(row.name);
@@ -296,7 +296,33 @@ export default function ActionTable({ title, headCells=[], data }) {
 											<TableCell align="left">{row.date} - {row.time} </TableCell>
 										</TableRow>
 									);
-								})}
+								})} */}
+							{rowsData.map(row => {
+								<TableRow
+									hover
+									onClick={(event) => handleClick(event, row.name)}
+									role="checkbox"
+									aria-checked={isItemSelected}
+									tabIndex={-1}
+									key={genKey++}
+									selected={isItemSelected}
+								>
+									<TableCell padding="checkbox">
+										<Checkbox
+											color="primary"
+											checked={isItemSelected}
+											inputProps={{
+												'aria-labelledby': labelId,
+											}}
+										/>
+									</TableCell>
+									{console.log(headCells) }
+									{headCells.map(head => {
+										
+										return <TableCell>{row[head.index]}</TableCell>
+									})}
+								</TableRow>
+							})}
 							{emptyRows > 0 && (
 								<TableRow
 									key={genKey++}

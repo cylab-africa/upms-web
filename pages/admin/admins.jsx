@@ -7,7 +7,6 @@ import styles from "./styles/Event.module.scss"
 import AuthenticationManager from '../../lib/AuthenticationManager';
 import { useEffect } from 'react';
 import { useRouter } from "next/router"
-
 export default function Admins() {
 	const router = useRouter();
 	const headCells = [
