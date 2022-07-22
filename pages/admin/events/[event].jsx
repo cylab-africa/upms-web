@@ -1,9 +1,7 @@
 import { Box, Typography, Grid, Skeleton, Modal, IconButton } from "@mui/material";
 import { GridActionsCellItem } from '@mui/x-data-grid';
-import AddEventForm from "../../../components/AddEventForm/AddEventForm";
 import VerificationController from '../../../components/VerificationController/VerificationController';
 import Layout from "../../../components/Layout/Layout";
-//import ModalButton from "../../../components/ModalButton/ModalButton";
 import styles from "./Event.module.scss"
 import AuthenticationManager from '../../../lib/AuthenticationManager';
 import { useEffect, useState } from 'react';
@@ -16,13 +14,10 @@ import { Security as SecurityIcon, Close as CloseIcon } from '@mui/icons-materia
 export default function EventDetails() {
 	const router = useRouter();
 	const [event, setEvent] = useState([]);
+	const [openModal, setOpenModal] = useState(false);
+	const [activeUser, setActiveUser] = useState({});
 	const event_id = router.query.event;
-	const handleFormSubmit = () => {
 
-	}
-	const authicateUser = (id) => {
-		return () => handleModalOpen();
-	}
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 250 },
 		{ field: 'andrewID', headerName: 'AndrewID', width: 200 },
@@ -36,13 +31,24 @@ export default function EventDetails() {
 				<GridActionsCellItem
 					icon={<SecurityIcon />}
 					label="Authenticate"
-					onClick={authicateUser(params.id)}
+					key={params.id}
+					onClick={authicateUser(params)}
 				/>
 			],
 		},
 	];
+	const getActiveUser = () => {
+		console.log(activeUser);
+		return activeUser;
+	}
 
-	const [openModal, setOpenModal] = useState(false);
+	const authicateUser = (params) => {
+		return () => {
+			setActiveUser(params)
+			handleModalOpen();
+		}
+	}
+
 	const handleModalOpen = () => setOpenModal(true);
 	const handleModalClose = () => setOpenModal(false);
 
@@ -72,7 +78,7 @@ export default function EventDetails() {
 					console.log(err);
 					NotificationManager.notify({ message: "Failed to fetch event from server" });
 				})
-	}, [event_id]);
+	}, [event_id, router]);
 	return <Layout>
 		<Box component={"section"} mb={5}>
 			<Grid container spacing={2}>
@@ -122,7 +128,7 @@ export default function EventDetails() {
 					</IconButton>
 				</Box>
 				<Box className={styles.ContentWrapper}>
-					<VerificationController />
+					<VerificationController getUser={getActiveUser}/>
 				</Box>
 			</Box>
 		</Modal>

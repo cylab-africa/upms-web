@@ -19,19 +19,12 @@ export default function Events() {
 
 	}
 	const [eventData, setEventData] = useState([]);
-	const deleteUser = useCallback(
-		(id) => () => {
-			console.log(id)
-		},
-		[],
-	);
 
 	const administerEvent = useCallback(
 		(id) => () => {
-			console.log(id, router.pathname)
 			router.push("events/" + id);
 		},
-		[],
+		[router],
 	);
 
 	const EditEvent = useCallback(
@@ -40,6 +33,7 @@ export default function Events() {
 		},
 		[],
 	);
+	
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 250 },
 		{ field: 'set_date', headerName: 'Start Date', width: 200 },
@@ -54,12 +48,14 @@ export default function Events() {
 					icon={<SecurityIcon />}
 					label="Administer"
 					onClick={administerEvent(params.id)}
+					key={params.id}
 					showInMenu
 				/>,
 				<GridActionsCellItem
 					icon={<EditIcon />}
 					label="Edit"
 					onClick={EditEvent(params.id)}
+					key={params.id}
 					showInMenu
 				/>,
 			],
@@ -89,7 +85,7 @@ export default function Events() {
 				console.log(err);
 				NotificationManager.notify({ message: "Failed to fetch events from server" });
 			})
-	}, []);
+	}, [router]);
 	return <Layout>
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Event"}>

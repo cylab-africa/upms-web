@@ -3,6 +3,7 @@ import Button from '../components/Button/Button';
 import Head from 'next/head'
 import styles from '../styles/Home.module.scss'
 import { useRouter } from 'next/router';
+import Image from "next/image";
 
 export default function Home() {
   const router = useRouter();
@@ -22,7 +23,7 @@ export default function Home() {
         <meta name="description" content="CMU Events Authenticator" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <img className={styles.BackImage} src='/img/back.jpg' alt="" />
+     {/*  <Image className={styles.BackImage} src='/img/back.jpg' layout='responsive' width={"100vw"} height={"100vh"} alt="" /> */}
       <main className={styles.main}>
         <Paper className={styles.FadeBolock} elevation={2}>
           <Typography variant="h4" >

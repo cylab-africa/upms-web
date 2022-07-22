@@ -3,7 +3,7 @@ import ActionTable from "../../components/ActionTable/ActionTable";
 import AddAdminForm from "../../components/AddAdminForm/AddAdminForm";
 import Layout from "../../components/Layout/Layout";
 import ModalButton from "../../components/ModalButton/ModalButton";
-import styles from "./styles/Event.module.scss"
+import styles from "./styles/Index.module.scss"
 import AuthenticationManager from '../../lib/AuthenticationManager';
 import { useEffect } from 'react';
 import { useRouter } from "next/router"
@@ -38,7 +38,7 @@ export default function Admins() {
 			AuthenticationManager.deleteSavedUser();
 			router.push("/")
 		}
-	}, []);
+	}, [router]);
 	return <Layout>
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Admin"}>

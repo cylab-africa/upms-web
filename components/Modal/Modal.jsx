@@ -10,7 +10,6 @@ import CloseIcon from '@mui/icons-material/Close';
 export default function ModalButton({ children, handleClose = () => setOpen(false),  }) {
 	const [open, setOpen] = React.useState(false);
 	const handleOpen = () => setOpen(true);
-	const handleClose = () => setOpen(false);
 
 	return (
 		<Modal

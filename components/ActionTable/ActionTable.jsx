@@ -181,7 +181,7 @@ EnhancedTableToolbar.propTypes = {
 	numSelected: PropTypes.number.isRequired,
 };
 
-export default function ActionTable({ title, headCells=[], rowsData=[] }) {
+export default function ActionTable({ title, headCells = [], rowsData = [] }) {
 	const [order, setOrder] = React.useState('asc');
 	const [orderBy, setOrderBy] = React.useState('calories');
 	const [selected, setSelected] = React.useState([]);
@@ -242,7 +242,7 @@ export default function ActionTable({ title, headCells=[], rowsData=[] }) {
 	return (
 		<Box sx={{ width: '100%' }}>
 			<Paper sx={{ width: '100%', mb: 2 }}>
-				<EnhancedTableToolbar numSelected={selected.length} title={title}/>
+				<EnhancedTableToolbar numSelected={selected.length} title={title} />
 				<TableContainer>
 					<Table
 						sx={{ minWidth: 750 }}
@@ -316,10 +316,10 @@ export default function ActionTable({ title, headCells=[], rowsData=[] }) {
 											}}
 										/>
 									</TableCell>
-									{console.log(headCells) }
+									{console.log(headCells)}
 									{headCells.map(head => {
-										
-										return <TableCell>{row[head.index]}</TableCell>
+
+										return <TableCell key={row[head.index]} > {row[head.index]}</TableCell>
 									})}
 								</TableRow>
 							})}
@@ -346,6 +346,6 @@ export default function ActionTable({ title, headCells=[], rowsData=[] }) {
 					onRowsPerPageChange={handleChangeRowsPerPage}
 				/>
 			</Paper>
-		</Box>
+		</Box >
 	);
 }

@@ -17,7 +17,7 @@ export default function Dashboard() {
 			AuthenticationManager.deleteSavedUser();
 			router.push("/")
 		}
-	}, []);
+	}, [router]);
 	return <Layout>
 		<Box component="section" className={styles.CardContainer}>
 			<DashboardCard className={styles.Card} number="127" text="Events" Icon={<EventIcon />} link={"/admin/events"} />

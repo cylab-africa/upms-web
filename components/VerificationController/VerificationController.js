@@ -6,24 +6,17 @@ import styles from "./VerificationController.module.scss";
 
 
 
-export default function VerificationController() {
+export default function VerificationController({getUser}) {
 	const [activeStep, setActiveStep] = useState(0);
 	const [verificationStatus, setVerificationStatus] = useState(false);
 	const [completed, setCompleted] = useState({});
 	const steps = ['Initiation', 'Verify', 'Results'];
-	const totalSteps = () => {
-		return steps.length;
-	};
-
-	const completedSteps = () => {
-		return Object.keys(completed).length;
-	};
-
 	const handleNext = () => {
 		setActiveStep(activeStep + 1);
 	};
 
 	const handleMockMDS = (response) => {
+		console.log(getUser())
 		console.log(response);
 		handleNext();
 	}
@@ -33,7 +26,7 @@ export default function VerificationController() {
 		<Box sx={{ width: '100%', padding: 2 }}>
 			<Stepper nonLinear activeStep={activeStep}>
 				{steps.map((label, index) => (
-					<Step key={label} completed={completed[index]}>
+					<Step key={label} >
 						<StepLabel color="inherit">
 							{label}
 						</StepLabel>

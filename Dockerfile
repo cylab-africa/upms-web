@@ -15,7 +15,7 @@ RUN npm install
 # Bundle app source
 COPY . .
 
-#RUN npm run dev
+RUN npm run build
 
 EXPOSE 3005
-CMD [ "node", "app.js" ]
+CMD [ "npm", "start" ]
