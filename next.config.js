@@ -9,12 +9,10 @@ const nextConfig = {
 
 module.exports = () => {
   const rewrites = () => {
-    return [
-      {
-        source: "/api",
-        destination: "http://localhost:3000",
-      },
-    ];
+    return [{
+      source: "/api",
+      destination: "http://localhost:3000",
+    }];
   };
   return {
     rewrites,

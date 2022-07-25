@@ -1,5 +1,5 @@
 export const defaultConfig = {
-	mainApi : "http://localhost:3000",
+	mainApi : process.env,
 	device: {
 		deviceId: "2",
 		deviceStatus: "Ready",
