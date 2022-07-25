@@ -10,6 +10,7 @@ import { defaultConfig } from '../../../config/default';
 import NotificationManager from '../../../lib/NotificationManager';
 import DataTable from "../../../components/DataTable/DataTable";
 import { Security as SecurityIcon, Close as CloseIcon } from '@mui/icons-material';
+import Button from "../../../components/Button/Button";
 
 export default function EventDetails() {
 	const router = useRouter();
@@ -38,26 +39,25 @@ export default function EventDetails() {
 		},
 	];
 	const getActiveUser = () => {
-		console.log(activeUser);
 		return activeUser;
 	}
 
 	const authicateUser = (params) => {
 		return () => {
-			setActiveUser(params)
+			setActiveUser(params.row)
 			handleModalOpen();
 		}
 	}
 
 	const handleModalOpen = () => setOpenModal(true);
 	const handleModalClose = () => setOpenModal(false);
-
 	useEffect(() => {
 		const user = AuthenticationManager.getLoggedUser();
 		if (!user || user.role !== "admin") {
 			AuthenticationManager.deleteSavedUser();
 			router.push("/")
 		}
+
 		setOpenModal(false)
 		if (event_id)
 			fetch(defaultConfig.mainApi + "/events/" + event_id, {
@@ -132,5 +132,5 @@ export default function EventDetails() {
 				</Box>
 			</Box>
 		</Modal>
-	</Layout>
+	</Layout >
 }

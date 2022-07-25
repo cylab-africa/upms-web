@@ -6,7 +6,6 @@ import Button from '../components/Button/Button';
 import { useRouter } from 'next/router';
 import  {defaultConfig}  from '../config/default';
 import AuthenticationManager from '../lib/AuthenticationManager';
-import { toast } from 'react-toastify';
 import NotificationManager from '../lib/NotificationManager';
 
 export default function Login() {
