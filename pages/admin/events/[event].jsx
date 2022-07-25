@@ -120,6 +120,7 @@ export default function EventDetails() {
 			onClose={handleModalClose}
 			aria-labelledby="modal-modal-title"
 			aria-describedby="modal-modal-description"
+			sx={{minWidth: "300px"}}
 		>
 			<Box className={styles.Modal}>
 				<Box className={styles.CloseButton}>

@@ -6,13 +6,15 @@ import { useEffect, useState } from "react";
 import NotificationManager from '../../lib/NotificationManager';
 import { defaultConfig } from '../../config/default';
 import {CircularProgress } from "@mui/material"
-import {CheckCircleIcon} from '@mui/icons-material';
+import { CheckCircle as CheckCircleIcon, Circle as CancelIcon } from '@mui/icons-material';
 
 export default function AuthWithMOSIP({ user, bioData, cb=() => {} }) {
 	const [status, setStatus] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
 	const device = defaultConfig.device;
 	useEffect(() => {
+		console.log(bioData);
+		const device_options = bioData.options;
 		const options = {
 			"env": "Staging",
 			"purpose": "Auth",
@@ -21,30 +23,14 @@ export default function AuthWithMOSIP({ user, bioData, cb=() => {} }) {
 			"captureTime": new Date().toISOString(),
 			"domainUri": "https://example.com",
 			"transactionId": "12345671522",
-			"bio": [
-				{
-					"type": "Finger",
-					"count": "1",
-					"bioSubType": ["UNKNOWN"],
-					"requestedScore": "10",
-					"deviceId": "2",
-					"deviceSubId": "1",
-					"previousHash": ""
-				}
-			],
-			"customOpts": [
-				{
-					"name": "name1",
-					"value": "value1"
-				}
-			],
 			"individualId": user.andrewID,
 			"andrewID": user.andrewID,
 			"individualType": "VID",
-			"thumbprint": bioData[0].data,
-			"hash": bioData[0].hash,
+			"thumbprint": bioData.biometrics[0].data,
+			"hash": bioData.biometrics[0].hash,
 			"requestedScore": "10",
 			...device,
+			...device_options,
 		}
 		fetch(defaultConfig.mainApi + "/auth",
 			{
@@ -56,9 +42,7 @@ export default function AuthWithMOSIP({ user, bioData, cb=() => {} }) {
 			})
 			.then(res => res.json())
 			.then(res => {
-				console.log({ res })
-				cb({ options, ...res });
-				return true;
+				setStatus(res.status ?? res.success ?? res.data.success ?? res.data.status);
 			})
 			.catch(err => {
 				console.log(err);
@@ -76,19 +60,17 @@ export default function AuthWithMOSIP({ user, bioData, cb=() => {} }) {
 			<Box className={styles.form} >
 				{!isLoading &&
 					<Box sx={{ display: "flex", flexDirection: "column", alignItems: "center" }} >
-						<CheckCircleIcon sx={{ width: 200, height: 200 }} />
+						<CircularProgress sx={{ m: 3, width: 200, height: 200 }} />
 					</Box>
 				}
 				{isLoading && status &&
 					<Box sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-						<Image src="/img/thumb.gif" className={styles.Image} width={300} height={200} alt="fingerprint" />
-						<CircularProgress sx={{mt: 3}}/>
+						<CheckCircleIcon sx={{ color: "#007c04", m: 3, width: 200, height: 200 }}/>
 					</Box>
 				}
 				{isLoading && !status &&
 					<Box sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-						<Image src="/img/thumb.gif" className={styles.Image} width={300} height={200} alt="fingerprint" />
-						<CircularProgress sx={{ mt: 3 }} />
+						<CancelIcon sx={{ color: "#7C0000", m: 3, width: 200, height: 200 }} />
 					</Box>
 				}
 			</Box>
