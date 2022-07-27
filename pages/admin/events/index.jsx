@@ -12,9 +12,11 @@ import NotificationManager from '../../../lib/NotificationManager';
 import DataTable from "../../../components/DataTable/DataTable";
 import SecurityIcon from '@mui/icons-material/Security';
 import EditIcon from '@mui/icons-material/Edit';
+import { useAppContext } from "../../../context/AppContext";
 
 export default function Events() {
 	const router = useRouter();
+	const { isLoading, setLoading } = useAppContext();
 	const handleFormSubmit = () => {
 
 	}
@@ -68,6 +70,7 @@ export default function Events() {
 			AuthenticationManager.deleteSavedUser();
 			router.push("/")
 		}
+		setLoading(true);
 		fetch(defaultConfig.mainApi + "/events", {
 			cache: "no-cache",
 			method: "GET",
@@ -80,9 +83,11 @@ export default function Events() {
 			.then(res => res.json())
 			.then(res => {
 				setEventData(res.data);
+				setLoading(false);
 			})
 			.catch(err => {
 				console.log(err);
+				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch events from server" });
 			})
 	}, [router]);

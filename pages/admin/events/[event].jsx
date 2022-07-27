@@ -11,12 +11,14 @@ import NotificationManager from '../../../lib/NotificationManager';
 import DataTable from "../../../components/DataTable/DataTable";
 import { Security as SecurityIcon, Close as CloseIcon } from '@mui/icons-material';
 import Button from "../../../components/Button/Button";
+import { useAppContext } from "../../../context/AppContext";
 
 export default function EventDetails() {
 	const router = useRouter();
 	const [event, setEvent] = useState([]);
 	const [openModal, setOpenModal] = useState(false);
 	const [activeUser, setActiveUser] = useState({});
+	const { isLoading, setLoading } = useAppContext();
 	const event_id = router.query.event;
 
 	const headCells = [
@@ -60,6 +62,7 @@ export default function EventDetails() {
 
 		setOpenModal(false)
 		if (event_id)
+			setLoading(true);
 			fetch(defaultConfig.mainApi + "/events/" + event_id, {
 				cache: "no-cache",
 				method: "GET",
@@ -73,9 +76,11 @@ export default function EventDetails() {
 				.then(res => {
 					setEvent(res.data);
 					setOpenModal(false);
+					setLoading(false);
 				})
 				.catch(err => {
 					console.log(err);
+					setLoading(false);
 					NotificationManager.notify({ message: "Failed to fetch event from server" });
 				})
 	}, [event_id, router]);

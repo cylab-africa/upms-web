@@ -170,6 +170,27 @@ export default function NavDrawer(items) {
 						<ListItemText primary={"Coordinators"} sx={{ opacity: open ? 1 : 0 }} />
 					</ListItemButton>
 				</ListItem>
+
+				<ListItem key={"Coordinators"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/coordinators"); }}>
+					<ListItemButton
+						sx={{
+							minHeight: 48,
+							justifyContent: open ? 'initial' : 'center',
+							px: 2.5,
+						}}
+					>
+						<ListItemIcon
+							sx={{
+								minWidth: 0,
+								mr: open ? 3 : 'auto',
+								justifyContent: 'center',
+							}}
+						>
+							<UserIcon />
+						</ListItemIcon>
+						<ListItemText primary={"Coordinators"} sx={{ opacity: open ? 1 : 0 }} />
+					</ListItemButton>
+				</ListItem>
 				<Divider />
 			</List>
 		</Drawer>

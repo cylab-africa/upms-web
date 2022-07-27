@@ -6,11 +6,11 @@ import Button from "../Button/Button";
 import { defaultConfig } from '../../config/default';
 import NotificationManager from '../../lib/NotificationManager';
 
-export default function AddAdminForm() {
+export default function AddAdminForm(cb=() => {}) {
 	const [formData, setformData] = useState({
 		full_name: "",
 		email: "",
-		password: ""
+		password: "",
 	});
 	const [errorMessage, setErrorMessage] = useState("");
 	const handleChange = (evt) => {
@@ -39,6 +39,7 @@ export default function AddAdminForm() {
 				} else {
 					NotificationManager.notify({ message: "Admin added successfully.", type: "success" })
 				}
+				
 			}
 			).catch(err => {
 				console.log(err);

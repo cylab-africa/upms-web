@@ -1,7 +1,12 @@
 import '../styles/globals.scss'
 import 'react-toastify/dist/ReactToastify.css';
-function MyApp({ Component, pageProps }) {
-  return <Component {...pageProps} />
+import { AppWrapper } from '../context/AppContext';
+function Application({ Component, pageProps }) {
+  return (
+    <AppWrapper>
+      <Component {...pageProps} />
+    </AppWrapper>
+  )
 }
 
-export default MyApp
+export default Application

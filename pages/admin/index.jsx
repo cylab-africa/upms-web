@@ -8,15 +8,18 @@ import UserIcon from '@mui/icons-material/SupervisorAccount';
 import { useRouter } from "next/router"
 import AuthenticationManager from '../../lib/AuthenticationManager';
 import { useEffect } from 'react';
+import { useAppContext } from "../../context/AppContext";
 
 export default function Dashboard() {
 	const router = useRouter();
+	const { isLoading, setLoading } = useAppContext();
 	useEffect(() => {
 		const user = AuthenticationManager.getLoggedUser();
 		if (!user || user.role !== "admin") {
 			AuthenticationManager.deleteSavedUser();
 			router.push("/")
 		}
+		setLoading(false);
 	}, [router]);
 	return <Layout>
 		<Box component="section" className={styles.CardContainer}>

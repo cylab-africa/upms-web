@@ -16,6 +16,7 @@ export default function Login() {
 	const handleFormSubmit = async (e) => {
 		e?.preventDefault();
 		setErrorMessage("");
+		setLoading(true);
 		fetch(defaultConfig.mainApi + "/users/login", {
 			method: "POST",
 			mode: "cors",
@@ -33,6 +34,7 @@ export default function Login() {
 			.then(res => {
 				if (!res.success) {
 					setErrorMessage(res.message)
+					setLoading(false);
 					NotificationManager.notify({ message: res.message, type: "error" })
 				}else {
 					AuthenticationManager.saveAuthToken(res.data.token);
@@ -41,12 +43,14 @@ export default function Login() {
 					}else if(res.data.role === "coordinator"){
 						router.push("/coordinator")
 					}else{
+						setLoading(false);
 						NotificationManager.notify({ message: "User role is unknown", type: "error" })
 					}
 				}
 			}
 			).catch(err => {
 				console.log(err);
+				setLoading(false);
 				NotificationManager.notify({ message: "Internal Server Error", type: "error" })
 			})
 	}

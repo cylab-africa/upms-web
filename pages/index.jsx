@@ -9,11 +9,9 @@ export default function Home() {
   const router = useRouter();
   const handleLoginBtn = () => {
     router.push("/login");
-    console.log("here")
   }
   const handleAuthBtn = () => {
     router.push("/identity");
-    console.log("here")
   }
   return (
     <div className={styles.container}>
