@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import Meta from '../components/Meta';
 import styles from '../styles/Login.module.scss'
-import { Typography, Paper, TextField, Box } from '@mui/material';
+import { Typography, Paper, TextField, Box, CircularProgress } from '@mui/material';
 import Button from '../components/Button/Button';
 import { useRouter } from 'next/router';
-import  {defaultConfig}  from '../config/default';
+import { defaultConfig } from '../config/default';
 import AuthenticationManager from '../lib/AuthenticationManager';
 import NotificationManager from '../lib/NotificationManager';
 import { useAppContext } from '../context/AppContext';
@@ -14,7 +14,7 @@ export default function Login() {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [errorMessage, setErrorMessage] = useState("");
-	const { isLoading, setLoading } = useAppContext();
+	const [isLoading, setLoading] = useState(false);
 	const handleFormSubmit = async (e) => {
 		e?.preventDefault();
 		setErrorMessage("");
@@ -32,19 +32,19 @@ export default function Login() {
 				password: password
 			})
 		})
-			.then(async res => res.json() )
+			.then(async res => res.json())
 			.then(res => {
 				if (!res.success) {
 					setErrorMessage(res.message)
 					setLoading(false);
 					NotificationManager.notify({ message: res.message, type: "error" })
-				}else {
+				} else {
 					AuthenticationManager.saveAuthToken(res.data.token);
-					if(res.data.role === "admin"){
+					if (res.data.role === "admin") {
 						router.push("/admin")
-					}else if(res.data.role === "coordinator"){
+					} else if (res.data.role === "coordinator") {
 						router.push("/coordinator")
-					}else{
+					} else {
 						setLoading(false);
 						NotificationManager.notify({ message: "User role is unknown", type: "error" })
 					}
@@ -72,7 +72,7 @@ export default function Login() {
 							SIGN IN
 						</Typography>
 						{errorMessage !== "" &&
-							<Typography variant="subtitle2" sx={{color: "#C00"}} component="div">
+							<Typography variant="subtitle2" sx={{ color: "#C00" }} component="div">
 								{errorMessage}
 							</Typography>
 						}
@@ -80,7 +80,8 @@ export default function Login() {
 							<TextField className={styles.input} onChange={handleEmailChange} id="email" type={"email"} placeholder="happy@andrew.cmu.edu" fullWidth label="Email" variant="outlined" />
 							<TextField className={styles.input} onChange={handlePasswordChange} id="password" placeholder="Your password" fullWidth label="Password" type="password" variant="outlined" />
 							<Box className={styles.buttonContainer}>
-								<Button onClick={handleFormSubmit} type={"submit"} disabled={!isLoading} >Login</Button>
+								{!isLoading && <Button onClick={handleFormSubmit} type={"submit"} >Login</Button>}
+								{isLoading && <CircularProgress sx={{ color: '#7C0000' }} />}
 							</Box>
 						</form>
 					</Paper>
