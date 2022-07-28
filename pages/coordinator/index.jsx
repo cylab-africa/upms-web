@@ -8,7 +8,7 @@ import UserIcon from '@mui/icons-material/SupervisorAccount';
 
 export default function Dashboard(){
 
-	return	<Layout>
+	return <Layout user_role="coordinator">
 		<Box component="section" className={styles.CardContainer}>
 			<DashboardCard className={styles.Card} number="127" text="Events" Icon={<EventIcon />} link={"/admin/events"} />
 		</Box>

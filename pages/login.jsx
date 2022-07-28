@@ -7,12 +7,14 @@ import { useRouter } from 'next/router';
 import  {defaultConfig}  from '../config/default';
 import AuthenticationManager from '../lib/AuthenticationManager';
 import NotificationManager from '../lib/NotificationManager';
+import { useAppContext } from '../context/AppContext';
 
 export default function Login() {
 	const router = useRouter();
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [errorMessage, setErrorMessage] = useState("");
+	const { isLoading, setLoading } = useAppContext();
 	const handleFormSubmit = async (e) => {
 		e?.preventDefault();
 		setErrorMessage("");
@@ -78,7 +80,7 @@ export default function Login() {
 							<TextField className={styles.input} onChange={handleEmailChange} id="email" type={"email"} placeholder="happy@andrew.cmu.edu" fullWidth label="Email" variant="outlined" />
 							<TextField className={styles.input} onChange={handlePasswordChange} id="password" placeholder="Your password" fullWidth label="Password" type="password" variant="outlined" />
 							<Box className={styles.buttonContainer}>
-								<Button onClick={handleFormSubmit} type={"submit"}>Login</Button>
+								<Button onClick={handleFormSubmit} type={"submit"} disabled={!isLoading} >Login</Button>
 							</Box>
 						</form>
 					</Paper>

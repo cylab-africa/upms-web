@@ -84,7 +84,7 @@ export default function EventDetails() {
 					NotificationManager.notify({ message: "Failed to fetch event from server" });
 				})
 	}, [event_id, router]);
-	return <Layout>
+	return <Layout user_role="admin">
 		<Box component={"section"} mb={5}>
 			<Grid container spacing={2}>
 				<Grid item xs={6} md={6}>

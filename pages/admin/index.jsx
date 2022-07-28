@@ -21,7 +21,7 @@ export default function Dashboard() {
 		}
 		setLoading(false);
 	}, [router]);
-	return <Layout>
+	return <Layout user_role="admin">
 		<Box component="section" className={styles.CardContainer}>
 			<DashboardCard className={styles.Card} number="127" text="Events" Icon={<EventIcon />} link={"/admin/events"} />
 			<DashboardCard className={styles.Card} number="50" text="Admins" Icon={<UserIcon />} link={"/admin/admins"} />

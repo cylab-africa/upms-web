@@ -91,7 +91,7 @@ export default function Events() {
 				NotificationManager.notify({ message: "Failed to fetch events from server" });
 			})
 	}, [router]);
-	return <Layout>
+	return <Layout user_role="admin">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Event"}>
 				<AddEventForm title={"Events"} />
