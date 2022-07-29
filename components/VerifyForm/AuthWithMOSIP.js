@@ -13,7 +13,6 @@ export default function AuthWithMOSIP({ user, bioData, cb=() => {} }) {
 	const [isLoading, setIsLoading] = useState(true);
 	const device = defaultConfig.device;
 	useEffect(() => {
-		console.log(bioData);
 		const device_options = bioData.options;
 		const options = {
 			"env": "Staging",
