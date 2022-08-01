@@ -1,23 +1,19 @@
 import React, { useState } from "react"
 import Image from 'next/image'
 import List from '@mui/material/List';
-import { Divider, Typography } from '@mui/material';
-import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
+import { Divider, IconButton, Typography } from '@mui/material';
 import UserIcon from '@mui/icons-material/SupervisorAccount';
-import DashboardIcon from '@mui/icons-material/Dashboard';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import MenuIcon from '@mui/icons-material/Menu';
-import MailIcon from '@mui/icons-material/Mail';
 import MuiDrawer from '@mui/material/Drawer';
-import IconButton from '@mui/material/IconButton';
 import { styled, useTheme } from '@mui/material/styles';
 import styles from './NavDrawer.module.scss'
 import Link from "next/link";
 import { useRouter } from 'next/router';
 import AuthenticationManager from "../../lib/AuthenticationManager";
+import { InsertInvitation as InsertInvitationIcon, Dashboard as DashboardIcon, Menu as MenuIcon, Settings as SettingsIcon } from "@mui/icons-material";
 
 export default function NavDrawer(user_role) {
 	const router = useRouter();
@@ -189,7 +185,7 @@ export default function NavDrawer(user_role) {
 									justifyContent: 'center',
 								}}
 							>
-								<SettingIcon />
+								<SettingsIcon />
 							</ListItemIcon>
 							<ListItemText primary={"Settings"} sx={{ opacity: open ? 1 : 0 }} />
 						</ListItemButton>

@@ -26,7 +26,7 @@ export default function Events() {
 		(id) => () => {
 			router.push("events/" + id);
 		},
-		[],
+		[router],
 	);
 
 	const EditEvent = useCallback(

@@ -25,7 +25,7 @@ export default function VerificationController({ getUser }) {
 	useEffect(() => {
 		const activeUser = getUser();
 		setUser(activeUser);
-	})
+	}, [getUser])
 	return (
 		<Box sx={{ width: '100%', padding: 2 }}>
 			<Stepper nonLinear activeStep={activeStep}>
