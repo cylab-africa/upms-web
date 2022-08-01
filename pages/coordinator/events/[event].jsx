@@ -83,7 +83,7 @@ export default function EventDetails() {
 					setLoading(false);
 					NotificationManager.notify({ message: "Failed to fetch event from server" });
 				})
-	}, [event_id, router]);
+	}, [event_id, router, setLoading]);
 	return <Layout user_role="coordinator">
 		<Box component={"section"} mb={5}>
 			<Grid container spacing={2}>

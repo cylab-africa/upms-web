@@ -24,7 +24,7 @@ export default function Admins() {
 		(id) => () => {
 			
 		},
-		[router],
+		[],
 	);
 
 	const deleteAdmin = useCallback(
@@ -88,7 +88,7 @@ export default function Admins() {
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch events from server" });
 			})
-	}, [router]);
+	}, [router, setLoading]);
 	return <Layout user_role="admin">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Admin"}>

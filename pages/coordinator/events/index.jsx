@@ -26,7 +26,7 @@ export default function Events() {
 		(id) => () => {
 			router.push("events/" + id);
 		},
-		[router],
+		[],
 	);
 
 	const EditEvent = useCallback(
@@ -90,7 +90,7 @@ export default function Events() {
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch events from server" });
 			})
-	}, [router]);
+	}, [router, setLoading]);
 	return <Layout user_role="coordinator">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Event"}>

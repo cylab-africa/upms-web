@@ -20,7 +20,7 @@ export default function Dashboard() {
 			router.push("/")
 		}
 		setLoading(false);
-	}, [router]);
+	}, [router, setLoading]);
 	return <Layout user_role="admin">
 		<Box component="section" className={styles.CardContainer}>
 			<DashboardCard className={styles.Card} number="127" text="Events" Icon={<EventIcon />} link={"/admin/events"} />
