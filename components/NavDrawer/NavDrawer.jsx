@@ -20,7 +20,6 @@ export default function NavDrawer(user_role) {
 	const drawerWidth = 240;
 	const theme = useTheme();
 	const [open, setOpen] = React.useState(true);
-	const user = AuthenticationManager.getLoggedUser()
 	const handleDrawerSwitch = () => {
 		setOpen(!open);
 	}
