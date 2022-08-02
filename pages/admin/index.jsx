@@ -12,7 +12,7 @@ import { useAppContext } from "../../context/AppContext";
 
 export default function Dashboard() {
 	const router = useRouter();
-	const { isLoading, setLoading } = useAppContext();
+	const { setLoading } = useAppContext();
 	useEffect(() => {
 		const user = AuthenticationManager.getLoggedUser();
 		if (!user || user.role !== "admin") {
