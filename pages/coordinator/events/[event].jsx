@@ -83,6 +83,9 @@ export default function EventDetails() {
 					setLoading(false);
 					NotificationManager.notify({ message: "Failed to fetch event from server" });
 				})
+		return function cleanup() {
+			setLoading(true);
+		};
 	}, [event_id, router, setLoading]);
 	return <Layout user_role="coordinator">
 		<Box component={"section"} mb={5}>

@@ -35,7 +35,7 @@ export default function Events() {
 		},
 		[],
 	);
-	
+
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 250 },
 		{ field: 'set_date', headerName: 'Start Date', width: 200 },
@@ -90,7 +90,12 @@ export default function Events() {
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch events from server" });
 			})
-	}, [router, setLoading]);
+		return function cleanup() {
+			setLoading(true);
+		};
+		
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [router]);
 	return <Layout user_role="coordinator">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Event"}>

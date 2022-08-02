@@ -15,7 +15,7 @@ import { useRouter } from 'next/router';
 import AuthenticationManager from "../../lib/AuthenticationManager";
 import { InsertInvitation as InsertInvitationIcon, Dashboard as DashboardIcon, Menu as MenuIcon, Settings as SettingsIcon } from "@mui/icons-material";
 
-export default function NavDrawer(user_role) {
+export default function NavDrawer({user_role}) {
 	const router = useRouter();
 	const drawerWidth = 240;
 	const theme = useTheme();

@@ -10,9 +10,8 @@ import ReloadPageView from "../ReloadPageView";
 import { useAppContext } from "../../context/AppContext";
 
 
-export default function Layout({ children, user_role="" }) {
-	const { isLoading, setLoading} = useAppContext()
-	
+export default function Layout({ children, user_role }) {
+	const { isLoading} = useAppContext()
 	return (
 		<>
 			<Meta title="CMU Identity: Dashboard" />

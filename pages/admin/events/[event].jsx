@@ -83,7 +83,11 @@ export default function EventDetails() {
 					setLoading(false);
 					NotificationManager.notify({ message: "Failed to fetch event from server" });
 				})
-	}, [event_id, router, setLoading]);
+		return function cleanup() {
+			setLoading(true);
+		};
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [event_id, router,]);
 	return <Layout user_role="admin">
 		<Box component={"section"} mb={5}>
 			<Grid container spacing={2}>

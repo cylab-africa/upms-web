@@ -87,7 +87,11 @@ export default function Coordinators() {
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch events from server" });
 			})
-	}, [router, setLoading]);
+		return function cleanup() {
+			setLoading(true);
+		};
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [router]);
 	return <Layout user_role="admin">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Coordinator"}>

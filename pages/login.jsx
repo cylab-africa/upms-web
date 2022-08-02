@@ -7,6 +7,7 @@ import { useRouter } from 'next/router';
 import { defaultConfig } from '../config/default';
 import AuthenticationManager from '../lib/AuthenticationManager';
 import NotificationManager from '../lib/NotificationManager';
+import { useEffect } from 'react';
 
 export default function Login() {
 	const router = useRouter();

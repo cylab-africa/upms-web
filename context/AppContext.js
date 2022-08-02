@@ -1,5 +1,4 @@
 import { createContext, useContext, useState } from 'react';
-import AuthenticationManager from '../lib/AuthenticationManager';
 
 const AppContext = createContext({
 	setLoading: () => {},

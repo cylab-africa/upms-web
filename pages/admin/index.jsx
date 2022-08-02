@@ -20,7 +20,11 @@ export default function Dashboard() {
 			router.push("/")
 		}
 		setLoading(false);
-	}, [router, setLoading]);
+		return function cleanup() {
+			setLoading(true);
+		};
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [router]);
 	return <Layout user_role="admin">
 		<Box component="section" className={styles.CardContainer}>
 			<DashboardCard className={styles.Card} number="127" text="Events" Icon={<EventIcon />} link={"/admin/events"} />
