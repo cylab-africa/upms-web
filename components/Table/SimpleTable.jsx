@@ -26,7 +26,7 @@ export default function SimpleTable({ headings = [], rows = [], titles = heading
 							sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
 						>
 							{headings.map((item) => (
-								<TableCell align="center">{row[item]}</TableCell>
+								<TableCell key={key++} align="center">{row[item]}</TableCell>
 							))}
 						</TableRow>
 					})}
