@@ -96,6 +96,10 @@ export default function EventDetails() {
 					<Typography variant="body1">{event.name ? event.name : <Skeleton />}</Typography>
 				</Grid>
 				<Grid item xs={6} md={6}>
+					<Typography variant="subtitle2">No# of Attendees:</Typography>
+					<Typography variant="body1">{event.attendees ? event.attendees.length : <Skeleton />}</Typography>
+				</Grid>
+				<Grid item xs={6} md={6}>
 					<Typography variant="subtitle2">Description:</Typography>
 					<Typography variant="body1">{event.description ? event.description : <Skeleton />}</Typography>
 				</Grid>

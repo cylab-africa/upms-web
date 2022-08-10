@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import Meta from '../components/Meta';
-import styles from '../styles/Login.module.scss'
 import { Typography, Paper, TextField, Box, CircularProgress } from '@mui/material';
 import Button from '../components/Button/Button';
 import { useRouter } from 'next/router';
 import { defaultConfig } from '../config/default';
 import AuthenticationManager from '../lib/AuthenticationManager';
 import NotificationManager from '../lib/NotificationManager';
-import { useEffect } from 'react';
 
 export default function Login() {
 	const router = useRouter();
@@ -65,9 +63,9 @@ export default function Login() {
 	return (
 		<>
 			<Meta title='CMU Identity: Login' />
-			<main className={styles.main}>
-				<Box className={styles.container}>
-					<Paper className={styles.paperContainer} elevation={5}>
+			<main className="LoginPage">
+				<Box className={"container"}>
+					<Paper className={"paperContainer"} elevation={5}>
 						<Typography variant="h5" gutterBottom component="div">
 							SIGN IN
 						</Typography>
@@ -76,10 +74,10 @@ export default function Login() {
 								{errorMessage}
 							</Typography>
 						}
-						<form className={styles.form} action='#' method='POST' onSubmit={handleFormSubmit}>
-							<TextField className={styles.input} onChange={handleEmailChange} id="email" type={"email"} placeholder="happy@andrew.cmu.edu" fullWidth label="Email" variant="outlined" />
-							<TextField className={styles.input} onChange={handlePasswordChange} id="password" placeholder="Your password" fullWidth label="Password" type="password" variant="outlined" />
-							<Box className={styles.buttonContainer}>
+						<form className={"form"} action='#' method='POST' onSubmit={handleFormSubmit}>
+							<TextField className={"input"} onChange={handleEmailChange} id="email" type={"email"} placeholder="happy@andrew.cmu.edu" fullWidth label="Email" variant="outlined" />
+							<TextField className={"input"} onChange={handlePasswordChange} id="password" placeholder="Your password" fullWidth label="Password" type="password" variant="outlined" />
+							<Box className={"buttonContainer"}>
 								{!isLoading && <Button onClick={handleFormSubmit} type={"submit"} >Login</Button>}
 								{isLoading && <CircularProgress sx={{ color: '#7C0000' }} />}
 							</Box>

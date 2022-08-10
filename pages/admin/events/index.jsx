@@ -38,6 +38,7 @@ export default function Events() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 250 },
+		{ field: 'attendees', headerName: 'No# of Attendees', width: 250 },
 		{ field: 'set_date', headerName: 'Start Date', width: 200 },
 		{ field: 'expiry_date', headerName: 'End Date', width: 200 },
 		{ field: 'createdAt', headerName: 'Created At', width: 200 },
@@ -72,7 +73,6 @@ export default function Events() {
 		}
 		setLoading(true);
 		fetch(defaultConfig.mainApi + "/events", {
-			cache: "no-cache",
 			method: "GET",
 			headers: {
 				"Content-Type": "application/json",
@@ -82,7 +82,11 @@ export default function Events() {
 		})
 			.then(res => res.json())
 			.then(res => {
-				setEventData(res.data);
+				let events = res.data.map(item => ({
+					...item,
+					attendees: item.attendees.length,
+				})) 
+				setEventData(events);
 				setLoading(false);
 			})
 			.catch(err => {
@@ -90,6 +94,7 @@ export default function Events() {
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch events from server" });
 			})
+
 		return function cleanup() {
 			setLoading(true);
 		};

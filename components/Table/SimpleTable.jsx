@@ -7,10 +7,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 
-export default function SimpleTable({ headings = [], rows = [], titles = [] }) {
-	if (titles.length === 0) {
-		titles = headings;
-	}
+export default function SimpleTable({ headings = [], rows = [], titles = headings }) {
 	let key = 1, index = 0;
 	return (
 		<TableContainer component={Paper}>
@@ -24,15 +21,13 @@ export default function SimpleTable({ headings = [], rows = [], titles = [] }) {
 				</TableHead>
 				<TableBody>
 					{rows.map((row) => {
-
-						//console.log(index , row[headings[index++ % headings.length]], index );
 						return <TableRow
 							key={key++}
 							sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
 						>
-
-							<TableCell align="center">{row[headings[0]]}</TableCell>
-							<TableCell align="center">{row[headings[1]]}</TableCell>
+							{headings.map((item) => (
+								<TableCell align="center">{row[item]}</TableCell>
+							))}
 						</TableRow>
 					})}
 				</TableBody>

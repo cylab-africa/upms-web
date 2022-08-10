@@ -7,13 +7,16 @@ const AppContext = createContext({
 
 export function AppWrapper({ children }) {
 	const [isLoading, setIsLoading] = useState(true);
+	const [openModal, setOpenModal] = useState(false);
 	const setLoading = (state) => {
 		setIsLoading(state);
 	}
 
 	const state = {
 		setLoading,
-		isLoading
+		isLoading,
+		openModal,
+		setOpenModal
 	}
 
 	return (
