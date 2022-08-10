@@ -17,9 +17,7 @@ import { useAppContext } from "../../../context/AppContext";
 export default function Events() {
 	const router = useRouter();
 	const { isLoading, setLoading } = useAppContext();
-	const handleFormSubmit = () => {
 
-	}
 	const [eventData, setEventData] = useState([]);
 
 	const administerEvent = useCallback(

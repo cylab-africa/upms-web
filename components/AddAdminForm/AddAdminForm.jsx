@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
-import { TextField, FormControl, FormHelperText, Typography } from '@mui/material';
-import styles from "./Index.module.scss";
+import { TextField, FormControl, FormHelperText, Typography, LinearProgress } from '@mui/material';
 import Button from "../Button/Button";
 import { defaultConfig } from '../../config/default';
 import NotificationManager from '../../lib/NotificationManager';
+import { useRouter } from "next/router"
 
 export default function AddAdminForm(cb=() => {}) {
+	const router = useRouter();
+	const [isLoading, setIsLoading] = useState(false);
 	const [formData, setformData] = useState({
 		full_name: "",
 		email: "",
@@ -20,6 +22,7 @@ export default function AddAdminForm(cb=() => {}) {
 		});
 	}
 	const handleFormSubmission = () => {
+		setIsLoading(true);
 		fetch(defaultConfig.mainApi + "/users/", {
 			method: "POST",
 			headers: {
@@ -33,16 +36,24 @@ export default function AddAdminForm(cb=() => {}) {
 		})
 			.then(async res => res.json())
 			.then(res => {
-				if (!res.success) {
+				if(res.data.success){
+					router.reload();
+					NotificationManager.notify({ message: "Admin added successfully.", type: "success" })
+				}
+				else if (!res.success) {
+					setIsLoading(false);
 					setErrorMessage(res.message)
 					NotificationManager.notify({ message: res.message, type: "error" })
 				} else {
-					NotificationManager.notify({ message: "Admin added successfully.", type: "success" })
+					setIsLoading(false);
+					setErrorMessage("Unkown error occurred")
+					NotificationManager.notify({ message: "Unkown error occurred", type: "error" })
 				}
 				
 			}
 			).catch(err => {
 				console.log(err);
+				setIsLoading(false);
 				NotificationManager.notify({ message: "Internal Server Error", type: "error" })
 			})
 	}
@@ -56,21 +67,24 @@ export default function AddAdminForm(cb=() => {}) {
 					{errorMessage}
 				</Typography>
 			}
-			<FormControl className={styles.FormControl} fullWidth variant='outlined'>
-				<TextField id="name" name="full_name" size="small" onChange={handleChange} fullWidth label="Name" variant="outlined" />
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
+				<TextField disabled={isLoading} id="name" name="full_name" size="small" onChange={handleChange} fullWidth label="Name" variant="outlined" />
 				<FormHelperText margin="dense" id="nameLabel">Enter name</FormHelperText>
 			</FormControl>
-			<FormControl className={styles.FormControl} fullWidth variant='outlined'>
-				<TextField id="email" name="email" type="email" size="small" onChange={handleChange} fullWidth label="Email" variant="outlined" />
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
+				<TextField disabled={isLoading} id="email" name="email" type="email" size="small" onChange={handleChange} fullWidth label="Email" variant="outlined" />
 				<FormHelperText margin="dense" id="emailLabel">Enter email</FormHelperText>
 			</FormControl>
-			<FormControl className={styles.FormControl} fullWidth variant='outlined'>
-				<TextField id="password" name="password" size="small" type="password" onChange={handleChange} fullWidth label="Password" variant="outlined" />
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
+				<TextField disabled={isLoading} id="password" name="password" size="small" type="password" onChange={handleChange} fullWidth label="Password" variant="outlined" />
 				<FormHelperText margin="dense" id="passwordLabel">Enter password</FormHelperText>
 			</FormControl>
-			<Button onClick={handleFormSubmission}>
+			<Button disabled={isLoading} onClick={handleFormSubmission}>
 				Add Admin
 			</Button>
+			{isLoading &&
+				<LinearProgress sx={{ width: "116px", height: "5px" }} />
+			}
 		</Box>
 	);
 }
