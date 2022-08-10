@@ -10,7 +10,6 @@ import Avatar from '@mui/material/Avatar';
 import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
 import { useRouter } from 'next/router';
-import styles from './Index.module.scss'
 import AuthenticationManager from '../../lib/AuthenticationManager';
 
 const AppBar = ({ title = "", userLetter = "U" }) => {
@@ -49,9 +48,9 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
 	};
 
 	return (
-		<ResponsiveAppBar position="static" className={styles.MainSection}>
+		<ResponsiveAppBar position="static" sx={{ backgroundColor: "#7C0000" }}>
 			<Container maxWidth="xl">
-				<Toolbar disableGutters className={styles.Content}>
+				<Toolbar disableGutters sx={{ justifyContent: "space-between" }}>
 					<Typography
 						variant="h6"
 						noWrap
