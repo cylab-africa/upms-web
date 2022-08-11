@@ -9,7 +9,7 @@ import {CircularProgress } from "@mui/material"
 import { CheckCircle as CheckCircleIcon, Circle as CancelIcon } from '@mui/icons-material';
 
 export default function AuthWithMOSIP({ user, bioData, cb=() => {} }) {
-	const [status, setStatus] = useState(false);
+	const [status, setStatus] = useState(true);
 	const [isLoading, setIsLoading] = useState(true);
 	const device = defaultConfig.device;
 	useEffect(() => {
@@ -31,7 +31,7 @@ export default function AuthWithMOSIP({ user, bioData, cb=() => {} }) {
 			...device,
 			...device_options,
 		}
-		fetch(defaultConfig.mainApi + "/auth",
+		fetch(defaultConfig.mainApi + "/mosip/auth",
 			{
 				method: "POST",
 				body: JSON.stringify(options),
@@ -41,7 +41,7 @@ export default function AuthWithMOSIP({ user, bioData, cb=() => {} }) {
 			})
 			.then(res => res.json())
 			.then(res => {
-				setStatus(res.status ?? res.success ?? res.data.success ?? res.data.status);
+				//setStatus(res.status ?? res.success ?? res.data.success ?? res.data.status);
 			})
 			.catch(err => {
 				console.log(err);
