@@ -17,9 +17,7 @@ import { useAppContext } from "../../../context/AppContext";
 export default function Events() {
 	const router = useRouter();
 	const { isLoading, setLoading } = useAppContext();
-	const handleFormSubmit = () => {
 
-	}
 	const [eventData, setEventData] = useState([]);
 
 	const administerEvent = useCallback(
@@ -38,6 +36,7 @@ export default function Events() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 250 },
+		{ field: 'attendees', headerName: 'No# of Attendees', width: 250 },
 		{ field: 'set_date', headerName: 'Start Date', width: 200 },
 		{ field: 'expiry_date', headerName: 'End Date', width: 200 },
 		{ field: 'createdAt', headerName: 'Created At', width: 200 },
@@ -72,8 +71,8 @@ export default function Events() {
 		}
 		setLoading(true);
 		fetch(defaultConfig.mainApi + "/events", {
-			cache: "no-cache",
 			method: "GET",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 			headers: {
 				"Content-Type": "application/json",
 				"Accept": "application/json",
@@ -82,7 +81,11 @@ export default function Events() {
 		})
 			.then(res => res.json())
 			.then(res => {
-				setEventData(res.data);
+				let events = res.data.map(item => ({
+					...item,
+					attendees: item.attendees.length,
+				})) 
+				setEventData(events);
 				setLoading(false);
 			})
 			.catch(err => {
@@ -90,13 +93,13 @@ export default function Events() {
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch events from server" });
 			})
+
 		return function cleanup() {
 			setLoading(true);
 		};
-		
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
-	return <Layout user_role="coordinator">
+	return <Layout user_role="admin">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Event"}>
 				<AddEventForm title={"Events"} />

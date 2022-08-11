@@ -39,8 +39,9 @@ export default function Admins() {
 		{ field: 'role', headerName: 'Role', width: 200 },
 		{ field: 'createdAt', headerName: 'Created At', width: 200 },
 		{
-			field: 'actions',
+			headerName: 'Actions',
 			type: 'actions',
+			field: 'actions',
 			width: 80,
 			getActions: (params) => [
 				<GridActionsCellItem
@@ -71,6 +72,7 @@ export default function Admins() {
 		fetch(defaultConfig.mainApi + "/users", {
 			cache: "no-cache",
 			method: "GET",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 			headers: {
 				"Content-Type": "application/json",
 				"Accept": "application/json",

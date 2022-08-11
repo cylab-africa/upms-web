@@ -65,6 +65,7 @@ export default function EventDetails() {
 			setLoading(true);
 			fetch(defaultConfig.mainApi + "/events/" + event_id, {
 				cache: "no-cache",
+				mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 				method: "GET",
 				headers: {
 					"Content-Type": "application/json",
@@ -86,13 +87,18 @@ export default function EventDetails() {
 		return function cleanup() {
 			setLoading(true);
 		};
-	}, [event_id, router, setLoading]);
-	return <Layout user_role="coordinator">
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [event_id, router,]);
+	return <Layout user_role="admin">
 		<Box component={"section"} mb={5}>
 			<Grid container spacing={2}>
 				<Grid item xs={6} md={6}>
 					<Typography variant="subtitle2">Name:</Typography>
 					<Typography variant="body1">{event.name ? event.name : <Skeleton />}</Typography>
+				</Grid>
+				<Grid item xs={6} md={6}>
+					<Typography variant="subtitle2">No# of Attendees:</Typography>
+					<Typography variant="body1">{event.attendees ? event.attendees.length : <Skeleton />}</Typography>
 				</Grid>
 				<Grid item xs={6} md={6}>
 					<Typography variant="subtitle2">Description:</Typography>

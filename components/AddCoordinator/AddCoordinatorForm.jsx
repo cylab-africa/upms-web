@@ -25,6 +25,7 @@ export default function AddCoordinatorForm() {
 		setIsLoading(true);
 		fetch(defaultConfig.mainApi + "/users/", {
 			method: "POST",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 			headers: {
 				'Accept': 'application/json',
 				'Content-Type': 'application/json'

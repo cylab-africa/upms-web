@@ -65,6 +65,7 @@ export default function EventDetails() {
 			setLoading(true);
 			fetch(defaultConfig.mainApi + "/events/" + event_id, {
 				cache: "no-cache",
+				mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 				method: "GET",
 				headers: {
 					"Content-Type": "application/json",

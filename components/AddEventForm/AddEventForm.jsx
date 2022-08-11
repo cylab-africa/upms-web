@@ -11,8 +11,8 @@ export default function AddEventForm() {
 	const router = useRouter();
 	const { setOpenModal } = useAppContext();
 	const [formData, setformData] = useState({
-		name: "Test",
-		description: "This is a test",
+		name: "",
+		description: "",
 		set_date: new Date().toISOString().split("T")[0],
 		expiry_date: ""
 	});
@@ -45,6 +45,8 @@ export default function AddEventForm() {
 		formInput.append("doc", file);
 		fetch(defaultConfig.mainApi + "/events/", {
 			method: "POST",
+			mode: "no-cors",
+			//mode: process.NODE_ENV === "production" ? "no-cors" : "no-cors",
 			headers: {
 				"auth-token": AuthenticationManager.getUserToken(),
 				"content-type": "multipart/form-data"

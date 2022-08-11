@@ -38,6 +38,7 @@ export default function Coordinators() {
 		{ field: 'role', headerName: 'Role', width: 200 },
 		{ field: 'createdAt', headerName: 'Created At', width: 200 },
 		{
+			headerName: 'actions',
 			field: 'actions',
 			type: 'actions',
 			width: 80,
@@ -69,6 +70,7 @@ export default function Coordinators() {
 		setLoading(true);
 		fetch(defaultConfig.mainApi + "/users", {
 			cache: "no-cache",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 			method: "GET",
 			headers: {
 				"Content-Type": "application/json",

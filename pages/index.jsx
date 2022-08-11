@@ -44,7 +44,6 @@ export default function Home() {
 
 	return (
 		<div className={styles.container}>
-
 			<Head>
 				<title>CEB</title>
 				<meta name="description" content="CMU Events Authenticator" />

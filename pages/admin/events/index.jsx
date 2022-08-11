@@ -42,6 +42,7 @@ export default function Events() {
 		{ field: 'createdAt', headerName: 'Created At', width: 200 },
 		{
 			field: 'actions',
+			headerName: 'actions',
 			type: 'actions',
 			width: 80,
 			getActions: (params) => [
@@ -72,6 +73,7 @@ export default function Events() {
 		setLoading(true);
 		fetch(defaultConfig.mainApi + "/events", {
 			method: "GET",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 			headers: {
 				"Content-Type": "application/json",
 				"Accept": "application/json",
