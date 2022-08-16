@@ -50,16 +50,6 @@ export default function AddEventForm() {
 					"auth-token": AuthenticationManager.getUserToken(),
 				}
 			})
-			/*const response = await fetch(defaultConfig.mainApi + "/events", {
-				method: "POST",
-				//mode: process.NODE_ENV === "production" ? "no-cors" : "no-cors",
-				headers: {
-					"auth-token": AuthenticationManager.getUserToken(),
-					"content-type": "multipart/form-data"
-				},
-				body: formInput
-			});*/
-			console.log({ res: res.data })
 			if (!res.data.success) {
 				setIsLoading(false);
 				setErrorMessage(res.data.message)

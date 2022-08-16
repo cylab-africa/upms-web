@@ -1,18 +1,14 @@
-import * as React from 'react';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import Modal from '@mui/material/Modal';
-import Button from "../Button/Button";
+import { useState } from 'react';
+import {IconButton, Box, Typography, Modal as MUIModal} from '@mui/material';
 import styles from "./Index.module.scss";
-import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 
-export default function ModalButton({ children, handleClose = () => setOpen(false),  }) {
-	const [open, setOpen] = React.useState(false);
+export default function Modal({ children, handleClose = () => setOpen(false), openModal=false }) {
+	const [open, setOpen] = useState(openModal);
 	const handleOpen = () => setOpen(true);
 
 	return (
-		<Modal
+		<MUIModal
 			open={open}
 			onClose={handleClose}
 			aria-labelledby="modal-modal-title"
@@ -28,6 +24,6 @@ export default function ModalButton({ children, handleClose = () => setOpen(fals
 					{children}
 				</Box>
 			</Box>
-		</Modal>
+		</MUIModal>
 	);
 }

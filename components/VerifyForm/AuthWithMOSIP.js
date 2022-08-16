@@ -7,6 +7,7 @@ import NotificationManager from '../../lib/NotificationManager';
 import { defaultConfig } from '../../config/default';
 import {CircularProgress } from "@mui/material"
 import { CheckCircle as CheckCircleIcon, Circle as CancelIcon } from '@mui/icons-material';
+import AuthenticationManager from '../../lib/AuthenticationManager';
 
 export default function AuthWithMOSIP({ user, bioData, cb=() => {} }) {
 	const [status, setStatus] = useState(true);
@@ -36,7 +37,8 @@ export default function AuthWithMOSIP({ user, bioData, cb=() => {} }) {
 				method: "POST",
 				body: JSON.stringify(options),
 				headers: {
-					'Content-Type': 'application/json'
+					'Content-Type': 'application/json',
+					"auth-token": AuthenticationManager.getUserToken()
 				}
 			})
 			.then(res => res.json())

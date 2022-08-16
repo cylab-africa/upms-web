@@ -31,10 +31,6 @@ export default function Admins() {
 				<Grid item sm={6} xs={12} lg={6} sx={{marginBottom: 1}}>
 					<Box gutterBottom component={"section"} sx={{ display: "flex", justifyContent: "space-between" }}>
 						<Chip label="Participants" variant={activeComponent === "participant" ? "contained" : "outlined"} onClick={handleClick} />
-						{/* <Chip label="Clickable" variant={activeComponent === "participant" ? "contained" : "outlined"} onClick={handleClick} />
-						<Chip label="Clickable" variant={activeComponent === "participant" ? "contained" : "outlined"} onClick={handleClick} />
-						<Chip label="Clickable" variant={activeComponent === "participant" ? "contained" : "outlined"} onClick={handleClick} /> */}
-						<Divider variant=""/>
 					</Box>
 				</Grid>
 			</Grid>

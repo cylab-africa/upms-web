@@ -1,5 +1,4 @@
-import { Box } from "@mui/material";
-import ActionTable from "../../../components/ActionTable/ActionTable";
+import { Box, Modal, IconButton } from "@mui/material";
 import AddCoordinatorForm from "../../../components/AddCoordinator/AddCoordinatorForm";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
@@ -12,23 +11,33 @@ import { defaultConfig } from '../../../config/default';
 import { GridActionsCellItem } from '@mui/x-data-grid';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import CloseIcon from '@mui/icons-material/Close';
 import { useAppContext } from "../../../context/AppContext";
+import EditCoordinatorForm from "../../../components/AddCoordinator/EditCoordinatorForm";
+import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Coordinators() {
 	const router = useRouter();
 	const [coordinatorData, setCoordinatorData] = useState([]);
 	const { isLoading, setLoading } = useAppContext();
+	const [coordinator, setCoordinator] = useState({});
+	const [openModal, setOpenModal] = useState(false);
 
-	const editAdmin = useCallback(
-		(id) => () => {
+	const handleModalClose = () => {
+		setOpenModal(false);
+	}
 
+	const editCoordinator = useCallback(
+		(row) => () => {
+			setCoordinator(row);
+			setOpenModal(true);
 		},
 		[],
 	);
 
-	const deleteAdmin = useCallback(
-		(id) => () => {
-			console.log(id)
+	const deleteCoordinator = useCallback(
+		(row) => () => {
+			NotificationManager.notify({ message: "feature unavailable", type: "info" })
 		},
 		[],
 	);
@@ -46,14 +55,14 @@ export default function Coordinators() {
 				<GridActionsCellItem
 					icon={<EditIcon />}
 					label="edit"
-					onClick={editAdmin(params.id)}
+					onClick={editCoordinator(params.row)}
 					key={params.id}
 					showInMenu
 				/>,
 				<GridActionsCellItem
 					icon={<DeleteIcon />}
 					label="delete"
-					onClick={deleteAdmin(params.id)}
+					onClick={deleteCoordinator(params.row)}
 					key={params.id}
 					showInMenu
 				/>,
@@ -94,6 +103,7 @@ export default function Coordinators() {
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
+
 	return <Layout user_role="admin">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Coordinator"}>
@@ -103,5 +113,22 @@ export default function Coordinators() {
 		<Box component={"section"}>
 			<DataTable title={"Coordinators"} columns={headCells} rows={coordinatorData} pageSize={10} />
 		</Box>
+		<Modal
+			open={openModal}
+			onClose={handleModalClose}
+			aria-labelledby="modal-modal-title"
+			aria-describedby="modal-modal-description"
+		>
+			<Box className="Modal">
+				<Box className="CloseButton">
+					<IconButton onClick={handleModalClose}>
+						<CloseIcon />
+					</IconButton>
+				</Box>
+				<Box className="ContentWrapper">
+					<EditCoordinatorForm user={coordinator} />
+				</Box>
+			</Box>
+		</Modal>
 	</Layout>
 }

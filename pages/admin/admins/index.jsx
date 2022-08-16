@@ -1,5 +1,5 @@
-import { Box } from "@mui/material";
-import AddAdminForm from "../../../components/AddAdminForm/AddAdminForm";
+import { Box, Modal, Typography, IconButton } from "@mui/material";
+import AddAdminForm from "../../../components/AdminForm/AddAdminForm";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
 import AuthenticationManager from '../../../lib/AuthenticationManager';
@@ -7,33 +7,42 @@ import { useRouter } from "next/router";
 import { GridActionsCellItem } from '@mui/x-data-grid';
 import { defaultConfig } from '../../../config/default';
 import NotificationManager from '../../../lib/NotificationManager';
-import SecurityIcon from '@mui/icons-material/Security';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import CloseIcon from '@mui/icons-material/Close';
 import { useEffect, useState, useCallback } from 'react';
 import DataTable from "../../../components/DataTable/DataTable";
 import styles from "./Admin.module.scss"
 import { useAppContext } from "../../../context/AppContext";
+//import Modal from "../../../components/Modal/Modal";
+import EditAdminForm from "../../../components/AdminForm/EditAdminForm";
 
 export default function Admins() {
 	const router = useRouter();
 	const { isLoading, setLoading } = useAppContext();
 	const [adminData, setAdminData] = useState([]);
+	const [admin, setAdmin] = useState({});
+	const [openModal, setOpenModal] = useState(false);
+
+	const handleModalClose = () => {
+		setOpenModal(false);
+	}
 
 	const editAdmin = useCallback(
-		(id) => () => {
-			
+		(params) => () => {
+			setAdmin(params);
+			setOpenModal(true);
 		},
 		[],
 	);
 
 	const deleteAdmin = useCallback(
 		(id) => () => {
-			console.log(id)
+			NotificationManager.notify({ message: "feature unavailable", type: "info" })
 		},
 		[],
 	);
-	
+
 	const headCells = [
 		{ field: 'full_name', headerName: 'Name', width: 250 },
 		{ field: 'email', headerName: 'Email', width: 200 },
@@ -48,14 +57,14 @@ export default function Admins() {
 				<GridActionsCellItem
 					icon={<EditIcon />}
 					label="edit"
-					onClick={editAdmin(params.id)}
+					onClick={editAdmin(params.row)}
 					key={params.id}
 					showInMenu
 				/>,
 				<GridActionsCellItem
 					icon={<DeleteIcon />}
 					label="delete"
-					onClick={deleteAdmin(params.id)}
+					onClick={deleteAdmin(params.row)}
 					key={params.id}
 					showInMenu
 				/>,
@@ -101,9 +110,27 @@ export default function Admins() {
 			<ModalButton text={"Add Admin"}>
 				<AddAdminForm title={"Admins"} />
 			</ModalButton>
+
 		</Box>
 		<Box component={"section"}>
-			 <DataTable title={"Admins"} columns={headCells} rows={adminData} pageSize={10} />
+			<DataTable title={"Admins"} columns={headCells} rows={adminData} pageSize={10} />
 		</Box>
+		<Modal
+			open={openModal}
+			onClose={handleModalClose}
+			aria-labelledby="modal-modal-title"
+			aria-describedby="modal-modal-description"
+		>
+			<Box className="Modal">
+				<Box className="CloseButton">
+					<IconButton onClick={handleModalClose}>
+						<CloseIcon />
+					</IconButton>
+				</Box>
+				<Box className="ContentWrapper">
+					<EditAdminForm user={admin} />
+				</Box>
+			</Box>
+		</Modal>
 	</Layout>
 }

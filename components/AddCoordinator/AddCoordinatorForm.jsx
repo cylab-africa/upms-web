@@ -5,6 +5,7 @@ import Button from "../Button/Button";
 import { defaultConfig } from '../../config/default';
 import NotificationManager from '../../lib/NotificationManager';
 import { useRouter } from "next/router";
+import AuthenticationManager from '../../lib/AuthenticationManager';
 
 export default function AddCoordinatorForm() {
 	const router = useRouter();
@@ -28,14 +29,15 @@ export default function AddCoordinatorForm() {
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 			headers: {
 				'Accept': 'application/json',
-				'Content-Type': 'application/json'
+				'Content-Type': 'application/json',
+				"auth-token": AuthenticationManager.getUserToken()
 			},
 			body: JSON.stringify({
 				...formData,
 				role: "coordinator"
 			})
 		})
-			.then(async res => res.json())
+			.then(res => res.json())
 			.then(res => {
 				if (res.data.success) {
 					router.reload();

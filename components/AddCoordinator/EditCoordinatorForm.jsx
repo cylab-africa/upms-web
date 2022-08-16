@@ -5,14 +5,14 @@ import Button from "../Button/Button";
 import { defaultConfig } from '../../config/default';
 import NotificationManager from '../../lib/NotificationManager';
 import { useRouter } from "next/router"
+import AuthenticationManager from '../../lib/AuthenticationManager';
 
-export default function AddAdminForm(cb=() => {}) {
+export default function EditCoordinatorForm({cb=() => {}, user}) {
 	const router = useRouter();
 	const [isLoading, setIsLoading] = useState(false);
 	const [formData, setformData] = useState({
-		full_name: "",
-		email: "",
-		password: "",
+		full_name: user.full_name,
+		email: user.email,
 	});
 	const [errorMessage, setErrorMessage] = useState("");
 	const handleChange = (evt) => {
@@ -23,19 +23,20 @@ export default function AddAdminForm(cb=() => {}) {
 	}
 	const handleFormSubmission = () => {
 		setIsLoading(true);
-		fetch(defaultConfig.mainApi + "/users/", {
-			method: "POST",
+		fetch(defaultConfig.mainApi + "/users/update", {
+			method: "PATCH",
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 			headers: {
 				'Accept': 'application/json',
-				'Content-Type': 'application/json'
+				'Content-Type': 'application/json',
+				"auth-token": AuthenticationManager.getUserToken()
 			},
 			body: JSON.stringify({
 				...formData,
-				role: "admin"
+				role: "coordinator"
 			})
 		})
-			.then(async res => res.json())
+			.then(res => res.json())
 			.then(res => {
 				if(res.data.success){
 					router.reload();
@@ -62,29 +63,25 @@ export default function AddAdminForm(cb=() => {}) {
 		<Box
 			component="form" onSubmit={handleFormSubmission}
 		>
-			<Typography variant='h5'>Add Admin</Typography>
+			<Typography variant='h5'>Edit Admin</Typography>
 			{errorMessage !== "" &&
 				<Typography variant="subtitle2" sx={{ color: "#C00" }} component="div">
 					{errorMessage}
 				</Typography>
 			}
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField disabled={isLoading} id="name" name="full_name" size="small" onChange={handleChange} fullWidth label="Name" variant="outlined" />
+				<TextField disabled={isLoading} id="name" name="full_name" size="small" onChange={handleChange} value={formData.full_name} fullWidth label="Name" variant="outlined" />
 				<FormHelperText margin="dense" id="nameLabel">Enter name</FormHelperText>
 			</FormControl>
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField disabled={isLoading} id="email" name="email" type="email" size="small" onChange={handleChange} fullWidth label="Email" variant="outlined" />
+				<TextField disabled={isLoading} id="email" name="email" type="email" size="small" onChange={handleChange} value={formData.email} fullWidth label="Email" variant="outlined" />
 				<FormHelperText margin="dense" id="emailLabel">Enter email</FormHelperText>
 			</FormControl>
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField disabled={isLoading} id="password" name="password" size="small" type="password" onChange={handleChange} fullWidth label="Password" variant="outlined" />
-				<FormHelperText margin="dense" id="passwordLabel">Enter password</FormHelperText>
-			</FormControl>
 			<Button disabled={isLoading} onClick={handleFormSubmission}>
-				Add Admin
+				Edit Admin
 			</Button>
 			{isLoading &&
-				<LinearProgress sx={{ width: "116px", height: "5px" }} />
+				<LinearProgress sx={{ width: "115.5px", height: "5px" }} />
 			}
 		</Box>
 	);
