@@ -1,0 +1,132 @@
+import { Box } from "@mui/material";
+import AddParticipantForm from "./AddParticipantForm/AddParticipantForm";
+import ModalButton from "./ModalButton/ModalButton";
+import AuthenticationManager from '../lib/AuthenticationManager';
+import { useRouter } from "next/router";
+import { GridActionsCellItem } from '@mui/x-data-grid';
+import { defaultConfig } from '../config/default';
+import NotificationManager from '../lib/NotificationManager';
+import EditIcon from '@mui/icons-material/Edit';
+import { useEffect, useState, useCallback } from 'react';
+import DataTable from "./DataTable/DataTable";
+
+const styles = {
+	CardContainer: {
+		display: "flex",
+		flexFlow: "row wrap",
+		justifyContent: "flex-start",
+	},
+	TableSection: {
+		marginTop: "2em",
+		marginBottom: "1em",
+	},
+
+	TopSection: {
+		marginBottom: "1em",
+		display: "flex",
+		justifyContent: "flex-end",
+	},
+	Modal: {
+		position: "absolute",
+		top: "50%",
+		left: "50%",
+		transform: "translate(-50%, -50%)",
+		minWidth: "400px",
+		maxHeight: "90vh",
+		backgroundColor: "#ffffff",
+		border: "1px solid #7C0000",
+		borderRadius: "0.5em",
+		boxShadow: "10px 5px 10px #a7a5a5",
+		padding: "1em 0em 0.2em 1em",
+	},
+	ContentWrapper: {
+		maxHeight: "80vh",
+		overflowY: "auto",
+		padding: "0em 1em 1em 1em",
+		marginRight: "1px",
+	},
+	CloseButton: {
+		display: "flex",
+		background: "#7C0000",
+		position: "absolute",
+		right: "0px",
+		top: "0px",
+		justifyContent: "flex-end",
+	}
+}
+
+export default function Participants() {
+	const router = useRouter();
+	const [participantData, setParticipantData] = useState([]);
+
+	const editAdmin = useCallback(
+		(id) => () => {
+			NotificationManager.notify({ message: "feature unavailable", type: "info" })
+		},
+		[],
+	);
+
+	const headCells = [
+		{ field: 'name', headerName: 'Name', width: 250 },
+		{ field: 'andrewID', headerName: 'andrewID', width: 200 },
+		{ field: 'VID', headerName: 'VID', width: 200 },
+		{ field: 'createdAt', headerName: 'Created At', width: 200 },
+		{
+			headerName: 'Actions',
+			type: 'actions',
+			field: 'actions',
+			width: 80,
+			getActions: (params) => [
+				<GridActionsCellItem
+					icon={<EditIcon />}
+					label="edit"
+					onClick={editAdmin(params.id)}
+					key={params.id}
+					showInMenu
+				/>
+			],
+		},
+	];
+
+	useEffect(() => {
+		const user = AuthenticationManager.getLoggedUser();
+		if (!user || user.role !== "admin") {
+			AuthenticationManager.deleteSavedUser();
+			router.push("/")
+		}
+		fetch(defaultConfig.mainApi + "/links", {
+			cache: "no-cache",
+			method: "GET",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+			headers: {
+				"Content-Type": "application/json",
+				"Accept": "application/json",
+				"auth-token": AuthenticationManager.getUserToken()
+			}
+		})
+			.then(res => res.json())
+			.then(res => {
+				if (res.success) {
+					setParticipantData(res.data.data);
+				}else{
+					NotificationManager.notify({ message: "Failed to fetch events from server" });
+				}
+			})
+			.catch(err => {
+				console.log(err);
+				NotificationManager.notify({ message: "Failed to fetch events from server" });
+			})
+
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []);
+	return <Box>
+		<Box component="section" className={styles.TopSection} sx={{ marginBottom: 1 }} >
+			<ModalButton text={"Add Participant"}>
+				<AddParticipantForm title={"Participants"} />
+			</ModalButton>
+		</Box>
+		<Box component={"section"}>
+			<DataTable title={"Participants"} columns={headCells} rows={participantData} pageSize={10} />
+		</Box>
+	</Box>
+}

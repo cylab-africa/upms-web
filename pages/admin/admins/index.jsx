@@ -33,6 +33,7 @@ export default function Admins() {
 		},
 		[],
 	);
+	
 	const headCells = [
 		{ field: 'full_name', headerName: 'Name', width: 250 },
 		{ field: 'email', headerName: 'Email', width: 200 },
