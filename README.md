@@ -19,8 +19,8 @@ with your browser to run the deployed version online
 ## Deployment
 To deploy this project you can use the Dockerfile in the repository to create a new docker image.
 ```bash
-docker build -t ceb-frontend:lastest .
-docker run -p 3005:3000 ceb-frontend:lastest 
+docker build -t ceb-frontend:latest .
+docker run -p 3005:3000 ceb-frontend:latest 
 ```
 [More Docker Help](https://docs.docker.com/build/)
 
