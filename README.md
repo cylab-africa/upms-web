@@ -13,7 +13,7 @@ yarn dev
 
 ## How to run the application
 - Open [http://localhost:3005](http://localhost:3005) with your browser to run the application locally.
-- Open[https://example.com](https://example.com/) 
+- Open [https://example.com](https://example.com/) 
 with your browser to run the deployed version online
 
 ## Deployment
