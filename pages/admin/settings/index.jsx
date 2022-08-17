@@ -1,4 +1,4 @@
-import { Box, Divider, Grid } from "@mui/material";
+import { Box, Divider, Grid, TextField, Typography } from "@mui/material";
 import Layout from "../../../components/Layout/Layout";
 import AuthenticationManager from '../../../lib/AuthenticationManager';
 import { useRouter } from "next/router";
@@ -6,6 +6,7 @@ import { useAppContext } from "../../../context/AppContext";
 import { useEffect, useState } from 'react';
 import Participants from "../../../components/Participants";
 import Chip from "../../../components/Chip";
+import DeviceConfig from "../../../components/DeviceConfig";
 
 export default function Admins() {
 	const router = useRouter();
@@ -43,17 +44,13 @@ export default function Admins() {
 					</Box>
 				</Grid>
 			</Grid>
+			{activeComponent === "participant" &&
+				<Participants />
+			}
+			{activeComponent === "device" &&
+				<DeviceConfig />
+			}
 
-			<Grid container>
-				<Grid item sm={12} lg={12} xl={8} xs={12}>
-					{activeComponent === "participant" &&
-						<Participants />
-					}
-					{activeComponent === "device" &&
-						<h1>Devices</h1>
-					}
-				</Grid>
-			</Grid>
 		</Box>
 	</Layout>
 }
