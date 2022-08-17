@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Box, Skeleton } from "@mui/material";
 import AddParticipantForm from "./AddParticipantForm/AddParticipantForm";
 import ModalButton from "./ModalButton/ModalButton";
 import AuthenticationManager from '../lib/AuthenticationManager';
@@ -58,6 +58,7 @@ const styles = {
 export default function Participants() {
 	const router = useRouter();
 	const [participantData, setParticipantData] = useState([]);
+	const [loading, setLoading] = useState(true);
 
 	const editAdmin = useCallback(
 		(id) => () => {
@@ -106,27 +107,33 @@ export default function Participants() {
 		})
 			.then(res => res.json())
 			.then(res => {
+				setLoading(false);
 				if (res.success) {
 					setParticipantData(res.data.data);
-				}else{
+				} else {
 					NotificationManager.notify({ message: "Failed to fetch events from server" });
 				}
 			})
 			.catch(err => {
+				setLoading(false);
 				console.log(err);
 				NotificationManager.notify({ message: "Failed to fetch events from server" });
 			})
 
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
-	return <Box>
-		<Box component="section" className={styles.TopSection} sx={{ marginBottom: 1 }} >
+	return <>
+		<Box component="section" className={styles.TopSection} sx={{ marginBottom: 1, display: "flex", justifyContent: "flex-end" }} >
 			<ModalButton text={"Add Participant"}>
 				<AddParticipantForm title={"Participants"} />
 			</ModalButton>
 		</Box>
 		<Box component={"section"}>
-			<DataTable title={"Participants"} columns={headCells} rows={participantData} pageSize={10} />
+			{loading ?
+				<Skeleton variant="rectangular" height={"60vh"} />
+				:
+				<DataTable title={"Participants"} columns={headCells} rows={participantData} pageSize={10} />
+			}
 		</Box>
-	</Box>
+	</>
 }

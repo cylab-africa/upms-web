@@ -12,10 +12,18 @@ export default function Admins() {
 	const { setLoading } = useAppContext();
 	const [activeComponent, setActiveComponent] = useState("participant");
 
-	const handleClick = () => {
-
+	const handleClick = (evt) => {
+		switch (evt.target.innerHTML) {
+			case "Devices":
+				setActiveComponent("device");
+				break;
+			case "Participants":
+				setActiveComponent("participant");
+				break;
+			default:
+				break;
+		}
 	}
-	console.log(activeComponent === "participant", activeComponent)
 	useEffect(() => {
 		const user = AuthenticationManager.getLoggedUser();
 		if (!user || user.role !== "admin") {
@@ -28,19 +36,22 @@ export default function Admins() {
 	return <Layout user_role="admin">
 		<Box>
 			<Grid container sx={{ marginBottom: 1, borderBottom: "1px solid #eeeeee" }}>
-				<Grid item sm={6} xs={12} lg={6} sx={{marginBottom: 1}}>
-					<Box gutterBottom component={"section"} sx={{ display: "flex", justifyContent: "space-between" }}>
+				<Grid item sm={6} xs={12} lg={6} sx={{ marginBottom: 1 }}>
+					<Box gutterBottom component={"section"} sx={{ display: "flex", justifyContent: "space-around" }}>
 						<Chip label="Participants" variant={activeComponent === "participant" ? "contained" : "outlined"} onClick={handleClick} />
+						<Chip label="Devices" variant={activeComponent === "device" ? "contained" : "outlined"} onClick={handleClick} />
 					</Box>
 				</Grid>
 			</Grid>
 
 			<Grid container>
 				<Grid item sm={12} lg={12} xl={8} xs={12}>
-					<Participants />
-				</Grid>
-				<Grid item sm={12} lg={8} xs={12}>
-					link participant
+					{activeComponent === "participant" &&
+						<Participants />
+					}
+					{activeComponent === "device" &&
+						<h1>Devices</h1>
+					}
 				</Grid>
 			</Grid>
 		</Box>

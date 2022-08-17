@@ -168,7 +168,7 @@ export default function NavDrawer({user_role}) {
 							<ListItemText primary={"Coordinators"} sx={{ opacity: open ? 1 : 0 }} />
 						</ListItemButton>
 					</ListItem>
-
+					<Divider />
 					<ListItem key={"Settings"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/settings"); }}>
 						<ListItemButton
 							sx={{

@@ -1,5 +1,5 @@
 import { Box, Modal, IconButton } from "@mui/material";
-import AddCoordinatorForm from "../../../components/AddCoordinator/AddCoordinatorForm";
+import AddCoordinatorForm from "../../../components/CoordinatorForm/AddCoordinatorForm";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
 import styles from "./Index.module.scss"
@@ -13,7 +13,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CloseIcon from '@mui/icons-material/Close';
 import { useAppContext } from "../../../context/AppContext";
-import EditCoordinatorForm from "../../../components/AddCoordinator/EditCoordinatorForm";
+import EditCoordinatorForm from "../../../components/CoordinatorForm/EditCoordinatorForm";
 import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Coordinators() {
