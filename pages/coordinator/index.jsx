@@ -4,16 +4,70 @@ import Layout from "../../components/Layout/Layout";
 import EventIcon from '@mui/icons-material/Event';
 import styles from "./styles/Index.module.scss"
 import SimpleTable from '../../components/Table/SimpleTable';
-import UserIcon from '@mui/icons-material/SupervisorAccount';
+import { useRouter } from "next/router"
+import AuthenticationManager from '../../lib/AuthenticationManager';
+import { useEffect } from 'react';
+import { useAppContext } from "../../context/AppContext";
+import { defaultConfig } from '../../config/default';
+import { useState } from "react";
+import NotificationManager from "../../lib/NotificationManager";
 
-export default function Dashboard(){
+export default function Dashboard() {
+	const router = useRouter();
+	const [events, setEvents] = useState([]);
+	const [eventCount, setEventCount] = useState("");
+	const { setLoading } = useAppContext();
 
+	const fetchEvents = async () => {
+		try {
+			const response = await fetch(defaultConfig.mainApi + "/events", {
+				method: "GET",
+				headers: {
+					"Content-Type": "application/json",
+					"Accept": "application/json",
+					"auth-token": AuthenticationManager.getUserToken()
+				}
+			});
+			const res = await response.json();
+			const length = res.data.length;
+			setEventCount(length);
+			let recent = res.data.slice(length - 10, length);
+			recent = recent.map(item => ({
+				...item,
+				attendees: item.attendees.length,
+			}))
+			setEvents(recent);
+			return true;
+		} catch (err) {
+			console.log(err);
+			return false;
+		}
+	}
+
+	useEffect(() => {
+		const user = AuthenticationManager.getLoggedUser();
+		if (!user || user.role !== "coordinator") {
+			AuthenticationManager.deleteSavedUser();
+			router.push("/")
+		}
+		if (fetchEvents()) {
+			setLoading(false);
+		} else {
+			setLoading(false);
+			NotificationManager.notify({ message: "Failed to fetch events from server" });
+		}
+
+		return function cleanup() {
+			setLoading(true);
+		};
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [router]);
 	return <Layout user_role="coordinator">
 		<Box component="section" className={styles.CardContainer}>
-			<DashboardCard className={styles.Card} number="127" text="Events" Icon={<EventIcon />} link={"/admin/events"} />
+			<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/coordinator/events"} />
 		</Box>
 		<Box component={"section"} className={styles.TableSection}>
-			<SimpleTable headings={["name", "email"]} rows={[{ name: "peter", email: "email@email.com" }, { name: "Jean Doe", email: "email1@email.com" }, { name: "John Doe", email: "email2@email.com" }]}/>
+			<SimpleTable titles={["name", "start date", "No# of Attendees"]} headings={["name", "set_date", "attendees"]} rows={events} />
 		</Box>
 	</Layout>
 }

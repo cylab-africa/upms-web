@@ -109,7 +109,7 @@ export default function Participants() {
 			.then(res => {
 				setLoading(false);
 				if (res.success) {
-					setParticipantData(res.data.data);
+					setParticipantData(res.data);
 				} else {
 					NotificationManager.notify({ message: "Failed to fetch events from server" });
 				}

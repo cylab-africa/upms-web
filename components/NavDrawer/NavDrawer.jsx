@@ -83,7 +83,7 @@ export default function NavDrawer({user_role}) {
 			</DrawerHeader>
 			<Divider />
 			<List className={styles.MainList}>
-				<ListItem key={"Overview"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/"); }} >
+				<ListItem key={"Overview"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push(`/${user_role}/`); }} >
 					<ListItemButton
 						sx={{
 							minHeight: 48,
@@ -104,7 +104,7 @@ export default function NavDrawer({user_role}) {
 					</ListItemButton>
 				</ListItem>
 				<Divider />
-				<ListItem key={"Events"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/events"); }}>
+				<ListItem key={"Events"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push(`/${user_role}/events`); }}>
 					<ListItemButton
 						sx={{
 							minHeight: 48,

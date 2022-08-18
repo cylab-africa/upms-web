@@ -36,12 +36,13 @@ export default function Events() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 250 },
-		{ field: 'attendees', headerName: 'No# of Attendees', width: 250 },
-		{ field: 'set_date', headerName: 'Start Date', width: 200 },
-		{ field: 'expiry_date', headerName: 'End Date', width: 200 },
+		{ field: 'attendees', headerName: 'No# of Attendees', width: 150 },
+		{ field: 'set_date', headerName: 'Start Date', width: 150 },
+		{ field: 'expiry_date', headerName: 'End Date', width: 150 },
 		{ field: 'createdAt', headerName: 'Created At', width: 200 },
 		{
 			field: 'actions',
+			headerName: 'Actions',
 			type: 'actions',
 			width: 80,
 			getActions: (params) => [
@@ -65,10 +66,10 @@ export default function Events() {
 
 	useEffect(() => {
 		const user = AuthenticationManager.getLoggedUser();
-		if (!user || user.role !== "admin") {
+		/* if (!user || user.role !== "coordinator") {
 			AuthenticationManager.deleteSavedUser();
 			router.push("/")
-		}
+		} */
 		setLoading(true);
 		fetch(defaultConfig.mainApi + "/events", {
 			method: "GET",
@@ -99,7 +100,7 @@ export default function Events() {
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
-	return <Layout user_role="admin">
+	return <Layout user_role="coordinator">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Event"}>
 				<AddEventForm title={"Events"} />
