@@ -18,7 +18,7 @@ export default function VerificationController({ getUser }) {
 		setActiveStep(activeStep + 1);
 	};
 
-	const handleMockMDS = (response) => {
+	const handleMDS = (response) => {
 		setMDSResponse(response);
 		handleNext();
 	}
@@ -51,7 +51,7 @@ export default function VerificationController({ getUser }) {
 				{activeStep === 1 &&
 					<Fragment>
 						<Box sx={{ display: 'flex', flexDirection: 'column', pt: 2 }}>
-							<VerifyForm cb={handleMockMDS} />
+							<VerifyForm cb={handleMDS} />
 						</Box>
 					</Fragment>
 				}
