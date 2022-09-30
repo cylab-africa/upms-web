@@ -107,6 +107,8 @@ export default function Events() {
 			</ModalButton>
 		</Box>
 		<Box component={"section"}>
+			<Typography variant="h4">Events</Typography>
+			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
 		</Box>
 	</Layout>

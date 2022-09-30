@@ -1,4 +1,4 @@
-import { Box, Modal, Typography, IconButton } from "@mui/material";
+import { Box, Modal, Typography, IconButton, Divider } from "@mui/material";
 import AddAdminForm from "../../../components/AdminForm/AddAdminForm";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
@@ -113,6 +113,8 @@ export default function Admins() {
 
 		</Box>
 		<Box component={"section"}>
+			<Typography variant="h4">Admins</Typography>
+			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Admins"} columns={headCells} rows={adminData} pageSize={10} />
 		</Box>
 		<Modal

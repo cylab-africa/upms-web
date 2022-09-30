@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Box, Divider, Typography } from "@mui/material";
 import { GridActionsCellItem } from '@mui/x-data-grid';
 import AddEventForm from "../../../components/AddEventForm/AddEventForm";
 import Layout from "../../../components/Layout/Layout";
@@ -42,7 +42,7 @@ export default function Events() {
 		{ field: 'createdAt', headerName: 'Created At', width: 200 },
 		{
 			field: 'actions',
-			headerName: 'actions',
+			headerName: 'Actions',
 			type: 'actions',
 			width: 80,
 			getActions: (params) => [
@@ -107,6 +107,8 @@ export default function Events() {
 			</ModalButton>
 		</Box>
 		<Box component={"section"}>
+			<Typography variant="h4">Events</Typography>
+			<Divider sx={{mb: 1}}/>
 			<DataTable title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
 		</Box>
 	</Layout>

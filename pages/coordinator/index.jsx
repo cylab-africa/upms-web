@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Box, Typography, Divider } from "@mui/material";
 import DashboardCard from "../../components/DashboardCard/DashboardCard";
 import Layout from "../../components/Layout/Layout";
 import EventIcon from '@mui/icons-material/Event';
@@ -67,7 +67,9 @@ export default function Dashboard() {
 			<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/coordinator/events"} />
 		</Box>
 		<Box component={"section"} className={styles.TableSection}>
-			<SimpleTable titles={["name", "start date", "No# of Attendees"]} headings={["name", "set_date", "attendees"]} rows={events} />
+			<Typography variant="h4">Recent Events</Typography>
+			<Divider sx={{ mb: 1 }} />
+			<SimpleTable titles={["name", "start date", "end date", "No# of Attendees"]} headings={["name", "set_date", "expiry_date", "attendees"]} rows={events} />
 		</Box>
 	</Layout>
 }

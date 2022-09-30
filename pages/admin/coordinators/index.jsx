@@ -1,4 +1,4 @@
-import { Box, Modal, IconButton } from "@mui/material";
+import { Box, Modal, IconButton, Typography, Divider } from "@mui/material";
 import AddCoordinatorForm from "../../../components/CoordinatorForm/AddCoordinatorForm";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
@@ -47,7 +47,7 @@ export default function Coordinators() {
 		{ field: 'role', headerName: 'Role', width: 200 },
 		{ field: 'createdAt', headerName: 'Created At', width: 200 },
 		{
-			headerName: 'actions',
+			headerName: 'Actions',
 			field: 'actions',
 			type: 'actions',
 			width: 80,
@@ -111,6 +111,8 @@ export default function Coordinators() {
 			</ModalButton>
 		</Box>
 		<Box component={"section"}>
+			<Typography variant="h4">Coordinators</Typography>
+			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Coordinators"} columns={headCells} rows={coordinatorData} pageSize={10} />
 		</Box>
 		<Modal

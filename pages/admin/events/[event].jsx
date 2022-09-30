@@ -89,7 +89,7 @@ export default function EventDetails() {
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [event_id, router,]);
-	return <Layout user_role="admin">
+	return <Layout user_role="admin" appBarTitle={event.name}>
 		<Box component={"section"} mb={5}>
 			<Grid container spacing={2}>
 				<Grid item xs={6} md={6}>

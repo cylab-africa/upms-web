@@ -36,9 +36,12 @@ export default function Admins() {
 	}, []);
 	return <Layout user_role="admin">
 		<Box>
+			<Typography variant="h4">Settings</Typography>
+			<Divider sx={{ mb: 1 }} />
 			<Grid container sx={{ marginBottom: 1, borderBottom: "1px solid #eeeeee" }}>
 				<Grid item sm={6} xs={12} lg={6} sx={{ marginBottom: 1 }}>
 					<Box gutterBottom component={"section"} sx={{ display: "flex", justifyContent: "space-around" }}>
+						<Typography variant="subtitle2">Change Page:</Typography>
 						<Chip label="Participants" variant={activeComponent === "participant" ? "contained" : "outlined"} onClick={handleClick} />
 						<Chip label="Devices" variant={activeComponent === "device" ? "contained" : "outlined"} onClick={handleClick} />
 					</Box>
