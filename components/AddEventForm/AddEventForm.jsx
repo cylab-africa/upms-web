@@ -10,7 +10,6 @@ const axios = require('axios').default;
 
 export default function AddEventForm() {
 	const router = useRouter();
-	const { setOpenModal } = useAppContext();
 	const [formData, setformData] = useState({
 		name: "",
 		description: "",

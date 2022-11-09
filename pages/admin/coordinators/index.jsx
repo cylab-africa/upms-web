@@ -10,7 +10,7 @@ import DataTable from "../../../components/DataTable/DataTable";
 import { defaultConfig } from '../../../config/default';
 import { GridActionsCellItem } from '@mui/x-data-grid';
 import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
+import BlockIcon from '@mui/icons-material/Block';
 import CloseIcon from '@mui/icons-material/Close';
 import { useAppContext } from "../../../context/AppContext";
 import EditCoordinatorForm from "../../../components/CoordinatorForm/EditCoordinatorForm";
@@ -35,16 +35,45 @@ export default function Coordinators() {
 		[],
 	);
 
-	const deleteCoordinator = useCallback(
+	const disableCoordinator = useCallback(
 		(row) => () => {
-			NotificationManager.notify({ message: "feature unavailable", type: "info" })
+			console.log(row)
+			setLoading(true);
+			fetch(defaultConfig.mainApi + "/users/activate/" + row, {
+				method: "PATCH",
+				mode: "cors",
+				cache: "no-cache",
+				headers: {
+					"Content-Type": "application/json",
+					"Accept": "application/json",
+					"auth-token": AuthenticationManager.getUserToken()
+				},
+				body: JSON.stringify({
+					active: false
+				})
+			})
+				.then(async res => res.json())
+				.then(res => { 
+					if(res.success){
+						NotificationManager.notify({ message: "Cordinator has been disabled", type: "info" })
+					}else{
+						NotificationManager.notify({ message: "Failed to disable cordinator", type: "warning" })
+					}
+					setLoading(false);
+				}).catch(err => {
+					console.log(err);
+					setLoading(false);
+					NotificationManager.notify({ message: "Internal Server Error", type: "error" })
+				})
 		},
 		[],
 	);
+
 	const headCells = [
 		{ field: 'full_name', headerName: 'Name', width: 250 },
 		{ field: 'email', headerName: 'Email', width: 200 },
-		{ field: 'role', headerName: 'Role', width: 200 },
+		{ field: 'role', headerName: 'Role', width: 100 },
+		{ field: 'active', headerName: 'Active', width: 100 },
 		{ field: 'createdAt', headerName: 'Created At', width: 200 },
 		{
 			headerName: 'Actions',
@@ -60,9 +89,9 @@ export default function Coordinators() {
 					showInMenu
 				/>,
 				<GridActionsCellItem
-					icon={<DeleteIcon />}
-					label="delete"
-					onClick={deleteCoordinator(params.row)}
+					icon={<BlockIcon />}
+					label="disable"
+					onClick={disableCoordinator(params.id)}
 					key={params.id}
 					showInMenu
 				/>,

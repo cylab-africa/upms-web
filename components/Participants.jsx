@@ -1,4 +1,4 @@
-import { Box, Skeleton } from "@mui/material";
+import { Box, IconButton, Modal, Skeleton } from "@mui/material";
 import AddParticipantForm from "./AddParticipantForm/AddParticipantForm";
 import ModalButton from "./ModalButton/ModalButton";
 import AuthenticationManager from '../lib/AuthenticationManager';
@@ -9,6 +9,8 @@ import NotificationManager from '../lib/NotificationManager';
 import EditIcon from '@mui/icons-material/Edit';
 import { useEffect, useState, useCallback } from 'react';
 import DataTable from "./DataTable/DataTable";
+import { Close } from "@mui/icons-material";
+import EditParticipantForm from "./AddParticipantForm/EditParticipantForm";
 
 const styles = {
 	CardContainer: {
@@ -59,10 +61,16 @@ export default function Participants() {
 	const router = useRouter();
 	const [participantData, setParticipantData] = useState([]);
 	const [loading, setLoading] = useState(true);
+	const [currentParticipant, setParticipantRow] = useState({})
+	const [openModal, setOpenModal] = useState(false);
 
-	const editAdmin = useCallback(
-		(id) => () => {
-			NotificationManager.notify({ message: "feature unavailable", type: "info" })
+	const handleModalClose = () => {
+		setOpenModal(false);
+	}
+	const editParticipant = useCallback(
+		(row) => () => {
+			setParticipantRow(row);
+			setOpenModal(true);
 		},
 		[],
 	);
@@ -81,7 +89,7 @@ export default function Participants() {
 				<GridActionsCellItem
 					icon={<EditIcon />}
 					label="edit"
-					onClick={editAdmin(params.id)}
+					onClick={editParticipant(params.row)}
 					key={params.id}
 					showInMenu
 				/>
@@ -135,5 +143,22 @@ export default function Participants() {
 				<DataTable title={"Participants"} columns={headCells} rows={participantData} pageSize={10} />
 			}
 		</Box>
+		<Modal
+			open={openModal}
+			onClose={handleModalClose}
+			aria-labelledby="modal-modal-title"
+			aria-describedby="modal-modal-description"
+		>
+			<Box className="Modal">
+				<Box className="CloseButton">
+					<IconButton onClick={handleModalClose}>
+						<Close />
+					</IconButton>
+				</Box>
+				<Box className="ContentWrapper">
+					<EditParticipantForm participant={currentParticipant} />
+				</Box>
+			</Box>
+		</Modal>
 	</>
 }

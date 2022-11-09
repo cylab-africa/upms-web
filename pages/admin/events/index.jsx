@@ -1,4 +1,4 @@
-import { Box, Divider, Typography } from "@mui/material";
+import { Box, Divider, Typography, Modal, IconButton } from "@mui/material";
 import { GridActionsCellItem } from '@mui/x-data-grid';
 import AddEventForm from "../../../components/AddEventForm/AddEventForm";
 import Layout from "../../../components/Layout/Layout";
@@ -12,14 +12,21 @@ import NotificationManager from '../../../lib/NotificationManager';
 import DataTable from "../../../components/DataTable/DataTable";
 import SecurityIcon from '@mui/icons-material/Security';
 import EditIcon from '@mui/icons-material/Edit';
+import CloseIcon from '@mui/icons-material/Close';
 import { useAppContext } from "../../../context/AppContext";
+import EditEventForm from "../../../components/AddEventForm/EditEventForm";
 
 export default function Events() {
 	const router = useRouter();
 	const { isLoading, setLoading } = useAppContext();
 
 	const [eventData, setEventData] = useState([]);
+	const [currentRow, setCurrentRow] = useState({});
+	const [openModal, setOpenModal] = useState(false);
 
+	const handleModalClose = () => {
+		setOpenModal(false);
+	}
 	const administerEvent = useCallback(
 		(id) => () => {
 			router.push("events/" + id);
@@ -28,8 +35,9 @@ export default function Events() {
 	);
 
 	const EditEvent = useCallback(
-		(id) => () => {
-			console.log(id)
+		(row) => () => {
+			setCurrentRow(row);
+			setOpenModal(true);
 		},
 		[],
 	);
@@ -56,7 +64,7 @@ export default function Events() {
 				<GridActionsCellItem
 					icon={<EditIcon />}
 					label="Edit"
-					onClick={EditEvent(params.id)}
+					onClick={EditEvent(params.row)}
 					key={params.id}
 					showInMenu
 				/>,
@@ -111,5 +119,22 @@ export default function Events() {
 			<Divider sx={{mb: 1}}/>
 			<DataTable title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
 		</Box>
+		<Modal
+			open={openModal}
+			onClose={handleModalClose}
+			aria-labelledby="modal-modal-title"
+			aria-describedby="modal-modal-description"
+		>
+			<Box className="Modal">
+				<Box className="CloseButton">
+					<IconButton onClick={handleModalClose}>
+						<CloseIcon />
+					</IconButton>
+				</Box>
+				<Box className="ContentWrapper">
+					<EditEventForm event={currentRow} />
+				</Box>
+			</Box>
+		</Modal>
 	</Layout>
 }
