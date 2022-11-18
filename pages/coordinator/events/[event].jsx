@@ -10,7 +10,6 @@ import { defaultConfig } from '../../../config/default';
 import NotificationManager from '../../../lib/NotificationManager';
 import DataTable from "../../../components/DataTable/DataTable";
 import { Security as SecurityIcon, Close as CloseIcon } from '@mui/icons-material';
-import Button from "../../../components/Button/Button";
 import { useAppContext } from "../../../context/AppContext";
 
 export default function EventDetails() {

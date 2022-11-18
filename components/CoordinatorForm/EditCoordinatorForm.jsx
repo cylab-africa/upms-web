@@ -60,13 +60,7 @@ export default function EditCoordinatorForm({ cb = () => { }, user }) {
 				NotificationManager.notify({ message: "Internal Server Error", type: "error" })
 			})
 	}
-	useEffect(() => {
-		if (!user && !user.name && !user.email && !user._id) {
-			setValid(false);
-		}
-		setValid(true);
 
-	}, []);
 	return <Box
 		component="form" onSubmit={handleFormSubmission}
 	>

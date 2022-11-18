@@ -1,4 +1,4 @@
-import { Box, IconButton, Modal } from "@mui/material";
+import { Box, IconButton, Modal, Typography, Divider } from "@mui/material";
 import { GridActionsCellItem } from '@mui/x-data-grid';
 import AddEventForm from "../../../components/AddEventForm/AddEventForm";
 import Layout from "../../../components/Layout/Layout";
