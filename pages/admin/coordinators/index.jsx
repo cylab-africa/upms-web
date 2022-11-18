@@ -53,10 +53,10 @@ export default function Coordinators() {
 				})
 			})
 				.then(async res => res.json())
-				.then(res => { 
-					if(res.success){
+				.then(res => {
+					if (res.success) {
 						NotificationManager.notify({ message: "Cordinator has been disabled", type: "info" })
-					}else{
+					} else {
 						NotificationManager.notify({ message: "Failed to disable cordinator", type: "warning" })
 					}
 					setLoading(false);
@@ -115,18 +115,16 @@ export default function Coordinators() {
 				"Accept": "application/json",
 				"auth-token": AuthenticationManager.getUserToken()
 			}
+		}).then(res => res.json()
+		).then(res => {
+			const admins = res.data.filter(row => row.role === "coordinator")
+			setCoordinatorData(admins);
+			setLoading(false);
+		}).catch(err => {
+			console.log(err);
+			setLoading(false);
+			NotificationManager.notify({ message: "Failed to fetch events from server" });
 		})
-			.then(res => res.json())
-			.then(res => {
-				const admins = res.data.filter(row => row.role === "coordinator")
-				setCoordinatorData(admins);
-				setLoading(false);
-			})
-			.catch(err => {
-				console.log(err);
-				setLoading(false);
-				NotificationManager.notify({ message: "Failed to fetch events from server" });
-			})
 		return function cleanup() {
 			setLoading(true);
 		};

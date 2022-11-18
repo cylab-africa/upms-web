@@ -50,7 +50,7 @@ export default function Home() {
 				<link rel="icon" href="/favicon.ico" />
 			</Head>
 			<main className={styles.main} sx={style.main}>
-				<Paper sx={style.FadeBolock} elevation={2}>
+				<Paper style={style.FadeBolock} elevation={2}>
 					<Typography variant="h4" >
 						Welcome to <a href="https://cmu.edu">CMU Events Authenticator</a>
 					</Typography>
