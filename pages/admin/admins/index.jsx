@@ -60,14 +60,7 @@ export default function Admins() {
 					onClick={editAdmin(params.row)}
 					key={params.id}
 					showInMenu
-				/>,
-				<GridActionsCellItem
-					icon={<DeleteIcon />}
-					label="delete"
-					onClick={deleteAdmin(params.row)}
-					key={params.id}
-					showInMenu
-				/>,
+				/>
 			],
 		},
 	];
