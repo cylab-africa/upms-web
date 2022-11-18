@@ -49,7 +49,7 @@ export default function Home() {
 				<meta name="description" content="CMU Events Authenticator" />
 				<link rel="icon" href="/favicon.ico" />
 			</Head>
-			<main className={styles.main} sx={style.main}>
+			<main className={styles.main} style={style.main}>
 				<Paper style={style.FadeBolock} elevation={2}>
 					<Typography variant="h4" >
 						Welcome to <a href="https://cmu.edu">CMU Events Authenticator</a>

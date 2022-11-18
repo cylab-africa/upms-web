@@ -76,7 +76,7 @@ export default function NavDrawer({user_role}) {
 				<IconButton onClick={handleDrawerSwitch} title={open ? "Click to Collapse" : "Click to Expand"}>
 					<MenuIcon />
 				</IconButton>
-				<a href={"/"} sx={{ opacity: open ? 1 : 0 }} className={styles.HeaderLink}>
+				<a href={"/"} style={{ opacity: open ? 1 : 0 }} className={styles.HeaderLink}>
 					<Image src="/favicon.ico" alt="CMU Events" className={styles.img} width={open ? 35 : 30} height={open ? 35 : 30} />
 					<Typography variant="h6" sx={{ opacity: open ? 1 : 0, marginLeft: 1 }} >CMU Events</Typography>
 				</a>
