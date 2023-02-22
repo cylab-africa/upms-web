@@ -132,7 +132,7 @@ export default function Events() {
 					</IconButton>
 				</Box>
 				<Box className="ContentWrapper">
-					<EditEventForm events={currentRow} />
+					<EditEventForm event={currentRow} />
 				</Box>
 			</Box>
 		</Modal>
