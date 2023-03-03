@@ -1,5 +1,5 @@
 export const defaultConfig = {
-	mainApi: process.env.NODE_ENV === "production" ? "http://localhost:3000" : "http://localhost:3000",
+	mainApi: "http://api-service:3000",
 	MDS_URL: "http://127.0.0.1:4501/capture",
 	device: {
 		deviceId: "2",
