@@ -1,5 +1,5 @@
 export const defaultConfig = {
-	mainApi: "http://api-service:3000",
+	mainApi: "https://example.com",
 	MDS_URL: "http://127.0.0.1:4501/capture",
 	device: {
 		deviceId: "2",
