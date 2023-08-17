@@ -143,7 +143,7 @@ export default function EventDetails() {
 					</IconButton>
 				</Box>
 				<Box className={styles.ContentWrapper}>
-					<iframe src="localhost:80/566847" title="MOSIP middlewar"></iframe>
+					<iframe src="http://localhost:80/566847" title="MOSIP middlewar"></iframe>
 				</Box>
 			</Box>
 		</Modal>
