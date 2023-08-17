@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material';
-import styles from "./index.css";
+import styles from "./VerifyForm.module.scss";
 import { useEffect, useState } from "react";
 import { CircularProgress } from "@mui/material"
 import { CheckCircle as CheckCircleIcon, Cancel as CancelIcon } from '@mui/icons-material';
