@@ -13,6 +13,8 @@ import { Security as SecurityIcon, Close as CloseIcon } from '@mui/icons-materia
 import Button from "../../../components/Button/Button";
 import { useAppContext } from "../../../context/AppContext";
 
+const MIDDLEWARE_ROUTE = "https://example.com/"
+
 export default function EventDetails() {
 	const router = useRouter();
 	const [event, setEvent] = useState([]);
@@ -143,7 +145,7 @@ export default function EventDetails() {
 					</IconButton>
 				</Box>
 				<Box className={styles.ContentWrapper}>
-					<iframe width="500px" height="400px" src="http://localhost:80/566847" title="MOSIP middlewar"></iframe>
+					<iframe width="500px" height="400px" src="http://localhost:80/566847" title="MOSIP middleware"></iframe>
 				</Box>
 			</Box>
 		</Modal>
