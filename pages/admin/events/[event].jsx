@@ -145,7 +145,7 @@ export default function EventDetails() {
 					</IconButton>
 				</Box>
 				<Box className={styles.ContentWrapper}>
-					<iframe width="500px" height="400px" src="http://localhost:80/566847" title="MOSIP middleware"></iframe>
+					<iframe width="500px" height="400px" src={`${MIDDLEWARE_ROUTE}${activeUser.VID}`} title="MOSIP middleware"></iframe>
 				</Box>
 			</Box>
 		</Modal>
