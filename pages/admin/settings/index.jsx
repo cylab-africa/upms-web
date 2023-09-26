@@ -6,7 +6,7 @@ import { useAppContext } from "../../../context/AppContext";
 import { useEffect, useState } from 'react';
 import Participants from "../../../components/Participants";
 import Chip from "../../../components/Chip";
-import DeviceConfig from "../../../components/DeviceConfig";
+import MiddlewareConfig from "../../../components/MiddlewareConfig";
 
 export default function Admins() {
 	const router = useRouter();
@@ -43,15 +43,15 @@ export default function Admins() {
 					<Box gutterBottom component={"section"} sx={{ display: "flex", justifyContent: "space-around" }}>
 						<Typography variant="subtitle2">Change Page:</Typography>
 						<Chip label="Participants" variant={activeComponent === "participant" ? "contained" : "outlined"} onClick={handleClick} />
-						<Chip label="Devices" variant={activeComponent === "device" ? "contained" : "outlined"} onClick={handleClick} />
+						<Chip label="Middleware" variant={activeComponent === "middleware" ? "contained" : "outlined"} onClick={handleClick} />
 					</Box>
 				</Grid>
 			</Grid>
 			{activeComponent === "participant" &&
 				<Participants />
 			}
-			{activeComponent === "device" &&
-				<DeviceConfig />
+			{activeComponent === "middleware" &&
+				<MiddlewareConfig />
 			}
 
 		</Box>

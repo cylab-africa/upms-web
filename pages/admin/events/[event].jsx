@@ -1,6 +1,5 @@
 import { Box, Typography, Grid, Skeleton, Modal, IconButton } from "@mui/material";
 import { GridActionsCellItem } from '@mui/x-data-grid';
-import VerificationController from '../../../components/VerificationController/VerificationController';
 import Layout from "../../../components/Layout/Layout";
 import styles from "./Event.module.scss"
 import AuthenticationManager from '../../../lib/AuthenticationManager';
@@ -10,14 +9,13 @@ import { defaultConfig } from '../../../config/default';
 import NotificationManager from '../../../lib/NotificationManager';
 import DataTable from "../../../components/DataTable/DataTable";
 import { Security as SecurityIcon, Close as CloseIcon } from '@mui/icons-material';
-import Button from "../../../components/Button/Button";
 import { useAppContext } from "../../../context/AppContext";
-
-const MIDDLEWARE_ROUTE = "https://example.com/"
 
 export default function EventDetails() {
 	const router = useRouter();
 	const [event, setEvent] = useState([]);
+	const [mosip_secrets, setMosipSecrets] = useState([]);
+	const [MIDDLEWARE_ROUTE, setMIDDLEWARE_ROUTE] = useState("https://example.com/");
 	const [openModal, setOpenModal] = useState(false);
 	const [activeUser, setActiveUser] = useState({});
 	const { isLoading, setLoading } = useAppContext();
@@ -65,32 +63,47 @@ export default function EventDetails() {
 		setOpenModal(false)
 		if (event_id)
 			setLoading(true);
-			fetch(defaultConfig.mainApi + "/events/" + event_id, {
-				cache: "no-cache",
-				mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-				method: "GET",
-				headers: {
-					"Content-Type": "application/json",
-					"Accept": "application/json",
-					"auth-token": AuthenticationManager.getUserToken()
-				}
+		fetch(defaultConfig.mainApi + "/events/" + event_id, {
+			cache: "no-cache",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+			method: "GET",
+			headers: {
+				"Content-Type": "application/json",
+				"Accept": "application/json",
+				"auth-token": AuthenticationManager.getUserToken()
+			}
+		}).then(res => res.json())
+			.then(res => {
+				setEvent(res.data);
+				setLoading(false);
 			})
-				.then(res => res.json())
-				.then(res => {
-					setEvent(res.data);
-					setOpenModal(false);
-					setLoading(false);
-				})
-				.catch(err => {
-					console.log(err);
-					setLoading(false);
-					NotificationManager.notify({ message: "Failed to fetch event from server" });
-				})
+			.catch(err => {
+				console.log(err);
+				setLoading(false);
+				NotificationManager.notify({ message: "Failed to fetch event from server" });
+			})
+
+		fetch(defaultConfig.mainApi + "/mosip/secrets", {
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+			headers: {
+				"Content-Type": "application/json",
+				"Accept": "application/json",
+				"auth-token": AuthenticationManager.getUserToken()
+			}
+		}).then(res => res.json())
+			.then(res => {
+				setMosipSecrets(res.data);
+				setLoading(false);
+			}).catch(err => {
+				console.log(err);
+				setLoading(false);
+				NotificationManager.notify({ message: "Failed to fetch important data from server" });
+			})
 		return function cleanup() {
 			setLoading(true);
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [event_id, router,]);
+	}, [event_id, router]);
 	return <Layout user_role="admin" appBarTitle={event.name}>
 		<Box component={"section"} mb={5}>
 			<Grid container spacing={2}>
@@ -136,7 +149,7 @@ export default function EventDetails() {
 			onClose={handleModalClose}
 			aria-labelledby="modal-modal-title"
 			aria-describedby="modal-modal-description"
-			sx={{minWidth: "300px"}}
+			sx={{ minWidth: "300px" }}
 		>
 			<Box className={styles.Modal}>
 				<Box className={styles.CloseButton}>
@@ -145,7 +158,7 @@ export default function EventDetails() {
 					</IconButton>
 				</Box>
 				<Box className={styles.ContentWrapper}>
-					<iframe width="500px" height="400px" src={`${MIDDLEWARE_ROUTE}${activeUser.VID}`} title="MOSIP middleware"></iframe>
+					<iframe width="500px" height="400px" src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}`} title="MOSIP middleware"></iframe>
 				</Box>
 			</Box>
 		</Modal>
