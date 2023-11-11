@@ -92,8 +92,9 @@ export default function Events() {
 			.then(res => {
 				let events = res.data.map(item => ({
 					...item,
-					attendees: item.attendees.length,
-				})) 
+					attendees: item.attendees_number,
+				}))
+				
 				setEventData(events);
 				setLoading(false);
 			})

@@ -8,7 +8,7 @@ import { useRouter } from "next/router"
 import { defaultConfig } from '../../../config/default';
 import NotificationManager from '../../../lib/NotificationManager';
 import DataTable from "../../../components/DataTable/DataTable";
-import { Security as SecurityIcon, Close as CloseIcon } from '@mui/icons-material';
+import { Security as SecurityIcon, Close as CloseIcon, ManageAccounts as ManageAccountsIcon } from '@mui/icons-material';
 import { useAppContext } from "../../../context/AppContext";
 
 export default function EventDetails() {
@@ -22,14 +22,14 @@ export default function EventDetails() {
 	const event_id = router.query.event;
 
 	const headCells = [
-		{ field: 'name', headerName: 'Name', width: 250 },
-		{ field: 'andrewID', headerName: 'AndrewID', width: 200 },
-		{ field: 'VID', headerName: 'VID', width: 250 },
-		{ field: 'createdAt', headerName: 'Created At', width: 200 },
+		{ field: 'name', headerName: 'Name', width: 320 },
+		{ field: 'andrewID', headerName: 'AndrewID', width: 270 },
+		// { field: 'VID', headerName: 'VID', width: 250 },
+		{ field: 'createdAt', headerName: 'Created At', width: 270 },
 		{
 			field: 'actions',
 			type: 'actions',
-			width: 80,
+			width: 100,
 			getActions: (params) => [
 				<GridActionsCellItem
 					icon={<SecurityIcon />}
@@ -39,7 +39,21 @@ export default function EventDetails() {
 				/>
 			],
 		},
+		{
+			field: 'manual_actions',
+			type: 'actions',
+			width: 100,
+			getActions: (params) => [
+				<GridActionsCellItem
+					icon={<ManageAccountsIcon />}
+					label="Authenticate"
+					key={params.id}
+					onClick={authicateUser(params)}
+				/>
+			],
+		},
 	];
+
 	const getActiveUser = () => {
 		return activeUser;
 	}
@@ -53,6 +67,7 @@ export default function EventDetails() {
 
 	const handleModalOpen = () => setOpenModal(true);
 	const handleModalClose = () => setOpenModal(false);
+
 	useEffect(() => {
 		const user = AuthenticationManager.getLoggedUser();
 		if (!user || user.role !== "admin") {
@@ -63,7 +78,7 @@ export default function EventDetails() {
 		setOpenModal(false)
 		if (event_id)
 			setLoading(true);
-		fetch(defaultConfig.mainApi + "/events/" + event_id, {
+		fetch(defaultConfig.mainApi + "/events/" + event_id + "/attends", {
 			cache: "no-cache",
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 			method: "GET",
@@ -76,6 +91,7 @@ export default function EventDetails() {
 			.then(res => {
 				setEvent(res.data);
 				setLoading(false);
+				// console.log("Data received: ", event)
 			})
 			.catch(err => {
 				console.log(err);
@@ -113,7 +129,7 @@ export default function EventDetails() {
 				</Grid>
 				<Grid item xs={6} md={6}>
 					<Typography variant="subtitle2">No# of Attendees:</Typography>
-					<Typography variant="body1">{event.attendees ? event.attendees.length : <Skeleton />}</Typography>
+					<Typography variant="body1">{event.attendees_number ? event.attends.length : <Skeleton />}</Typography>
 				</Grid>
 				<Grid item xs={6} md={6}>
 					<Typography variant="subtitle2">Description:</Typography>
@@ -129,13 +145,14 @@ export default function EventDetails() {
 				</Grid>
 				<Grid item xs={6} md={6}>
 					<Typography variant="subtitle2">Allow Duplicates:</Typography>
-					<Typography variant="body1">{event.duplicate ? event.duplicate ? "Yes" : "No" : <Skeleton />}</Typography>
+					<Typography variant="body1">{event ? (event.duplicate ? "Yes" : "No") : <Skeleton />}</Typography>
 				</Grid>
 			</Grid>
 		</Box>
+
 		<Box>
-			{event.attendees ?
-				<DataTable title={"Event Attendees"} columns={headCells} rows={event.attendees} pageSize={10} height={"60vh"} />
+			{event.attends ?
+				<DataTable title={"Event Attendees"} columns={headCells} rows={event.attends} pageSize={10} height={"60vh"} />
 				: <Skeleton
 					animation="wave"
 					variant="rectangular"

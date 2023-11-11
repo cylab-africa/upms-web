@@ -1,32 +1,24 @@
 import * as React from 'react';
-import { DataGrid, GridToolbar } from '@mui/x-data-grid';
-import { Menu, MenuItem } from '@mui/material';
+import { DataGrid, GridToolbar, GridToolbarQuickFilter, GridToolbarContainer } from '@mui/x-data-grid';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 
-function TableMenu (){
-	<Menu>
-		<MenuItem>
-			55444
-		</MenuItem>
-		<MenuItem>
-			55444
-		</MenuItem>
-		<MenuItem>
-			55444
-		</MenuItem>
-	</Menu>
-}
-
-export default function DataTable({ rows, columns, pageSize=10, height="80vh", handleRowClick=()=>{}, handleMenuClick=() => {} }) {
+export default function DataTable({ rows, columns, pageSize = 10, height = "80vh", handleRowClick = () => { }, handleMenuClick = () => { } }) {
 	rows = rows.map(row => {
 		row.id = row._id;
 		return row;
 	})
-	const handleClickedRow = (params, e, details) => {
-		console.log({ params, e, details});
-		handleRowClick();
-	}
 
+	const handleClickedRow = (params, e, details) => {
+		console.log({ params, e, details });
+		handleRowClick();
+	};
+
+	const alignedColumns = columns.map(column => ({
+		...column,
+		align: 'center',
+		headerAlign: 'center',
+	}));
+	
 	return (
 		<div style={{ height: height, width: '100%' }}>
 			<DataGrid
@@ -37,11 +29,18 @@ export default function DataTable({ rows, columns, pageSize=10, height="80vh", h
 				rowsPerPageOptions={[10, 25, 50, 100]}
 				checkboxSelection={false}
 				onRowClick={handleClickedRow}
-				columns={columns}
+				columns={alignedColumns}
 				components={{
-					Toolbar: GridToolbar,
+					Toolbar: () => (
+						<GridToolbarContainer>
+							<GridToolbar />
+							<div style={{ marginLeft: 'auto' }}>
+								<GridToolbarQuickFilter />
+							</div>
+						</GridToolbarContainer>
+					),
 				}}
 			/>
 		</div>
 	);
-}
+};
