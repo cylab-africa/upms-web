@@ -37,7 +37,7 @@ export default function Dashboard() {
 			let recent = res.data.slice(length - 10, length);
 			recent = recent.map(item => ({
 				...item,
-				attendees: item.attendees.length,
+				attendees: item.attendees_number,
 			}))
 			setEvents(recent);
 			return true;

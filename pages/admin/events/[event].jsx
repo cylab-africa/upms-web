@@ -1,4 +1,4 @@
-import { Box, Typography, Grid, Skeleton, Modal, IconButton } from "@mui/material";
+import { Box, Typography, Grid, Skeleton, Modal, IconButton, Button } from "@mui/material";
 import { GridActionsCellItem } from '@mui/x-data-grid';
 import Layout from "../../../components/Layout/Layout";
 import styles from "./Event.module.scss"
@@ -17,6 +17,7 @@ export default function EventDetails() {
 	const [mosip_secrets, setMosipSecrets] = useState([]);
 	const [MIDDLEWARE_ROUTE, setMIDDLEWARE_ROUTE] = useState("https://example.com/");
 	const [openModal, setOpenModal] = useState(false);
+	const [openManualModal, setOpenManualModal] = useState(false);
 	const [activeUser, setActiveUser] = useState({});
 	const { isLoading, setLoading } = useAppContext();
 	const event_id = router.query.event;
@@ -46,9 +47,9 @@ export default function EventDetails() {
 			getActions: (params) => [
 				<GridActionsCellItem
 					icon={<ManageAccountsIcon />}
-					label="Authenticate"
+					label="Manual Authentication"
 					key={params.id}
-					onClick={authicateUser(params)}
+					onClick={manuallyAuthicateUser(params)}
 				/>
 			],
 		},
@@ -65,119 +66,208 @@ export default function EventDetails() {
 		}
 	}
 
+	const manuallyAuthicateUser = (params) => {
+		return () => {
+			setActiveUser(params.row)
+			handleManualModalOpen();
+		}
+	}
+
 	const handleModalOpen = () => setOpenModal(true);
 	const handleModalClose = () => setOpenModal(false);
 
-	useEffect(() => {
-		const user = AuthenticationManager.getLoggedUser();
-		if (!user || user.role !== "admin") {
-			AuthenticationManager.deleteSavedUser();
-			router.push("/")
-		}
+	const handleManualModalOpen = () => setOpenManualModal(true);
+	const handleManualModalClose = () => setOpenManualModal(false);
 
-		setOpenModal(false)
-		if (event_id)
-			setLoading(true);
-		fetch(defaultConfig.mainApi + "/events/" + event_id + "/attends", {
+	const handleButtonClick = (user) => {
+		fetch(defaultConfig.mainApi + "/events/" + event_id + "/persons/" + user.id, {
 			cache: "no-cache",
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-			method: "GET",
+			method: "PATCH",
 			headers: {
 				"Content-Type": "application/json",
 				"Accept": "application/json",
 				"auth-token": AuthenticationManager.getUserToken()
-			}
+			},
+			body: JSON.stringify({
+				"is_authenticated": true
+			})
 		}).then(res => res.json())
-			.then(res => {
-				setEvent(res.data);
-				setLoading(false);
-				// console.log("Data received: ", event)
-			})
-			.catch(err => {
-				console.log(err);
-				setLoading(false);
-				NotificationManager.notify({ message: "Failed to fetch event from server" });
-			})
+		.then(res => {
+			// Pending res.status from JP
+			console.log("After auth", res);
+			setLoading(false);
+			NotificationManager.notify({ message: "Authentication successful" });
+			handleManualModalClose();
+		})
+		.catch(err => {
+			console.log(err);
+			setLoading(false);
+			NotificationManager.notify({ message: "Failed to fetch event from server" });
+		})
+};
 
-		fetch(defaultConfig.mainApi + "/mosip/secrets", {
-			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-			headers: {
-				"Content-Type": "application/json",
-				"Accept": "application/json",
-				"auth-token": AuthenticationManager.getUserToken()
-			}
-		}).then(res => res.json())
-			.then(res => {
-				setMosipSecrets(res.data);
-				setLoading(false);
-			}).catch(err => {
-				console.log(err);
-				setLoading(false);
-				NotificationManager.notify({ message: "Failed to fetch important data from server" });
-			})
-		return function cleanup() {
-			setLoading(true);
-		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [event_id, router]);
-	return <Layout user_role="admin" appBarTitle={event.name}>
-		<Box component={"section"} mb={5}>
-			<Grid container spacing={2}>
-				<Grid item xs={6} md={6}>
-					<Typography variant="subtitle2">Name:</Typography>
-					<Typography variant="body1">{event.name ? event.name : <Skeleton />}</Typography>
-				</Grid>
-				<Grid item xs={6} md={6}>
-					<Typography variant="subtitle2">No# of Attendees:</Typography>
-					<Typography variant="body1">{event.attendees_number ? event.attends.length : <Skeleton />}</Typography>
-				</Grid>
-				<Grid item xs={6} md={6}>
-					<Typography variant="subtitle2">Description:</Typography>
-					<Typography variant="body1">{event.description ? event.description : <Skeleton />}</Typography>
-				</Grid>
-				<Grid item xs={6} md={6}>
-					<Typography variant="subtitle2">Start Date:</Typography>
-					<Typography variant="body1">{event.set_date ? event.set_date : <Skeleton />}</Typography>
-				</Grid>
-				<Grid item xs={6} md={6}>
-					<Typography variant="subtitle2">End Date:</Typography>
-					<Typography variant="body1">{event.expiry_date ? event.expiry_date : <Skeleton />}</Typography>
-				</Grid>
-				<Grid item xs={6} md={6}>
-					<Typography variant="subtitle2">Allow Duplicates:</Typography>
-					<Typography variant="body1">{event ? (event.duplicate ? "Yes" : "No") : <Skeleton />}</Typography>
-				</Grid>
+useEffect(() => {
+	const user = AuthenticationManager.getLoggedUser();
+	if (!user || user.role !== "admin") {
+		AuthenticationManager.deleteSavedUser();
+		router.push("/")
+	}
+
+	setOpenModal(false)
+	setOpenManualModal(false)
+
+	if (event_id)
+		setLoading(true);
+	fetch(defaultConfig.mainApi + "/events/" + event_id + "/attends", {
+		cache: "no-cache",
+		mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+		method: "GET",
+		headers: {
+			"Content-Type": "application/json",
+			"Accept": "application/json",
+			"auth-token": AuthenticationManager.getUserToken()
+		}
+	}).then(res => res.json())
+		.then(res => {
+			setEvent(res.data);
+			setLoading(false);
+		})
+		.catch(err => {
+			console.log(err);
+			setLoading(false);
+			NotificationManager.notify({ message: "Failed to fetch event from server" });
+		})
+
+	fetch(defaultConfig.mainApi + "/mosip/secrets", {
+		mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+		headers: {
+			"Content-Type": "application/json",
+			"Accept": "application/json",
+			"auth-token": AuthenticationManager.getUserToken()
+		}
+	}).then(res => res.json())
+		.then(res => {
+			setMosipSecrets(res.data);
+			setLoading(false);
+		}).catch(err => {
+			console.log(err);
+			setLoading(false);
+			NotificationManager.notify({ message: "Failed to fetch important data from server" });
+		})
+	return function cleanup() {
+		setLoading(true);
+	};
+	// eslint-disable-next-line react-hooks/exhaustive-deps
+}, [event_id, router]);
+
+return <Layout user_role="admin" appBarTitle={event.name}>
+	<Box component={"section"} mb={5}>
+		<Grid container spacing={2}>
+			<Grid item xs={6} md={6}>
+				<Typography variant="subtitle2">Name:</Typography>
+				<Typography variant="body1">{event.name ? event.name : <Skeleton />}</Typography>
 			</Grid>
-		</Box>
+			<Grid item xs={6} md={6}>
+				<Typography variant="subtitle2">No# of Attendees:</Typography>
+				<Typography variant="body1">{event.attendees_number ? event.attends.length : <Skeleton />}</Typography>
+			</Grid>
+			<Grid item xs={6} md={6}>
+				<Typography variant="subtitle2">Description:</Typography>
+				<Typography variant="body1">{event.description ? event.description : <Skeleton />}</Typography>
+			</Grid>
+			<Grid item xs={6} md={6}>
+				<Typography variant="subtitle2">Start Date:</Typography>
+				<Typography variant="body1">{event.set_date ? event.set_date : <Skeleton />}</Typography>
+			</Grid>
+			<Grid item xs={6} md={6}>
+				<Typography variant="subtitle2">End Date:</Typography>
+				<Typography variant="body1">{event.expiry_date ? event.expiry_date : <Skeleton />}</Typography>
+			</Grid>
+			<Grid item xs={6} md={6}>
+				<Typography variant="subtitle2">Allow Duplicates:</Typography>
+				<Typography variant="body1">{event ? (event.duplicate ? "Yes" : "No") : <Skeleton />}</Typography>
+			</Grid>
+		</Grid>
+	</Box>
 
-		<Box>
-			{event.attends ?
-				<DataTable title={"Event Attendees"} columns={headCells} rows={event.attends} pageSize={10} height={"60vh"} />
-				: <Skeleton
-					animation="wave"
-					variant="rectangular"
-					width={"100%"}
-					height={"40vh"}
-				/>
-			}
-		</Box>
-		<Modal
-			open={openModal}
-			onClose={handleModalClose}
-			aria-labelledby="modal-modal-title"
-			aria-describedby="modal-modal-description"
-			sx={{ minWidth: "300px" }}
-		>
-			<Box className={styles.Modal}>
-				<Box className={styles.CloseButton}>
-					<IconButton onClick={handleModalClose}>
-						<CloseIcon />
-					</IconButton>
-				</Box>
-				<Box className={styles.ContentWrapper}>
-					<iframe width="500px" height="400px" src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}`} title="MOSIP middleware"></iframe>
-				</Box>
+	<Box>
+		{event.attends ?
+			<DataTable title={"Event Attendees"} columns={headCells} rows={event.attends} pageSize={10} height={"60vh"} />
+			: <Skeleton
+				animation="wave"
+				variant="rectangular"
+				width={"100%"}
+				height={"40vh"}
+			/>
+		}
+	</Box>
+	<Modal
+		open={openModal}
+		onClose={handleModalClose}
+		aria-labelledby="modal-modal-title"
+		aria-describedby="modal-modal-description"
+		sx={{ minWidth: "300px" }}
+	>
+		<Box className={styles.Modal}>
+			<Box className={styles.CloseButton}>
+				<IconButton onClick={handleModalClose}>
+					<CloseIcon />
+				</IconButton>
 			</Box>
-		</Modal>
-	</Layout>
+			<Box className={styles.ContentWrapper}>
+				<iframe width="500px" height="400px" src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}`} title="MOSIP middleware"></iframe>
+			</Box>
+		</Box>
+	</Modal>
+
+	<Modal
+		open={openManualModal}
+		onClose={handleManualModalClose}
+		aria-labelledby="modal-modal-title"
+		aria-describedby="modal-modal-description"
+		sx={{
+			display: 'flex',
+			alignItems: 'center',
+			justifyContent: 'center',
+		}}
+	>
+		<Box
+			className={styles.Modal}
+			sx={{
+				width: "500px",
+				height: "300px",
+				padding: "20px",
+				borderRadius: "8px",
+				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'center',
+				flexDirection: 'column',
+				alignItems: 'center',
+			}}
+		>
+			<Box className={styles.CloseButton}>
+				<IconButton onClick={handleManualModalClose}>
+					<CloseIcon />
+				</IconButton>
+			</Box>
+			<Box
+				className={styles.ContentWrapper}
+				sx={{
+					margin: '10px',
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'center',
+					flexDirection: 'column'
+				}}
+			>
+				<Typography variant="h6" gutterBottom>
+					Would you like to authenticate attendee {activeUser.name} manually?
+				</Typography>
+				<Button variant="contained" onClick={() => handleButtonClick(activeUser)}>AUTHENTICATE</Button>
+			</Box>
+		</Box>
+	</Modal>
+
+</Layout>
 }
