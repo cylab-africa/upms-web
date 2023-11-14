@@ -42,6 +42,8 @@ export default function Login() {
 						router.push("/admin")
 					} else if (res.data.role === "coordinator") {
 						router.push("/coordinator")
+					} else if (res.data.role === "viewer") {
+						router.push("/viewer")
 					} else {
 						setLoading(false);
 						NotificationManager.notify({ message: "User role is unknown", type: "error" })

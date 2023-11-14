@@ -127,8 +127,6 @@ export default function Participants() {
 				console.log(err);
 				NotificationManager.notify({ message: "Failed to fetch events from server" });
 			})
-
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 	return <>
 		<Box component="section" className={styles.TopSection} sx={{ marginBottom: 1, display: "flex", justifyContent: "flex-end" }} >

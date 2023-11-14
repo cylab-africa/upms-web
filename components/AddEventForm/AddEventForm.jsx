@@ -14,7 +14,8 @@ export default function AddEventForm() {
 		name: "",
 		description: "",
 		set_date: new Date().toISOString().split("T")[0],
-		expiry_date: ""
+		expiry_date: "",
+		attendees: ""
 	});
 	const [isLoading, setIsLoading] = useState(false);
 	const [errorMessage, setErrorMessage] = useState("");
@@ -39,6 +40,7 @@ export default function AddEventForm() {
 		const formInput = new FormData();
 		formInput.append("name", formData.name);
 		formInput.append("description", formData.description);
+		formInput.append("attendees_number", formData.attendees);
 		formInput.append("duplicate", duplicate);
 		formInput.append("set_date", formData.set_date);
 		formInput.append("expiry_date", formData.expiry_date);
@@ -49,6 +51,7 @@ export default function AddEventForm() {
 					"auth-token": AuthenticationManager.getUserToken(),
 				}
 			})
+			console.log(res)
 			if (!res.data.success) {
 				setIsLoading(false);
 				setErrorMessage(res.data.message)
@@ -82,30 +85,41 @@ export default function AddEventForm() {
 				<TextField id="name" disabled={isLoading} size="small" fullWidth label="Name" variant="outlined" required name="name" value={formData.name} onChange={handleChange} />
 				<FormHelperText margin="dense" id="nameLabel">Add a name</FormHelperText>
 			</FormControl>
+
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
 				<TextField disabled={isLoading} multiline size="small" minRows={2} maxRows={2} id="description" required name="description" value={formData.description} onChange={handleChange} fullWidth label="Description" variant="outlined" />
 				<FormHelperText margin="dense" id="descriptionLabel">Add a description</FormHelperText>
 			</FormControl>
+
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
+				<TextField id="attendees" disabled={isLoading} size="small" fullWidth label="Number of attendees" variant="outlined" required name="attendees" value={formData.attendees} onChange={handleChange} />
+				<FormHelperText margin="dense" id="nameLabel">Add number of attendees</FormHelperText>
+			</FormControl>
+
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} variant='outlined'>
 				<Box sx={{ display: "flex" }}>
 					<TextField disabled={isLoading} inputProps={{ min: todayDate, type: "date" }} required sx={{ marginRight: "1em" }} id="set_date" name="set_date" value={formData.set_date} onChange={handleChange} size="small" variant="outlined" />
 				</Box>
 				<FormHelperText margin="dense" id="set_dateLabel">Add the start date for the event</FormHelperText>
 			</FormControl>
+
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} variant='outlined'>
 				<Box sx={{ display: "flex" }}>
 					<TextField disabled={isLoading} sx={{ marginRight: "1em" }} inputProps={{ min: todayDate, type: "date" }} id="expiry_date" name="expiry_date" value={formData.expiry_date} onChange={handleChange} size="small" variant="outlined" />
 				</Box>
 				<FormHelperText margin="dense" id="expiry_dateLabel">Add the start date for the event</FormHelperText>
 			</FormControl>
+
 			<FormGroup sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} >
 				<FormControlLabel id="duplication" name="duplicate" control={<Switch checked={duplicate} disabled={isLoading} onChange={handleDuplicateChange} />} label="Duplicate Auth" />
 				<FormHelperText margin="dense" id="duplicationLabel">Allow duplicate authentication</FormHelperText>
 			</FormGroup>
+
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
 				<TextField id="file" disabled={isLoading} fullWidth size="small" variant="outlined" inputProps={{ type: "file" }} required type="file" onChange={handleSelectedFile} />
 				<FormHelperText margin="dense" id="fileLabel">Upload file containing participants <Link href="#">Sample File</Link></FormHelperText>
 			</FormControl>
+
 			<Button disabled={isLoading} onClick={handleFormSubmission}>
 				Add Event
 			</Button>

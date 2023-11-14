@@ -19,6 +19,8 @@ export default function Dashboard() {
 	const [eventCount, setEventCount] = useState("");
 	const [adminCount, setAdminCount] = useState("");
 	const [coordinatorCount, setCoordinatorCount] = useState("");
+	const [viewerCount, setViewerCount] = useState("");
+
 	const { setLoading } = useAppContext();
 
 	const fetchEvents = async () => {
@@ -60,8 +62,10 @@ export default function Dashboard() {
 			const res = await response.json();
 			const admins = res.data.filter(row => row.role === "admin");
 			const coordinators = res.data.filter(row => row.role === "coordinator");
+			const viewers = res.data.filter(row => row.role === "viewer");
 			setAdminCount(admins.length);
 			setCoordinatorCount(coordinators.length);
+			setViewerCount(viewers.length)
 			return true;
 		} catch (err) {
 			console.log(err);
@@ -115,11 +119,13 @@ export default function Dashboard() {
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
+	
 	return <Layout user_role="admin">
 		<Box component="section" className={styles.CardContainer}>
 			<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/admin/events"} />
 			<DashboardCard className={styles.Card} number={adminCount} text="Admins" Icon={<UserIcon />} link={"/admin/admins"} />
 			<DashboardCard className={styles.Card} number={coordinatorCount} text="Cordinators" Icon={<UserIcon />} link={"/admin/coordinators"} />
+			<DashboardCard className={styles.Card} number={viewerCount} text="Viewers" Icon={<UserIcon />} link={"/admin/viewers"} />
 		</Box>
 		<Box component={"section"} className={styles.TableSection}>
 			<Typography variant="h4">Recent Events</Typography>

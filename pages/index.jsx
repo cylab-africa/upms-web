@@ -1,6 +1,6 @@
 import { Paper, Box, Typography } from '@mui/material'
 import Button from '../components/Button/Button';
-import Head from 'next/head'
+import Head from 'next/head';
 import styles from '../styles/Home.module.scss'
 import { useRouter } from 'next/router';
 

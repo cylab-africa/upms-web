@@ -24,7 +24,35 @@ export default function Admins() {
 			default:
 				break;
 		}
-	}
+	};
+
+	// const handleEditParticipant = (row) => {
+	// 	setParticipantRow(row);
+	// 	setOpenModal(true);
+	// };
+
+	// const headCells = [
+	// 	{ field: 'name', headerName: 'Name', width: 250 },
+	// 	{ field: 'andrewID', headerName: 'andrewID', width: 200 },
+	// 	{ field: 'VID', headerName: 'VID', width: 200 },
+	// 	{ field: 'createdAt', headerName: 'Created At', width: 200 },
+	// 	{
+	// 		headerName: 'Actions',
+	// 		type: 'actions',
+	// 		field: 'actions',
+	// 		width: 80,
+	// 		getActions: (params) => [
+	// 			<GridActionsCellItem
+	// 				icon={<EditIcon />}
+	// 				label="edit"
+	// 				onClick={() => handleEditParticipant(params.row)}
+	// 				key={params.id}
+	// 				showInMenu
+	// 			/>,
+	// 		],
+	// 	},
+	// ];
+
 	useEffect(() => {
 		const user = AuthenticationManager.getLoggedUser();
 		if (!user || user.role !== "admin") {
@@ -34,6 +62,7 @@ export default function Admins() {
 		setLoading(false);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
+
 	return <Layout user_role="admin">
 		<Box>
 			<Typography variant="h4">Settings</Typography>
@@ -53,7 +82,6 @@ export default function Admins() {
 			{activeComponent === "middleware" &&
 				<MiddlewareConfig />
 			}
-
 		</Box>
 	</Layout>
 }
