@@ -14,10 +14,9 @@ export default function Admins() {
 	const [adminData, setAdminData] = useState([]);
 
 	const headCells = [
-		{ field: 'full_name', headerName: 'Name', width: 410 },
-		{ field: 'email', headerName: 'Email', width: 410 },
-		// { field: 'role', headerName: 'Role', width: 150 },
-		{ field: 'createdAt', headerName: 'Created At', width: 410 },
+		{ field: 'full_name', headerName: 'Name', width: 310 },
+		{ field: 'email', headerName: 'Email', width: 310 },
+		{ field: 'createdAt', headerName: 'Created At', width: 250 },
 	];
 
 	useEffect(() => {

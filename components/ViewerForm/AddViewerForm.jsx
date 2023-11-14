@@ -39,7 +39,8 @@ export default function AddViewerForm() {
 		})
 			.then(res => res.json())
 			.then(res => {
-				if (res.data.success) {
+				console.log(res)
+				if (res.success) {
 					router.reload();
 					NotificationManager.notify({ message: "Viewer added successfully.", type: "success" })
 				}

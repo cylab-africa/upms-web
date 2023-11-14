@@ -12,7 +12,6 @@ import { useAppContext } from "../../context/AppContext";
 import { defaultConfig } from '../../config/default';
 import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
-import FormatDate from "../../lib/FormatDate";
 
 export default function Dashboard() {
 	const router = useRouter();

@@ -109,47 +109,8 @@ export default function EventDetails() {
 	const handleManualModalOpen = () => setOpenManualModal(true);
 	const handleManualModalClose = () => setOpenManualModal(false);
 
-	const handleButtonClick = (user) => {
-		fetch(defaultConfig.mainApi + "/events/" + event_id + "/persons/" + user.id, {
-			cache: "no-cache",
-			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-			method: "PATCH",
-			headers: {
-				"Content-Type": "application/json",
-				"Accept": "application/json",
-				"auth-token": AuthenticationManager.getUserToken()
-			},
-			body: JSON.stringify({
-				"is_authenticated": true
-			})
-		}).then(res => res.json())
-			.then(res => {
-				// Pending res.status from JP
-				console.log("After auth", res);
-				setLoading(false);
-				router.reload();
-				NotificationManager.notify({ message: "Authentication successful" });
-				handleManualModalClose();
-			})
-			.catch(err => {
-				console.log(err);
-				setLoading(false);
-				NotificationManager.notify({ message: "Failed to fetch event from server" });
-			})
-	};
-
-	useEffect(() => {
-		const user = AuthenticationManager.getLoggedUser();
-		if (!user || user.role !== "admin") {
-			AuthenticationManager.deleteSavedUser();
-			router.push("/")
-		}
-
-		setOpenModal(false)
-		setOpenManualModal(false)
-
-		if (event_id)
-			setLoading(true);
+	const fetchEventData = () => {
+		setLoading(true);
 		fetch(defaultConfig.mainApi + "/events/" + event_id + "/attends", {
 			cache: "no-cache",
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
@@ -168,7 +129,51 @@ export default function EventDetails() {
 				console.log(err);
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch event from server" });
+			});
+	};
+
+	const handleButtonClick = (user) => {
+		fetch(defaultConfig.mainApi + "/events/" + event_id + "/persons/" + user.id, {
+			cache: "no-cache",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+			method: "PATCH",
+			headers: {
+				"Content-Type": "application/json",
+				"Accept": "application/json",
+				"auth-token": AuthenticationManager.getUserToken()
+			},
+			body: JSON.stringify({
+				"is_authenticated": true
 			})
+		}).then(res => res.json())
+			.then(res => {
+				setLoading(false);
+				NotificationManager.notify({ message: "Authentication successful", type: "success" });
+				handleManualModalClose();
+
+				fetchEventData();
+			})
+			.catch(err => {
+				console.log(err);
+				setLoading(false);
+				NotificationManager.notify({ message: "Failed to fetch event from server" });
+			})
+	};
+
+	useEffect(() => {
+		const user = AuthenticationManager.getLoggedUser();
+		if (!user || user.role !== "admin") {
+			AuthenticationManager.deleteSavedUser();
+			router.push("/")
+		}
+
+		setOpenModal(false)
+		setOpenManualModal(false)
+
+		if (event_id && !event.length) {
+			setLoading(true);
+			fetchEventData();
+		};
 
 		fetch(defaultConfig.mainApi + "/mosip/secrets", {
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
@@ -187,11 +192,9 @@ export default function EventDetails() {
 				NotificationManager.notify({ message: "Failed to fetch important data from server" });
 			})
 
-		// fetchData();
 		return function cleanup() {
 			setLoading(true);
 		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [event_id, router]);
 
 	return <Layout user_role="admin" appBarTitle={event.name}>

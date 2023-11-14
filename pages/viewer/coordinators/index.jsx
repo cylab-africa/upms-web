@@ -14,10 +14,10 @@ export default function Coordinators() {
 	const { isLoading, setLoading } = useAppContext();
 
 	const headCells = [
-		{ field: 'full_name', headerName: 'Name', width: 400 },
-		{ field: 'email', headerName: 'Email', width: 380 },
-		{ field: 'active', headerName: 'Active', width: 180 },
-		{ field: 'createdAt', headerName: 'Created At', width: 270 },
+		{ field: 'full_name', headerName: 'Name', width: 300 },
+		{ field: 'email', headerName: 'Email', width: 280 },
+		{ field: 'active', headerName: 'Active', width: 100 },
+		{ field: 'createdAt', headerName: 'Created At', width: 250 },
 	];
 
 	useEffect(() => {
