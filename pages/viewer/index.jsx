@@ -12,6 +12,7 @@ import { useAppContext } from "../../context/AppContext";
 import { defaultConfig } from '../../config/default';
 import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
+import FormatDate from "../../lib/FormatDate";
 
 export default function Dashboard() {
 	const router = useRouter();
@@ -36,11 +37,15 @@ export default function Dashboard() {
 			const res = await response.json();
 			const length = res.data.length;
 			setEventCount(length);
-			let recent = res.data.slice(length - 10, length);
+			
+			let recent = res.data.slice(length - 5, length);
+			recent.sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+
 			recent = recent.map(item => ({
 				...item,
-				attendees: item.attendees_number,
+				attendees: item.attendees_number
 			}))
+
 			setEvents(recent);
 			return true;
 		} catch (err) {
@@ -59,10 +64,13 @@ export default function Dashboard() {
 					"auth-token": AuthenticationManager.getUserToken()
 				}
 			});
+
 			const res = await response.json();
+
 			const admins = res.data.filter(row => row.role === "admin");
 			const coordinators = res.data.filter(row => row.role === "coordinator");
 			const viewers = res.data.filter(row => row.role === "viewer");
+
 			setAdminCount(admins.length);
 			setCoordinatorCount(coordinators.length);
 			setViewerCount(viewers.length)
@@ -107,7 +115,7 @@ export default function Dashboard() {
 		<Box component={"section"} className={styles.TableSection}>
 			<Typography variant="h4">Recent Events</Typography>
 			<Divider sx={{ mb: 1 }} />
-			<SimpleTable titles={["name", "start date", "end date", "No# of Attendees"]} headings={["name", "set_date", "expiry_date", "attendees"]} rows={events} />
+			<SimpleTable titles={["name", "start date", "end date", "No of Attendees"]} headings={["name", "set_date", "expiry_date", "attendees"]} rows={events} />
 		</Box>
 	</Layout>
 };

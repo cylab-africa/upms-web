@@ -14,11 +14,10 @@ export default function Coordinators() {
 	const { isLoading, setLoading } = useAppContext();
 
 	const headCells = [
-		{ field: 'full_name', headerName: 'Name', width: 300 },
-		{ field: 'email', headerName: 'Email', width: 300 },
-		{ field: 'role', headerName: 'Role', width: 150 },
-		{ field: 'active', headerName: 'Active', width: 150 },
-		{ field: 'createdAt', headerName: 'Created At', width: 250 },
+		{ field: 'full_name', headerName: 'Name', width: 400 },
+		{ field: 'email', headerName: 'Email', width: 380 },
+		{ field: 'active', headerName: 'Active', width: 180 },
+		{ field: 'createdAt', headerName: 'Created At', width: 270 },
 	];
 
 	useEffect(() => {
@@ -39,8 +38,8 @@ export default function Coordinators() {
 			}
 		}).then(res => res.json()
 		).then(res => {
-			const admins = res.data.filter(row => row.role === "coordinator")
-			setCoordinatorData(admins);
+			const coordinators = res.data.filter(row => row.role === "coordinator")
+			setCoordinatorData(coordinators);
 			setLoading(false);
 		}).catch(err => {
 			console.log(err);
@@ -54,7 +53,6 @@ export default function Coordinators() {
 
 	return <Layout user_role="viewer">
 		<Box component={"section"}>
-			<Typography variant="h4">Coordinators</Typography>
 			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Coordinators"} columns={headCells} rows={coordinatorData} pageSize={10} />
 		</Box>

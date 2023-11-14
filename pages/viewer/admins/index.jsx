@@ -14,10 +14,10 @@ export default function Admins() {
 	const [adminData, setAdminData] = useState([]);
 
 	const headCells = [
-		{ field: 'full_name', headerName: 'Name', width: 300 },
-		{ field: 'email', headerName: 'Email', width: 300 },
-		{ field: 'role', headerName: 'Role', width: 150 },
-		{ field: 'createdAt', headerName: 'Created At', width: 300 },
+		{ field: 'full_name', headerName: 'Name', width: 410 },
+		{ field: 'email', headerName: 'Email', width: 410 },
+		// { field: 'role', headerName: 'Role', width: 150 },
+		{ field: 'createdAt', headerName: 'Created At', width: 410 },
 	];
 
 	useEffect(() => {
@@ -55,7 +55,6 @@ export default function Admins() {
 	}, [router]);
 	return <Layout user_role="viewer">
 		<Box component={"section"}>
-			<Typography variant="h4">Admins</Typography>
 			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Admins"} columns={headCells} rows={adminData} pageSize={10} />
 		</Box>

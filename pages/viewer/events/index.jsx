@@ -23,11 +23,11 @@ export default function Events() {
 	);
 
 	const headCells = [
-		{ field: 'name', headerName: 'Name', width: 250 },
-		{ field: 'attendees', headerName: 'No# of Attendees', width: 150 },
-		{ field: 'set_date', headerName: 'Start Date', width: 150 },
-		{ field: 'expiry_date', headerName: 'End Date', width: 150 },
-		{ field: 'createdAt', headerName: 'Created At', width: 200 },
+		{ field: 'name', headerName: 'Name', width: 330 },
+		{ field: 'attendees', headerName: 'No. of Attendees', width: 160 },
+		{ field: 'set_date', headerName: 'Start Date', width: 220 },
+		{ field: 'expiry_date', headerName: 'End Date', width: 220 },
+		{ field: 'createdAt', headerName: 'Created At', width: 220 },
 		{
 			field: 'actions',
 			headerName: 'Actions',
@@ -85,7 +85,6 @@ export default function Events() {
 
 	return <Layout user_role="viewer">
 		<Box component={"section"}>
-			<Typography variant="h4">Events</Typography>
 			<Divider sx={{mb: 1}}/>
 			<DataTable title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
 		</Box>

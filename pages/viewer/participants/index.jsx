@@ -14,9 +14,9 @@ export default function Participants() {
 	const { isLoading, setLoading } = useAppContext();
 
 	const headCells = [
-		{ field: 'name', headerName: 'Name', width: 300 },
-		{ field: 'andrewID', headerName: 'andrewID', width: 200 },
-		{ field: 'createdAt', headerName: 'Created At', width: 250 },
+		{ field: 'name', headerName: 'Name', width: 410 },
+		{ field: 'andrewID', headerName: 'andrewID', width: 410 },
+		{ field: 'createdAt', headerName: 'Created At', width: 410 },
 	];
 
 	useEffect(() => {
@@ -51,7 +51,6 @@ export default function Participants() {
 
 	return <Layout user_role="viewer">
 		<Box component={"section"}>
-			<Typography variant="h4">Participants</Typography>
 			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Participants"} columns={headCells} rows={coordinatorData} pageSize={10} />
 		</Box>

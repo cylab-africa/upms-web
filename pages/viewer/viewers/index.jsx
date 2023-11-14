@@ -14,11 +14,10 @@ export default function Viewers() {
 	const { isLoading, setLoading } = useAppContext();
 
 	const headCells = [
-		{ field: 'full_name', headerName: 'Name', width: 250 },
-		{ field: 'email', headerName: 'Email', width: 200 },
-		{ field: 'role', headerName: 'Role', width: 100 },
-		{ field: 'active', headerName: 'Active', width: 100 },
-		{ field: 'createdAt', headerName: 'Created At', width: 200 },
+		{ field: 'full_name', headerName: 'Name', width: 400 },
+		{ field: 'email', headerName: 'Email', width: 380 },
+		{ field: 'active', headerName: 'Active', width: 180 },
+		{ field: 'createdAt', headerName: 'Created At', width: 270 },
 	];
 
 	useEffect(() => {
@@ -39,8 +38,8 @@ export default function Viewers() {
 			}
 		}).then(res => res.json()
 		).then(res => {
-			const admins = res.data.filter(row => row.role === "viewer")
-			setViewerData(admins);
+			const viewers = res.data.filter(row => row.role === "viewer")
+			setViewerData(viewers);
 			setLoading(false);
 		}).catch(err => {
 			console.log(err);
@@ -54,7 +53,6 @@ export default function Viewers() {
 
 	return <Layout user_role="viewer">
 		<Box component={"section"}>
-			<Typography variant="h4">Viewers</Typography>
 			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Viewers"} columns={headCells} rows={viewerData} pageSize={10} />
 		</Box>
