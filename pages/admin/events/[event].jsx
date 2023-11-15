@@ -1,4 +1,4 @@
-import { Box, Typography, Grid, Skeleton, Modal, IconButton, Button } from "@mui/material";
+import { Box, Typography, Grid, Skeleton, Modal, IconButton, Button, Divider, LinearProgress } from "@mui/material";
 import { GridActionsCellItem } from '@mui/x-data-grid';
 import Layout from "../../../components/Layout/Layout";
 import styles from "./Event.module.scss"
@@ -145,10 +145,11 @@ export default function EventDetails() {
 			body: JSON.stringify({
 				"is_authenticated": true
 			})
-		}).then(res => res.json())
+		})
+			.then(res => res.json())
 			.then(res => {
-				setLoading(false);
 				NotificationManager.notify({ message: "Authentication successful", type: "success" });
+				setLoading(false);
 				handleManualModalClose();
 
 				fetchEventData();
@@ -298,11 +299,31 @@ export default function EventDetails() {
 					}}
 				>
 					<Typography variant="h6" gutterBottom>
-						Would you like to authenticate attendee {activeUser.name} manually?
+						<p sx={{ display: 'flex', alignItems: 'center' }}>
+							Would you like to authenticate {activeUser.name} manually?
+						</p>
+						<Divider style={{ margin: '16px 0' }} />
 					</Typography>
-					<Button variant="contained" onClick={() => handleButtonClick(activeUser)}>AUTHENTICATE</Button>
+
+					<Button
+						variant="contained"
+						disabled={isLoading}
+						onClick={() => handleButtonClick(activeUser)}
+						sx={{
+							backgroundColor: '#7C0000',
+							'&:hover': {
+								backgroundColor: '#7C0000',
+								boxShadow: 'none',
+							},
+						}}
+					>
+						AUTHENTICATE
+					</Button>
+					{isLoading &&
+						<LinearProgress sx={{ width: "178px", height: "5px" }} />
+					}
 				</Box>
 			</Box>
 		</Modal>
 	</Layout>
-}
+};

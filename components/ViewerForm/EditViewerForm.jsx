@@ -40,8 +40,8 @@ export default function EditViewerForm({ cb = () => { }, user }) {
 			.then(res => res.json())
 			.then(res => {
 				if (res.success) {
-					router.reload();
 					NotificationManager.notify({ message: "Viewer updated successfully.", type: "success" })
+					router.reload();
 				}
 				else if (!res.success) {
 					setIsLoading(false);

@@ -39,9 +39,10 @@ export default function EditAdminForm({ cb = () => { }, user }) {
 		})
 			.then(res => res.json())
 			.then(res => {
+				console.log(res)
 				if (res.success) {
-					router.reload();
 					NotificationManager.notify({ message: "Admin updated successfully.", type: "success" })
+					router.reload();
 				}
 				else if (!res.success) {
 					setIsLoading(false);

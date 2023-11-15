@@ -39,10 +39,9 @@ export default function AddViewerForm() {
 		})
 			.then(res => res.json())
 			.then(res => {
-				console.log(res)
 				if (res.success) {
-					router.reload();
 					NotificationManager.notify({ message: "Viewer added successfully.", type: "success" })
+					router.reload();
 				}
 				else if (!res.success) {
 					setErrorMessage(res.message)
@@ -87,7 +86,7 @@ export default function AddViewerForm() {
 				Add Viewer
 			</Button>
 			{isLoading &&
-				<LinearProgress sx={{ width: "178px", height: "5px" }} />
+				<LinearProgress sx={{ width: "150px", height: "5px" }} />
 			}
 		</Box>
 	);

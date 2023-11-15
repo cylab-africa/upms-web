@@ -39,9 +39,9 @@ export default function AddAdminForm(cb=() => {}) {
 		})
 			.then(res => res.json())
 			.then(res => {
-				if(res.data.success){
-					router.reload();
+				if(res.success){
 					NotificationManager.notify({ message: "Admin added successfully.", type: "success" })
+					router.reload();
 				}
 				else if (!res.success) {
 					setIsLoading(false);

@@ -40,8 +40,8 @@ export default function EditCoordinatorForm({ cb = () => { }, user }) {
 			.then(res => res.json())
 			.then(res => {
 				if (res.success) {
+					NotificationManager.notify({ message: "Coordinator updated successfully.", type: "success" });
 					router.reload();
-					NotificationManager.notify({ message: "Coordinator updated successfully.", type: "success" })
 				}
 				else if (!res.success) {
 					setIsLoading(false);

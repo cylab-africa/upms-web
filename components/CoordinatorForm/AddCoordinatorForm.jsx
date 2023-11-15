@@ -4,24 +4,26 @@ import { TextField, FormControl, FormHelperText, Typography, LinearProgress } fr
 import Button from "../Button/Button";
 import { defaultConfig } from '../../config/default';
 import NotificationManager from '../../lib/NotificationManager';
-import { useRouter } from "next/router";
+import { useRouter } from "next/router"
 import AuthenticationManager from '../../lib/AuthenticationManager';
 
-export default function AddCoordinatorForm() {
+export default function AddCoordinatorForm(cb=() => {}) {
 	const router = useRouter();
 	const [isLoading, setIsLoading] = useState(false);
 	const [formData, setformData] = useState({
 		full_name: "",
 		email: "",
-		password: ""
+		password: "",
 	});
+
 	const [errorMessage, setErrorMessage] = useState("");
 	const handleChange = (evt) => {
 		setformData({
 			...formData,
 			[evt.target.name]: evt.target.value
 		});
-	}
+	};
+
 	const handleFormSubmission = () => {
 		setIsLoading(true);
 		fetch(defaultConfig.mainApi + "/users/", {
@@ -39,27 +41,28 @@ export default function AddCoordinatorForm() {
 		})
 			.then(res => res.json())
 			.then(res => {
-				if (res.data.success) {
+				if(res.success){
+					NotificationManager.notify({ message: "Coordinator added successfully.", type: "success" })
 					router.reload();
-					NotificationManager.notify({ message: "Coordatinator added successfully.", type: "success" })
 				}
 				else if (!res.success) {
-					setErrorMessage(res.message)
 					setIsLoading(false);
+					setErrorMessage(res.message)
 					NotificationManager.notify({ message: res.message, type: "error" })
 				} else {
-					setErrorMessage(res.message)
 					setIsLoading(false);
 					setErrorMessage("Unkown error occurred")
 					NotificationManager.notify({ message: "Unkown error occurred", type: "error" })
 				}
+				
 			}
 			).catch(err => {
 				console.log(err);
 				setIsLoading(false);
 				NotificationManager.notify({ message: "Internal Server Error", type: "error" })
 			})
-	}
+	};
+
 	return (
 		<Box
 			component="form" onSubmit={handleFormSubmission}
@@ -70,15 +73,15 @@ export default function AddCoordinatorForm() {
 					{errorMessage}
 				</Typography>
 			}
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}  fullWidth variant='outlined'>
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
 				<TextField disabled={isLoading} id="name" name="full_name" size="small" onChange={handleChange} fullWidth label="Name" variant="outlined" />
 				<FormHelperText margin="dense" id="nameLabel">Enter name</FormHelperText>
 			</FormControl>
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}  fullWidth variant='outlined'>
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
 				<TextField disabled={isLoading} id="email" name="email" type="email" size="small" onChange={handleChange} fullWidth label="Email" variant="outlined" />
 				<FormHelperText margin="dense" id="emailLabel">Enter email</FormHelperText>
 			</FormControl>
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}  fullWidth variant='outlined'>
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
 				<TextField disabled={isLoading} id="password" name="password" size="small" type="password" onChange={handleChange} fullWidth label="Password" variant="outlined" />
 				<FormHelperText margin="dense" id="passwordLabel">Enter password</FormHelperText>
 			</FormControl>
@@ -86,8 +89,8 @@ export default function AddCoordinatorForm() {
 				Add Coordinator
 			</Button>
 			{isLoading &&
-				<LinearProgress sx={{ width: "178px", height: "5px" }} />
+				<LinearProgress sx={{ width: "170px", height: "5px" }} />
 			}
 		</Box>
 	);
-}
+};

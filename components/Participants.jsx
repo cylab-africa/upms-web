@@ -78,7 +78,7 @@ export default function Participants() {
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 250 },
 		{ field: 'andrewID', headerName: 'andrewID', width: 200 },
-		{ field: 'VID', headerName: 'VID', width: 200 },
+		{ field: 'VID_end', headerName: 'VID', width: 200 },
 		{ field: 'createdAt', headerName: 'Created At', width: 200 },
 		{
 			headerName: 'Actions',
