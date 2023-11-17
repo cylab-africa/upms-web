@@ -138,7 +138,7 @@ export default function Coordinators() {
 			</ModalButton>
 		</Box>
 		<Box component={"section"}>
-			<Typography variant="h4">Coordinators</Typography>
+			{/* <Typography variant="h4">Coordinators</Typography> */}
 			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Coordinators"} columns={headCells} rows={coordinatorData} pageSize={10} />
 		</Box>

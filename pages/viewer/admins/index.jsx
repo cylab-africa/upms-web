@@ -16,7 +16,7 @@ export default function Admins() {
 	const headCells = [
 		{ field: 'full_name', headerName: 'Name', width: 310 },
 		{ field: 'email', headerName: 'Email', width: 310 },
-		{ field: 'createdAt', headerName: 'Created At', width: 250 },
+		{ field: 'createdAt', headerName: 'Created At', width: 280 },
 	];
 
 	useEffect(() => {

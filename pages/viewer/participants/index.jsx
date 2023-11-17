@@ -14,9 +14,10 @@ export default function Participants() {
 	const { isLoading, setLoading } = useAppContext();
 
 	const headCells = [
-		{ field: 'name', headerName: 'Name', width: 410 },
-		{ field: 'andrewID', headerName: 'andrewID', width: 410 },
-		{ field: 'createdAt', headerName: 'Created At', width: 410 },
+		{ field: 'name', headerName: 'Name', width: 300 },
+		{ field: 'andrewID', headerName: 'andrewID', width: 300 },
+		{ field: 'VID_end', headerName: 'VID', width: 100 },
+		{ field: 'createdAt', headerName: 'Created At', width: 300 },
 	];
 
 	useEffect(() => {

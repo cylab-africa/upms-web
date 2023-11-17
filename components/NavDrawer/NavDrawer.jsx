@@ -15,7 +15,7 @@ import { useRouter } from 'next/router';
 import AuthenticationManager from "../../lib/AuthenticationManager";
 import { InsertInvitation as InsertInvitationIcon, Dashboard as DashboardIcon, Menu as MenuIcon, Settings as SettingsIcon } from "@mui/icons-material";
 
-export default function NavDrawer({user_role}) {
+export default function NavDrawer({ user_role }) {
 	const router = useRouter();
 	const drawerWidth = 240;
 	const theme = useTheme();
@@ -132,185 +132,192 @@ export default function NavDrawer({user_role}) {
 
 				<Divider />
 
-				{user_role === "admin" && <>
-					<ListItem key={"Admins"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/admins"); }}>
-						<ListItemButton
-							sx={{
-								minHeight: 48,
-								justifyContent: open ? 'initial' : 'center',
-								px: 2.5,
-							}}
-						>
-							<ListItemIcon
+				{user_role === "admin" &&
+					<>
+						<ListItem key={"Admins"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/admins"); }}>
+							<ListItemButton
 								sx={{
-									minWidth: 0,
-									mr: open ? 3 : 'auto',
-									justifyContent: 'center',
+									minHeight: 48,
+									justifyContent: open ? 'initial' : 'center',
+									px: 2.5,
 								}}
 							>
-								<UserIcon />
-							</ListItemIcon>
-							<ListItemText primary={"Admins"} sx={{ opacity: open ? 1 : 0 }} />
-						</ListItemButton>
-					</ListItem>
-					<Divider />
+								<ListItemIcon
+									sx={{
+										minWidth: 0,
+										mr: open ? 3 : 'auto',
+										justifyContent: 'center',
+									}}
+								>
+									<UserIcon />
+								</ListItemIcon>
+								<ListItemText primary={"Admins"} sx={{ opacity: open ? 1 : 0 }} />
+							</ListItemButton>
+						</ListItem>
+						
+						<Divider />
 
-					<ListItem key={"Coordinators"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/coordinators"); }}>
-						<ListItemButton
-							sx={{
-								minHeight: 48,
-								justifyContent: open ? 'initial' : 'center',
-								px: 2.5,
-							}}
-						>
-							<ListItemIcon
+						<ListItem key={"Coordinators"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/coordinators"); }}>
+							<ListItemButton
 								sx={{
-									minWidth: 0,
-									mr: open ? 3 : 'auto',
-									justifyContent: 'center',
+									minHeight: 48,
+									justifyContent: open ? 'initial' : 'center',
+									px: 2.5,
 								}}
 							>
-								<UserIcon />
-							</ListItemIcon>
-							<ListItemText primary={"Coordinators"} sx={{ opacity: open ? 1 : 0 }} />
-						</ListItemButton>
-					</ListItem>
-					<Divider />
+								<ListItemIcon
+									sx={{
+										minWidth: 0,
+										mr: open ? 3 : 'auto',
+										justifyContent: 'center',
+									}}
+								>
+									<UserIcon />
+								</ListItemIcon>
+								<ListItemText primary={"Coordinators"} sx={{ opacity: open ? 1 : 0 }} />
+							</ListItemButton>
+						</ListItem>
 
-					<ListItem key={"viewers"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/viewers"); }}>
-						<ListItemButton
-							sx={{
-								minHeight: 48,
-								justifyContent: open ? 'initial' : 'center',
-								px: 2.5,
-							}}
-						>
-							<ListItemIcon
+						<Divider />
+
+						<ListItem key={"viewers"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/viewers"); }}>
+							<ListItemButton
 								sx={{
-									minWidth: 0,
-									mr: open ? 3 : 'auto',
-									justifyContent: 'center',
+									minHeight: 48,
+									justifyContent: open ? 'initial' : 'center',
+									px: 2.5,
 								}}
 							>
-								<UserIcon />
-							</ListItemIcon>
-							<ListItemText primary={"Viewers"} sx={{ opacity: open ? 1 : 0 }} />
-						</ListItemButton>
-					</ListItem>
+								<ListItemIcon
+									sx={{
+										minWidth: 0,
+										mr: open ? 3 : 'auto',
+										justifyContent: 'center',
+									}}
+								>
+									<UserIcon />
+								</ListItemIcon>
+								<ListItemText primary={"Viewers"} sx={{ opacity: open ? 1 : 0 }} />
+							</ListItemButton>
+						</ListItem>
 
-					<Divider />
+						<Divider />
 
-					<ListItem key={"Settings"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/settings"); }}>
-						<ListItemButton
-							sx={{
-								minHeight: 48,
-								justifyContent: open ? 'initial' : 'center',
-								px: 2.5,
-							}}
-						>
-							<ListItemIcon
+						<ListItem key={"Settings"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/settings"); }}>
+							<ListItemButton
 								sx={{
-									minWidth: 0,
-									mr: open ? 3 : 'auto',
-									justifyContent: 'center',
+									minHeight: 48,
+									justifyContent: open ? 'initial' : 'center',
+									px: 2.5,
 								}}
 							>
-								<SettingsIcon />
-							</ListItemIcon>
-							<ListItemText primary={"Settings"} sx={{ opacity: open ? 1 : 0 }} />
-						</ListItemButton>
-					</ListItem>
-				</>}
+								<ListItemIcon
+									sx={{
+										minWidth: 0,
+										mr: open ? 3 : 'auto',
+										justifyContent: 'center',
+									}}
+								>
+									<SettingsIcon />
+								</ListItemIcon>
+								<ListItemText primary={"Settings"} sx={{ opacity: open ? 1 : 0 }} />
+							</ListItemButton>
+						</ListItem>
+					</>
+				}
 
-				{user_role === "viewer" && <>
-					<ListItem key={"Admins"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/viewer/admins"); }}>
-						<ListItemButton
-							sx={{
-								minHeight: 48,
-								justifyContent: open ? 'initial' : 'center',
-								px: 2.5,
-							}}
-						>
-							<ListItemIcon
+				{user_role === "viewer" &&
+					<>
+						<ListItem key={"Admins"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/viewer/admins"); }}>
+							<ListItemButton
 								sx={{
-									minWidth: 0,
-									mr: open ? 3 : 'auto',
-									justifyContent: 'center',
+									minHeight: 48,
+									justifyContent: open ? 'initial' : 'center',
+									px: 2.5,
 								}}
 							>
-								<UserIcon />
-							</ListItemIcon>
-							<ListItemText primary={"Admins"} sx={{ opacity: open ? 1 : 0 }} />
-						</ListItemButton>
-					</ListItem>
-					<Divider />
+								<ListItemIcon
+									sx={{
+										minWidth: 0,
+										mr: open ? 3 : 'auto',
+										justifyContent: 'center',
+									}}
+								>
+									<UserIcon />
+								</ListItemIcon>
+								<ListItemText primary={"Admins"} sx={{ opacity: open ? 1 : 0 }} />
+							</ListItemButton>
+						</ListItem>
+						<Divider />
 
-					<ListItem key={"Coordinators"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/viewer/coordinators"); }}>
-						<ListItemButton
-							sx={{
-								minHeight: 48,
-								justifyContent: open ? 'initial' : 'center',
-								px: 2.5,
-							}}
-						>
-							<ListItemIcon
+						<ListItem key={"Coordinators"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/viewer/coordinators"); }}>
+							<ListItemButton
 								sx={{
-									minWidth: 0,
-									mr: open ? 3 : 'auto',
-									justifyContent: 'center',
+									minHeight: 48,
+									justifyContent: open ? 'initial' : 'center',
+									px: 2.5,
 								}}
 							>
-								<UserIcon />
-							</ListItemIcon>
-							<ListItemText primary={"Coordinators"} sx={{ opacity: open ? 1 : 0 }} />
-						</ListItemButton>
-					</ListItem>
-					<Divider />
+								<ListItemIcon
+									sx={{
+										minWidth: 0,
+										mr: open ? 3 : 'auto',
+										justifyContent: 'center',
+									}}
+								>
+									<UserIcon />
+								</ListItemIcon>
+								<ListItemText primary={"Coordinators"} sx={{ opacity: open ? 1 : 0 }} />
+							</ListItemButton>
+						</ListItem>
 
-					<ListItem key={"viewers"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/viewer/viewers"); }}>
-						<ListItemButton
-							sx={{
-								minHeight: 48,
-								justifyContent: open ? 'initial' : 'center',
-								px: 2.5,
-							}}
-						>
-							<ListItemIcon
+						<Divider />
+
+						<ListItem key={"viewers"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/viewer/viewers"); }}>
+							<ListItemButton
 								sx={{
-									minWidth: 0,
-									mr: open ? 3 : 'auto',
-									justifyContent: 'center',
+									minHeight: 48,
+									justifyContent: open ? 'initial' : 'center',
+									px: 2.5,
 								}}
 							>
-								<UserIcon />
-							</ListItemIcon>
-							<ListItemText primary={"Viewers"} sx={{ opacity: open ? 1 : 0 }} />
-						</ListItemButton>
-					</ListItem>
+								<ListItemIcon
+									sx={{
+										minWidth: 0,
+										mr: open ? 3 : 'auto',
+										justifyContent: 'center',
+									}}
+								>
+									<UserIcon />
+								</ListItemIcon>
+								<ListItemText primary={"Viewers"} sx={{ opacity: open ? 1 : 0 }} />
+							</ListItemButton>
+						</ListItem>
 
-					<Divider />
+						<Divider />
 
-					<ListItem key={"Participants"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/viewer/participants"); }}>
-						<ListItemButton
-							sx={{
-								minHeight: 48,
-								justifyContent: open ? 'initial' : 'center',
-								px: 2.5,
-							}}
-						>
-							<ListItemIcon
+						<ListItem key={"Participants"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/viewer/participants"); }}>
+							<ListItemButton
 								sx={{
-									minWidth: 0,
-									mr: open ? 3 : 'auto',
-									justifyContent: 'center',
+									minHeight: 48,
+									justifyContent: open ? 'initial' : 'center',
+									px: 2.5,
 								}}
 							>
-								<UserIcon />
-							</ListItemIcon>
-							<ListItemText primary={"Participants"} sx={{ opacity: open ? 1 : 0 }} />
-						</ListItemButton>
-					</ListItem>
-				</>}
+								<ListItemIcon
+									sx={{
+										minWidth: 0,
+										mr: open ? 3 : 'auto',
+										justifyContent: 'center',
+									}}
+								>
+									<UserIcon />
+								</ListItemIcon>
+								<ListItemText primary={"Participants"} sx={{ opacity: open ? 1 : 0 }} />
+							</ListItemButton>
+						</ListItem>
+					</>
+				}
 				<Divider />
 			</List>
 		</Drawer>

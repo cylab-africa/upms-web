@@ -10,6 +10,8 @@ import NotificationManager from '../../../lib/NotificationManager';
 import DataTable from "../../../components/DataTable/DataTable";
 import { Security as SecurityIcon, Close as CloseIcon, ManageAccounts as ManageAccountsIcon } from '@mui/icons-material';
 import { useAppContext } from "../../../context/AppContext";
+import ModalButton from "../../../components/ModalButton/ModalButton";
+import AddAttendeeForm from "../../../components/AddAttendeeForm/AddAttendeeForm";
 
 export default function EventDetails() {
 	const router = useRouter();
@@ -87,21 +89,21 @@ export default function EventDetails() {
 
 	const getActiveUser = () => {
 		return activeUser;
-	}
+	};
 
 	const authenticateUser = (params) => {
 		return () => {
 			setActiveUser(params.row)
 			handleModalOpen();
-		}
-	}
+		};
+	};
 
 	const manuallyAuthenticateUser = (params) => {
 		return () => {
 			setActiveUser(params.row)
 			handleManualModalOpen();
-		}
-	}
+		};
+	};
 
 	const handleModalOpen = () => setOpenModal(true);
 	const handleModalClose = () => setOpenModal(false);
@@ -120,8 +122,10 @@ export default function EventDetails() {
 				"Accept": "application/json",
 				"auth-token": AuthenticationManager.getUserToken()
 			}
-		}).then(res => res.json())
+		})
+			.then(res => res.json())
 			.then(res => {
+				console.log(res)
 				setEvent(res.data);
 				setLoading(false);
 			})
@@ -199,29 +203,34 @@ export default function EventDetails() {
 	}, [event_id, router]);
 
 	return <Layout user_role="admin" appBarTitle={event.name}>
-		<Box component={"section"} mb={5}>
+		<Box component="section" className={styles.TopSection}>
+			<ModalButton text={"Add Attendee"}>
+				<AddAttendeeForm title={"Attendee"} event_id={event_id} />
+			</ModalButton>
+		</Box>
+		<Box component={"section"} mb={2}>
 			<Grid container spacing={2}>
-				<Grid item xs={6} md={6}>
+				<Grid item xs={4} md={4}>
 					<Typography variant="subtitle2">Name:</Typography>
 					<Typography variant="body1">{event.name ? event.name : <Skeleton />}</Typography>
 				</Grid>
-				<Grid item xs={6} md={6}>
-					<Typography variant="subtitle2">No# of Attendees:</Typography>
+				<Grid item xs={4} md={4}>
+					<Typography variant="subtitle2">No. of Attendees:</Typography>
 					<Typography variant="body1">{event.attendees_number ? event.attends.length : <Skeleton />}</Typography>
 				</Grid>
-				<Grid item xs={6} md={6}>
+				<Grid item xs={4} md={4}>
 					<Typography variant="subtitle2">Description:</Typography>
 					<Typography variant="body1">{event.description ? event.description : <Skeleton />}</Typography>
 				</Grid>
-				<Grid item xs={6} md={6}>
+				<Grid item xs={4} md={4}>
 					<Typography variant="subtitle2">Start Date:</Typography>
 					<Typography variant="body1">{event.set_date ? event.set_date : <Skeleton />}</Typography>
 				</Grid>
-				<Grid item xs={6} md={6}>
+				<Grid item xs={4} md={4}>
 					<Typography variant="subtitle2">End Date:</Typography>
 					<Typography variant="body1">{event.expiry_date ? event.expiry_date : <Skeleton />}</Typography>
 				</Grid>
-				<Grid item xs={6} md={6}>
+				<Grid item xs={4} md={4}>
 					<Typography variant="subtitle2">Allow Duplicates:</Typography>
 					<Typography variant="body1">{event ? (event.duplicate ? "Yes" : "No") : <Skeleton />}</Typography>
 				</Grid>
@@ -238,7 +247,9 @@ export default function EventDetails() {
 					height={"40vh"}
 				/>
 			}
+
 		</Box>
+
 		<Modal
 			open={openModal}
 			onClose={handleModalClose}

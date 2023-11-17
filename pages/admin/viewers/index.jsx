@@ -138,7 +138,7 @@ export default function Viewers() {
 			</ModalButton>
 		</Box>
 		<Box component={"section"}>
-			<Typography variant="h4">Viewers</Typography>
+			{/* <Typography variant="h4">Viewers</Typography> */}
 			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Viewers"} columns={headCells} rows={viewerData} pageSize={10} />
 		</Box>
