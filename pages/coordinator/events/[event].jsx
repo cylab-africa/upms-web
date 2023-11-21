@@ -117,7 +117,7 @@ export default function EventDetails() {
 		setOpenManualModal(false)
 		if (event_id)
 			setLoading(true);
-		fetch(defaultConfig.mainApi + "/events/" + event_id, {
+		fetch(defaultConfig.mainApi + "/events/" + event_id + "/attends", {
 			cache: "no-cache",
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 			method: "GET",
@@ -166,7 +166,7 @@ export default function EventDetails() {
 					<Typography variant="body1">{event.name ? event.name : <Skeleton />}</Typography>
 				</Grid>
 				<Grid item xs={6} md={6}>
-					<Typography variant="subtitle2">No# of Attendees:</Typography>
+					<Typography variant="subtitle2">No. of Attendees:</Typography>
 					<Typography variant="body1">{event.attendees_number ? event.attends.length : <Skeleton />}</Typography>
 				</Grid>
 				<Grid item xs={6} md={6}>
@@ -188,7 +188,7 @@ export default function EventDetails() {
 			</Grid>
 		</Box>
 		<Box>
-			{event.attendees ?
+			{event.attends ?
 				<DataTable title={"Event Attendees"} columns={headCells} rows={event.attendees} pageSize={10} height={"60vh"} />
 				: <Skeleton
 					animation="wave"
@@ -258,9 +258,29 @@ export default function EventDetails() {
 					}}
 				>
 					<Typography variant="h6" gutterBottom>
-						Would you like to authenticate attendee {activeUser.name} manually?
+						<p sx={{ display: 'flex', alignItems: 'center' }}>
+							Would you like to authenticate {activeUser.name} manually?
+						</p>
+						<Divider style={{ margin: '16px 0' }} />
 					</Typography>
-					<Button variant="contained" onClick={() => handleButtonClick(activeUser)}>AUTHENTICATE</Button>
+
+					<Button
+						variant="contained"
+						disabled={isLoading}
+						onClick={() => handleButtonClick(activeUser)}
+						sx={{
+							backgroundColor: '#7C0000',
+							'&:hover': {
+								backgroundColor: '#7C0000',
+								boxShadow: 'none',
+							},
+						}}
+					>
+						AUTHENTICATE
+					</Button>
+					{isLoading &&
+						<LinearProgress sx={{ width: "178px", height: "5px" }} />
+					}
 				</Box>
 			</Box>
 		</Modal>

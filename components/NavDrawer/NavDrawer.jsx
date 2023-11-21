@@ -203,7 +203,28 @@ export default function NavDrawer({ user_role }) {
 
 						<Divider />
 
-						<ListItem key={"Settings"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/settings"); }}>
+						<ListItem key={"Participants"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/participants"); }}>
+							<ListItemButton
+								sx={{
+									minHeight: 48,
+									justifyContent: open ? 'initial' : 'center',
+									px: 2.5,
+								}}
+							>
+								<ListItemIcon
+									sx={{
+										minWidth: 0,
+										mr: open ? 3 : 'auto',
+										justifyContent: 'center',
+									}}
+								>
+									<UserIcon />
+								</ListItemIcon>
+								<ListItemText primary={"Participants"} sx={{ opacity: open ? 1 : 0 }} />
+							</ListItemButton>
+						</ListItem>
+
+						{/* <ListItem key={"Settings"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/settings"); }}>
 							<ListItemButton
 								sx={{
 									minHeight: 48,
@@ -222,7 +243,7 @@ export default function NavDrawer({ user_role }) {
 								</ListItemIcon>
 								<ListItemText primary={"Settings"} sx={{ opacity: open ? 1 : 0 }} />
 							</ListItemButton>
-						</ListItem>
+						</ListItem> */}
 					</>
 				}
 

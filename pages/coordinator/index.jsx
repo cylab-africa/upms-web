@@ -29,6 +29,7 @@ export default function Dashboard() {
 				}
 			});
 			const res = await response.json();
+			console.log("Coordinator data: ", res)
 			const length = res.data.length;
 			setEventCount(length);
 			let recent = res.data.slice(length - 10, length);
@@ -69,7 +70,7 @@ export default function Dashboard() {
 		<Box component={"section"} className={styles.TableSection}>
 			<Typography variant="h4">Recent Events</Typography>
 			<Divider sx={{ mb: 1 }} />
-			<SimpleTable titles={["name", "start date", "end date", "No# of Attendees"]} headings={["name", "set_date", "expiry_date", "attendees"]} rows={events} />
+			<SimpleTable titles={["name", "start date", "end date", "No. of Attendees"]} headings={["name", "set_date", "expiry_date", "attendees"]} rows={events} />
 		</Box>
 	</Layout>
 }

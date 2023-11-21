@@ -7,14 +7,11 @@ import NotificationManager from '../../lib/NotificationManager';
 import { useRouter } from "next/router"
 import AuthenticationManager from '../../lib/AuthenticationManager';
 
-export default function EditParticipantForm({ participant }) {
-	console.log(participant)
+export default function EditParticipantVIDForm({ participant }) {
 	const router = useRouter();
 	const [isLoading, setIsLoading] = useState(false);
 	const [formData, setformData] = useState({
-		name: participant.name,
-		VID: participant.VID,
-		andrewID: participant.andrewID,
+		VID: participant.VID_end
 	});
 	const [errorMessage, setErrorMessage] = useState("");
 	const handleChange = (evt) => {
@@ -25,7 +22,7 @@ export default function EditParticipantForm({ participant }) {
 	}
 	const handleFormSubmission = () => {
 		setIsLoading(true);
-		fetch(defaultConfig.mainApi + "/persons/" + participant._id, {
+		fetch(defaultConfig.mainApi + "/persons/edit-vid/" + participant._id, {
 			method: "PATCH",
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 			headers: {
@@ -61,30 +58,26 @@ export default function EditParticipantForm({ participant }) {
 		<Box
 			component="form" onSubmit={handleFormSubmission}
 		>
-			<Typography variant='h5'>Add Participant</Typography>
+			<Typography variant='h5'>Edit Participant VID</Typography>
 			{errorMessage !== "" &&
 				<Typography variant="subtitle2" sx={{ color: "#C00" }} component="div">
 					{errorMessage}
 				</Typography>
 			}
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField disabled={isLoading} id="name" name="name" size="small" onChange={handleChange} value={formData.name} fullWidth label="Name" variant="outlined" />
-				<FormHelperText margin="dense" id="nameLabel">Enter name</FormHelperText>
-			</FormControl>
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField disabled={isLoading} id="andrewID" name="andrewID" type="text" size="small" onChange={handleChange} value={formData.andrewID} fullWidth label="andrewID" variant="outlined" />
-				<FormHelperText margin="dense" id="andrewIDLabel">Enter andrewID</FormHelperText>
+				<TextField disabled id="andrewID" name="andrewID" type="text" size="small" onChange={handleChange} value={participant.andrewID} fullWidth label="andrewID" variant="outlined" />
+				{/* <FormHelperText margin="dense" id="andrewIDLabel">Enter andrewID</FormHelperText> */}
 			</FormControl>
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
 				<TextField disabled={isLoading} id="VID" name="VID" type="text" size="small" onChange={handleChange} value={formData.VID} fullWidth label="VID" variant="outlined" />
 				<FormHelperText margin="dense" id="VIDLabel">Enter VID</FormHelperText>
 			</FormControl>
 			<Button disabled={isLoading} onClick={handleFormSubmission}>
-				Edit Participant
+				Edit VID
 			</Button>
 			{isLoading &&
-				<LinearProgress sx={{ width: "161.5px", height: "5px" }} />
+				<LinearProgress sx={{ width: "116px", height: "5px" }} />
 			}
 		</Box>
 	);
-}
+};

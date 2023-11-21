@@ -26,8 +26,8 @@ export default function EventDetails() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 320 },
-		{ field: 'andrewID', headerName: 'AndrewID', width: 200 },
-		{ field: 'createdAt', headerName: 'Created At', width: 270 },
+		{ field: 'andrewID', headerName: 'AndrewID', width: 150 },
+		{ field: 'createdAt', headerName: 'Created At', width: 200 },
 		{ field: 'is_authenticated', headerName: 'Authenticated', width: 150 },
 		{
 			field: 'actions',
@@ -125,7 +125,6 @@ export default function EventDetails() {
 		})
 			.then(res => res.json())
 			.then(res => {
-				console.log(res)
 				setEvent(res.data);
 				setLoading(false);
 			})

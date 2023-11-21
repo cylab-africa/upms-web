@@ -92,28 +92,6 @@ export default function Dashboard() {
 			NotificationManager.notify({ message: "Failed to fetch users data from server" });
 		}
 
-		/* fetch(defaultConfig.mainApi + "/events", {
-			cache: "no-cache",
-			mode: "no-cors",
-			method: "GET",
-			headers: {
-				"Content-Type": "application/json",
-				"Accept": "application/json",
-				"auth-token": AuthenticationManager.getUserToken()
-			}
-		})
-			.then(res => res.json())
-			.then(res => {
-				const length = res.data.length;
-				const recent = res.data.slice(length - 10, length);
-				setEvents(recent);
-				setLoading(false);
-			})
-			.catch(err => {
-				console.log(err);
-				setLoading(false);
-				NotificationManager.notify({ message: "Failed to fetch events from server" });
-			}) */
 		return function cleanup() {
 			setLoading(true);
 		};
@@ -130,7 +108,7 @@ export default function Dashboard() {
 		<Box component={"section"} className={styles.TableSection}>
 			<Typography variant="h4">Recent Events</Typography>
 			<Divider sx={{ mb: 1 }} />
-			<SimpleTable titles={["name", "start date", "end date", "No# of Attendees"]} headings={["name", "set_date", "expiry_date", "attendees"]} rows={events} />
+			<SimpleTable titles={["name", "start date", "end date", "No. of Attendees"]} headings={["name", "set_date", "expiry_date", "attendees"]} rows={events} />
 		</Box>
 	</Layout>
 }

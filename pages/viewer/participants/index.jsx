@@ -10,14 +10,14 @@ import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Participants() {
 	const router = useRouter();
-	const [coordinatorData, setCoordinatorData] = useState([]);
+	const [participantsData, setParticipantsData] = useState([]);
 	const { isLoading, setLoading } = useAppContext();
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 300 },
-		{ field: 'andrewID', headerName: 'andrewID', width: 300 },
+		{ field: 'andrewID', headerName: 'andrewID', width: 270 },
 		{ field: 'VID_end', headerName: 'VID', width: 100 },
-		{ field: 'createdAt', headerName: 'Created At', width: 300 },
+		{ field: 'createdAt', headerName: 'Created At', width: 270 },
 	];
 
 	useEffect(() => {
@@ -38,7 +38,7 @@ export default function Participants() {
 			}
 		}).then(res => res.json()
 		).then(res => {
-			setCoordinatorData(res.data);
+			setParticipantsData(res.data);
 			setLoading(false);
 		}).catch(err => {
 			console.log(err);
@@ -53,7 +53,7 @@ export default function Participants() {
 	return <Layout user_role="viewer">
 		<Box component={"section"}>
 			<Divider sx={{ mb: 1 }} />
-			<DataTable title={"Participants"} columns={headCells} rows={coordinatorData} pageSize={10} />
+			<DataTable title={"Participants"} columns={headCells} rows={participantsData} pageSize={10} />
 		</Box>
 	</Layout>
 };
