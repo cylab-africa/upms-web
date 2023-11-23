@@ -1,21 +1,20 @@
-FROM node:18-alpine3.15
+# Use an official Node.js runtime as the base image
+FROM node:16-alpine
 
-# Create app directory
-WORKDIR /usr/src/app
+# Set the working directory in the container
+WORKDIR /app
 
-# Install app dependencies
-# A wildcard is used to ensure both package.json AND package-lock.json are copied
-# where available (npm@5+)
+# Copy package.json and package-lock.json to the working directory
 COPY package*.json ./
 
-RUN npm install
-# If you are building your code for production
-# RUN npm ci --only=production
+# Install app dependencies
+RUN npm install --legacy-peer-deps
 
-# Bundle app source
+# Copy the rest of the application code to the working directory
 COPY . .
 
-RUN npm run build
-
+# Expose a port (change this if your app uses a different port)
 EXPOSE 3000
-CMD [ "npm", "start" ]
+
+# Command to start the app. Should see the change here
+CMD ["npm", "start"]
