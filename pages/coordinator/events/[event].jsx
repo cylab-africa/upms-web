@@ -1,4 +1,4 @@
-import { Box, Typography, Grid, Skeleton, Modal, IconButton, Button } from "@mui/material";
+import { Box, Typography, Grid, Skeleton, Modal, IconButton, Button, Divider, LinearProgress  } from "@mui/material";
 import { GridActionsCellItem } from '@mui/x-data-grid';
 import Layout from "../../../components/Layout/Layout";
 import styles from "./Event.module.scss"
