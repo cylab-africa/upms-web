@@ -9,9 +9,10 @@ export default function DashboardCard({ number, text, Icon = <NumbersIcon />, li
 
 	const openLink = () => {
 		router.push(link);
-	}
+	};
+
 	return (
-		<Card raised className={styles.Card} sx={{ minWidth: 200, minHeight: 100 }}>
+		<Card raised className={styles.Card} sx={{ minWidth: 195, minHeight: 100 }}>
 			<CardActionArea onClick={openLink}>
 				<CardContent sx={{ display: "flex", flexDirection: "row", justifyContent: "space-between" }}>
 					<Box sx={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: 80 }}>
@@ -25,11 +26,11 @@ export default function DashboardCard({ number, text, Icon = <NumbersIcon />, li
 							{text}
 						</Typography>
 					</Box>
-					<Box sx={{ width: 100, height: 80, "& svg": { width: "100%", height: "100%" } }}>
+					<Box sx={{ width: 70, height: 80, "& svg": { width: "100%", height: "100%" } }}>
 						{Icon}
 					</Box>
 				</CardContent>
 			</CardActionArea>
 		</Card>
 	);
-}
+};

@@ -22,7 +22,7 @@ export default function NavDrawer({ user_role }) {
 	const [open, setOpen] = React.useState(true);
 	const handleDrawerSwitch = () => {
 		setOpen(!open);
-	}
+	};
 
 	const openedMixin = (theme) => ({
 		width: drawerWidth,
@@ -132,8 +132,8 @@ export default function NavDrawer({ user_role }) {
 
 				<Divider />
 
-				{user_role === "admin" &&
-					<>
+				{
+					user_role === "admin" && <>
 						<ListItem key={"Admins"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/admins"); }}>
 							<ListItemButton
 								sx={{
@@ -154,7 +154,30 @@ export default function NavDrawer({ user_role }) {
 								<ListItemText primary={"Admins"} sx={{ opacity: open ? 1 : 0 }} />
 							</ListItemButton>
 						</ListItem>
-						
+
+						<Divider />
+
+						<ListItem key={"Event Admins"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/event_admins"); }}>
+							<ListItemButton
+								sx={{
+									minHeight: 48,
+									justifyContent: open ? 'initial' : 'center',
+									px: 2.5,
+								}}
+							>
+								<ListItemIcon
+									sx={{
+										minWidth: 0,
+										mr: open ? 3 : 'auto',
+										justifyContent: 'center',
+									}}
+								>
+									<UserIcon />
+								</ListItemIcon>
+								<ListItemText primary={"Event Admins"} sx={{ opacity: open ? 1 : 0 }} />
+							</ListItemButton>
+						</ListItem>
+
 						<Divider />
 
 						<ListItem key={"Coordinators"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/coordinators"); }}>
@@ -223,32 +246,11 @@ export default function NavDrawer({ user_role }) {
 								<ListItemText primary={"Participants"} sx={{ opacity: open ? 1 : 0 }} />
 							</ListItemButton>
 						</ListItem>
-
-						{/* <ListItem key={"Settings"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/admin/settings"); }}>
-							<ListItemButton
-								sx={{
-									minHeight: 48,
-									justifyContent: open ? 'initial' : 'center',
-									px: 2.5,
-								}}
-							>
-								<ListItemIcon
-									sx={{
-										minWidth: 0,
-										mr: open ? 3 : 'auto',
-										justifyContent: 'center',
-									}}
-								>
-									<SettingsIcon />
-								</ListItemIcon>
-								<ListItemText primary={"Settings"} sx={{ opacity: open ? 1 : 0 }} />
-							</ListItemButton>
-						</ListItem> */}
 					</>
 				}
 
-				{user_role === "viewer" &&
-					<>
+				{
+					user_role === "viewer" && <>
 						<ListItem key={"Admins"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/viewer/admins"); }}>
 							<ListItemButton
 								sx={{

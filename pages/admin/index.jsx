@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Box, Divider, Typography } from "@mui/material";
 import DashboardCard from "../../components/DashboardCard/DashboardCard";
 import Layout from "../../components/Layout/Layout";
@@ -7,10 +8,8 @@ import SimpleTable from '../../components/Table/SimpleTable';
 import UserIcon from '@mui/icons-material/SupervisorAccount';
 import { useRouter } from "next/router"
 import AuthenticationManager from '../../lib/AuthenticationManager';
-import { useEffect } from 'react';
 import { useAppContext } from "../../context/AppContext";
 import { defaultConfig } from '../../config/default';
-import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
 
 export default function Dashboard() {
@@ -20,6 +19,7 @@ export default function Dashboard() {
 	const [adminCount, setAdminCount] = useState("");
 	const [coordinatorCount, setCoordinatorCount] = useState("");
 	const [viewerCount, setViewerCount] = useState("");
+	const [eventAdminCount, setEventAdminCount] = useState("");
 
 	const { setLoading } = useAppContext();
 
@@ -33,21 +33,23 @@ export default function Dashboard() {
 					"auth-token": AuthenticationManager.getUserToken()
 				}
 			});
+
 			const res = await response.json();
 			const length = res.data.length;
 			setEventCount(length);
+
 			let recent = res.data.slice(length - 10, length);
 			recent = recent.map(item => ({
 				...item,
 				attendees: item.attendees_number,
-			}))
+			}));
 			setEvents(recent);
 			return true;
 		} catch (err) {
 			console.log(err);
 			return false;
-		}
-	}
+		};
+	};
 
 	const fetchUsers = async () => {
 		try {
@@ -63,15 +65,18 @@ export default function Dashboard() {
 			const admins = res.data.filter(row => row.role === "admin");
 			const coordinators = res.data.filter(row => row.role === "coordinator");
 			const viewers = res.data.filter(row => row.role === "viewer");
+			const eventAdmins = res.data.filter(row => row.role === "event_admin");
+
 			setAdminCount(admins.length);
 			setCoordinatorCount(coordinators.length);
-			setViewerCount(viewers.length)
+			setViewerCount(viewers.length);
+			setEventAdminCount(eventAdmins.length);
 			return true;
 		} catch (err) {
 			console.log(err);
 			return false;
-		}
-	}
+		};
+	};
 
 	useEffect(() => {
 		const user = AuthenticationManager.getLoggedUser();
@@ -90,7 +95,7 @@ export default function Dashboard() {
 		} else {
 			setLoading(false);
 			NotificationManager.notify({ message: "Failed to fetch users data from server" });
-		}
+		};
 
 		return function cleanup() {
 			setLoading(true);
@@ -104,11 +109,13 @@ export default function Dashboard() {
 			<DashboardCard className={styles.Card} number={adminCount} text="Admins" Icon={<UserIcon />} link={"/admin/admins"} />
 			<DashboardCard className={styles.Card} number={coordinatorCount} text="Cordinators" Icon={<UserIcon />} link={"/admin/coordinators"} />
 			<DashboardCard className={styles.Card} number={viewerCount} text="Viewers" Icon={<UserIcon />} link={"/admin/viewers"} />
+			<DashboardCard className={styles.Card} number={eventAdminCount} text="Event Admins" Icon={<UserIcon />} link={"/admin/event_admins"} />
 		</Box>
+
 		<Box component={"section"} className={styles.TableSection}>
 			<Typography variant="h4">Recent Events</Typography>
 			<Divider sx={{ mb: 1 }} />
 			<SimpleTable titles={["name", "start date", "end date", "No. of Attendees"]} headings={["name", "set_date", "expiry_date", "attendees"]} rows={events} />
 		</Box>
 	</Layout>
-}
+};

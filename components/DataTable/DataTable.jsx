@@ -6,7 +6,7 @@ export default function DataTable({ rows, columns, pageSize = 10, height = "80vh
 	rows = rows.map(row => {
 		row.id = row._id;
 		return row;
-	})
+	});
 
 	const handleClickedRow = (params, e, details) => {
 		console.log({ params, e, details });

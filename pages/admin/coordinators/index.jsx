@@ -55,9 +55,9 @@ export default function Coordinators() {
 				.then(async res => res.json())
 				.then(res => {
 					if (res.success) {
-						NotificationManager.notify({ message: "Cordinator has been disabled", type: "info" })
+						NotificationManager.notify({ message: "Coordinator has been disabled", type: "info" })
 					} else {
-						NotificationManager.notify({ message: "Failed to disable cordinator", type: "warning" })
+						NotificationManager.notify({ message: "Failed to disable coordinator", type: "warning" })
 					}
 					setLoading(false);
 				}).catch(err => {
@@ -123,7 +123,7 @@ export default function Coordinators() {
 		}).catch(err => {
 			console.log(err);
 			setLoading(false);
-			NotificationManager.notify({ message: "Failed to fetch events from server" });
+			NotificationManager.notify({ message: "Failed to fetch coordinators from server" });
 		})
 		return function cleanup() {
 			setLoading(true);
