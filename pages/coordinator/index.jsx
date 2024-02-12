@@ -28,8 +28,8 @@ export default function Dashboard() {
 					"auth-token": AuthenticationManager.getUserToken()
 				}
 			});
+			
 			const res = await response.json();
-			console.log("Coordinator data: ", res)
 			const length = res.data.length;
 			setEventCount(length);
 			let recent = res.data.slice(length - 10, length);
@@ -42,35 +42,38 @@ export default function Dashboard() {
 		} catch (err) {
 			console.log(err);
 			return false;
-		}
-	}
+		};
+	};
 
 	useEffect(() => {
 		const user = AuthenticationManager.getLoggedUser();
 		if (!user || user.role !== "coordinator") {
 			AuthenticationManager.deleteSavedUser();
 			router.push("/")
-		}
+		};
+
 		if (fetchEvents()) {
 			setLoading(false);
 		} else {
 			setLoading(false);
 			NotificationManager.notify({ message: "Failed to fetch events from server" });
-		}
+		};
 
 		return function cleanup() {
 			setLoading(true);
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
+
 	return <Layout user_role="coordinator">
 		<Box component="section" className={styles.CardContainer}>
 			<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/coordinator/events"} />
 		</Box>
+
 		<Box component={"section"} className={styles.TableSection}>
 			<Typography variant="h4">Recent Events</Typography>
 			<Divider sx={{ mb: 1 }} />
 			<SimpleTable titles={["name", "start date", "end date", "No. of Attendees"]} headings={["name", "set_date", "expiry_date", "attendees"]} rows={events} />
 		</Box>
 	</Layout>
-}
+};

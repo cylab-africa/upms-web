@@ -73,10 +73,10 @@ export default function Events() {
 
 	useEffect(() => {
 		const user = AuthenticationManager.getLoggedUser();
-		/* if (!user || user.role !== "coordinator") {
+		if (!user || user.role !== "coordinator") {
 			AuthenticationManager.deleteSavedUser();
 			router.push("/")
-		} */
+		};
 		setLoading(true);
 		fetch(defaultConfig.mainApi + "/events", {
 			method: "GET",
@@ -107,6 +107,7 @@ export default function Events() {
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
+	
 	return <Layout user_role="coordinator">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Event"}>
@@ -114,10 +115,11 @@ export default function Events() {
 			</ModalButton>
 		</Box>
 		<Box component={"section"}>
-			<Typography variant="h4">Events</Typography>
+			{/* <Typography variant="h4">Events</Typography> */}
 			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
 		</Box>
+
 		<Modal
 			open={openModal}
 			onClose={handleModalClose}
@@ -136,4 +138,4 @@ export default function Events() {
 			</Box>
 		</Modal>
 	</Layout>
-}
+};

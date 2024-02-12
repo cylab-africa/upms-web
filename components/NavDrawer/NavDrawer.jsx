@@ -246,6 +246,58 @@ export default function NavDrawer({ user_role }) {
 								<ListItemText primary={"Participants"} sx={{ opacity: open ? 1 : 0 }} />
 							</ListItemButton>
 						</ListItem>
+
+						<Divider />
+					</>
+				}
+
+				{
+					user_role === "event_admin" && <>
+						<ListItem key={"Coordinators"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/event_admin/coordinators"); }}>
+							<ListItemButton
+								sx={{
+									minHeight: 48,
+									justifyContent: open ? 'initial' : 'center',
+									px: 2.5,
+								}}
+							>
+								<ListItemIcon
+									sx={{
+										minWidth: 0,
+										mr: open ? 3 : 'auto',
+										justifyContent: 'center',
+									}}
+								>
+									<UserIcon />
+								</ListItemIcon>
+								<ListItemText primary={"Coordinators"} sx={{ opacity: open ? 1 : 0 }} />
+							</ListItemButton>
+						</ListItem>
+
+						<Divider />
+
+						<ListItem key={"Participants"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/event_admin/participants"); }}>
+							<ListItemButton
+								sx={{
+									minHeight: 48,
+									justifyContent: open ? 'initial' : 'center',
+									px: 2.5,
+								}}
+							>
+								<ListItemIcon
+									sx={{
+										minWidth: 0,
+										mr: open ? 3 : 'auto',
+										justifyContent: 'center',
+									}}
+								>
+									<UserIcon />
+								</ListItemIcon>
+								<ListItemText primary={"Participants"} sx={{ opacity: open ? 1 : 0 }} />
+							</ListItemButton>
+						</ListItem>
+
+						<Divider />
 					</>
 				}
 
@@ -271,6 +323,7 @@ export default function NavDrawer({ user_role }) {
 								<ListItemText primary={"Admins"} sx={{ opacity: open ? 1 : 0 }} />
 							</ListItemButton>
 						</ListItem>
+
 						<Divider />
 
 						<ListItem key={"Coordinators"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/viewer/coordinators"); }}>
@@ -339,9 +392,10 @@ export default function NavDrawer({ user_role }) {
 								<ListItemText primary={"Participants"} sx={{ opacity: open ? 1 : 0 }} />
 							</ListItemButton>
 						</ListItem>
+
+						<Divider />
 					</>
 				}
-				<Divider />
 			</List>
 		</Drawer>
 	)

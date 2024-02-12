@@ -1,4 +1,4 @@
-import { Box, Typography, Grid, Skeleton, Modal, IconButton, Button, Divider, LinearProgress  } from "@mui/material";
+import { Box, Typography, Grid, Skeleton, Modal, IconButton, Button, Divider, LinearProgress } from "@mui/material";
 import { GridActionsCellItem } from '@mui/x-data-grid';
 import Layout from "../../../components/Layout/Layout";
 import styles from "./Event.module.scss"
@@ -54,23 +54,24 @@ export default function EventDetails() {
 			],
 		},
 	];
+
 	const getActiveUser = () => {
 		return activeUser;
-	}
+	};
 
 	const authicateUser = (params) => {
 		return () => {
 			setActiveUser(params.row)
 			handleModalOpen();
-		}
-	}
+		};
+	};
 
 	const manuallyAuthicateUser = (params) => {
 		return () => {
 			setActiveUser(params.row)
 			handleManualModalOpen();
-		}
-	}
+		};
+	};
 
 	const handleModalOpen = () => setOpenModal(true);
 	const handleModalClose = () => setOpenModal(false);
@@ -108,15 +109,17 @@ export default function EventDetails() {
 
 	useEffect(() => {
 		const user = AuthenticationManager.getLoggedUser();
-		if (!user || user.role !== "admin") {
+		if (!user || user.role !== "coordinator") {
 			AuthenticationManager.deleteSavedUser();
-			router.push("/")
-		}
+			router.push("/");
+		};
 
-		setOpenModal(false)
-		setOpenManualModal(false)
+		setOpenModal(false);
+		setOpenManualModal(false);
+
 		if (event_id)
 			setLoading(true);
+
 		fetch(defaultConfig.mainApi + "/events/" + event_id + "/attends", {
 			cache: "no-cache",
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
@@ -158,7 +161,8 @@ export default function EventDetails() {
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [event_id, router]);
-	return <Layout user_role="admin" appBarTitle={event.name}>
+	
+	return <Layout user_role="coordinator" appBarTitle={event.name}>
 		<Box component={"section"} mb={5}>
 			<Grid container spacing={2}>
 				<Grid item xs={6} md={6}>
@@ -188,14 +192,15 @@ export default function EventDetails() {
 			</Grid>
 		</Box>
 		<Box>
-			{event.attends ?
-				<DataTable title={"Event Attendees"} columns={headCells} rows={event.attendees} pageSize={10} height={"60vh"} />
-				: <Skeleton
-					animation="wave"
-					variant="rectangular"
-					width={"100%"}
-					height={"40vh"}
-				/>
+			{
+				event.attends ?
+					<DataTable title={"Event Attendees"} columns={headCells} rows={event.attendees} pageSize={10} height={"60vh"} />
+					: <Skeleton
+						animation="wave"
+						variant="rectangular"
+						width={"100%"}
+						height={"40vh"}
+					/>
 			}
 		</Box>
 		<Modal
@@ -285,4 +290,4 @@ export default function EventDetails() {
 			</Box>
 		</Modal>
 	</Layout>
-}
+};

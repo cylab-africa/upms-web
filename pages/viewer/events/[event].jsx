@@ -30,6 +30,7 @@ export default function EventDetails() {
 
 		if (event_id)
 			setLoading(true);
+		
 		fetch(defaultConfig.mainApi + "/events/" + event_id + "/attends", {
 			cache: "no-cache",
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",

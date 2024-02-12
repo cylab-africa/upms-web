@@ -46,7 +46,6 @@ export default function Admins() {
 	const headCells = [
 		{ field: 'full_name', headerName: 'Name', width: 300 },
 		{ field: 'email', headerName: 'Email', width: 300 },
-		// { field: 'role', headerName: 'Role', width: 200 },
 		{ field: 'createdAt', headerName: 'Created At', width: 200 },
 		{
 			headerName: 'Actions',
@@ -127,4 +126,4 @@ export default function Admins() {
 			</Box>
 		</Modal>
 	</Layout>
-}
+};

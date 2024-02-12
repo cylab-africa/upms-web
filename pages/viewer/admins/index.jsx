@@ -24,7 +24,8 @@ export default function Admins() {
 		if (!user || user.role !== "viewer") {
 			AuthenticationManager.deleteSavedUser();
 			router.push("/")
-		}
+		};
+
 		setLoading(true);
 		fetch(defaultConfig.mainApi + "/users", {
 			cache: "no-cache",
@@ -52,6 +53,7 @@ export default function Admins() {
 		};
 		
 	}, [router]);
+	
 	return <Layout user_role="viewer">
 		<Box component={"section"}>
 			<Divider sx={{ mb: 1 }} />

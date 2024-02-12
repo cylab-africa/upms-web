@@ -72,7 +72,6 @@ export default function Coordinators() {
 	const headCells = [
 		{ field: 'full_name', headerName: 'Name', width: 300 },
 		{ field: 'email', headerName: 'Email', width: 300 },
-		// { field: 'role', headerName: 'Role', width: 100 },
 		{ field: 'active', headerName: 'Active', width: 100 },
 		{ field: 'createdAt', headerName: 'Created At', width: 200 },
 		{
@@ -160,4 +159,4 @@ export default function Coordinators() {
 			</Box>
 		</Modal>
 	</Layout>
-}
+};
