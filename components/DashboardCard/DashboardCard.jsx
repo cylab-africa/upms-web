@@ -26,7 +26,7 @@ export default function DashboardCard({ number, text, Icon = <NumbersIcon />, li
 							{text}
 						</Typography>
 					</Box>
-					<Box sx={{ width: 70, height: 80, "& svg": { width: "100%", height: "100%" } }}>
+					<Box sx={{ width: 60, height: 70, "& svg": { width: "100%", height: "100%" } }}>
 						{Icon}
 					</Box>
 				</CardContent>

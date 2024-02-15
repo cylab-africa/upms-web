@@ -77,7 +77,7 @@ export default function NavDrawer({ user_role }) {
 				<IconButton onClick={handleDrawerSwitch} title={open ? "Click to Collapse" : "Click to Expand"}>
 					<MenuIcon />
 				</IconButton>
-				<a href={"/"} style={{ opacity: open ? 1 : 0 }} className={styles.HeaderLink}>
+				<a style={{ opacity: open ? 1 : 0 }} className={styles.HeaderLink}>
 					<Image src="/favicon.ico" alt="CMU Events" className={styles.img} width={open ? 35 : 30} height={open ? 35 : 30} />
 					<Typography variant="h6" sx={{ opacity: open ? 1 : 0, marginLeft: 1 }} >CMU Events</Typography>
 				</a>
@@ -271,29 +271,6 @@ export default function NavDrawer({ user_role }) {
 									<UserIcon />
 								</ListItemIcon>
 								<ListItemText primary={"Coordinators"} sx={{ opacity: open ? 1 : 0 }} />
-							</ListItemButton>
-						</ListItem>
-
-						<Divider />
-
-						<ListItem key={"Participants"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/event_admin/participants"); }}>
-							<ListItemButton
-								sx={{
-									minHeight: 48,
-									justifyContent: open ? 'initial' : 'center',
-									px: 2.5,
-								}}
-							>
-								<ListItemIcon
-									sx={{
-										minWidth: 0,
-										mr: open ? 3 : 'auto',
-										justifyContent: 'center',
-									}}
-								>
-									<UserIcon />
-								</ListItemIcon>
-								<ListItemText primary={"Participants"} sx={{ opacity: open ? 1 : 0 }} />
 							</ListItemButton>
 						</ListItem>
 

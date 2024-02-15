@@ -19,13 +19,14 @@ import EditEventForm from "../../../components/AddEventForm/EditEventForm";
 export default function Events() {
 	const router = useRouter();
 	const { isLoading, setLoading } = useAppContext();
-
 	const [eventData, setEventData] = useState([]);
 	const [currentRow, setCurrentRow] = useState({});
 	const [openModal, setOpenModal] = useState(false);
+
 	const handleModalClose = () => {
 		setOpenModal(false);
-	}
+	};
+
 	const EditEvent = useCallback(
 		(row) => () => {
 			setCurrentRow(row);
@@ -33,6 +34,7 @@ export default function Events() {
 		},
 		[],
 	);
+
 	const administerEvent = useCallback(
 		(id) => () => {
 			router.push("events/" + id);
@@ -40,13 +42,23 @@ export default function Events() {
 		[router],
 	);
 
-
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 250 },
 		{ field: 'attendees', headerName: 'No. of Attendees', width: 150 },
 		{ field: 'set_date', headerName: 'Start Date', width: 150 },
 		{ field: 'expiry_date', headerName: 'End Date', width: 150 },
-		{ field: 'createdAt', headerName: 'Created At', width: 200 },
+		{ field: 'createdAt', headerName: 'Created At', width: 180 },
+		{
+			field: 'status',
+			headerName: 'Status',
+			width: 120,
+			renderCell: (params) => (
+				<Chip
+					label={params.value}
+					color={params.value === 'PENDING' ? 'default' : params.value === 'APPROVED' ? 'success' : 'secondary'}
+				/>
+			),
+		},
 		{
 			field: 'actions',
 			headerName: 'Actions',
@@ -115,7 +127,6 @@ export default function Events() {
 			</ModalButton>
 		</Box>
 		<Box component={"section"}>
-			{/* <Typography variant="h4">Events</Typography> */}
 			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
 		</Box>

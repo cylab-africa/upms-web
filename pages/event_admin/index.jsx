@@ -11,11 +11,17 @@ import { useAppContext } from "../../context/AppContext";
 import { defaultConfig } from '../../config/default';
 import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
+import PendingRoundedIcon from '@mui/icons-material/PendingRounded';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
 
 export default function Dashboard() {
 	const router = useRouter();
 	const [events, setEvents] = useState([]);
 	const [eventCount, setEventCount] = useState("");
+	const [eventApprovedCount, setEventApprovedCount] = useState("");
+	const [eventRejectedCount, setEventRejectedCount] = useState("");
+	const [eventPendingCount, setEventPendingCount] = useState("");
 	const { setLoading } = useAppContext();
 
 	const fetchEvents = async () => {
@@ -31,8 +37,29 @@ export default function Dashboard() {
 
 			const res = await response.json();
 			const length = res.data.length;
-			console.log("Current data:", response)
 			setEventCount(length);
+
+			const statusCounts = res.data.reduce((acc, obj) => {
+				const status = obj.status;
+				acc[status] = (acc[status] || 0) + 1;
+				return acc;
+			}, {});
+			
+			if (!statusCounts.hasOwnProperty("APPROVED")) {
+				statusCounts.APPROVED = 0;
+			};
+
+			if (!statusCounts.hasOwnProperty("REJECTED")) {
+				statusCounts.REJECTED = 0;
+			};
+
+			if (!statusCounts.hasOwnProperty("PENDING")) {
+				statusCounts.PENDING = 0;
+			};
+
+			setEventApprovedCount(statusCounts.APPROVED);
+			setEventRejectedCount(statusCounts.REJECTED);
+			setEventPendingCount(statusCounts.PENDING);
 
 			let recent = res.data.slice(length - 10, length);
 			recent = recent.map(item => ({
@@ -70,6 +97,9 @@ export default function Dashboard() {
 	return <Layout user_role="event_admin">
 		<Box component="section" className={styles.CardContainer}>
 			<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/event_admin/events"} />
+			<DashboardCard className={styles.Card} number={eventApprovedCount} text="Approved" Icon={<CheckCircleRoundedIcon color="success" />} link={"/event_admin/events"} />
+			<DashboardCard className={styles.Card} number={eventRejectedCount} text="Rejected" Icon={<CancelRoundedIcon sx={{ color: "red" }} />} link={"/event_admin/events"} />
+			<DashboardCard className={styles.Card} number={eventPendingCount} text="Pending" Icon={<PendingRoundedIcon color="action" />} link={"/event_admin/events"} />
 		</Box>
 		<Box component={"section"} className={styles.TableSection}>
 			<Typography variant="h4">Recent Events</Typography>

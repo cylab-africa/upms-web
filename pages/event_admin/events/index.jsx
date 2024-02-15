@@ -1,4 +1,4 @@
-import { Box, IconButton, Modal, Typography, Divider } from "@mui/material";
+import { Box, IconButton, Modal, Typography, Divider, Button, LinearProgress } from "@mui/material";
 import { GridActionsCellItem } from '@mui/x-data-grid';
 import AddEventForm from "../../../components/AddEventForm/AddEventForm";
 import Layout from "../../../components/Layout/Layout";
@@ -15,14 +15,19 @@ import EditIcon from '@mui/icons-material/Edit';
 import { useAppContext } from "../../../context/AppContext";
 import { Close } from "@mui/icons-material";
 import EditEventForm from "../../../components/AddEventForm/EditEventForm";
+import Chip from '@mui/material/Chip';
+import Stack from '@mui/material/Stack';
+import { Close as CloseIcon } from '@mui/icons-material';
+import UpdateIcon from '@mui/icons-material/Update';
 
 export default function Events() {
 	const router = useRouter();
 	const { isLoading, setLoading } = useAppContext();
 	const [eventData, setEventData] = useState([]);
 	const [currentRow, setCurrentRow] = useState({});
-
 	const [openModal, setOpenModal] = useState(false);
+	const [openStatusModal, setOpenStatusModal] = useState(false);
+
 	const handleModalClose = () => {
 		setOpenModal(false);
 	};
@@ -42,45 +47,23 @@ export default function Events() {
 		[router],
 	);
 
+	const handleStatusModalOpen = () => {
+		setOpenStatusModal(true);
+	};
 
-	const headCells = [
-		{ field: 'name', headerName: 'Name', width: 250 },
-		{ field: 'attendees', headerName: 'No. of Attendees', width: 150 },
-		{ field: 'set_date', headerName: 'Start Date', width: 150 },
-		{ field: 'expiry_date', headerName: 'End Date', width: 150 },
-		{ field: 'createdAt', headerName: 'Created At', width: 200 },
-		{
-			field: 'actions',
-			headerName: 'Actions',
-			type: 'actions',
-			width: 80,
-			getActions: (params) => [
-				<GridActionsCellItem
-					icon={<SecurityIcon />}
-					label="Administer"
-					onClick={administerEvent(params.id)}
-					key={params.id}
-					showInMenu
-				/>,
-				<GridActionsCellItem
-					icon={<EditIcon />}
-					label="Edit"
-					onClick={EditEvent(params.row)}
-					key={params.id}
-					showInMenu
-				/>,
-			],
+	const handleStatusModalClose = () => {
+		setOpenStatusModal(false);
+	};
+
+	const updateEventStatus = useCallback(
+		(row) => () => {
+			setCurrentRow(row);
+			handleStatusModalOpen();
 		},
-	];
+		[],
+	);
 
-	useEffect(() => {
-		const user = AuthenticationManager.getLoggedUser();
-		if (!user || user.role !== "event_admin") {
-			AuthenticationManager.deleteSavedUser();
-			router.push("/");
-		};
-
-		setLoading(true);
+	const fetchEvents = () => {
 		fetch(defaultConfig.mainApi + "/events", {
 			method: "GET",
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
@@ -94,8 +77,9 @@ export default function Events() {
 			.then(res => {
 				let events = res.data.map(item => ({
 					...item,
-					attendees: item.attendees.length,
-				})) 
+					attendees: item.attendees_number,
+				}));
+
 				setEventData(events);
 				setLoading(false);
 			})
@@ -103,26 +87,142 @@ export default function Events() {
 				console.log(err);
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch events from server" });
+			});
+	};
+
+	const handleApproveButtonClick = (row) => {
+		fetch(defaultConfig.mainApi + "/events/" + row.id + "/updates", {
+			cache: "no-cache",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+			method: "PATCH",
+			headers: {
+				"Content-Type": "application/json",
+				"Accept": "application/json",
+				"auth-token": AuthenticationManager.getUserToken()
+			},
+			body: JSON.stringify({
+				"status": "APPROVED"
 			})
+		}).then(res => res.json())
+			.then(res => {
+				setLoading(false);
+				NotificationManager.notify({ message: "Event status update successful" });
+				handleStatusModalClose();
+				fetchEvents();
+			})
+			.catch(err => {
+				console.log(err);
+				setLoading(false);
+				NotificationManager.notify({ message: "Failed to fetch event from server" });
+				fetchEvents();
+			})
+	};
+
+	const handleRejectButtonClick = (row) => {
+		fetch(defaultConfig.mainApi + "/events/" + row.id + "/updates", {
+			cache: "no-cache",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+			method: "PATCH",
+			headers: {
+				"Content-Type": "application/json",
+				"Accept": "application/json",
+				"auth-token": AuthenticationManager.getUserToken()
+			},
+			body: JSON.stringify({
+				"status": "REJECTED"
+			})
+		}).then(res => res.json())
+			.then(res => {
+				setLoading(false);
+				NotificationManager.notify({ message: "Event status update successful" });
+				handleStatusModalClose();
+				fetchEvents();
+			})
+			.catch(err => {
+				console.log(err);
+				setLoading(false);
+				NotificationManager.notify({ message: "Failed to fetch event from server" });
+				fetchEvents();
+			})
+	};
+
+	const headCells = [
+		{ field: 'name', headerName: 'Name', width: 250 },
+		{ field: 'attendees', headerName: 'No. of Attendees', width: 150 },
+		{ field: 'set_date', headerName: 'Start Date', width: 150 },
+		{ field: 'expiry_date', headerName: 'End Date', width: 150 },
+		{ field: 'createdAt', headerName: 'Created At', width: 180 },
+		{
+			field: 'status',
+			headerName: 'Status',
+			width: 120,
+			renderCell: (params) => (
+				<Chip
+					label={params.value}
+					color={params.value === 'PENDING' ? 'default' : params.value === 'APPROVED' ? 'success' : 'secondary'}
+				/>
+			),
+		},
+		{
+			field: 'actions',
+			headerName: 'Actions',
+			type: 'actions',
+			width: 80,
+			getActions: (params) => [
+				<GridActionsCellItem
+					icon={<SecurityIcon />}
+					label="Administer"
+					onClick={administerEvent(params.id)}
+					key={params.id}
+					disabled={params.row.status === "PENDING"}
+					showInMenu
+				/>,
+				<GridActionsCellItem
+					icon={<EditIcon />}
+					label="Edit"
+					onClick={EditEvent(params.row)}
+					key={params.id}
+					showInMenu
+				/>,
+				<GridActionsCellItem
+					icon={<UpdateIcon />}
+					label="Update Status"
+					onClick={updateEventStatus(params.row)}
+					key={params.id}
+					showInMenu
+				/>
+			],
+		}
+	];
+
+	useEffect(() => {
+		const user = AuthenticationManager.getLoggedUser();
+		if (!user || user.role !== "event_admin") {
+			AuthenticationManager.deleteSavedUser();
+			router.push("/");
+		};
+
+		setLoading(true);
+		fetchEvents();
 
 		return function cleanup() {
 			setLoading(true);
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
-	
+
 	return <Layout user_role="event_admin">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Event"}>
 				<AddEventForm title={"Events"} />
 			</ModalButton>
 		</Box>
+
 		<Box component={"section"}>
-			<Typography variant="h4">Events</Typography>
 			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
 		</Box>
-		
+
 		<Modal
 			open={openModal}
 			onClose={handleModalClose}
@@ -137,6 +237,62 @@ export default function Events() {
 				</Box>
 				<Box className="ContentWrapper">
 					<EditEventForm event={currentRow} />
+				</Box>
+			</Box>
+		</Modal>
+
+		<Modal
+			open={openStatusModal}
+			onClose={handleStatusModalClose}
+			aria-labelledby="modal-modal-title"
+			aria-describedby="modal-modal-description"
+		>
+			<Box className={styles.Modal}>
+				<Box className={styles.CloseButton}>
+					<IconButton onClick={handleStatusModalClose}>
+						<CloseIcon />
+					</IconButton>
+				</Box>
+
+				<Box className={styles.ContentWrapper}>
+					<Box
+						component="form"
+					>
+						<Typography variant='h5'>Update Event Status</Typography>
+						<Typography gutterBottom>
+							<Divider style={{ margin: '16px 0' }} />
+
+							<p>Event Name: {currentRow.name}</p>
+							<p>Number of Attendees: {currentRow.attendees}</p>
+							<p>Coordinator Name: {currentRow.creator}</p>
+							<p>Date Created: {currentRow.created_date}</p>
+							<p>Start Date: {currentRow.createdAt}</p>
+							<p>End Date: {currentRow.expiry_date}</p>
+							<p>Event Status: {currentRow.status}</p>
+
+							<Divider style={{ margin: '16px 0' }} />
+						</Typography>
+
+						<Stack direction="row" spacing={2} sx={{ justifyContent: 'center' }}>
+							<Button
+								variant="contained"
+								color="success"
+								disabled={isLoading}
+								onClick={() => handleApproveButtonClick(currentRow)}
+							>
+								Approve
+							</Button>
+
+							<Button
+								variant="contained"
+								color="error"
+								disabled={isLoading}
+								onClick={() => handleRejectButtonClick(currentRow)}
+							>
+								Reject
+							</Button>
+						</Stack>
+					</Box>
 				</Box>
 			</Box>
 		</Modal>

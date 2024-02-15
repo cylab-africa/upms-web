@@ -21,6 +21,7 @@ export default function EventDetails() {
 	const [activeUser, setActiveUser] = useState({});
 	const { isLoading, setLoading } = useAppContext();
 	const event_id = router.query.event;
+	console.log(event_id)
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 250 },
@@ -36,7 +37,7 @@ export default function EventDetails() {
 					icon={<SecurityIcon />}
 					label="Authenticate"
 					key={params.id}
-					onClick={authicateUser(params)}
+					onClick={authenticateUser(params)}
 				/>
 			],
 		},
@@ -49,23 +50,24 @@ export default function EventDetails() {
 					icon={<ManageAccountsIcon />}
 					label="Manual Authentication"
 					key={params.id}
-					onClick={manuallyAuthicateUser(params)}
+					onClick={manuallyAuthenticateUser(params)}
 				/>
 			],
-		},
+		}
 	];
+	
 	const getActiveUser = () => {
 		return activeUser;
-	}
+	};
 
-	const authicateUser = (params) => {
+	const authenticateUser = (params) => {
 		return () => {
 			setActiveUser(params.row)
 			handleModalOpen();
 		};
 	};
 
-	const manuallyAuthicateUser = (params) => {
+	const manuallyAuthenticateUser = (params) => {
 		return () => {
 			setActiveUser(params.row)
 			handleManualModalOpen();
@@ -93,7 +95,6 @@ export default function EventDetails() {
 			})
 		}).then(res => res.json())
 			.then(res => {
-				console.log("After auth", res);
 				setLoading(false);
 				NotificationManager.notify({ message: "Authentication successful" });
 				handleManualModalClose();
@@ -201,6 +202,7 @@ export default function EventDetails() {
 					/>
 			}
 		</Box>
+		
 		<Modal
 			open={openModal}
 			onClose={handleModalClose}
@@ -281,7 +283,8 @@ export default function EventDetails() {
 					>
 						AUTHENTICATE
 					</Button>
-					{isLoading &&
+					{
+						isLoading &&
 						<LinearProgress sx={{ width: "178px", height: "5px" }} />
 					}
 				</Box>

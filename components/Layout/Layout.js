@@ -10,8 +10,8 @@ import ReloadPageView from "../ReloadPageView";
 import { useAppContext } from "../../context/AppContext";
 
 
-export default function Layout({ children, user_role, title="CMU Identity: Dashboard", appBarTitle="" }) {
-	const { isLoading} = useAppContext()
+export default function Layout({ children, user_role, title = "CMU Identity: Dashboard", appBarTitle = "" }) {
+	const { isLoading } = useAppContext();
 	return (
 		<>
 			<Meta title={title} />
@@ -19,11 +19,13 @@ export default function Layout({ children, user_role, title="CMU Identity: Dashb
 				<CssBaseline />
 				<NavDrawer user_role={user_role} />
 				<Box component="main" sx={{ width: "100%" }}>
-					<AppBar title={appBarTitle}/>
-					{isLoading && 
+					<AppBar title={appBarTitle} />
+					{
+						isLoading &&
 						<ReloadPageView />
 					}
-					{!isLoading &&
+					{
+						!isLoading &&
 						<Box component="section" sx={{ flexGrow: 1, p: 3 }}>
 							{children}
 						</Box>
@@ -32,4 +34,4 @@ export default function Layout({ children, user_role, title="CMU Identity: Dashb
 			</Box>
 		</>
 	);
-}
+};

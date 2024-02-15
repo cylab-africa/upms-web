@@ -191,6 +191,7 @@ export default function EventDetails() {
 				</Grid>
 			</Grid>
 		</Box>
+
 		<Box>
 			{
 				event.attends ?
@@ -203,6 +204,7 @@ export default function EventDetails() {
 					/>
 			}
 		</Box>
+
 		<Modal
 			open={openModal}
 			onClose={handleModalClose}
@@ -252,6 +254,7 @@ export default function EventDetails() {
 						<CloseIcon />
 					</IconButton>
 				</Box>
+
 				<Box
 					className={styles.ContentWrapper}
 					sx={{
@@ -283,8 +286,8 @@ export default function EventDetails() {
 					>
 						AUTHENTICATE
 					</Button>
-					{isLoading &&
-						<LinearProgress sx={{ width: "178px", height: "5px" }} />
+					{
+						isLoading && <LinearProgress sx={{ width: "178px", height: "5px" }} />
 					}
 				</Box>
 			</Box>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Box, Switch, TextField, LinearProgress, FormControl, FormGroup, FormControlLabel, FormHelperText, Input, Typography, Link } from '@mui/material';
+import { Box, Switch, TextField, LinearProgress, InputLabel, FormControl, MenuItem, FormGroup, Select, FormControlLabel, FormHelperText, Input, Typography, Link } from '@mui/material';
 import Button from "../Button/Button";
 import { defaultConfig } from '../../config/default';
 import NotificationManager from '../../lib/NotificationManager';
@@ -15,26 +15,36 @@ export default function AddEventForm() {
 		description: "",
 		set_date: new Date().toISOString().split("T")[0],
 		expiry_date: "",
-		attendees: ""
+		attendees: "",
+		assigned_admin: ""
 	});
 	const [isLoading, setIsLoading] = useState(false);
 	const [errorMessage, setErrorMessage] = useState("");
 	const todayDate = new Date().toISOString().split("T")[0];
 	const [duplicate, SetDuplicate] = useState(false);
-	const [file, SetFile] = useState(null)
+	const [eventAdmin, setEventAdmin] = useState('');
+	const [file, SetFile] = useState(null);
+	const [users, setUsers] = useState({});
 
 	const handleSelectedFile = (e) => {
-		SetFile(e.target.files[0])
-	}
+		SetFile(e.target.files[0]);
+	};
+
 	const handleDuplicateChange = (e) => {
-		SetDuplicate(e.target.checked)
-	}
+		SetDuplicate(e.target.checked);
+	};
+
+	const handleEventAdminSelect = (e) => {
+		setEventAdmin(e.target.value);
+	};
+
 	const handleChange = (evt) => {
 		setformData({
 			...formData,
 			[evt.target.name]: evt.target.value
 		});
-	}
+	};
+
 	const handleFormSubmission = async () => {
 		setIsLoading(true);
 		const formInput = new FormData();
@@ -45,13 +55,14 @@ export default function AddEventForm() {
 		formInput.append("set_date", formData.set_date);
 		formInput.append("expiry_date", formData.expiry_date);
 		formInput.append("doc", file);
+
 		try {
 			const res = await axios.post(defaultConfig.mainApi + "/events", formInput, {
 				headers: {
 					"auth-token": AuthenticationManager.getUserToken(),
 				}
-			})
-			console.log(res)
+			});
+			
 			if (!res.data.success) {
 				setIsLoading(false);
 				setErrorMessage(res.data.message)
@@ -67,16 +78,52 @@ export default function AddEventForm() {
 				NotificationManager.notify({ message: err.response.data.message, type: "error" })
 			} else {
 				NotificationManager.notify({ message: "Internal Server Error. Try again later.", type: "error" })
+			};
+		};
+	};
+
+	useEffect(() => {
+		// const user = AuthenticationManager.getLoggedUser();
+		// if (!user || user.role !== "event_admin") {
+		// 	AuthenticationManager.deleteSavedUser();
+		// 	router.push("/")
+		// };
+
+		// setOpenModal(false);
+		// setOpenManualModal(false);
+
+		// if (event_id)
+		// 	setLoading(true);
+
+		fetch(defaultConfig.mainApi + "/users", {
+			cache: "no-cache",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+			method: "GET",
+			headers: {
+				"Content-Type": "application/json",
+				"Accept": "application/json",
+				"auth-token": AuthenticationManager.getUserToken()
 			}
-		}
-	}
+		}).then(res => res.json())
+			.then(res => {
+				console.log(res)
+				setUsers(res.data);
+				// setLoading(false);
+			})
+			.catch(err => {
+				console.log(err);
+				// setLoading(false);
+				NotificationManager.notify({ message: "Failed to fetch event from server" });
+			})
+	}, []);
 
 	return (
 		<Box
 			component="form"
 		>
 			<Typography variant='h5'>Add Event</Typography>
-			{errorMessage !== "" &&
+			{
+				errorMessage !== "" &&
 				<Typography variant="subtitle2" sx={{ color: "#C00" }} component="div">
 					{errorMessage}
 				</Typography>
@@ -120,12 +167,29 @@ export default function AddEventForm() {
 				<FormHelperText margin="dense" id="fileLabel">Upload file containing participants <Link href="#">Sample File</Link></FormHelperText>
 			</FormControl>
 
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth required size="small" variant='outlined'>
+				<InputLabel id="demo-simple-select-label">Event Admin</InputLabel>
+				<Select
+					labelId="demo-simple-select-label"
+					id="demo-simple-select"
+					value={eventAdmin}
+					label="Event Admin"
+					onChange={handleEventAdminSelect}
+				>
+					<MenuItem value={10}>Ten</MenuItem>
+					<MenuItem value={20}>Twenty</MenuItem>
+					<MenuItem value={30}>Thirty</MenuItem>
+				</Select>
+				<FormHelperText margin="dense" id="demo-simple-select">Select event admin</FormHelperText>
+			</FormControl>
+
 			<Button disabled={isLoading} onClick={handleFormSubmission}>
 				Add Event
 			</Button>
-			{isLoading &&
+			{
+				isLoading &&
 				<LinearProgress sx={{ width: "116px", height: "5px" }} />
 			}
 		</Box>
 	);
-}
+};
