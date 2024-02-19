@@ -105,17 +105,21 @@ export default function Events() {
 			})
 		}).then(res => res.json())
 			.then(res => {
-				setLoading(false);
-				NotificationManager.notify({ message: "Event status update successful" });
-				handleStatusModalClose();
-				fetchEvents();
+				if (res.success === true) {
+					setLoading(false);
+					NotificationManager.notify({ message: "Event status update successful" });
+					handleStatusModalClose();
+					fetchEvents();
+				} else {
+					NotificationManager.notify({ message: "Event status update unsuccessful" });
+				};
 			})
 			.catch(err => {
 				console.log(err);
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch event from server" });
 				fetchEvents();
-			})
+			});
 	};
 
 	const handleRejectButtonClick = (row) => {
@@ -133,22 +137,27 @@ export default function Events() {
 			})
 		}).then(res => res.json())
 			.then(res => {
-				setLoading(false);
-				NotificationManager.notify({ message: "Event status update successful" });
-				handleStatusModalClose();
-				fetchEvents();
+				if (res.success === true) {
+					setLoading(false);
+					NotificationManager.notify({ message: "Event status update successful" });
+					handleStatusModalClose();
+					fetchEvents();
+				} else {
+					NotificationManager.notify({ message: "Event status update unsuccessful" });
+				};
 			})
 			.catch(err => {
 				console.log(err);
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch event from server" });
 				fetchEvents();
-			})
+			});
 	};
+
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 250 },
-		{ field: 'attendees', headerName: 'No. of Attendees', width: 150 },
+		{ field: 'attendees_number', headerName: 'No. of Attendees', width: 150 },
 		{ field: 'set_date', headerName: 'Start Date', width: 150 },
 		{ field: 'expiry_date', headerName: 'End Date', width: 150 },
 		{ field: 'createdAt', headerName: 'Created At', width: 180 },
@@ -174,7 +183,7 @@ export default function Events() {
 					label="Administer"
 					onClick={administerEvent(params.id)}
 					key={params.id}
-					disabled={params.row.status === "PENDING"}
+					disabled={params.row.status === "PENDING" || params.row.status === "REJECTED"}
 					showInMenu
 				/>,
 				<GridActionsCellItem
@@ -264,7 +273,7 @@ export default function Events() {
 
 							<p>Event Name: {currentRow.name}</p>
 							<p>Number of Attendees: {currentRow.attendees}</p>
-							<p>Coordinator Name: {currentRow.creator}</p>
+							<p>Coordinator Name: {currentRow.creator_name}</p>
 							<p>Date Created: {currentRow.created_date}</p>
 							<p>Start Date: {currentRow.createdAt}</p>
 							<p>End Date: {currentRow.expiry_date}</p>

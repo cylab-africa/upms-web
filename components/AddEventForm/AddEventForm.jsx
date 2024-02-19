@@ -15,27 +15,51 @@ export default function AddEventForm() {
 		description: "",
 		set_date: new Date().toISOString().split("T")[0],
 		expiry_date: "",
-		attendees: "",
-		assigned_admin: ""
+		attendees: ""
 	});
 	const [isLoading, setIsLoading] = useState(false);
 	const [errorMessage, setErrorMessage] = useState("");
 	const todayDate = new Date().toISOString().split("T")[0];
 	const [duplicate, SetDuplicate] = useState(false);
-	const [eventAdmin, setEventAdmin] = useState('');
-	const [file, SetFile] = useState(null);
-	const [users, setUsers] = useState({});
+	const [eventAdmin, setEventAdmin] = useState('none');
+	const [file, SetFile] = useState({});
+	const [menuEventAdmins, setMenuEventAdmins] = useState([]);
+	const userRole = AuthenticationManager.getLoggedUser().role;
+
+	useEffect(() => {
+		fetch(defaultConfig.mainApi + "/users?role=event_admin", {
+			cache: "no-cache",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+			method: "GET",
+			headers: {
+				"Content-Type": "application/json",
+				"Accept": "application/json",
+				"auth-token": AuthenticationManager.getUserToken()
+			}
+		}).then(res => res.json())
+			.then(res => {
+				const eventAdminData = res.data;
+				setMenuEventAdmins(eventAdminData);
+			})
+			.catch(err => {
+				console.log(err);
+				NotificationManager.notify({ message: "Failed to fetch event from server" });
+			});
+	}, []);
 
 	const handleSelectedFile = (e) => {
-		SetFile(e.target.files[0]);
+		const selectedFile = e.target.files[0];
+		SetFile(selectedFile);
 	};
 
 	const handleDuplicateChange = (e) => {
-		SetDuplicate(e.target.checked);
+		const duplicateSelection = e.target.checked;
+		SetDuplicate(duplicateSelection);
 	};
 
 	const handleEventAdminSelect = (e) => {
-		setEventAdmin(e.target.value);
+		const eventAdminSelected = e.target.value;
+		setEventAdmin(eventAdminSelected);
 	};
 
 	const handleChange = (evt) => {
@@ -55,6 +79,7 @@ export default function AddEventForm() {
 		formInput.append("set_date", formData.set_date);
 		formInput.append("expiry_date", formData.expiry_date);
 		formInput.append("doc", file);
+		formInput.append("admin", eventAdmin);
 
 		try {
 			const res = await axios.post(defaultConfig.mainApi + "/events", formInput, {
@@ -62,60 +87,25 @@ export default function AddEventForm() {
 					"auth-token": AuthenticationManager.getUserToken(),
 				}
 			});
-			
+
 			if (!res.data.success) {
 				setIsLoading(false);
-				setErrorMessage(res.data.message)
-				NotificationManager.notify({ message: res.data.message, type: "error" })
+				setErrorMessage(res.data.message);
+				NotificationManager.notify({ message: res.data.message, type: "error" });
 			} else {
 				router.reload();
-				NotificationManager.notify({ message: "Event added successfully.", type: "success" })
+				NotificationManager.notify({ message: "Event added successfully.", type: "success" });
 			}
 		} catch (err) {
 			console.log(err);
 			setIsLoading(false);
 			if (!err.response.data.success) {
-				NotificationManager.notify({ message: err.response.data.message, type: "error" })
+				NotificationManager.notify({ message: err.response.data.message, type: "error" });
 			} else {
-				NotificationManager.notify({ message: "Internal Server Error. Try again later.", type: "error" })
+				NotificationManager.notify({ message: "Internal Server Error. Try again later.", type: "error" });
 			};
 		};
 	};
-
-	useEffect(() => {
-		// const user = AuthenticationManager.getLoggedUser();
-		// if (!user || user.role !== "event_admin") {
-		// 	AuthenticationManager.deleteSavedUser();
-		// 	router.push("/")
-		// };
-
-		// setOpenModal(false);
-		// setOpenManualModal(false);
-
-		// if (event_id)
-		// 	setLoading(true);
-
-		fetch(defaultConfig.mainApi + "/users", {
-			cache: "no-cache",
-			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-			method: "GET",
-			headers: {
-				"Content-Type": "application/json",
-				"Accept": "application/json",
-				"auth-token": AuthenticationManager.getUserToken()
-			}
-		}).then(res => res.json())
-			.then(res => {
-				console.log(res)
-				setUsers(res.data);
-				// setLoading(false);
-			})
-			.catch(err => {
-				console.log(err);
-				// setLoading(false);
-				NotificationManager.notify({ message: "Failed to fetch event from server" });
-			})
-	}, []);
 
 	return (
 		<Box
@@ -167,7 +157,7 @@ export default function AddEventForm() {
 				<FormHelperText margin="dense" id="fileLabel">Upload file containing participants <Link href="#">Sample File</Link></FormHelperText>
 			</FormControl>
 
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth required size="small" variant='outlined'>
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth size="small" required variant='outlined'>
 				<InputLabel id="demo-simple-select-label">Event Admin</InputLabel>
 				<Select
 					labelId="demo-simple-select-label"
@@ -175,10 +165,13 @@ export default function AddEventForm() {
 					value={eventAdmin}
 					label="Event Admin"
 					onChange={handleEventAdminSelect}
+					disabled={userRole === 'event_admin' || userRole === 'admin'}
 				>
-					<MenuItem value={10}>Ten</MenuItem>
-					<MenuItem value={20}>Twenty</MenuItem>
-					<MenuItem value={30}>Thirty</MenuItem>
+					{
+						menuEventAdmins.map((item, index) => (
+							<MenuItem key={index} value={item._id}>{item.full_name}</MenuItem>
+						))
+					}
 				</Select>
 				<FormHelperText margin="dense" id="demo-simple-select">Select event admin</FormHelperText>
 			</FormControl>

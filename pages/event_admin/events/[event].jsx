@@ -10,6 +10,8 @@ import NotificationManager from '../../../lib/NotificationManager';
 import DataTable from "../../../components/DataTable/DataTable";
 import { Security as SecurityIcon, Close as CloseIcon, ManageAccounts as ManageAccountsIcon } from '@mui/icons-material';
 import { useAppContext } from "../../../context/AppContext";
+import ModalButton from "../../../components/ModalButton/ModalButton";
+import AddAttendeeForm from "../../../components/AddAttendeeForm/AddAttendeeForm";
 
 export default function EventDetails() {
 	const router = useRouter();
@@ -21,41 +23,70 @@ export default function EventDetails() {
 	const [activeUser, setActiveUser] = useState({});
 	const { isLoading, setLoading } = useAppContext();
 	const event_id = router.query.event;
-	console.log(event_id)
 
 	const headCells = [
-		{ field: 'name', headerName: 'Name', width: 250 },
-		{ field: 'andrewID', headerName: 'AndrewID', width: 200 },
-		{ field: 'VID', headerName: 'VID', width: 250 },
+		{ field: 'name', headerName: 'Name', width: 320 },
+		{ field: 'andrewID', headerName: 'AndrewID', width: 150 },
 		{ field: 'createdAt', headerName: 'Created At', width: 200 },
+		{ field: 'is_authenticated', headerName: 'Authenticated', width: 150 },
 		{
 			field: 'actions',
 			type: 'actions',
-			width: 80,
-			getActions: (params) => [
-				<GridActionsCellItem
-					icon={<SecurityIcon />}
-					label="Authenticate"
-					key={params.id}
-					onClick={authenticateUser(params)}
-				/>
-			],
+			width: 100,
+			getActions: (params) => {
+				const isAuthenticated = params.row.is_authenticated;
+
+				if (isAuthenticated) {
+					return [
+						<GridActionsCellItem
+							icon={<SecurityIcon />}
+							label="Authenticate"
+							key={params.id}
+							disabled
+						/>,
+					];
+				} else {
+					return [
+						<GridActionsCellItem
+							icon={<SecurityIcon />}
+							label="Authenticate"
+							key={params.id}
+							onClick={authenticateUser(params)}
+						/>,
+					];
+				}
+			},
 		},
 		{
 			field: 'manual_actions',
 			type: 'actions',
 			width: 100,
-			getActions: (params) => [
-				<GridActionsCellItem
-					icon={<ManageAccountsIcon />}
-					label="Manual Authentication"
-					key={params.id}
-					onClick={manuallyAuthenticateUser(params)}
-				/>
-			],
-		}
+			getActions: (params) => {
+				const isAuthenticated = params.row.is_authenticated;
+
+				if (isAuthenticated) {
+					return [
+						<GridActionsCellItem
+							icon={<ManageAccountsIcon />}
+							label="Manual Authentication"
+							key={params.id}
+							disabled
+						/>,
+					];
+				} else {
+					return [
+						<GridActionsCellItem
+							icon={<ManageAccountsIcon />}
+							label="Manual Authentication"
+							key={params.id}
+							onClick={manuallyAuthenticateUser(params)}
+						/>,
+					];
+				}
+			},
+		},
 	];
-	
+
 	const getActiveUser = () => {
 		return activeUser;
 	};
@@ -80,6 +111,30 @@ export default function EventDetails() {
 	const handleManualModalOpen = () => setOpenManualModal(true);
 	const handleManualModalClose = () => setOpenManualModal(false);
 
+	const fetchEventData = () => {
+		setLoading(true);
+		fetch(defaultConfig.mainApi + "/events/" + event_id + "/attends", {
+			cache: "no-cache",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+			method: "GET",
+			headers: {
+				"Content-Type": "application/json",
+				"Accept": "application/json",
+				"auth-token": AuthenticationManager.getUserToken()
+			}
+		})
+			.then(res => res.json())
+			.then(res => {
+				setEvent(res.data);
+				setLoading(false);
+			})
+			.catch(err => {
+				console.log(err);
+				setLoading(false);
+				NotificationManager.notify({ message: "Failed to fetch event from server" });
+			});
+	};
+
 	const handleButtonClick = (user) => {
 		fetch(defaultConfig.mainApi + "/events/" + event_id + "/persons/" + user.id, {
 			cache: "no-cache",
@@ -93,11 +148,14 @@ export default function EventDetails() {
 			body: JSON.stringify({
 				"is_authenticated": true
 			})
-		}).then(res => res.json())
+		})
+			.then(res => res.json())
 			.then(res => {
+				NotificationManager.notify({ message: "Authentication successful", type: "success" });
 				setLoading(false);
-				NotificationManager.notify({ message: "Authentication successful" });
 				handleManualModalClose();
+
+				fetchEventData();
 			})
 			.catch(err => {
 				console.log(err);
@@ -111,33 +169,15 @@ export default function EventDetails() {
 		if (!user || user.role !== "event_admin") {
 			AuthenticationManager.deleteSavedUser();
 			router.push("/")
-		};
+		}
 
-		setOpenModal(false);
-		setOpenManualModal(false);
+		setOpenModal(false)
+		setOpenManualModal(false)
 
-		if (event_id)
+		if (event_id && !event.length) {
 			setLoading(true);
-
-		fetch(defaultConfig.mainApi + "/events/" + event_id + "/attends", {
-			cache: "no-cache",
-			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-			method: "GET",
-			headers: {
-				"Content-Type": "application/json",
-				"Accept": "application/json",
-				"auth-token": AuthenticationManager.getUserToken()
-			}
-		}).then(res => res.json())
-			.then(res => {
-				setEvent(res.data);
-				setLoading(false);
-			})
-			.catch(err => {
-				console.log(err);
-				setLoading(false);
-				NotificationManager.notify({ message: "Failed to fetch event from server" });
-			})
+			fetchEventData();
+		};
 
 		fetch(defaultConfig.mainApi + "/mosip/secrets", {
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
@@ -155,54 +195,60 @@ export default function EventDetails() {
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch important data from server" });
 			})
+
 		return function cleanup() {
 			setLoading(true);
 		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [event_id, router]);
-	
+
 	return <Layout user_role="event_admin" appBarTitle={event.name}>
-		<Box component={"section"} mb={5}>
+		<Box component="section" className={styles.TopSection}>
+			<ModalButton text={"Add Attendee"}>
+				<AddAttendeeForm title={"Attendee"} event_id={event_id} />
+			</ModalButton>
+		</Box>
+		<Box component={"section"} mb={2}>
 			<Grid container spacing={2}>
-				<Grid item xs={6} md={6}>
+				<Grid item xs={4} md={4}>
 					<Typography variant="subtitle2">Name:</Typography>
 					<Typography variant="body1">{event.name ? event.name : <Skeleton />}</Typography>
 				</Grid>
-				<Grid item xs={6} md={6}>
+				<Grid item xs={4} md={4}>
 					<Typography variant="subtitle2">No. of Attendees:</Typography>
 					<Typography variant="body1">{event.attendees_number ? event.attends.length : <Skeleton />}</Typography>
 				</Grid>
-				<Grid item xs={6} md={6}>
+				<Grid item xs={4} md={4}>
 					<Typography variant="subtitle2">Description:</Typography>
 					<Typography variant="body1">{event.description ? event.description : <Skeleton />}</Typography>
 				</Grid>
-				<Grid item xs={6} md={6}>
+				<Grid item xs={4} md={4}>
 					<Typography variant="subtitle2">Start Date:</Typography>
 					<Typography variant="body1">{event.set_date ? event.set_date : <Skeleton />}</Typography>
 				</Grid>
-				<Grid item xs={6} md={6}>
+				<Grid item xs={4} md={4}>
 					<Typography variant="subtitle2">End Date:</Typography>
 					<Typography variant="body1">{event.expiry_date ? event.expiry_date : <Skeleton />}</Typography>
 				</Grid>
-				<Grid item xs={6} md={6}>
+				<Grid item xs={4} md={4}>
 					<Typography variant="subtitle2">Allow Duplicates:</Typography>
 					<Typography variant="body1">{event ? (event.duplicate ? "Yes" : "No") : <Skeleton />}</Typography>
 				</Grid>
 			</Grid>
 		</Box>
+
 		<Box>
-			{
-				event.attends ?
-					<DataTable title={"Event Attendees"} columns={headCells} rows={event.attendees} pageSize={10} height={"60vh"} />
-					: <Skeleton
-						animation="wave"
-						variant="rectangular"
-						width={"100%"}
-						height={"40vh"}
-					/>
+			{event.attends ?
+				<DataTable title={"Event Attendees"} columns={headCells} rows={event.attends} pageSize={10} height={"60vh"} />
+				: <Skeleton
+					animation="wave"
+					variant="rectangular"
+					width={"100%"}
+					height={"40vh"}
+				/>
 			}
+
 		</Box>
-		
+
 		<Modal
 			open={openModal}
 			onClose={handleModalClose}
@@ -217,7 +263,7 @@ export default function EventDetails() {
 					</IconButton>
 				</Box>
 				<Box className={styles.ContentWrapper}>
-					<iframe width="500px" height="400px" src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}`} title="MOSIP middleware"></iframe>
+					<iframe width="580px" height="480px" src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}`} title="MOSIP middleware"></iframe>
 				</Box>
 			</Box>
 		</Modal>

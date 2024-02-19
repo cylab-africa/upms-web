@@ -15,6 +15,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import { useAppContext } from "../../../context/AppContext";
 import { Close } from "@mui/icons-material";
 import EditEventForm from "../../../components/AddEventForm/EditEventForm";
+import Chip from '@mui/material/Chip';
 
 export default function Events() {
 	const router = useRouter();
@@ -44,7 +45,7 @@ export default function Events() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 250 },
-		{ field: 'attendees', headerName: 'No. of Attendees', width: 150 },
+		{ field: 'attendees_number', headerName: 'No. of Attendees', width: 150 },
 		{ field: 'set_date', headerName: 'Start Date', width: 150 },
 		{ field: 'expiry_date', headerName: 'End Date', width: 150 },
 		{ field: 'createdAt', headerName: 'Created At', width: 180 },
@@ -70,6 +71,7 @@ export default function Events() {
 					label="Administer"
 					onClick={administerEvent(params.id)}
 					key={params.id}
+					disabled={params.row.status === "PENDING" || params.row.status === "REJECTED"}
 					showInMenu
 				/>,
 				<GridActionsCellItem
@@ -103,7 +105,7 @@ export default function Events() {
 			.then(res => {
 				let events = res.data.map(item => ({
 					...item,
-					attendees: item.attendees.length,
+					attendees: item.attendees_number,
 				})) 
 				setEventData(events);
 				setLoading(false);
