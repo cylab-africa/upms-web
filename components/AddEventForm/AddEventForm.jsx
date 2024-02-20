@@ -21,7 +21,7 @@ export default function AddEventForm() {
 	const [errorMessage, setErrorMessage] = useState("");
 	const todayDate = new Date().toISOString().split("T")[0];
 	const [duplicate, SetDuplicate] = useState(false);
-	const [eventAdmin, setEventAdmin] = useState(null);
+	const [eventAdmin, setEventAdmin] = useState("");
 	const [file, SetFile] = useState({});
 	const [menuEventAdmins, setMenuEventAdmins] = useState([]);
 	const userRole = AuthenticationManager.getLoggedUser().role;
@@ -157,7 +157,7 @@ export default function AddEventForm() {
 				<FormHelperText margin="dense" id="fileLabel">Upload file containing participants <Link href="#">Sample File</Link></FormHelperText>
 			</FormControl>
 
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth size="small" required variant='outlined'>
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth size="small" variant='outlined'>
 				<InputLabel id="demo-simple-select-label">Event Admin</InputLabel>
 				<Select
 					labelId="demo-simple-select-label"
