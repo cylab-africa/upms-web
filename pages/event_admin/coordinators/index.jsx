@@ -25,7 +25,7 @@ export default function Coordinators() {
 
 	const handleModalClose = () => {
 		setOpenModal(false);
-	}
+	};
 
 	const editCoordinator = useCallback(
 		(row) => () => {
@@ -37,7 +37,6 @@ export default function Coordinators() {
 
 	const disableCoordinator = useCallback(
 		(row) => () => {
-			console.log(row)
 			setLoading(true);
 			fetch(defaultConfig.mainApi + "/users/activate/" + row, {
 				method: "PATCH",
@@ -137,7 +136,6 @@ export default function Coordinators() {
 			</ModalButton>
 		</Box>
 		<Box component={"section"}>
-			{/* <Typography variant="h4">Coordinators</Typography> */}
 			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Coordinators"} columns={headCells} rows={coordinatorData} pageSize={10} />
 		</Box>
@@ -159,4 +157,4 @@ export default function Coordinators() {
 			</Box>
 		</Modal>
 	</Layout>
-}
+};

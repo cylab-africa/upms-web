@@ -189,6 +189,7 @@ export default function EventDetails() {
 		}).then(res => res.json())
 			.then(res => {
 				setMosipSecrets(res.data);
+				// console.log(res.data)
 				setLoading(false);
 			}).catch(err => {
 				console.log(err);
@@ -237,16 +238,16 @@ export default function EventDetails() {
 		</Box>
 
 		<Box>
-			{event.attends ?
-				<DataTable title={"Event Attendees"} columns={headCells} rows={event.attends} pageSize={10} height={"60vh"} />
-				: <Skeleton
-					animation="wave"
-					variant="rectangular"
-					width={"100%"}
-					height={"40vh"}
-				/>
+			{
+				event.attends ?
+					<DataTable title={"Event Attendees"} columns={headCells} rows={event.attends} pageSize={10} height={"60vh"} />
+					: <Skeleton
+						animation="wave"
+						variant="rectangular"
+						width={"100%"}
+						height={"40vh"}
+					/>
 			}
-
 		</Box>
 
 		<Modal
