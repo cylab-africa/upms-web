@@ -21,7 +21,7 @@ export default function AddEventForm() {
 	const [errorMessage, setErrorMessage] = useState("");
 	const todayDate = new Date().toISOString().split("T")[0];
 	const [duplicate, SetDuplicate] = useState(false);
-	const [eventAdmin, setEventAdmin] = useState('none');
+	const [eventAdmin, setEventAdmin] = useState(null);
 	const [file, SetFile] = useState({});
 	const [menuEventAdmins, setMenuEventAdmins] = useState([]);
 	const userRole = AuthenticationManager.getLoggedUser().role;
