@@ -1,7 +1,7 @@
-import { useEffect } from "react";
-import AuditLogModal from "../../components/AuditLogModal";
+import { useEffect, useState } from "react";
+import AuditLogModal from "../../components/AuditLog/AuditLogModal";
 import Layout from "../../components/Layout/Layout";
-import { Button } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 import SimpleTable from "../../components/Table/SimpleTable";
 import AuthenticationManager from "../../lib/AuthenticationManager";
 import { defaultConfig } from "../../config/default";
@@ -9,8 +9,20 @@ import { useRouter } from "next/router";
 import { useAppContext } from "../../context/AppContext";
 import NotificationManager from "../../lib/NotificationManager";
 
-function AuditLog() {
+function AuditLogPage() {
   const { isLoading, setLoading } = useAppContext();
+
+  const [filters, setFilters] = useState({
+    eventType: "",
+    username: "",
+    activity: "",
+    fromDate: null,
+    toDate: null,
+  });
+  const [results, setResults] = useState([]);
+  const [open, setOpen] = useState(true);
+
+  const handleOpen = () => setOpen(true);
 
   const router = useRouter();
 
@@ -44,7 +56,8 @@ function AuditLog() {
         console.log(err);
         setLoading(false);
         NotificationManager.notify({
-          message: "Failed to fetch event admins from server",
+          message: "Failed to fetch Audit logs",
+          type: "error",
         });
       });
     return function cleanup() {
@@ -53,13 +66,52 @@ function AuditLog() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
+  const handleSearch = async (filters) => {
+    try {
+      const res = await fetch(defaultConfig.mainApi + "/audit-logs", {
+        params: filters,
+      });
+      let values = res.json();
+      setResults(values);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   return (
     <Layout user_role="admin">
-      <Button>Filter</Button>
-      <SimpleTable />
-      <AuditLogModal />
+      <Button variant="contained" color="primary" onClick={handleOpen}>
+        Search Audit Logs
+      </Button>
+      <AuditLogModal
+        filters={filters}
+        setFilters={setFilters}
+        onSearch={handleSearch}
+        open={open}
+        setOpen={setOpen}
+      />
+
+      {results.length > 0 ? (
+        <SimpleTable data={results} />
+      ) : (
+        <Box
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+          py={"10rem"}
+        >
+          <Typography variant="h5" color={"primary"}>
+            No results found
+          </Typography>
+
+          {NotificationManager.notify({
+            message: "Try broadening your search parameters",
+            type: "warning",
+          })}
+        </Box>
+      )}
     </Layout>
   );
 }
 
-export default AuditLog;
+export default AuditLogPage;
