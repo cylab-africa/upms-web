@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import AuditLogModal from "../../components/AuditModal";
+import AuditLogModal from "../../components/AuditLogModal";
 import Layout from "../../components/Layout/Layout";
 import { Button } from "@mui/material";
 import SimpleTable from "../../components/Table/SimpleTable";
