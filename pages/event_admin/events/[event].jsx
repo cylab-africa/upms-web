@@ -316,7 +316,7 @@ export default function EventDetails() {
             <iframe
               width="580px"
               height="480px"
-              src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}?callback=${callback}&userId=${activeUser?._id}eventId=${event_id}`}
+              src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}?callback=${callback}&userId=${activeUser?._id}&eventId=${event_id}`}
               title="MOSIP middleware"></iframe>
           </Box>
         </Box>
