@@ -20,6 +20,7 @@ const style = {
   boxShadow: 24,
   p: 4,
   borderRadius: 3,
+  outline: "none",
 };
 
 function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
