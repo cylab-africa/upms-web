@@ -8,9 +8,11 @@ import { defaultConfig } from "../../config/default";
 import { useRouter } from "next/router";
 import { useAppContext } from "../../context/AppContext";
 import NotificationManager from "../../lib/NotificationManager";
+import DataTable from "../../components/DataTable/DataTable";
 
 function AuditLogPage() {
   const { isLoading, setLoading } = useAppContext();
+  const [auditLogsData, setauditLogsData] = useState([]);
 
   const [filters, setFilters] = useState({
     eventType: "",
@@ -26,6 +28,12 @@ function AuditLogPage() {
 
   const router = useRouter();
 
+  const logHeaders = [
+		{ field: 'description', headerName: 'Description', width: 510 },
+		{ field: 'idla', headerName: 'User', width: 310 },
+		{ field: 'type', headerName: 'Event Type', width: 280 },
+    { field: 'createdAt', headerName: 'Date Created', width: 280 },
+	];
   useEffect(() => {
     const user = AuthenticationManager.getLoggedUser();
     if (!user || user.role !== "admin") {
@@ -34,7 +42,7 @@ function AuditLogPage() {
     }
 
     setLoading(true);
-    fetch(defaultConfig.mainApi + "/users", {
+    fetch(defaultConfig.mainApi + "/audit-logs", {
       cache: "no-cache",
       mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
       method: "GET",
@@ -83,6 +91,8 @@ function AuditLogPage() {
       <Button variant="contained" color="primary" onClick={handleOpen}>
         Search Audit Logs
       </Button>
+      <DataTable title={"AuditLogs"} columns={logHeaders} rows={auditLogsData} pageSize={10} />
+
       <AuditLogModal
         filters={filters}
         setFilters={setFilters}
