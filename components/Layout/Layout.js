@@ -28,7 +28,7 @@ export default function Layout({
           {isLoading && <ReloadPageView />}
           {!isLoading && (
             <Box component="section" sx={{ flexGrow: 1, p: 3 }}>
-              <Container maxWidth="xl">{children}</Container>
+              {children}
             </Box>
           )}
         </Box>

@@ -2,20 +2,20 @@ import { Box, Button, LinearProgress, Typography } from "@mui/material";
 import FilterAltIcon from "@mui/icons-material/FilterAlt";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import AuditLogModal from "../../components/AuditLog/AuditLogModal";
-import DataTable from "../../components/DataTable/DataTable";
-import Layout from "../../components/Layout/Layout";
-import { defaultConfig } from "../../config/default";
-import { useAppContext } from "../../context/AppContext";
-import AuthenticationManager from "../../lib/AuthenticationManager";
-import NotificationManager from "../../lib/NotificationManager";
+import AuditLogModal from "../../../components/AuditLog/AuditLogModal";
+import DataTable from "../../../components/DataTable/DataTable";
+import Layout from "../../../components/Layout/Layout";
+import { defaultConfig } from "../../../config/default";
+import { useAppContext } from "../../../context/AppContext";
+import AuthenticationManager from "../../../lib/AuthenticationManager";
+import NotificationManager from "../../../lib/NotificationManager";
 
 function AuditLogPage() {
   const { isLoading, setLoading } = useAppContext();
   const [auditLogsData, setAuditLogsData] = useState([]);
 
   const [filters, setFilters] = useState({
-    eventType: "",
+    eventName: "",
     username: "",
     activity: "",
     fromDate: null,

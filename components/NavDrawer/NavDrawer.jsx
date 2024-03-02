@@ -338,7 +338,7 @@ export default function NavDrawer({ user_role }) {
               disablePadding
               sx={{ display: "block" }}
               onClick={() => {
-                router.push("/audit-log");
+                router.push("/admin/audit-logs");
               }}
             >
               <ListItemButton

@@ -6,7 +6,16 @@ import Modal from "@mui/material/Modal";
 import Typography from "@mui/material/Typography";
 
 import { CloseOutlined } from "@mui/icons-material";
-import { Divider, Grid, IconButton, TextField } from "@mui/material";
+import {
+  Divider,
+  FormControl,
+  Grid,
+  IconButton,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+} from "@mui/material";
 import { useRouter } from "next/router";
 import NotificationManager from "../../lib/NotificationManager";
 
@@ -30,7 +39,7 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
         return;
       }
 
-      if (!filters.eventType && !filters.username) {
+      if (!filters.eventName && !filters.username) {
         NotificationManager.notify({
           message: "Please enter at least one search input",
         });
@@ -51,7 +60,7 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
   };
 
   const handleSubmit = () => {
-    if (!filters.eventType) {
+    if (!filters.eventName) {
       NotificationManager.notify({
         message: "Please enter at least one search input",
         type: "error",
@@ -64,6 +73,19 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
   };
 
   const router = useRouter();
+
+  const names = [
+    "Oliver Hansen",
+    "Van Henry",
+    "April Tucker",
+    "Ralph Hubbard",
+    "Omar Alexander",
+    "Carlos Abbott",
+    "Miriam Wagner",
+    "Bradley Wilkerson",
+    "Virginia Andrews",
+    "Kelly Snyder",
+  ];
 
   return (
     <div>
@@ -79,53 +101,59 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
           <Box pb={5}>
             <Divider />
           </Box>
-          <Box component="form" autoComplete="on">
+          <FormControl fullWidth>
             <Grid container spacing={6}>
               <Grid item xs={6}>
-                <TextField
-                  InputLabelProps={{
-                    shrink: true,
-                    sx: { mb: 1, textAlign: "left" },
-                  }}
+                <InputLabel id="username">Username</InputLabel>
+                <Select
+                  labelId="username"
                   sx={{ width: "100%" }}
-                  label="Event Type"
-                  name="eventType"
-                  value={filters?.eventType}
+                  name="username"
+                  id="username"
+                  label="Username"
+                  value={filters?.username}
                   onChange={handleInputChange}
-                  required
-                  placeholder="Enter event type"
-                />
+                >
+                  <MenuItem value={50}>Ten</MenuItem>
+                  <MenuItem value={70}>Twenty</MenuItem>
+                  <MenuItem value={30}>Thirty</MenuItem>
+                </Select>
               </Grid>
               <Grid item xs={6}>
-                <TextField
+                <InputLabel id="eventName">Event Name</InputLabel>
+                <Select
+                  labelId="eventName"
                   sx={{ width: "100%" }}
-                  label="Activity"
-                  placeholder="Enter activity"
-                  name="activity"
-                  value={filters?.activity}
+                  name="eventName"
+                  id="eventName"
+                  label="Event Name"
+                  value={filters?.eventName}
                   onChange={handleInputChange}
-                  InputLabelProps={{
-                    shrink: true,
-                    sx: { mb: 1, textAlign: "left" },
-                  }}
-                />
+                >
+                  <MenuItem value={10}>Ten</MenuItem>
+                  <MenuItem value={20}>Twenty</MenuItem>
+                  <MenuItem value={30}>Thirty</MenuItem>
+                </Select>
               </Grid>
             </Grid>
 
             <Grid container spacing={6} mt={2}>
               <Grid item xs={6}>
-                <TextField
-                  InputLabelProps={{
-                    shrink: true,
-                    sx: { mb: 1, textAlign: "left" },
-                  }}
-                  label="Username"
-                  placeholder="Enter your username"
-                  name="username"
-                  value={filters?.username}
-                  onChange={handleInputChange}
+                <InputLabel id="event_activity123">Activity</InputLabel>
+                <Select
+                  labelId="event_activity123"
                   sx={{ width: "100%" }}
-                />
+                  name="activity"
+                  id="activity"
+                  label="Activity"
+                  value={filters?.activity}
+                  onChange={handleInputChange}
+                  required
+                >
+                  <MenuItem value={50}>Ten</MenuItem>
+                  <MenuItem value={60}>Twenty</MenuItem>
+                  <MenuItem value={70}>Thirty</MenuItem>
+                </Select>
               </Grid>
               <Grid item xs={6}>
                 <Box justifyContent={"space-between"} display="flex" gap={2}>
@@ -169,7 +197,7 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
                 Filter logs
               </Button>
             </Box>
-          </Box>
+          </FormControl>
         </Box>
       </Modal>
     </div>
