@@ -13,10 +13,12 @@ export default function Login() {
 	const [password, setPassword] = useState("");
 	const [errorMessage, setErrorMessage] = useState("");
 	const [isLoading, setLoading] = useState(false);
+
 	const handleFormSubmit = async (e) => {
 		e?.preventDefault();
 		setErrorMessage("");
 		setLoading(true);
+
 		fetch(defaultConfig.mainApi + "/users/login", {
 			method: "POST",
 			mode: "cors",
@@ -38,6 +40,7 @@ export default function Login() {
 					NotificationManager.notify({ message: res.message, type: "error" })
 				} else {
 					AuthenticationManager.saveAuthToken(res.data.token);
+					
 					if (res.data.role === "admin") {
 						router.push("/admin")
 					} else if (res.data.role === "coordinator") {
@@ -49,31 +52,34 @@ export default function Login() {
 					} else {
 						setLoading(false);
 						NotificationManager.notify({ message: "User role is unknown", type: "error" })
-					}
-				}
-			}
-			).catch(err => {
+					};
+				};
+			}).catch(err => {
 				console.log(err);
 				setLoading(false);
 				NotificationManager.notify({ message: "Internal Server Error", type: "error" })
-			})
-	}
+			});
+	};
+
 	const handleEmailChange = (evt) => {
 		setEmail(evt.target.value);
-	}
+	};
+
 	const handlePasswordChange = (evt) => {
 		setPassword(evt.target.value);
-	}
+	};
+
 	return (
 		<>
-			<Meta title='CMU Identity: Login' />
+			<Meta title='Upanzi Identity: Login' />
 			<main className="LoginPage">
 				<Box className={"container"}>
 					<Paper className={"paperContainer"} elevation={5}>
 						<Typography variant="h5" gutterBottom component="div">
 							SIGN IN
 						</Typography>
-						{errorMessage !== "" &&
+						{
+							errorMessage !== "" &&
 							<Typography variant="subtitle2" sx={{ color: "#C00" }} component="div">
 								{errorMessage}
 							</Typography>
@@ -91,4 +97,4 @@ export default function Login() {
 			</main>
 		</>
 	)
-}
+};

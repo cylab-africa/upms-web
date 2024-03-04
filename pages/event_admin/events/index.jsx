@@ -156,7 +156,7 @@ export default function Events() {
 
 
 	const headCells = [
-		{ field: 'name', headerName: 'Name', width: 250 },
+		{ field: 'name', headerName: 'Name', width: 230 },
 		{ field: 'attendees_number', headerName: 'No. of Attendees', width: 150 },
 		{ field: 'set_date', headerName: 'Start Date', width: 150 },
 		{ field: 'expiry_date', headerName: 'End Date', width: 150 },

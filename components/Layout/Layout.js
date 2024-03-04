@@ -9,8 +9,7 @@ import { useState } from "react";
 import ReloadPageView from "../ReloadPageView";
 import { useAppContext } from "../../context/AppContext";
 
-
-export default function Layout({ children, user_role, title = "CMU Identity: Dashboard", appBarTitle = "" }) {
+export default function Layout({ children, user_role, title = "Upanzi Identity: Dashboard", appBarTitle = "" }) {
 	const { isLoading } = useAppContext();
 	return (
 		<>

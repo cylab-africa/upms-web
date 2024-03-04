@@ -79,7 +79,7 @@ export default function NavDrawer({ user_role }) {
 				</IconButton>
 				<a style={{ opacity: open ? 1 : 0 }} className={styles.HeaderLink}>
 					<Image src="/favicon.ico" alt="CMU Events" className={styles.img} width={open ? 35 : 30} height={open ? 35 : 30} />
-					<Typography variant="h6" sx={{ opacity: open ? 1 : 0, marginLeft: 1 }} >CMU Events</Typography>
+					<Typography variant="h6" sx={{ opacity: open ? 1 : 0, marginLeft: 1 }} >Upanzi Events</Typography>
 				</a>
 			</DrawerHeader>
 

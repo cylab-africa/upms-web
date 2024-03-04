@@ -23,6 +23,7 @@ export default function EventDetails() {
 	const [activeUser, setActiveUser] = useState({});
 	const { isLoading, setLoading } = useAppContext();
 	const event_id = router.query.event;
+	const callback = "https://example.com/events/mosip/callback";
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 320 },
@@ -263,7 +264,12 @@ export default function EventDetails() {
 					</IconButton>
 				</Box>
 				<Box className={styles.ContentWrapper}>
-					<iframe width="580px" height="480px" src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}`} title="MOSIP middleware"></iframe>
+					<iframe
+						width="580px"
+						height="480px"
+						src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}?callback=${callback}&userId=${activeUser?._id}&eventId=${event_id}`}
+						title="MOSIP middleware">
+					</iframe>
 				</Box>
 			</Box>
 		</Modal>

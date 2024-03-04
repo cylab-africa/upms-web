@@ -34,7 +34,7 @@ const style = {
 		backgroundColor: "#000000c7",
 		color: "#fff",
 	}
-}
+};
 
 export default function Home() {
 	const router = useRouter();
@@ -61,4 +61,4 @@ export default function Home() {
 			</main>
 		</div>
 	)
-}
+};
