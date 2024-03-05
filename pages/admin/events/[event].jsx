@@ -147,7 +147,8 @@ export default function EventDetails() {
 				"auth-token": AuthenticationManager.getUserToken()
 			},
 			body: JSON.stringify({
-				"is_authenticated": true
+				"is_authenticated": true,
+				"auth_type": "MANUAL"
 			})
 		})
 			.then(res => res.json())
