@@ -46,13 +46,13 @@ export default function Home() {
 		<div className={styles.container}>
 			<Head>
 				<title>CEB</title>
-				<meta name="description" content="CMU Events Authenticator" />
+				<meta name="description" content="Upanzi Events Authenticator" />
 				<link rel="icon" href="/favicon.ico" />
 			</Head>
 			<main className={styles.main} style={style.main}>
 				<Paper style={style.FadeBolock} elevation={2}>
 					<Typography variant="h4" >
-						Welcome to <a href="https://cmu.edu">CMU Events Authenticator</a>
+						Welcome to <a href="https://www.africa.engineering.cmu.edu/research/upanzi/index.html">Upanzi Events Authenticator</a>
 					</Typography>
 					<Box>
 						<Button variant='contained' onClick={handleLoginBtn}>Login</Button>

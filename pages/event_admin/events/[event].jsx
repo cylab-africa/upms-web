@@ -39,8 +39,6 @@ export default function EventDetails() {
 	const event_id = router.query.event;
 	const callback = "https://example.com/events/mosip/callback";
 
-	console.log(event_id)
-
 	const headCells = [
 		{ field: "name", headerName: "Name", width: 320 },
 		{ field: "andrewID", headerName: "AndrewID", width: 150 },
@@ -123,8 +121,11 @@ export default function EventDetails() {
 	};
 
 	const handleModalOpen = () => setOpenModal(true);
-	const handleModalClose = () => setOpenModal(false);
-
+	const handleModalClose = () => {
+		// fetchEventData();
+		setOpenModal(false);
+	};
+	
 	const handleManualModalOpen = () => setOpenManualModal(true);
 	const handleManualModalClose = () => setOpenManualModal(false);
 
@@ -317,7 +318,8 @@ export default function EventDetails() {
 							width="580px"
 							height="480px"
 							src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}?callback=${callback}&userId=${activeUser?._id}&eventId=${event_id}`}
-							title="MOSIP middleware"></iframe>
+							title="MOSIP middleware">
+						</iframe>
 					</Box>
 				</Box>
 			</Modal>
