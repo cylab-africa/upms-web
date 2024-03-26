@@ -109,7 +109,8 @@ function AuditLogPage() {
             py={"10rem"}
           >
             <Typography variant="h5" color={"primary"}>
-              No results found
+              {/* No results found */}
+              <LinearProgress sx={{ width: "145px", height: "5px" }} />
             </Typography>
           </Box>
         )}

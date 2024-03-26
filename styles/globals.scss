@@ -6,6 +6,7 @@ body {
 		Helvetica Neue, sans-serif;
 	background-color: #fafafa;
 }
+
 section {
 	background-color: #fafafa;
 }
@@ -28,6 +29,7 @@ a {
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
+
 	.paperContainer {
 		border-radius: 10px;
 		height: 350px;
@@ -36,10 +38,12 @@ a {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+
 		.title {
 			font-weight: 800;
 		}
 	}
+
 	.form {
 		padding: 1em;
 	}
@@ -51,6 +55,7 @@ a {
 		align-content: center;
 		justify-items: center;
 	}
+
 	.buttonContainer {
 		width: 100%;
 		display: flex;
@@ -63,6 +68,7 @@ a {
 		margin: 15px 0;
 	}
 }
+
 .Modal {
 	position: absolute;
 	top: 50%;
@@ -75,12 +81,14 @@ a {
 	border-radius: 0.5em;
 	box-shadow: 10px 5px 10px #a7a5a5;
 	padding: 1em 0em 0.2em 1em;
+
 	.ContentWrapper {
 		max-height: 80vh;
 		overflow-y: auto;
 		padding: 0em 1em 1em 1em;
 		margin-right: 1px;
 	}
+
 	.CloseButton {
 		display: flex;
 		background: #7c0000;

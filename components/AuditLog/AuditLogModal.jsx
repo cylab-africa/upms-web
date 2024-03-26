@@ -1,10 +1,5 @@
 import React, { useCallback } from "react";
 
-import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import Modal from "@mui/material/Modal";
-import Typography from "@mui/material/Typography";
-
 import { CloseOutlined } from "@mui/icons-material";
 import {
   Divider,
@@ -15,24 +10,33 @@ import {
   MenuItem,
   Select,
   TextField,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
-import { useRouter } from "next/router";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Modal from "@mui/material/Modal";
+import Typography from "@mui/material/Typography";
 import NotificationManager from "../../lib/NotificationManager";
 
-const style = {
-  position: "absolute",
-  top: "50%",
-  left: "50%",
-  transform: "translate(-50%, -50%)",
-  width: 800,
-  bgcolor: "background.paper",
-  boxShadow: 24,
-  p: 4,
-  borderRadius: 3,
-  outline: "none",
-};
-
 function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
+  const theme = useTheme();
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
+
+  const style = {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    width: isSmallScreen ? "90%" : "60%",
+    maxWidth: 800, // Maximum width
+    bgcolor: "background.paper",
+    boxShadow: 24,
+    p: 6,
+    borderRadius: 3,
+    outline: "none",
+  };
+
   const handleClose = useCallback(
     (event, reason) => {
       if (reason === "backdropClick" || reason === "escapeKeyDown") {
@@ -41,7 +45,7 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
 
       if (!filters.eventName && !filters.username) {
         NotificationManager.notify({
-          message: "Please enter Username or Event name",
+          message: "Username or event name required!",
         });
         return;
       }
@@ -62,7 +66,7 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
   const handleSubmit = () => {
     if (!filters.eventName) {
       NotificationManager.notify({
-        message: "Please enter Username or Event name",
+        message: "Username or event name required!",
         type: "error",
       });
       return;
@@ -72,8 +76,6 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
     setFilters({});
     setOpen(false);
   };
-
-  const router = useRouter();
 
   return (
     <div>
@@ -90,74 +92,77 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
             <Divider />
           </Box>
           <Grid container spacing={6}>
-            <Grid item xs={6}>
-              <FormControl fullWidth>
-                <InputLabel id="username">Username</InputLabel>
-                <Select
-                  required
-                  labelId="username"
-                  sx={{ width: "100%" }}
-                  name="username"
-                  id="username"
-                  label="Username"
-                  value={filters?.username}
-                  onChange={handleInputChange}
-                >
-                  <MenuItem value={50}>Lenah Chacha</MenuItem>
-                  <MenuItem value={70}>Andrew M</MenuItem>
-                  <MenuItem value={30}>Jules </MenuItem>
-                  <MenuItem value={30}>Marie Angie </MenuItem>
-                </Select>
-              </FormControl>
+            <Grid item xs={7}>
+              <Box mb={4}>
+                <FormControl fullWidth>
+                  <InputLabel id="username">Username</InputLabel>
+                  <Select
+                    required
+                    labelId="username"
+                    sx={{ width: "100%" }}
+                    name="username"
+                    id="username"
+                    label="Username"
+                    value={filters?.username}
+                    onChange={handleInputChange}
+                  >
+                    <MenuItem value={50}>Lenah Chacha</MenuItem>
+                    <MenuItem value={70}>Andrew M</MenuItem>
+                    <MenuItem value={30}>Jules </MenuItem>
+                    <MenuItem value={30}>Marie Angie </MenuItem>
+                  </Select>
+                </FormControl>
+              </Box>
+              <Box mb={4}>
+                <FormControl fullWidth>
+                  <InputLabel id="eventName">Event name</InputLabel>
+                  <Select
+                    required
+                    labelId="eventName"
+                    sx={{ width: "100%" }}
+                    name="eventName"
+                    id="eventName"
+                    label="Event name"
+                    value={filters?.eventName}
+                    onChange={handleInputChange}
+                  >
+                    <MenuItem value={"Social Welfare"}>Social Welfare</MenuItem>
+                    <MenuItem value={"Cafeteria Beta Test"}>
+                      Cafeteria Beta Test
+                    </MenuItem>
+                    <MenuItem value={"Upanzi Monthly Deep Dive"}>
+                      Upanzi Monthly Deep Dive
+                    </MenuItem>
+                  </Select>
+                </FormControl>
+              </Box>
+              <Box mb={4}>
+                <FormControl fullWidth>
+                  <InputLabel id="event_activity123">Log type</InputLabel>
+                  <Select
+                    labelId="event_activity123"
+                    sx={{ width: "100%" }}
+                    name="activity"
+                    id="activity"
+                    label="Log type"
+                    value={filters?.activity}
+                    onChange={handleInputChange}
+                    required
+                  >
+                    <MenuItem value={50}>Create an event</MenuItem>
+                    <MenuItem value={60}>Deleted an event</MenuItem>
+                    <MenuItem value={70}>Updated profile</MenuItem>
+                  </Select>
+                </FormControl>
+              </Box>
             </Grid>
-            <Grid item xs={6}>
-              <FormControl fullWidth>
-                <InputLabel id="eventName">Event Name</InputLabel>
-                <Select
-                  required
-                  labelId="eventName"
-                  sx={{ width: "100%" }}
-                  name="eventName"
-                  id="eventName"
-                  label="Event Name"
-                  value={filters?.eventName}
-                  onChange={handleInputChange}
-                >
-                  <MenuItem value={"Social Welfare"}>Social Welfare</MenuItem>
-                  <MenuItem value={"Cafeteria Beta Test"}>
-                    Cafeteria Beta Test
-                  </MenuItem>
-                  <MenuItem value={"Upanzi Monthly Deep Dive"}>
-                    Upanzi Monthly Deep Dive
-                  </MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-          </Grid>
-
-          <Grid container spacing={6} mt={2}>
-            <Grid item xs={6}>
-              <FormControl fullWidth>
-                <InputLabel id="event_activity123">Activity</InputLabel>
-                <Select
-                  labelId="event_activity123"
-                  sx={{ width: "100%" }}
-                  name="activity"
-                  id="activity"
-                  label="Activity"
-                  value={filters?.activity}
-                  onChange={handleInputChange}
-                  required
-                >
-                  <MenuItem value={50}>Create an event</MenuItem>
-                  <MenuItem value={60}>Deleted an event</MenuItem>
-                  <MenuItem value={70}>Updated profile</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-
-            <Grid item xs={6}>
-              <Box justifyContent={"space-between"} display="flex" gap={2}>
+            <Grid item xs={5}>
+              <Box
+                justifyContent={"space-between"}
+                flexDirection={" column"}
+                display="flex"
+                gap={4}
+              >
                 <TextField
                   InputLabelProps={{
                     shrink: true,
@@ -166,8 +171,14 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
                   label="Start Date"
                   name="fromDate"
                   value={filters?.fromDate}
-                  type="date"
+                  type="datetime-local"
                   onChange={handleInputChange}
+                  InputProps={{
+                    inputProps: {
+                      style: { color: "#777" },
+                      max: filters?.toDate, // Optional: to prevent selecting a start date later than the end date
+                    },
+                  }}
                 />
                 <TextField
                   InputLabelProps={{
@@ -178,10 +189,16 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
                     },
                   }}
                   label="End date"
-                  type="date"
+                  type="datetime-local"
                   value={filters?.toDate}
                   name="toDate"
                   onChange={handleInputChange}
+                  InputProps={{
+                    style: { color: "#777" },
+                    inputProps: {
+                      min: filters?.fromDate, // Optional: to prevent selecting an end date earlier than the start date
+                    },
+                  }}
                 />
               </Box>
             </Grid>

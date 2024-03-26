@@ -6,7 +6,9 @@ const theme = createTheme({
       main: "#7C0000",
     },
   },
-  typography: {},
+  typography: {
+    fontFamily: ["Lato", "Arial", "sans-serif"].join(","),
+  },
 });
 
 export default theme;
