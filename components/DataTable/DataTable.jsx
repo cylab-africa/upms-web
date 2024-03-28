@@ -2,7 +2,7 @@ import * as React from 'react';
 import { DataGrid, GridToolbar, GridToolbarQuickFilter, GridToolbarContainer } from '@mui/x-data-grid';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 
-export default function DataTable({ rows, columns, pageSize = 10, height = "80vh", handleRowClick = () => { }, handleMenuClick = () => { } }) {
+export default function DataTable({ rows, columns, pageSize = 10, height = "80vh", handleRowClick = () => { } }) {
 	rows = rows.map(row => {
 		row.id = row._id;
 		return row;

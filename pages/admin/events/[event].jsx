@@ -107,7 +107,6 @@ export default function EventDetails() {
 	};
 
 	const handleModalOpen = () => setOpenModal(true);
-	const handleModalClose = () => setOpenModal(false);
 
 	const handleManualModalOpen = () => setOpenManualModal(true);
 	const handleManualModalClose = () => setOpenManualModal(false);
@@ -134,6 +133,11 @@ export default function EventDetails() {
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch event from server" });
 			});
+	};
+
+	const handleModalClose = () => {
+		setOpenModal(false);
+		fetchEventData();
 	};
 
 	const handleButtonClick = (user) => {
@@ -239,16 +243,16 @@ export default function EventDetails() {
 		</Box>
 
 		<Box>
-			{event.attends ?
-				<DataTable title={"Event Attendees"} columns={headCells} rows={event.attends} pageSize={10} height={"60vh"} />
-				: <Skeleton
-					animation="wave"
-					variant="rectangular"
-					width={"100%"}
-					height={"40vh"}
-				/>
+			{
+				event.attends ?
+					<DataTable title={"Event Attendees"} columns={headCells} rows={event.attends} pageSize={10} height={"60vh"} />
+					: <Skeleton
+						animation="wave"
+						variant="rectangular"
+						width={"100%"}
+						height={"40vh"}
+					/>
 			}
-
 		</Box>
 
 		<Modal
@@ -269,7 +273,8 @@ export default function EventDetails() {
 						width="580px"
 						height="480px"
 						src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}?callback=${callback}&userId=${activeUser?._id}&eventId=${event_id}`}
-						title="MOSIP middleware">
+						title="MOSIP middleware"
+					>
 					</iframe>
 				</Box>
 			</Box>

@@ -3,6 +3,7 @@ import Image from 'next/image'
 import List from '@mui/material/List';
 import { Divider, IconButton, Typography } from '@mui/material';
 import UserIcon from '@mui/icons-material/SupervisorAccount';
+import ReportIcon from '@mui/icons-material/Report';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -271,6 +272,29 @@ export default function NavDrawer({ user_role }) {
 									<UserIcon />
 								</ListItemIcon>
 								<ListItemText primary={"Coordinators"} sx={{ opacity: open ? 1 : 0 }} />
+							</ListItemButton>
+						</ListItem>
+
+						<Divider />
+
+						<ListItem key={"Reports"} disablePadding sx={{ display: 'block' }} onClick={() => { router.push("/event_admin/reports"); }}>
+							<ListItemButton
+								sx={{
+									minHeight: 48,
+									justifyContent: open ? 'initial' : 'center',
+									px: 2.5,
+								}}
+							>
+								<ListItemIcon
+									sx={{
+										minWidth: 0,
+										mr: open ? 3 : 'auto',
+										justifyContent: 'center',
+									}}
+								>
+									<ReportIcon />
+								</ListItemIcon>
+								<ListItemText primary={"Reports"} sx={{ opacity: open ? 1 : 0 }} />
 							</ListItemButton>
 						</ListItem>
 

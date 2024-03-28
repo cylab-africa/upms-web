@@ -1,13 +1,4 @@
-import {
-	Box,
-	Typography,
-	Grid,
-	Skeleton,
-	Modal,
-	IconButton,
-	Button,
-	Divider,
-	LinearProgress,
+import { Box, Typography, Grid, Skeleton, Modal, IconButton, Button, Divider, LinearProgress 
 } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import Layout from "../../../components/Layout/Layout";
@@ -18,11 +9,8 @@ import { useRouter } from "next/router";
 import { defaultConfig } from "../../../config/default";
 import NotificationManager from "../../../lib/NotificationManager";
 import DataTable from "../../../components/DataTable/DataTable";
-import {
-	Security as SecurityIcon,
-	Close as CloseIcon,
-	ManageAccounts as ManageAccountsIcon,
-} from "@mui/icons-material";
+import { Close as CloseIcon, ManageAccounts as ManageAccountsIcon } from "@mui/icons-material";
+import FingerprintIcon from '@mui/icons-material/Fingerprint';
 import { useAppContext } from "../../../context/AppContext";
 import ModalButton from "../../../components/ModalButton/ModalButton";
 import AddAttendeeForm from "../../../components/AddAttendeeForm/AddAttendeeForm";
@@ -54,7 +42,7 @@ export default function EventDetails() {
 				if (isAuthenticated) {
 					return [
 						<GridActionsCellItem
-							icon={<SecurityIcon />}
+							icon={<FingerprintIcon />}
 							label="Authenticate"
 							key={params.id}
 							disabled
@@ -63,7 +51,7 @@ export default function EventDetails() {
 				} else {
 					return [
 						<GridActionsCellItem
-							icon={<SecurityIcon />}
+							icon={<FingerprintIcon />}
 							label="Authenticate"
 							key={params.id}
 							onClick={authenticateUser(params)}
@@ -101,10 +89,6 @@ export default function EventDetails() {
 			},
 		},
 	];
-
-	const getActiveUser = () => {
-		return activeUser;
-	};
 
 	const authenticateUser = (params) => {
 		return () => {
