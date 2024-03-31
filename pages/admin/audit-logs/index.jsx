@@ -47,15 +47,27 @@ function AuditLogPage() {
 
   const handleSearch = async (filters) => {
     setLoading(true);
-    fetch(defaultConfig.mainApi + "/audit-logs", {
+    const requestData = {
+      actor: filters.username, // Assuming username is the user ID
+      object: filters.eventName, // Assuming eventName is the object ID
+      log_type: filters.activity,
+      start_date: filters.fromDate,
+      end_date: filters.toDate,
+      description: "",
+      limit: 10,
+    };
+
+    setLoading(true);
+    fetch(defaultConfig.mainApi + "/audit-logs/filter", {
       cache: "no-cache",
       mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-      method: "GET",
+      method: "POST",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
         "auth-token": AuthenticationManager.getUserToken(),
       },
+      body: JSON.stringify(requestData),
     })
       .then((res) => res.json())
       .then((res) => {
@@ -109,8 +121,7 @@ function AuditLogPage() {
             py={"10rem"}
           >
             <Typography variant="h5" color={"primary"}>
-              {/* No results found */}
-              <LinearProgress sx={{ width: "145px", height: "5px" }} />
+              No results found
             </Typography>
           </Box>
         )}
