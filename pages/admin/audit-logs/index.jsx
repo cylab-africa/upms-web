@@ -48,17 +48,15 @@ function AuditLogPage() {
   const handleSearch = async (filters) => {
     setLoading(true);
     const requestData = {
-      actor: filters.username, // Assuming username is the user ID
-      object: filters.eventName, // Assuming eventName is the object ID
+      actor: filters.username,
+      object: filters.eventName,
       log_type: filters.activity,
       start_date: filters.fromDate,
       end_date: filters.toDate,
       description: "",
-      limit: 10,
     };
 
-    setLoading(true);
-    fetch(defaultConfig.mainApi + "/audit-logs/filter", {
+    fetch(defaultConfig.mainApi + "/audit-logs/filter/", {
       cache: "no-cache",
       mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
       method: "POST",
@@ -69,14 +67,18 @@ function AuditLogPage() {
       },
       body: JSON.stringify(requestData),
     })
-      .then((res) => res.json())
       .then((res) => {
-        const auditLogsData = res.data;
+        // console.log("Response Status:", res.status);
+        return res.json();
+      })
+      .then((res) => {
+        const auditLogsData = res;
         setAuditLogsData(auditLogsData);
+        // console.log("Response Data:", auditLogsData);
         setLoading(false);
       })
       .catch((err) => {
-        console.log(err);
+        console.error("Fetch Error:", err);
         setLoading(false);
         NotificationManager.notify({
           message: "Failed to fetch Audit logs",
