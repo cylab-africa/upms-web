@@ -22,7 +22,15 @@ import AuthenticationManager from "../../lib/AuthenticationManager";
 
 import { defaultConfig } from "../../config/default";
 
-function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
+function AuditLogModal({
+  filters,
+  setFilters,
+  setSelectedUsername,
+  selectedUsername,
+  onSearch,
+  open,
+  setOpen,
+}) {
   const style = {
     position: "absolute",
     top: "50%",
@@ -55,53 +63,85 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
   const [uniqueUsernames, setUniqueUsernames] = useState([]);
   const [uniqueEventNames, setUniqueEventNames] = useState([]);
 
-  useEffect(() => {
-    let isMounted = true;
+  const fetchUsernames = async () => {
+    try {
+      const response = await fetch(`${defaultConfig.mainApi}/events/`, {
+        cache: "no-cache",
+        mode: process.env.NODE_ENV === "production" ? "no-cors" : "cors",
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          "auth-token": AuthenticationManager.getUserToken(),
+        },
+      });
+      const data = await response.json();
 
-    const fetchEventData = async () => {
-      try {
-        const response = await fetch(defaultConfig.mainApi + "/events/", {
-          cache: "no-cache",
-          mode: process.env.NODE_ENV === "production" ? "no-cors" : "cors",
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-            "auth-token": AuthenticationManager.getUserToken(),
-          },
+      // const usernameData = Array.from(
+      //   new Set(
+      //     data.data.map((item) => ({
+      //       creator_name: item.creator_name,
+      //       creator: item.creator,
+      //     }))
+      //   )
+      // ).map((username) => username);
+
+      const usernameDataSet = new Set(
+        data.data.map((item) =>
+          JSON.stringify({
+            creator_name: item.creator_name,
+            creator: item.creator,
+          })
+        )
+      );
+      const usernameData = Array.from(usernameDataSet).map((usernameStr) =>
+        JSON.parse(usernameStr)
+      );
+
+      setUniqueUsernames(usernameData);
+    } catch (err) {
+      console.error(err);
+      if (isMounted) {
+        NotificationManager.notify({
+          message: "Failed to fetch usernames from server",
         });
+      }
+    }
+  };
 
-        const data = await response.json();
-
-        const eventNameData = data.data.map((item) => ({
+  const fetchEventNamesForUsername = async (username) => {
+    try {
+      const response = await fetch(`${defaultConfig.mainApi}/events/`, {
+        cache: "no-cache",
+        mode: process.env.NODE_ENV === "production" ? "no-cors" : "cors",
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          "auth-token": AuthenticationManager.getUserToken(),
+        },
+      });
+      const data = await response.json();
+      const eventNameData = data.data
+        .filter((item) => item.creator === username)
+        .map((item) => ({
           eventID: item._id,
           name: item.name,
         }));
-        setUniqueEventNames(eventNameData);
-
-        const usernameData = data.data.map((item) => ({
-          creator: item.creator,
-          creator_name: item.creator_name,
-        }));
-
-        setUniqueUsernames(usernameData);
-      } catch (err) {
-        console.error(err);
-        if (isMounted) {
-          NotificationManager.notify({
-            message: "Failed to fetch event from server",
-          });
-        }
+      setUniqueEventNames(eventNameData);
+    } catch (err) {
+      console.error(err);
+      if (isMounted) {
+        NotificationManager.notify({
+          message: "Failed to fetch event names from server",
+        });
       }
-    };
+    }
+  };
 
-    if (isMounted) fetchEventData();
-
-    // Cleanup function to set the flag to false when the component unmounts
-    return () => {
-      isMounted = false;
-    };
-  }, []); // run only once
+  useEffect(() => {
+    fetchUsernames();
+  }, []);
 
   const handleClose = useCallback(
     (event, reason) => {
@@ -123,11 +163,18 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
-    setFilters((prevFilters) => ({
-      ...prevFilters,
-      [name]: value,
-    }));
+
+    if (name === "username") {
+      setSelectedUsername(value);
+      fetchEventNamesForUsername(value);
+    } else {
+      setFilters((prevFilters) => ({
+        ...prevFilters,
+        [name]: value,
+      }));
+    }
   };
+
   const handleSubmit = () => {
     if (!filters) {
       NotificationManager.notify({
@@ -139,6 +186,7 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
 
     onSearch(filters);
     setFilters({});
+    setSelectedUsername("");
     setOpen(false);
   };
 
@@ -168,7 +216,7 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
                     name="username"
                     id="username"
                     label="Username"
-                    value={filters?.username}
+                    value={selectedUsername}
                     onChange={handleInputChange}
                   >
                     {uniqueUsernames.map((username) => (
@@ -208,7 +256,7 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
                   </Select>
                 </FormControl>
               </Box>
-              <Box mb={4}>
+              {/* <Box mb={4}>
                 <FormControl fullWidth>
                   <InputLabel id="event_activity123">Log type</InputLabel>
                   <Select
@@ -232,7 +280,7 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
                     ))}
                   </Select>
                 </FormControl>
-              </Box>
+              </Box> */}
             </Grid>
             <Grid item xs={5}>
               <Box

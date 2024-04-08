@@ -13,6 +13,7 @@ import NotificationManager from "../../../lib/NotificationManager";
 function AuditLogPage() {
   const { isLoading, setLoading } = useAppContext();
   const [auditLogsData, setAuditLogsData] = useState([]);
+  const [selectedUsername, setSelectedUsername] = useState("");
 
   const [filters, setFilters] = useState({
     eventName: "",
@@ -50,13 +51,12 @@ function AuditLogPage() {
   const handleSearch = async (filters) => {
     setLoading(true);
     const requestData = {
-      actor: filters.username,
-      object: filters.eventName,
+      actor: selectedUsername,
+      // object: filters.eventName,
       // log_type: filters.activity,
       start_date: filters.fromDate,
       end_date: filters.toDate,
       description: "",
-      limit: 10,
     };
 
     fetch(defaultConfig.mainApi + "/audit-logs/filter/", {
@@ -103,6 +103,8 @@ function AuditLogPage() {
 
       <AuditLogModal
         filters={filters}
+        setSelectedUsername={setSelectedUsername}
+        selectedUsername={selectedUsername}
         setFilters={setFilters}
         onSearch={handleSearch}
         open={open}
