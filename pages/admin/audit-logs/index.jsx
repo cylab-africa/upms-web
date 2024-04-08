@@ -29,9 +29,11 @@ function AuditLogPage() {
 
   const logHeaders = [
     { field: "description", headerName: "Description", width: 510 },
-    { field: "actor", headerName: "User", width: 310 },
-    { field: "type", headerName: "Event Type", width: 280 },
-    { field: "createdAt", headerName: "Date Created", width: 280 },
+    { field: "actor", headerName: "Username", width: 200 },
+    { field: "object", headerName: "Event Name", width: 200 },
+    { field: "type", headerName: "Log Type", width: 200 },
+    { field: "createdAt", headerName: "Start Date", width: 200 },
+    { field: "updatedAt", headerName: "End Date", width: 200 },
   ];
   useEffect(() => {
     const user = AuthenticationManager.getLoggedUser();
@@ -43,17 +45,18 @@ function AuditLogPage() {
       setLoading(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router, isLoading]);
+  }, [router]);
 
   const handleSearch = async (filters) => {
     setLoading(true);
     const requestData = {
       actor: filters.username,
       object: filters.eventName,
-      log_type: filters.activity,
+      // log_type: filters.activity,
       start_date: filters.fromDate,
       end_date: filters.toDate,
       description: "",
+      limit: 10,
     };
 
     fetch(defaultConfig.mainApi + "/audit-logs/filter/", {
@@ -68,7 +71,6 @@ function AuditLogPage() {
       body: JSON.stringify(requestData),
     })
       .then((res) => {
-        // console.log("Response Status:", res.status);
         return res.json();
       })
       .then((res) => {
@@ -106,16 +108,18 @@ function AuditLogPage() {
         open={open}
         setOpen={setOpen}
       />
+
       <Box component={"section"}>
         {isLoading && <LinearProgress sx={{ width: "145px", height: "5px" }} />}
-        {auditLogsData?.length > 0 ? (
+        {auditLogsData?.length > 0 && !isLoading && (
           <DataTable
             title={"AuditLogs"}
             columns={logHeaders}
             rows={auditLogsData}
             pageSize={10}
           />
-        ) : (
+        )}
+        {(auditLogsData?.length < 1 || auditLogsData == null) && (
           <Box
             display="flex"
             alignItems="center"
@@ -123,7 +127,7 @@ function AuditLogPage() {
             py={"10rem"}
           >
             <Typography variant="h5" color={"primary"}>
-              No results found
+              Data not found
             </Typography>
           </Box>
         )}

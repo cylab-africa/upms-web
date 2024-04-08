@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 
 import { CloseOutlined } from "@mui/icons-material";
 import {
@@ -18,11 +18,11 @@ import Button from "@mui/material/Button";
 import Modal from "@mui/material/Modal";
 import Typography from "@mui/material/Typography";
 import NotificationManager from "../../lib/NotificationManager";
+import AuthenticationManager from "../../lib/AuthenticationManager";
+
+import { defaultConfig } from "../../config/default";
 
 function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
-  const theme = useTheme();
-  const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
-
   const style = {
     position: "absolute",
     top: "50%",
@@ -37,15 +37,81 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
     outline: "none",
   };
 
+  const log_types = [
+    "SIGNIN_USER",
+    "UPDATE_USER",
+    "CREATE_USER",
+    "UPDATE_EVENT",
+    "CREATE_EVENT",
+    "ADD_EVENT_ATTENDANCE",
+    "UPDATE_EVENT_ATTENDANCE",
+    "UPDATE_PARTICIPANT",
+    "CREATE_PARTICIPANT",
+  ];
+
+  const theme = useTheme();
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
+
+  const [uniqueUsernames, setUniqueUsernames] = useState([]);
+  const [uniqueEventNames, setUniqueEventNames] = useState([]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchEventData = async () => {
+      try {
+        const response = await fetch(defaultConfig.mainApi + "/events/", {
+          cache: "no-cache",
+          mode: process.env.NODE_ENV === "production" ? "no-cors" : "cors",
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            "auth-token": AuthenticationManager.getUserToken(),
+          },
+        });
+
+        const data = await response.json();
+
+        const eventNameData = data.data.map((item) => ({
+          eventID: item._id,
+          name: item.name,
+        }));
+        setUniqueEventNames(eventNameData);
+
+        const usernameData = data.data.map((item) => ({
+          creator: item.creator,
+          creator_name: item.creator_name,
+        }));
+
+        setUniqueUsernames(usernameData);
+      } catch (err) {
+        console.error(err);
+        if (isMounted) {
+          NotificationManager.notify({
+            message: "Failed to fetch event from server",
+          });
+        }
+      }
+    };
+
+    if (isMounted) fetchEventData();
+
+    // Cleanup function to set the flag to false when the component unmounts
+    return () => {
+      isMounted = false;
+    };
+  }, []); // run only once
+
   const handleClose = useCallback(
     (event, reason) => {
       if (reason === "backdropClick" || reason === "escapeKeyDown") {
         return;
       }
 
-      if (!filters.eventName && !filters.username) {
+      if (!filters) {
         NotificationManager.notify({
-          message: "Username or event name required!",
+          message: "At least select one filter",
         });
         return;
       }
@@ -55,18 +121,17 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
     [filters, setOpen]
   );
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
     setFilters((prevFilters) => ({
       ...prevFilters,
       [name]: value,
     }));
   };
-
   const handleSubmit = () => {
-    if (!filters.eventName) {
+    if (!filters) {
       NotificationManager.notify({
-        message: "Username or event name required!",
+        message: "At least select one filter",
         type: "error",
       });
       return;
@@ -106,10 +171,15 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
                     value={filters?.username}
                     onChange={handleInputChange}
                   >
-                    <MenuItem value={50}>Lenah Chacha</MenuItem>
-                    <MenuItem value={70}>Andrew M</MenuItem>
-                    <MenuItem value={30}>Jules </MenuItem>
-                    <MenuItem value={30}>Marie Angie </MenuItem>
+                    {uniqueUsernames.map((username) => (
+                      <MenuItem
+                        style={{ fontSize: 14 }}
+                        key={username.creator}
+                        value={username.creator}
+                      >
+                        {username.creator_name}
+                      </MenuItem>
+                    ))}
                   </Select>
                 </FormControl>
               </Box>
@@ -126,13 +196,15 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
                     value={filters?.eventName}
                     onChange={handleInputChange}
                   >
-                    <MenuItem value={"Social Welfare"}>Social Welfare</MenuItem>
-                    <MenuItem value={"Cafeteria Beta Test"}>
-                      Cafeteria Beta Test
-                    </MenuItem>
-                    <MenuItem value={"Upanzi Monthly Deep Dive"}>
-                      Upanzi Monthly Deep Dive
-                    </MenuItem>
+                    {uniqueEventNames.map((eventName) => (
+                      <MenuItem
+                        style={{ fontSize: 14 }}
+                        key={eventName.eventID}
+                        value={eventName.eventID}
+                      >
+                        {eventName.name}
+                      </MenuItem>
+                    ))}
                   </Select>
                 </FormControl>
               </Box>
@@ -149,9 +221,15 @@ function AuditLogModal({ filters, setFilters, onSearch, open, setOpen }) {
                     onChange={handleInputChange}
                     required
                   >
-                    <MenuItem value={50}>Create an event</MenuItem>
-                    <MenuItem value={60}>Deleted an event</MenuItem>
-                    <MenuItem value={70}>Updated profile</MenuItem>
+                    {log_types.map((log_type, index) => (
+                      <MenuItem
+                        style={{ fontSize: 14 }}
+                        key={index}
+                        value={log_type}
+                      >
+                        {log_type}
+                      </MenuItem>
+                    ))}
                   </Select>
                 </FormControl>
               </Box>
