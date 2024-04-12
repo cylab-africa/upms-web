@@ -12,11 +12,17 @@ import MuiDrawer from '@mui/material/Drawer';
 import { styled, useTheme } from '@mui/material/styles';
 import styles from './NavDrawer.module.scss'
 import Link from "next/link";
-import { useRouter } from 'next/router';
+import { useRouter } from "next/router";
 import AuthenticationManager from "../../lib/AuthenticationManager";
-import { InsertInvitation as InsertInvitationIcon, Dashboard as DashboardIcon, Menu as MenuIcon, Settings as SettingsIcon } from "@mui/icons-material";
+import {
+  InsertInvitation as InsertInvitationIcon,
+  Dashboard as DashboardIcon,
+  Menu as MenuIcon,
+  Settings as SettingsIcon,
+} from "@mui/icons-material";
 
 export default function NavDrawer({ user_role }) {
+
 	const router = useRouter();
 	const drawerWidth = 240;
 	const theme = useTheme();
@@ -249,6 +255,37 @@ export default function NavDrawer({ user_role }) {
 						</ListItem>
 
 						<Divider />
+                  
+                   <ListItem
+              key={"Audit Logs"}
+              disablePadding
+              sx={{ display: "block" }}
+              onClick={() => {
+                router.push("/admin/audit-logs");
+              }}
+            >
+              <ListItemButton
+                sx={{
+                  minHeight: 48,
+                  justifyContent: open ? "initial" : "center",
+                  px: 2.5,
+                }}
+              >
+                <ListItemIcon
+                  sx={{
+                    minWidth: 0,
+                    mr: open ? 3 : "auto",
+                    justifyContent: "center",
+                  }}
+                >
+                  <FormatListBulletedIcon />
+                </ListItemIcon>
+                <ListItemText
+                  primary={"Audit Logs"}
+                  sx={{ opacity: open ? 1 : 0 }}
+                />
+              </ListItemButton>
+            </ListItem>
 					</>
 				}
 
