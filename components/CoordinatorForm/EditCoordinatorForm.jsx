@@ -80,8 +80,9 @@ export default function EditCoordinatorForm({ cb = () => { }, user }) {
 			<Button disabled={isLoading} onClick={handleFormSubmission}>
 				Update Coordinator
 			</Button>
-			{isLoading &&
-				<LinearProgress sx={{ width: "115.5px", height: "5px" }} />
+			{
+				isLoading &&
+				<LinearProgress sx={{ width: "204px", height: "5px" }} />
 			}
 		</Box>
 	);

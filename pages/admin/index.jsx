@@ -107,7 +107,7 @@ export default function Dashboard() {
 		<Box component="section" className={styles.CardContainer}>
 			<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/admin/events"} />
 			<DashboardCard className={styles.Card} number={adminCount} text="Admins" Icon={<UserIcon />} link={"/admin/admins"} />
-			<DashboardCard className={styles.Card} number={coordinatorCount} text="Cordinators" Icon={<UserIcon />} link={"/admin/coordinators"} />
+			<DashboardCard className={styles.Card} number={coordinatorCount} text="Coordinators" Icon={<UserIcon />} link={"/admin/coordinators"} />
 			<DashboardCard className={styles.Card} number={viewerCount} text="Viewers" Icon={<UserIcon />} link={"/admin/viewers"} />
 			<DashboardCard className={styles.Card} number={eventAdminCount} text="Event Admins" Icon={<UserIcon />} link={"/admin/event_admins"} />
 		</Box>

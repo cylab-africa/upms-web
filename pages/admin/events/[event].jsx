@@ -23,6 +23,7 @@ export default function EventDetails() {
 	const [activeUser, setActiveUser] = useState({});
 	const { isLoading, setLoading } = useAppContext();
 	const event_id = router.query.event;
+	const callback = "https://example.com/events/mosip/callback";
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 320 },
@@ -106,7 +107,6 @@ export default function EventDetails() {
 	};
 
 	const handleModalOpen = () => setOpenModal(true);
-	const handleModalClose = () => setOpenModal(false);
 
 	const handleManualModalOpen = () => setOpenManualModal(true);
 	const handleManualModalClose = () => setOpenManualModal(false);
@@ -135,6 +135,11 @@ export default function EventDetails() {
 			});
 	};
 
+	const handleModalClose = () => {
+		setOpenModal(false);
+		fetchEventData();
+	};
+
 	const handleButtonClick = (user) => {
 		fetch(defaultConfig.mainApi + "/events/" + event_id + "/persons/" + user.id, {
 			cache: "no-cache",
@@ -146,7 +151,8 @@ export default function EventDetails() {
 				"auth-token": AuthenticationManager.getUserToken()
 			},
 			body: JSON.stringify({
-				"is_authenticated": true
+				"is_authenticated": true,
+				"auth_type": "MANUAL"
 			})
 		})
 			.then(res => res.json())
@@ -237,16 +243,16 @@ export default function EventDetails() {
 		</Box>
 
 		<Box>
-			{event.attends ?
-				<DataTable title={"Event Attendees"} columns={headCells} rows={event.attends} pageSize={10} height={"60vh"} />
-				: <Skeleton
-					animation="wave"
-					variant="rectangular"
-					width={"100%"}
-					height={"40vh"}
-				/>
+			{
+				event.attends ?
+					<DataTable title={"Event Attendees"} columns={headCells} rows={event.attends} pageSize={10} height={"60vh"} />
+					: <Skeleton
+						animation="wave"
+						variant="rectangular"
+						width={"100%"}
+						height={"40vh"}
+					/>
 			}
-
 		</Box>
 
 		<Modal
@@ -263,7 +269,13 @@ export default function EventDetails() {
 					</IconButton>
 				</Box>
 				<Box className={styles.ContentWrapper}>
-					<iframe width="580px" height="480px" src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}`} title="MOSIP middleware"></iframe>
+					<iframe
+						width="580px"
+						height="480px"
+						src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}?callback=${callback}&userId=${activeUser?._id}&eventId=${event_id}`}
+						title="MOSIP middleware"
+					>
+					</iframe>
 				</Box>
 			</Box>
 		</Modal>

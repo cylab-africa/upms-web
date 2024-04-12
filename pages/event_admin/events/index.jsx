@@ -20,6 +20,11 @@ import Stack from '@mui/material/Stack';
 import { Close as CloseIcon } from '@mui/icons-material';
 import UpdateIcon from '@mui/icons-material/Update';
 
+
+import PendingRoundedIcon from '@mui/icons-material/PendingRounded';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
+
 export default function Events() {
 	const router = useRouter();
 	const { isLoading, setLoading } = useAppContext();
@@ -154,9 +159,8 @@ export default function Events() {
 			});
 	};
 
-
 	const headCells = [
-		{ field: 'name', headerName: 'Name', width: 250 },
+		{ field: 'name', headerName: 'Name', width: 230 },
 		{ field: 'attendees_number', headerName: 'No. of Attendees', width: 150 },
 		{ field: 'set_date', headerName: 'Start Date', width: 150 },
 		{ field: 'expiry_date', headerName: 'End Date', width: 150 },
@@ -164,13 +168,22 @@ export default function Events() {
 		{
 			field: 'status',
 			headerName: 'Status',
-			width: 120,
-			renderCell: (params) => (
-				<Chip
-					label={params.value}
-					color={params.value === 'PENDING' ? 'default' : params.value === 'APPROVED' ? 'success' : 'secondary'}
-				/>
-			),
+			width: 100,
+			renderCell: (params) => {
+				let icon;
+				switch(params.value) {
+					case 'PENDING':
+						icon = <PendingRoundedIcon color="action" />;
+						break;
+					case 'APPROVED':
+						icon = <CheckCircleRoundedIcon color="success" />;
+						break;
+					default:
+						icon = <CancelRoundedIcon sx={{ color: "red" }} />;
+						break;
+				}
+				return icon;
+			}
 		},
 		{
 			field: 'actions',
@@ -270,7 +283,6 @@ export default function Events() {
 						<Typography variant='h5'>Update Event Status</Typography>
 						<Typography gutterBottom>
 							<Divider style={{ margin: '16px 0' }} />
-
 							<p>Event Name: {currentRow.name}</p>
 							<p>Number of Attendees: {currentRow.attendees}</p>
 							<p>Coordinator Name: {currentRow.creator_name}</p>
@@ -278,7 +290,6 @@ export default function Events() {
 							<p>Start Date: {currentRow.createdAt}</p>
 							<p>End Date: {currentRow.expiry_date}</p>
 							<p>Event Status: {currentRow.status}</p>
-
 							<Divider style={{ margin: '16px 0' }} />
 						</Typography>
 

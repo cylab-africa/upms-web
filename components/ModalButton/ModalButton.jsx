@@ -7,7 +7,7 @@ import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import { useAppContext } from "../../context/AppContext";
 
-export default function ModalButton({ children, text}) {
+export default function ModalButton({ children, text }) {
 	const { openModal, setOpenModal } = useAppContext()
 	const handleOpen = () => setOpenModal(true);
 	const handleClose = () => {
