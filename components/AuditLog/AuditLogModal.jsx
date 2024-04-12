@@ -101,11 +101,9 @@ function AuditLogModal({
       setUniqueUsernames(usernameData);
     } catch (err) {
       console.error(err);
-      if (isMounted) {
-        NotificationManager.notify({
-          message: "Failed to fetch usernames from server",
-        });
-      }
+      NotificationManager.notify({
+        message: "Failed to fetch usernames from server",
+      });
     }
   };
 
@@ -131,35 +129,15 @@ function AuditLogModal({
       setUniqueEventNames(eventNameData);
     } catch (err) {
       console.error(err);
-      if (isMounted) {
-        NotificationManager.notify({
-          message: "Failed to fetch event names from server",
-        });
-      }
+      NotificationManager.notify({
+        message: "Failed to fetch event names from server",
+      });
     }
   };
 
   useEffect(() => {
     fetchUsernames();
   }, []);
-
-  const handleClose = useCallback(
-    (event, reason) => {
-      if (reason === "backdropClick" || reason === "escapeKeyDown") {
-        return;
-      }
-
-      if (!filters) {
-        NotificationManager.notify({
-          message: "At least select one filter",
-        });
-        return;
-      }
-
-      setOpen(false);
-    },
-    [filters, setOpen]
-  );
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -176,14 +154,6 @@ function AuditLogModal({
   };
 
   const handleSubmit = () => {
-    if (!filters) {
-      NotificationManager.notify({
-        message: "At least select one filter",
-        type: "error",
-      });
-      return;
-    }
-
     onSearch(filters);
     setFilters({});
     setSelectedUsername("");
@@ -192,7 +162,7 @@ function AuditLogModal({
 
   return (
     <div>
-      <Modal centered open={open} onClose={handleClose}>
+      <Modal centered open={open} onClose={() => setOpen(false)}>
         <Box sx={style}>
           <Box display="flex" justifyContent="space-between">
             <Typography variant="h5">Filter Audit Logs</Typography>
@@ -337,7 +307,7 @@ function AuditLogModal({
               Cancel
             </Button>
             <Button variant="contained" color="primary" onClick={handleSubmit}>
-              Filter logs
+              Search logs
             </Button>
           </Box>
         </Box>

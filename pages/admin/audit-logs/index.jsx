@@ -9,6 +9,15 @@ import { defaultConfig } from "../../../config/default";
 import { useAppContext } from "../../../context/AppContext";
 import AuthenticationManager from "../../../lib/AuthenticationManager";
 import NotificationManager from "../../../lib/NotificationManager";
+import Drawer from "@mui/material/Drawer";
+import { GridActionsCellItem } from "@mui/x-data-grid";
+import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
+import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import IconButton from "@mui/material/IconButton";
+import CloseIcon from "@mui/icons-material/Close";
 
 function AuditLogPage() {
   const { isLoading, setLoading } = useAppContext();
@@ -27,14 +36,44 @@ function AuditLogPage() {
   const handleOpen = () => setOpen(true);
 
   const router = useRouter();
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const [selectedRow, setSelectedRow] = useState();
+
+  const handleDrawerClose = () => {
+    setSelectedRow(null);
+    setIsDrawerOpen(false);
+  };
+
+  const handleViewClick = (row) => {
+    setSelectedRow(row);
+    setIsDrawerOpen(true);
+  };
 
   const logHeaders = [
     { field: "description", headerName: "Description", width: 510 },
     { field: "actor", headerName: "Username", width: 200 },
-    { field: "object", headerName: "Event Name", width: 200 },
+    // { field: "object", headerName: "Event Name", width: 200 },
     { field: "type", headerName: "Log Type", width: 200 },
     { field: "createdAt", headerName: "Start Date", width: 200 },
-    { field: "updatedAt", headerName: "End Date", width: 200 },
+    { field: "updatedAt", headerName: "End Date", width: 250 },
+    {
+      field: "actions",
+      headerName: "Actions",
+      type: "actions",
+      width: 150,
+      getActions: (params) => [
+        <Button
+          key={params.id}
+          variant="text"
+          color="inherit"
+          startIcon={<RemoveRedEyeIcon />}
+          onClick={() => handleViewClick(params.row)}
+        >
+          View
+        </Button>,
+      ],
+    },
   ];
   useEffect(() => {
     const user = AuthenticationManager.getLoggedUser();
@@ -97,7 +136,7 @@ function AuditLogPage() {
           startIcon={<FilterAltIcon />}
           onClick={handleOpen}
         >
-          Search Audit Logs
+          Search Logs
         </Button>
       </Box>
 
@@ -113,6 +152,58 @@ function AuditLogPage() {
 
       <Box component={"section"}>
         {isLoading && <LinearProgress sx={{ width: "145px", height: "5px" }} />}
+
+        <Drawer
+          open={isDrawerOpen}
+          onClose={handleDrawerClose}
+          anchor="right"
+          variant="temporary"
+        >
+          {selectedRow && (
+            <Box sx={{ p: 3, width: 500 }}>
+              <Box display="flex" gap={4} alignItems="center">
+                <IconButton onClick={handleDrawerClose}>
+                  <CloseIcon />
+                </IconButton>
+                <Typography variant="h6">Row Details</Typography>
+              </Box>
+              <Divider />
+              <List>
+                <ListItem>
+                  <ListItemText
+                    primary="Description"
+                    secondary={selectedRow.description}
+                  />
+                </ListItem>
+                <ListItem>
+                  <ListItemText
+                    primary="Username"
+                    secondary={selectedRow.actor}
+                  />
+                </ListItem>
+                <ListItem>
+                  <ListItemText
+                    primary="Log Type"
+                    secondary={selectedRow.type}
+                  />
+                </ListItem>
+                <ListItem>
+                  <ListItemText
+                    primary="Start Date"
+                    secondary={selectedRow.createdAt}
+                  />
+                </ListItem>
+                <ListItem>
+                  <ListItemText
+                    primary="End Date"
+                    secondary={selectedRow.updatedAt}
+                  />
+                </ListItem>
+              </List>
+            </Box>
+          )}
+        </Drawer>
+
         {auditLogsData?.length > 0 && !isLoading && (
           <DataTable
             title={"AuditLogs"}
