@@ -1,0 +1,92 @@
+import { Box, Divider, Typography } from "@mui/material";
+import { GridActionsCellItem } from '@mui/x-data-grid';
+import Layout from "../../../components/Layout/Layout";
+import AuthenticationManager from '../../../lib/AuthenticationManager';
+import { useEffect, useState, useCallback } from 'react';
+import { useRouter } from "next/router"
+import { defaultConfig } from '../../../config/default';
+import NotificationManager from '../../../lib/NotificationManager';
+import DataTable from "../../../components/DataTable/DataTable";
+import SecurityIcon from '@mui/icons-material/Security';
+import { useAppContext } from "../../../context/AppContext";
+
+export default function Events() {
+	const router = useRouter();
+	const { isLoading, setLoading } = useAppContext();
+	const [eventData, setEventData] = useState([]);
+
+	const administerEvent = useCallback(
+		(id) => () => {
+			router.push("events/" + id);
+		},
+		[router],
+	);
+
+	const headCells = [
+		{ field: 'name', headerName: 'Name', width: 300 },
+		{ field: 'attendees', headerName: 'No. of Attendees', width: 140 },
+		{ field: 'set_date', headerName: 'Start Date', width: 250 },
+		{ field: 'expiry_date', headerName: 'End Date', width: 250 },
+		// { field: 'createdAt', headerName: 'Created At', width: 200 },
+		{
+			field: 'actions',
+			headerName: 'Actions',
+			type: 'actions',
+			width: 80,
+			getActions: (params) => [
+				<GridActionsCellItem
+					icon={<SecurityIcon />}
+					label="Administer"
+					onClick={administerEvent(params.id)}
+					key={params.id}
+					showInMenu
+				/>
+			],
+		},
+	];
+
+	useEffect(() => {
+		const user = AuthenticationManager.getLoggedUser();
+		if (!user || user.role !== "viewer") {
+			AuthenticationManager.deleteSavedUser();
+			router.push("/")
+		}
+		setLoading(true);
+		fetch(defaultConfig.mainApi + "/events", {
+			method: "GET",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+			headers: {
+				"Content-Type": "application/json",
+				"Accept": "application/json",
+				"auth-token": AuthenticationManager.getUserToken()
+			}
+		})
+			.then(res => res.json())
+			.then(res => {
+				let events = res.data.map(item => ({
+					...item,
+					attendees: item.attendees_number,
+				}))
+				
+				setEventData(events);
+				setLoading(false);
+			})
+			.catch(err => {
+				console.log(err);
+				setLoading(false);
+				NotificationManager.notify({ message: "Failed to fetch events from server" });
+			})
+
+		return function cleanup() {
+			setLoading(true);
+		};
+		
+	}, [router]);
+
+	return <Layout user_role="viewer">
+		<Box component={"section"}>
+			<Divider sx={{mb: 1}}/>
+			<DataTable title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
+		</Box>
+	</Layout>
+};

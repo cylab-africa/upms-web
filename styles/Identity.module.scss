@@ -1,0 +1,62 @@
+.form {
+	padding: 1em;
+}
+.buttonContainer {
+	width: 100%;
+	margin-top: 10px;
+	display: flex;
+	justify-content: center;
+}
+.container {
+	min-height: 100vh;
+	min-height: 100vh;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	align-content: center;
+	justify-items: center;
+	flex: 1;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	.paperContainer {
+		border-radius: 10px;
+		height: 350px;
+		width: 400px;
+		padding: 2rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+
+		.title {
+			font-weight: 800;
+		}
+	}
+}
+
+.main {
+	min-height: 100vh;
+	min-height: 100vh;
+	padding: 4rem 0;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	.paperContainer {
+		border-radius: 10px;
+		height: 350px;
+		width: 400px;
+		padding: 2rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		.title{
+			font-weight: 800;
+		}
+	}
+}
+
+.input{
+	margin: 15px 0;
+}
