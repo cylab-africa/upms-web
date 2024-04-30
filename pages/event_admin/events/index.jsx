@@ -15,12 +15,9 @@ import EditIcon from '@mui/icons-material/Edit';
 import { useAppContext } from "../../../context/AppContext";
 import { Close } from "@mui/icons-material";
 import EditEventForm from "../../../components/AddEventForm/EditEventForm";
-import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import { Close as CloseIcon } from '@mui/icons-material';
 import UpdateIcon from '@mui/icons-material/Update';
-
-
 import PendingRoundedIcon from '@mui/icons-material/PendingRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
@@ -174,12 +171,15 @@ export default function Events() {
 				switch(params.value) {
 					case 'PENDING':
 						icon = <PendingRoundedIcon color="action" />;
+						// icon = <PendingRoundedIcon />;
 						break;
 					case 'APPROVED':
 						icon = <CheckCircleRoundedIcon color="success" />;
+						// icon = <CheckCircleRoundedIcon />;
 						break;
 					default:
 						icon = <CancelRoundedIcon sx={{ color: "red" }} />;
+						// icon = <CancelRoundedIcon />;
 						break;
 				}
 				return icon;

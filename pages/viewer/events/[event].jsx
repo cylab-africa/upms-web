@@ -11,7 +11,6 @@ import { useAppContext } from "../../../context/AppContext";
 export default function EventDetails() {
 	const router = useRouter();
 	const [event, setEvent] = useState([]);
-	// const [mosip_secrets, setMosipSecrets] = useState([]);
 	const { isLoading, setLoading } = useAppContext();
 	const event_id = router.query.event;
 
@@ -49,28 +48,7 @@ export default function EventDetails() {
 				console.log(err);
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch event from server" });
-			})
-
-		// fetch(defaultConfig.mainApi + "/mosip/secrets", {
-		// 	mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-		// 	headers: {
-		// 		"Content-Type": "application/json",
-		// 		"Accept": "application/json",
-		// 		"auth-token": AuthenticationManager.getUserToken()
-		// 	}
-		// }).then(res => res.json())
-		// 	.then(res => {
-		// 		setMosipSecrets(res.data);
-		// 		setLoading(false);
-		// 	}).catch(err => {
-		// 		console.log(err);
-		// 		setLoading(false);
-		// 		NotificationManager.notify({ message: "Failed to fetch important data from server" });
-		// 	})
-		// return function cleanup() {
-		// 	setLoading(true);
-		// };
-		
+			})		
 	}, [event_id, router]);
 
 	return <Layout user_role="viewer" appBarTitle={event.name}>
