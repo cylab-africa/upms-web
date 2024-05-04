@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
-	Box, Grid, Paper, Typography, FormHelperText, OutlinedInput, InputLabel, MenuItem, FormControl, Select, Skeleton
+	Box, Grid, Paper, Typography, FormHelperText, OutlinedInput, InputLabel, MenuItem, FormControl, Select, Skeleton,
+	CircularProgress
 } from "@mui/material";
 import Layout from "../../../components/Layout/Layout";
 import styles from "./Report.module.scss"
@@ -69,20 +70,9 @@ export default function EventsReport() {
 	const [numUnverified, setnumUnverified] = useState("");
 	const [numManual, setNumManual] = useState("");
 	const [numBiometric, setNumBiometric] = useState("");
+	const [userReportDetails, setUserReportDetails] = useState([]);
 	const eventReportId = router.query.report;
 
-
-	const handleClick = (selectedValue) => {
-		console.log(`Clicked on: ${selectedValue}`);
-		setOpen(!open);
-	};
-
-	const handleChange = (event) => {
-		const { target: { value } } = event;
-		setPersonName(typeof value === 'string' ? value.split(',') : value);
-
-		handleClick(value);
-	};
 
 	const Item = styled(Paper)(({ theme }) => ({
 		backgroundColor: 'transparent',
@@ -120,59 +110,10 @@ export default function EventsReport() {
 		'10', '11', '12', '13', '14', '15', '16', '17', '18'];
 	const barGraphYAxisValues = [4, 3, 5, 9, 1, 2, 10, 6, 7, 3, 1, 9, 7, 12, 3, 16, 1.8, 7.5];
 
-	const userReportDetails = {
-		"participant": "Bernard",
-		"status": "true",
-		"type": "biometric",
-		"errors": "2",
-		"latency": "5ms",
-		"verifier": "Assane",
-		"timeVerified": "11:20pm",
-		"timeAdded": "Tuesday, 11th August, 2023 9:15am"
-	};
-
-	// const fetchEventReport = () => {
-	// 	fetch(defaultConfig.mainApi + `/reports/events/${eventReportId}`, {
-	// 		method: "GET",
-	// 		mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-	// 		headers: {
-	// 			"Content-Type": "application/json",
-	// 			"Accept": "application/json",
-	// 			"auth-token": AuthenticationManager.getUserToken()
-	// 		}
-	// 	})
-	// 		.then(res => res.json())
-	// 		.then(res => {
-	// 			console.log(res)
-	// 			setEventData(res.event);
-	// 			setNumOfAttendees(res.attendeesNumber);
-	// 			setParticipants(res.attendees);
-	// 			setNumVerified(res.verified);
-	// 			setnumUnverified(res.unverified);
-	// 			setNumManual(res.manual);
-	// 			setNumBiometric(res.biometric);
-
-	// 			setLoading(false);
-	// 		})
-	// 		.catch(err => {
-	// 			console.log(err);
-	// 			setLoading(false);
-	// 			NotificationManager.notify({ message: "Failed to fetch events from server" });
-	// 		});
-	// };
-
-	useEffect(() => {
-		const user = AuthenticationManager.getLoggedUser();
-		if (!user || user.role !== "event_admin") {
-			AuthenticationManager.deleteSavedUser();
-			router.push("/");
-		};
-
-		if (eventReportId)
-			setLoading(true);
-
+	const fetchEventData = async () => {
 		fetch(defaultConfig.mainApi + `/reports/events/${eventReportId}`, {
 			method: "GET",
+			cache: "no-cache",
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 			headers: {
 				"Content-Type": "application/json",
@@ -182,7 +123,6 @@ export default function EventsReport() {
 		})
 			.then(res => res.json())
 			.then(res => {
-				console.log(res)
 				setEventData(res.event);
 				setNumOfAttendees(res.attendeesNumber);
 				setParticipants(res.attendees);
@@ -198,6 +138,42 @@ export default function EventsReport() {
 				setLoading(false);
 				NotificationManager.notify({ message: "Failed to fetch events from server" });
 			});
+	};
+
+	const fetchParticipantData = async (participantId) => {
+		fetch(defaultConfig.mainApi + `/reports/events/${eventReportId}/participants/` + participantId, {
+			method: "GET",
+			cache: "no-cache",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+			headers: {
+				"Content-Type": "application/json",
+				"Accept": "application/json",
+				"auth-token": AuthenticationManager.getUserToken()
+			}
+		})
+			.then(res => res.json())
+			.then(res => {
+				setUserReportDetails(res);
+				setLoading(false);
+			})
+			.catch(err => {
+				console.log(err);
+				setLoading(false);
+				NotificationManager.notify({ message: "Failed to fetch events from server" });
+			});
+	};
+
+	useEffect(() => {
+		const user = AuthenticationManager.getLoggedUser();
+		if (!user || user.role !== "event_admin") {
+			AuthenticationManager.deleteSavedUser();
+			router.push("/");
+		};
+
+		if (eventReportId) {
+			setLoading(true);
+			fetchEventData();
+		};
 
 		return function cleanup() {
 			setLoading(true);
@@ -205,7 +181,26 @@ export default function EventsReport() {
 	}, [eventReportId, router]);
 
 
-	return <Layout user_role="event_admin" appBarTitle={eventData.name}>
+	const handleClick = (selectedId) => {
+		if (selectedId) {
+			fetchParticipantData(selectedId);
+		};
+
+		setOpen(!open);
+	};
+
+	const handleChange = (event) => {
+		const { target: { value } } = event;
+		setPersonName(typeof value === 'string' ? value.split(',') : value);
+		handleClick(value);
+
+		setTimeout(() => {
+			setPersonName([]);
+		}, 100);
+		setUserReportDetails([]);
+	};
+
+	return <Layout user_role="event_admin" appBarTitle={eventData?.name}>
 		<Box sx={{ flexGrow: 1 }}>
 			<Grid container spacing={1}>
 				<Grid item xs={3}>
@@ -223,11 +218,11 @@ export default function EventsReport() {
 								{
 									participants.map((participant) => (
 										<MenuItem
-											key={participant._id}
-											value={participant._id}
-											style={getStyles(participant.name, personName, theme)}
+											key={participant?._id}
+											value={participant?._id}
+											style={getStyles(participant?.name, personName, theme)}
 										>
-											{participant.name}
+											{participant?.name}
 										</MenuItem>
 									))
 								}
@@ -246,19 +241,19 @@ export default function EventsReport() {
 							</Grid>
 							<Grid item xs={4} md={4}>
 								<Typography variant="subtitle2">Date Created</Typography>
-								<Typography variant="body1">{eventData.createdAt ? eventData.createdAt : <Skeleton />}</Typography>
+								<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
 							</Grid>
 							<Grid item xs={4} md={4}>
 								<Typography variant="subtitle2">Start Date</Typography>
-								<Typography variant="body1">{eventData.set_date ? eventData.set_date : <Skeleton />}</Typography>
+								<Typography variant="body1">{eventData.set_date ? eventData?.set_date : <Skeleton />}</Typography>
 							</Grid>
 							<Grid item xs={4} md={4}>
 								<Typography variant="subtitle2">End Date</Typography>
-								<Typography variant="body1">{eventData.expiry_date ? eventData.expiry_date : <Skeleton />}</Typography>
+								<Typography variant="body1">{eventData.expiry_date ? eventData?.expiry_date : <Skeleton />}</Typography>
 							</Grid>
 							<Grid item xs={4} md={4}>
 								<Typography variant="subtitle2">Administered Entity</Typography>
-								<Typography variant="body1">{eventData.creator ? eventData.creator : <Skeleton />}</Typography>
+								<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
 							</Grid>
 						</Grid>
 					</ItemOne>

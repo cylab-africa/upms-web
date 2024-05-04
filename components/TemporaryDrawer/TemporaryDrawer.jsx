@@ -60,7 +60,7 @@ export default function TemporaryDrawer({ open, setOpen, user }) {
                     <Grid item xs={9}>
                         <Item>
                             <Typography variant="subtitle2">Participant Name</Typography>
-                            <Typography variant="body1">{user.participant}</Typography>
+                            <Typography variant="body1">{user?.participant}</Typography>
                         </Item>
                     </Grid>
                 </Grid>
@@ -81,7 +81,7 @@ export default function TemporaryDrawer({ open, setOpen, user }) {
                     <Grid item xs={9}>
                         <Item>
                             <Typography variant="subtitle2">Verification Status</Typography>
-                            <Typography variant="body1">{user.status}</Typography>
+                            <Typography variant="body1">{user?.status === true ? "True" : "False"}</Typography>
                         </Item>
                     </Grid>
                 </Grid>
@@ -102,7 +102,7 @@ export default function TemporaryDrawer({ open, setOpen, user }) {
                     <Grid item xs={9}>
                         <Item>
                             <Typography variant="subtitle2">Verification Type</Typography>
-                            <Typography variant="body1">{user.type}</Typography>
+                            <Typography variant="body1">{user?.type === "MOSIP" ? "Biometric" : "Manual"}</Typography>
                         </Item>
                     </Grid>
                 </Grid>
@@ -123,7 +123,7 @@ export default function TemporaryDrawer({ open, setOpen, user }) {
                     <Grid item xs={9}>
                         <Item>
                             <Typography variant="subtitle2">Verification Errors</Typography>
-                            <Typography variant="body1">{user.errors}</Typography>
+                            <Typography variant="body1">{user?.errors}</Typography>
                         </Item>
                     </Grid>
                 </Grid>
@@ -144,7 +144,7 @@ export default function TemporaryDrawer({ open, setOpen, user }) {
                     <Grid item xs={9}>
                         <Item>
                             <Typography variant="subtitle2">Verification Latency</Typography>
-                            <Typography variant="body1">{user.latency}</Typography>
+                            <Typography variant="body1">{user?.latency}</Typography>
                         </Item>
                     </Grid>
                 </Grid>
@@ -165,14 +165,14 @@ export default function TemporaryDrawer({ open, setOpen, user }) {
                     <Grid item xs={9}>
                         <Item>
                             <Typography variant="subtitle2">Verifier</Typography>
-                            <Typography variant="body1">{user.verifier}</Typography>
+                            <Typography variant="body1">{user?.verifier}</Typography>
                         </Item>
                     </Grid>
                 </Grid>
             </Box>
             <Divider />
             <br />
-            
+
             <Box sx={{ flexGrow: 1 }}>
                 <Grid container spacing={1}>
                     <Grid item xs={2}>
@@ -186,14 +186,14 @@ export default function TemporaryDrawer({ open, setOpen, user }) {
                     <Grid item xs={9}>
                         <Item>
                             <Typography variant="subtitle2">Verification Time</Typography>
-                            <Typography variant="body1">{user.timeVerified}</Typography>
+                            <Typography variant="body1">{user?.timeVerified}</Typography>
                         </Item>
                     </Grid>
                 </Grid>
             </Box>
             <Divider />
             <br />
-            
+
             <Box sx={{ flexGrow: 1 }}>
                 <Grid container spacing={1}>
                     <Grid item xs={2}>
@@ -207,7 +207,7 @@ export default function TemporaryDrawer({ open, setOpen, user }) {
                     <Grid item xs={9}>
                         <Item>
                             <Typography variant="subtitle2">Time Added To Event</Typography>
-                            <Typography variant="body1">{user.timeAdded}</Typography>
+                            <Typography variant="body1">{user?.timeAdded}</Typography>
                         </Item>
                     </Grid>
                 </Grid>
@@ -218,7 +218,6 @@ export default function TemporaryDrawer({ open, setOpen, user }) {
 
     return (
         <div>
-
             <Drawer
                 anchor={'right'}
                 open={open}
