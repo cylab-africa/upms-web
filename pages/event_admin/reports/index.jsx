@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Box, Grid, Paper } from "@mui/material";
+import { Box, Grid, Paper, CircularProgress } from "@mui/material";
 import Layout from "../../../components/Layout/Layout";
 import styles from "./Report.module.scss"
 import AuthenticationManager from '../../../lib/AuthenticationManager';
@@ -23,6 +23,7 @@ import { DemoContainer, DemoItem } from '@mui/x-date-pickers/internals/demo';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import formatDate from "../../../components/DateFormatter";
 
 
 const currentDate = dayjs();
@@ -43,6 +44,7 @@ export default function EventsReport() {
 	const [numBiometric, setNumBiometric] = useState("");
 	const [selectedStartDate, setSelectedStartDate] = useState("");
 	const [selectedEndDate, setSelectedEndDate] = useState("");
+	const [isButtonLoading, setIsButtonLoading] = useState(false)
 
 	const handleEventReport = useCallback(
 		(params) => {
@@ -148,6 +150,48 @@ export default function EventsReport() {
 			});
 	};
 
+	const fetchEventsByDate = (startDate, endDate) => {
+		setIsButtonLoading(true);
+		fetch(defaultConfig.mainApi + `/reports?start=${startDate}&end=${endDate}`, {
+			method: "GET",
+			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+			headers: {
+				"Content-Type": "application/json",
+				"Accept": "application/json",
+				"auth-token": AuthenticationManager.getUserToken()
+			}
+		})
+			.then(res => res.json())
+			.then(res => {
+				let events = res.events.map(item => ({
+					...item,
+					attendees: item.attendees_number,
+				}));
+				setEventData([]);
+				setEventData(events);
+
+				const statuses = [
+					{ value: res.open, label: 'Open' },
+					{ value: res.close, label: 'Close' },
+					{ value: res.pending, label: 'Pending' }
+				];
+				setData(statuses);
+
+				setNumEvent(res.eventsNumber);
+				setNumVerified(res.verified);
+				setnumUnverified(res.unverified);
+				setNumManual(res.manual);
+				setNumBiometric(res.biometric);
+
+				setIsButtonLoading(false);
+			})
+			.catch(err => {
+				console.log(err);
+				setIsButtonLoading(false);
+				NotificationManager.notify({ message: "Failed to fetch events from server" });
+			});
+	};
+
 	useEffect(() => {
 		const user = AuthenticationManager.getLoggedUser();
 		if (!user || user.role !== "event_admin") {
@@ -210,18 +254,24 @@ export default function EventsReport() {
 
 									<Grid item xs={12}>
 										<DateItem>
-											<Button
-												children={"VIEW"}
-												onClick={() => {
-													if (selectedStartDate.isAfter(selectedEndDate)) {
-														NotificationManager.notify({ message: "Start date must be less than end date" });
-													}
-													else {
-														console.log(selectedStartDate["$d"], "  ", selectedEndDate["$d"])
-													};
-												}}
-												disabled={!selectedStartDate || !selectedEndDate}
-											/>
+											{
+												!isButtonLoading &&
+												<Button
+													children={"VIEW"}
+													onClick={() => {
+														if (selectedStartDate.isAfter(selectedEndDate)) {
+															NotificationManager.notify({ message: "Start date must be less than end date" });
+														}
+														else {
+															console.log(selectedStartDate["$d"], "  ", selectedEndDate["$d"])
+															console.log(formatDate(selectedStartDate["$d"]), " ", formatDate(selectedEndDate["$d"]))
+															fetchEventsByDate(formatDate(selectedStartDate["$d"]), formatDate(selectedEndDate["$d"]));
+														};
+													}}
+													disabled={!selectedStartDate || !selectedEndDate}
+												/>
+											}
+											{isButtonLoading && <CircularProgress sx={{ color: '#7C0000' }} />}
 										</DateItem>
 									</Grid>
 								</Grid>
