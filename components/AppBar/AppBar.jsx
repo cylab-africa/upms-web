@@ -59,8 +59,11 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
 		setAnchorElUser(null);
 	};
 
+	
+
 	return (
-		<ResponsiveAppBar position="static" sx={{ backgroundColor: "#7C0000" }}>
+		// <ResponsiveAppBar position="static" sx={{ backgroundColor: "#7C0000" }}>
+		<ResponsiveAppBar position="sticky" top={0} sx={{ backgroundColor: "#7C0000" }}>
 			<Container maxWidth="xl">
 				<Toolbar disableGutters sx={{ justifyContent: "space-between" }}>
 					<Typography

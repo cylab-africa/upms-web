@@ -19,4 +19,7 @@ module.exports = () => {
 	};
 };
 
-//module.exports = nextConfig
+module.exports = {
+	reactStrictMode: true,
+	transpilePackages: ['@mui/x-charts', '@mui/x-date-pickers'],
+};
