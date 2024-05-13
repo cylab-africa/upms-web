@@ -94,9 +94,9 @@ export default function EventsReport() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Event', width: 230 },
-		{ field: 'createdAt', headerName: 'Creation Date', width: 150 },
-		{ field: 'set_date', headerName: 'Start Date', width: 150 },
-		{ field: 'expiry_date', headerName: 'End Date', width: 150 },
+		{ field: 'createdAt', headerName: 'Creation Date', width: 173 },
+		{ field: 'set_date', headerName: 'Start Date', width: 135 },
+		{ field: 'expiry_date', headerName: 'End Date', width: 135 },
 	];
 
 	const alignedColumns = headCells.map((column) => ({
