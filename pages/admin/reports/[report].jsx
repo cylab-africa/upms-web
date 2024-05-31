@@ -165,7 +165,7 @@ export default function EventsReport() {
 
 	useEffect(() => {
 		const user = AuthenticationManager.getLoggedUser();
-		if (!user || user.role !== "event_admin") {
+		if (!user || user.role !== "admin") {
 			AuthenticationManager.deleteSavedUser();
 			router.push("/");
 		};
