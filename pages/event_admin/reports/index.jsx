@@ -257,19 +257,19 @@ export default function EventsReport() {
 											{
 												!isButtonLoading &&
 												<Button
-													children={"VIEW"}
+													// children={"VIEW"}
 													onClick={() => {
 														if (selectedStartDate.isAfter(selectedEndDate)) {
 															NotificationManager.notify({ message: "Start date must be less than end date" });
 														}
 														else {
-															console.log(selectedStartDate["$d"], "  ", selectedEndDate["$d"])
-															console.log(formatDate(selectedStartDate["$d"]), " ", formatDate(selectedEndDate["$d"]))
 															fetchEventsByDate(formatDate(selectedStartDate["$d"]), formatDate(selectedEndDate["$d"]));
 														};
 													}}
 													disabled={!selectedStartDate || !selectedEndDate}
-												/>
+												>
+													VIEW
+												</Button>
 											}
 											{isButtonLoading && <CircularProgress sx={{ color: '#7C0000' }} />}
 										</DateItem>
