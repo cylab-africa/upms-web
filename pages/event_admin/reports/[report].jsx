@@ -1,27 +1,18 @@
 import * as React from "react";
 import {
-	Box, Grid, Paper, Typography, FormHelperText, OutlinedInput, InputLabel, MenuItem, FormControl, Select, Skeleton,
-	CircularProgress
+	Box, Grid, Paper, Typography, FormHelperText, OutlinedInput, InputLabel, MenuItem, FormControl, Select, Skeleton
 } from "@mui/material";
 import Layout from "../../../components/Layout/Layout";
-import styles from "./Report.module.scss"
 import AuthenticationManager from '../../../lib/AuthenticationManager';
 import { useEffect, useState } from 'react';
 import { useRouter } from "next/router"
 import { defaultConfig } from '../../../config/default';
 import NotificationManager from '../../../lib/NotificationManager';
 import { useAppContext } from "../../../context/AppContext";
-import ReportCard from "../../../components/ReportCard/ReportCard";
 import TemporaryDrawer from "../../../components/TemporaryDrawer/TemporaryDrawer";
-import FingerprintIcon from '@mui/icons-material/Fingerprint';
-import HighlightOffIcon from '@mui/icons-material/HighlightOff';
-import VerifiedIcon from '@mui/icons-material/Verified';
-import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
-import { LineChart } from '@mui/x-charts/LineChart';
 import { styled } from '@mui/material/styles';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { useTheme } from '@mui/material/styles';
-
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -34,19 +25,6 @@ const MenuProps = {
 	},
 };
 
-const barGraphSetting = {
-	height: 380,
-	minWidth: 350,
-	yAxis: [{ label: 'Error Count' }],
-	grid: { horizontal: true }
-};
-
-const lineGraphSetting = {
-	height: 180,
-	minWidth: 400,
-	yAxis: [{ label: 'Time' }],
-};
-
 function getStyles(name, personName, theme) {
 	return {
 		fontWeight:
@@ -54,6 +32,15 @@ function getStyles(name, personName, theme) {
 				? theme.typography.fontWeightRegular
 				: theme.typography.fontWeightMedium,
 	};
+};
+
+
+const chartSetting = {
+	yAxis: [{
+		label: 'Count',
+	}],
+	height: 380,
+	minWidth: 300
 };
 
 
@@ -67,20 +54,12 @@ export default function EventsReport() {
 	const [participants, setParticipants] = useState([]);
 	const [numOfAttendees, setNumOfAttendees] = useState("");
 	const [numVerified, setNumVerified] = useState("");
-	const [numUnverified, setnumUnverified] = useState("");
+	const [numUnverified, setNumUnverified] = useState("");
 	const [numManual, setNumManual] = useState("");
 	const [numBiometric, setNumBiometric] = useState("");
 	const [userReportDetails, setUserReportDetails] = useState([]);
 	const eventReportId = router.query.report;
 
-
-	const Item = styled(Paper)(({ theme }) => ({
-		backgroundColor: 'transparent',
-		boxShadow: 'none',
-		...theme.typography.body2,
-		textAlign: 'center',
-		color: theme.palette.text.secondary,
-	}));
 
 	const ItemOne = styled(Paper)(({ theme }) => ({
 		backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#fff',
@@ -100,15 +79,6 @@ export default function EventsReport() {
 		height: 400
 	}));
 
-	const biometricLatencyXAxisValues = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-	const biometricLatencyYAxisValues = [2, 5.5, 2, 8.5, 1.5, 5, 4, 3, 5, 9];
-
-	const manualLatencyXAxisValues = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-	const manualLatencyYAxisValues = [0.9, 5.5, 2, 8.5, 1.5, 2.6, 3.4, 1, 5, 2];
-
-	const barGraphXAxisValues = ['1', '2', '3', '4', '5', '6', '7', '8', '9',
-		'10', '11', '12', '13', '14', '15', '16', '17', '18'];
-	const barGraphYAxisValues = [4, 3, 5, 9, 1, 2, 10, 6, 7, 3, 1, 9, 7, 12, 3, 16, 1.8, 7.5];
 
 	const fetchEventData = async () => {
 		fetch(defaultConfig.mainApi + `/reports/events/${eventReportId}`, {
@@ -127,7 +97,7 @@ export default function EventsReport() {
 				setNumOfAttendees(res.attendeesNumber);
 				setParticipants(res.attendees);
 				setNumVerified(res.verified);
-				setnumUnverified(res.unverified);
+				setNumUnverified(res.unverified);
 				setNumManual(res.manual);
 				setNumBiometric(res.biometric);
 
@@ -259,64 +229,22 @@ export default function EventsReport() {
 					</ItemOne>
 				</Grid>
 
-				<Grid item xs={3}>
-					<ItemTwo>
-						<ReportCard className={styles.Card} number={numVerified} minWidth={185} height={80} text="Verified" Icon={<VerifiedIcon />} />
-						<ReportCard className={styles.Card} number={numBiometric} minWidth={185} height={80} text="Biometric" Icon={<FingerprintIcon />} />
-						<ReportCard className={styles.Card} number={numManual} minWidth={185} height={80} text="Manual" Icon={<ManageAccountsIcon />} />
-						<ReportCard className={styles.Card} number={numUnverified} minWidth={185} height={80} text="Unverified" Icon={<HighlightOffIcon />} />
-					</ItemTwo>
-				</Grid>
-
-				<Grid item xs={9}>
-					<ItemTwo>
-						<Grid container spacing={1}>
-							<Grid container spacing={1}>
-								<Grid item xs={12}>
-									<Item>
-										<LineChart
-											xAxis={[{ label: 'Verification', data: biometricLatencyXAxisValues }]}
-											series={[
-												{
-													data: biometricLatencyYAxisValues,
-													label: 'Biometric Verification Latency'
-												},
-											]}
-											{...lineGraphSetting}
-										/>
-									</Item>
-								</Grid>
-
-								<Grid item xs={12}>
-									<Item>
-										<LineChart
-											xAxis={[{ label: 'Verification', data: manualLatencyXAxisValues }]}
-											series={[
-												{
-													data: manualLatencyYAxisValues,
-													label: 'Manual Verification Latency'
-												},
-											]}
-											{...lineGraphSetting}
-										/>
-									</Item>
-								</Grid>
-							</Grid>
-						</Grid>
-					</ItemTwo>
-				</Grid>
-
 				<Grid item xs={12}>
 					<ItemTwo>
 						<BarChart
-							xAxis={[{ label: 'Verification', scaleType: 'band', data: barGraphXAxisValues }]}
-							series={[
+							xAxis={[
 								{
-									data: barGraphYAxisValues,
-									label: 'Errors Per Verification'
+									scaleType: 'band',
+									data: ['Verified', 'Biometric', 'Manual', 'Unverified']
 								}
 							]}
-							{...barGraphSetting}
+							series={[
+								{
+									data: [numVerified, numBiometric, numManual, numUnverified],
+									label: 'Status'
+								}
+							]}
+							{...chartSetting}
 						/>
 					</ItemTwo>
 				</Grid>
