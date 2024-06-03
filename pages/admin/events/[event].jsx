@@ -321,9 +321,7 @@ export default function EventDetails() {
 					}}
 				>
 					<Typography variant="h6" gutterBottom>
-						<p sx={{ display: 'flex', alignItems: 'center' }}>
-							Would you like to authenticate {activeUser.name} manually?
-						</p>
+						<p>Would you like to authenticate {activeUser.name} manually?</p>
 						<Divider style={{ margin: '16px 0' }} />
 					</Typography>
 
