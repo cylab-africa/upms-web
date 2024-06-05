@@ -10,7 +10,6 @@ import { useAppContext } from "../../../context/AppContext";
 import AuthenticationManager from "../../../lib/AuthenticationManager";
 import NotificationManager from "../../../lib/NotificationManager";
 import Drawer from "@mui/material/Drawer";
-import { GridActionsCellItem } from "@mui/x-data-grid";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
@@ -18,6 +17,7 @@ import ListItem from "@mui/material/ListItem";
 import ListItemText from "@mui/material/ListItemText";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
+import ModalButton from "../../../components/ModalButton/ModalButton";
 
 function AuditLogPage() {
   const { isLoading, setLoading } = useAppContext();
@@ -31,9 +31,6 @@ function AuditLogPage() {
     fromDate: null,
     toDate: null,
   });
-  const [open, setOpen] = useState(true);
-
-  const handleOpen = () => setOpen(true);
 
   const router = useRouter();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -75,80 +72,79 @@ function AuditLogPage() {
       ],
     },
   ];
+
   useEffect(() => {
     const user = AuthenticationManager.getLoggedUser();
     if (!user || user.role !== "admin") {
       AuthenticationManager.deleteSavedUser();
       router.push("/");
+    } else {
+      handleSearch(filters);
     }
-    return function cleanup() {
-      setLoading(false);
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router]);
+  }, [filters, router]);
 
   const handleSearch = async (filters) => {
     setLoading(true);
+
     const requestData = {
       actor: selectedUsername,
-      // object: filters.eventName,
-      // log_type: filters.activity,
-      start_date: filters.fromDate,
-      end_date: filters.toDate,
-      description: "",
+      start_date: filters?.fromDate,
+      end_date: filters?.toDate,
+      // limit: 20,
     };
 
-    fetch(defaultConfig.mainApi + "/audit-logs/filter/", {
-      cache: "no-cache",
-      mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "auth-token": AuthenticationManager.getUserToken(),
-      },
-      body: JSON.stringify(requestData),
-    })
-      .then((res) => {
-        return res.json();
-      })
-      .then((res) => {
-        const auditLogsData = res;
-        setAuditLogsData(auditLogsData);
-        // console.log("Response Data:", auditLogsData);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Fetch Error:", err);
-        setLoading(false);
-        NotificationManager.notify({
-          message: "Failed to fetch Audit logs",
-          type: "error",
-        });
+    try {
+      const response = await fetch(
+        `${defaultConfig.mainApi}/audit-logs/filter/`,
+        {
+          cache: "no-cache",
+          mode: process.env.NODE_ENV === "production" ? "no-cors" : "cors",
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            "auth-token": AuthenticationManager.getUserToken(),
+          },
+          body: JSON.stringify(requestData),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const auditLogsData = await response.json();
+      setAuditLogsData(auditLogsData);
+    } catch (error) {
+      console.error("Fetch Error:", error);
+      NotificationManager.notify({
+        message: "Failed to fetch Audit logs",
+        type: "error",
       });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <Layout user_role="admin">
-      <Box display={"flex"} justifyContent={"end"} pb={4}>
-        <Button
-          variant="contained"
-          startIcon={<FilterAltIcon />}
-          onClick={handleOpen}
-        >
-          Search Logs
-        </Button>
+      <Box
+        component="section"
+        display={"flex"}
+        justifyContent={"flex-end"}
+        mb={"1rem"}
+      >
+        <ModalButton text={"Search Logs"}>
+          <AuditLogModal
+            filters={filters}
+            setSelectedUsername={setSelectedUsername}
+            selectedUsername={selectedUsername}
+            setFilters={setFilters}
+            onSearch={handleSearch}
+          />
+        </ModalButton>
       </Box>
-
-      <AuditLogModal
-        filters={filters}
-        setSelectedUsername={setSelectedUsername}
-        selectedUsername={selectedUsername}
-        setFilters={setFilters}
-        onSearch={handleSearch}
-        open={open}
-        setOpen={setOpen}
-      />
 
       <Box component={"section"}>
         {isLoading && <LinearProgress sx={{ width: "145px", height: "5px" }} />}
@@ -165,7 +161,7 @@ function AuditLogPage() {
                 <IconButton onClick={handleDrawerClose}>
                   <CloseIcon />
                 </IconButton>
-                <Typography variant="h6">Row Details</Typography>
+                <Typography variant="h6">Audit Log Details</Typography>
               </Box>
               <Divider />
               <List>
@@ -204,15 +200,7 @@ function AuditLogPage() {
           )}
         </Drawer>
 
-        {auditLogsData?.length > 0 && !isLoading && (
-          <DataTable
-            title={"AuditLogs"}
-            columns={logHeaders}
-            rows={auditLogsData}
-            pageSize={10}
-          />
-        )}
-        {(auditLogsData?.length < 1 || auditLogsData == null) && (
+        {auditLogsData?.length < 1 || auditLogsData == null ? (
           <Box
             display="flex"
             alignItems="center"
@@ -220,9 +208,16 @@ function AuditLogPage() {
             py={"10rem"}
           >
             <Typography variant="h5" color={"primary"}>
-              Data not found
+              Audit Logs not found
             </Typography>
           </Box>
+        ) : (
+          <DataTable
+            title={"AuditLogs"}
+            columns={logHeaders}
+            rows={auditLogsData}
+            pageSize={10}
+          />
         )}
       </Box>
     </Layout>

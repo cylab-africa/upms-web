@@ -16,7 +16,7 @@ export default function DataTable({
 	handleRowClick = () => { },
 	handleMenuClick = () => { },
 }) {
-	rows = rows.map((row) => {
+	rows = rows?.map((row) => {
 		row.id = row._id;
 		return row;
 	});

@@ -18,6 +18,10 @@ import Image from "next/image";
 import { useRouter } from "next/router";
 import React from "react";
 import styles from "./NavDrawer.module.scss";
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import SupervisorAccountIcon from '@mui/icons-material/SupervisorAccount';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import PeopleIcon from '@mui/icons-material/People';
 
 export default function NavDrawer({ user_role }) {
 	const router = useRouter();
@@ -75,6 +79,9 @@ export default function NavDrawer({ user_role }) {
 		}),
 	}));
 
+	const isActive = (path) => router.pathname === path;
+
+
 	return (
 		<Drawer variant="permanent" open={open}>
 			<DrawerHeader className={styles.DrawerHeader}>
@@ -118,6 +125,8 @@ export default function NavDrawer({ user_role }) {
 							minHeight: 48,
 							justifyContent: open ? "initial" : "center",
 							px: 2.5,
+							backgroundColor: isActive(`/admin`) ? theme.palette.action.selected : "inherit",
+
 						}}
 					>
 						<ListItemIcon
@@ -148,6 +157,8 @@ export default function NavDrawer({ user_role }) {
 							minHeight: 48,
 							justifyContent: open ? "initial" : "center",
 							px: 2.5,
+							backgroundColor: isActive(`/${user_role}/events`) ? theme.palette.action.selected : "inherit",
+
 						}}
 					>
 						<ListItemIcon
@@ -181,6 +192,7 @@ export default function NavDrawer({ user_role }) {
 										minHeight: 48,
 										justifyContent: open ? "initial" : "center",
 										px: 2.5,
+										backgroundColor: isActive("/admin/admins") ? theme.palette.action.selected : "inherit",
 									}}
 								>
 									<ListItemIcon
@@ -190,7 +202,7 @@ export default function NavDrawer({ user_role }) {
 											justifyContent: "center",
 										}}
 									>
-										<UserIcon />
+										<AdminPanelSettingsIcon />
 									</ListItemIcon>
 									<ListItemText
 										primary={"Admins"}
@@ -214,6 +226,7 @@ export default function NavDrawer({ user_role }) {
 										minHeight: 48,
 										justifyContent: open ? "initial" : "center",
 										px: 2.5,
+										backgroundColor: isActive("/admin/event_admins") ? theme.palette.action.selected : "inherit",
 									}}
 								>
 									<ListItemIcon
@@ -247,6 +260,7 @@ export default function NavDrawer({ user_role }) {
 										minHeight: 48,
 										justifyContent: open ? "initial" : "center",
 										px: 2.5,
+										backgroundColor: isActive("/admin/coordinators") ? theme.palette.action.selected : "inherit",
 									}}
 								>
 									<ListItemIcon
@@ -280,6 +294,7 @@ export default function NavDrawer({ user_role }) {
 										minHeight: 48,
 										justifyContent: open ? "initial" : "center",
 										px: 2.5,
+										backgroundColor: isActive(`/admin/viewers/`) ? theme.palette.action.selected : "inherit",
 									}}
 								>
 									<ListItemIcon
@@ -289,7 +304,7 @@ export default function NavDrawer({ user_role }) {
 											justifyContent: "center",
 										}}
 									>
-										<UserIcon />
+										<VisibilityIcon />
 									</ListItemIcon>
 									<ListItemText
 										primary={"Viewers"}
@@ -313,6 +328,7 @@ export default function NavDrawer({ user_role }) {
 										minHeight: 48,
 										justifyContent: open ? "initial" : "center",
 										px: 2.5,
+										backgroundColor: isActive(`/admin/participants`) ? theme.palette.action.selected : "inherit",
 									}}
 								>
 									<ListItemIcon
@@ -322,7 +338,7 @@ export default function NavDrawer({ user_role }) {
 											justifyContent: "center",
 										}}
 									>
-										<UserIcon />
+										<PeopleIcon />
 									</ListItemIcon>
 									<ListItemText
 										primary={"Participants"}
@@ -346,6 +362,7 @@ export default function NavDrawer({ user_role }) {
 										minHeight: 48,
 										justifyContent: open ? "initial" : "center",
 										px: 2.5,
+										backgroundColor: isActive(`/admin/audit-logs`) ? theme.palette.action.selected : "inherit",
 									}}
 								>
 									<ListItemIcon
@@ -379,6 +396,7 @@ export default function NavDrawer({ user_role }) {
 										minHeight: 48,
 										justifyContent: open ? "initial" : "center",
 										px: 2.5,
+										backgroundColor: isActive("/admin/reports") ? theme.palette.action.selected : "inherit",
 									}}
 								>
 									<ListItemIcon
@@ -417,6 +435,7 @@ export default function NavDrawer({ user_role }) {
 										minHeight: 48,
 										justifyContent: open ? "initial" : "center",
 										px: 2.5,
+										backgroundColor: isActive("/event_admin/coordinators") ? theme.palette.action.selected : "inherit",
 									}}
 								>
 									<ListItemIcon
@@ -426,10 +445,44 @@ export default function NavDrawer({ user_role }) {
 											justifyContent: "center",
 										}}
 									>
-										<UserIcon />
+										<SupervisorAccountIcon />
 									</ListItemIcon>
 									<ListItemText
 										primary={"Coordinators"}
+										sx={{ opacity: open ? 1 : 0 }}
+									/>
+								</ListItemButton>
+							</ListItem>
+
+							<Divider />
+
+							<ListItem
+								key={"Audit Logs"}
+								disablePadding
+								sx={{ display: "block" }}
+								onClick={() => {
+									router.push("/event_admin/audit-logs");
+								}}
+							>
+								<ListItemButton
+									sx={{
+										minHeight: 48,
+										justifyContent: open ? "initial" : "center",
+										px: 2.5,
+										backgroundColor: isActive("/event_admin/audit-logs") ? theme.palette.action.selected : "inherit",
+									}}
+								>
+									<ListItemIcon
+										sx={{
+											minWidth: 0,
+											mr: open ? 3 : "auto",
+											justifyContent: "center",
+										}}
+									>
+										<FormatListBulletedIcon />
+									</ListItemIcon>
+									<ListItemText
+										primary={"Audit Logs"}
 										sx={{ opacity: open ? 1 : 0 }}
 									/>
 								</ListItemButton>
@@ -450,6 +503,7 @@ export default function NavDrawer({ user_role }) {
 										minHeight: 48,
 										justifyContent: open ? "initial" : "center",
 										px: 2.5,
+										backgroundColor: isActive("/event_admin/reports") ? theme.palette.action.selected : "inherit",
 									}}
 								>
 									<ListItemIcon
@@ -488,6 +542,7 @@ export default function NavDrawer({ user_role }) {
 										minHeight: 48,
 										justifyContent: open ? "initial" : "center",
 										px: 2.5,
+										backgroundColor: isActive("/viewer/admins") ? theme.palette.action.selected : "inherit",
 									}}
 								>
 									<ListItemIcon
@@ -521,6 +576,8 @@ export default function NavDrawer({ user_role }) {
 										minHeight: 48,
 										justifyContent: open ? "initial" : "center",
 										px: 2.5,
+										backgroundColor: isActive("/viewer/coordinators") ? theme.palette.action.selected : "inherit",
+
 									}}
 								>
 									<ListItemIcon
@@ -530,7 +587,7 @@ export default function NavDrawer({ user_role }) {
 											justifyContent: "center",
 										}}
 									>
-										<UserIcon />
+										<SupervisorAccountIcon />
 									</ListItemIcon>
 									<ListItemText
 										primary={"Coordinators"}
@@ -554,6 +611,7 @@ export default function NavDrawer({ user_role }) {
 										minHeight: 48,
 										justifyContent: open ? "initial" : "center",
 										px: 2.5,
+										backgroundColor: isActive("/viewer/viewers") ? theme.palette.action.selected : "inherit",
 									}}
 								>
 									<ListItemIcon
@@ -563,7 +621,7 @@ export default function NavDrawer({ user_role }) {
 											justifyContent: "center",
 										}}
 									>
-										<UserIcon />
+										<VisibilityIcon />
 									</ListItemIcon>
 									<ListItemText
 										primary={"Viewers"}
@@ -587,6 +645,7 @@ export default function NavDrawer({ user_role }) {
 										minHeight: 48,
 										justifyContent: open ? "initial" : "center",
 										px: 2.5,
+										backgroundColor: isActive("/viewer/participants") ? theme.palette.action.selected : "inherit",
 									}}
 								>
 									<ListItemIcon
@@ -596,7 +655,7 @@ export default function NavDrawer({ user_role }) {
 											justifyContent: "center",
 										}}
 									>
-										<UserIcon />
+										<PeopleIcon />
 									</ListItemIcon>
 									<ListItemText
 										primary={"Participants"}
