@@ -9,10 +9,10 @@ const theme = createTheme({
       contrastText: "#fff",
     },
     secondary: {
-      light: '#999999',
-      main: '#808080',
-      dark: '#595959',
-      contrastText: '#000',
+      light: "#999999",
+      main: "#808080",
+      dark: "#595959",
+      contrastText: "#000",
     },
   },
   typography: {
@@ -36,7 +36,16 @@ const theme = createTheme({
       },
     },
   },
- 
+  breakpoints: {
+    values: {
+      xs: 0,
+      sm: 600,
+      md: 900,
+      lg: 1200,
+      xl: 1536,
+      xxl: 1600,
+    },
+  },
 });
 
 export default theme;
