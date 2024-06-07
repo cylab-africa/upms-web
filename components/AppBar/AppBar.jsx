@@ -65,8 +65,8 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
       top={0}
       sx={{ backgroundColor: "#009246" }}
     >
-      <Container maxWidth="xl">
-        <Toolbar disableGutters sx={{ justifyContent: "space-between" }}>
+      <Container maxWidth="xxl" disableGutters>
+        <Toolbar disableGutters sx={{ justifyContent: "space-between"}}>
           <Typography
             variant="h6"
             noWrap
