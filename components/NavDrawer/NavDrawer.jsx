@@ -19,6 +19,10 @@ import { useRouter } from "next/router";
 import React from "react";
 import styles from "./NavDrawer.module.scss";
 import Link from "next/link";
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
+import { FaUserLock } from "react-icons/fa6";
+
+
 
 export default function NavDrawer({ user_role }) {
 	const router = useRouter();
@@ -224,7 +228,7 @@ export default function NavDrawer({ user_role }) {
 											justifyContent: "center",
 										}}
 									>
-										<UserIcon />
+										<ManageAccountsIcon />
 									</ListItemIcon>
 									<ListItemText
 										primary={"Event Admins"}
