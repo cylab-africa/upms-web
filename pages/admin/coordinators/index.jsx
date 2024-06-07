@@ -130,7 +130,7 @@ export default function Coordinators() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
 
-	return <Layout user_role="admin">
+	return <Layout user_role="admin" title={'Coordinators'} appBarTitle="Coordinators">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Coordinator"}>
 				<AddCoordinatorForm title={"Coordinators"} />

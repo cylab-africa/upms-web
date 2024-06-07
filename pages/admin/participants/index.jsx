@@ -95,7 +95,7 @@ export default function Participants() {
 
 	const headCells = [
 		{ field: "name", headerName: "Name", width: 300 },
-		{ field: "andrewID", headerName: "andrewID", width: 200 },
+		{ field: "andrewID", headerName: "AndrewID", width: 200 },
 		{ field: "VID_end", headerName: "VID", width: 100 },
 		{ field: "createdAt", headerName: "Created At", width: 200 },
 		{
@@ -165,7 +165,7 @@ export default function Participants() {
 	}, [router]);
 
 	return (
-		<Layout user_role="admin">
+		<Layout user_role="admin" title={'Participants'} appBarTitle="Participants">
 			<Box component="section" className={styles.TopSection}>
 				<ModalButton text={"Add participant"}>
 					<AddParticipantForm title={"participants"} />

@@ -31,20 +31,6 @@ function AuditLogModal({
   open,
   setOpen,
 }) {
-  const style = {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-    width: isSmallScreen ? "90%" : "60%",
-    maxWidth: 800, // Maximum width
-    bgcolor: "background.paper",
-    boxShadow: 24,
-    p: 6,
-    borderRadius: 3,
-    outline: "none",
-  };
-
   const log_types = [
     "SIGNIN_USER",
     "UPDATE_USER",
@@ -59,6 +45,20 @@ function AuditLogModal({
 
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
+
+  const style = {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    width: isSmallScreen ? "90%" : "60%",
+    maxWidth: 800, // Maximum width
+    bgcolor: "background.paper",
+    boxShadow: 24,
+    p: 6,
+    borderRadius: 3,
+    outline: "none",
+  };
 
   const [uniqueUsernames, setUniqueUsernames] = useState([]);
   const [uniqueEventNames, setUniqueEventNames] = useState([]);

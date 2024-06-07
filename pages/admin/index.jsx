@@ -103,7 +103,7 @@ export default function Dashboard() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
 	
-	return <Layout user_role="admin">
+	return <Layout user_role="admin" title={'Dashboard'} appBarTitle='Dashboard'>
 		<Box component="section" className={styles.CardContainer}>
 			<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/admin/events"} />
 			<DashboardCard className={styles.Card} number={adminCount} text="Admins" Icon={<UserIcon />} link={"/admin/admins"} />

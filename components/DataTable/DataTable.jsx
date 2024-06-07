@@ -16,7 +16,7 @@ export default function DataTable({
 	handleRowClick = () => { },
 	handleMenuClick = () => { },
 }) {
-	rows = rows.map((row) => {
+	rows = rows?.map((row) => {
 		row.id = row._id;
 		return row;
 	});
@@ -28,13 +28,13 @@ export default function DataTable({
 
 	const alignedColumns = columns.map((column) => ({
 		...column,
-		align: "center",
-		headerAlign: "center",
+		align: "left",
+		headerAlign: "left",
 	}));
 
 	return (
 		<div style={{ height: height, width: "100%" }}>
-			<DataGrid
+			<DataGrid sx ={{backgroundColor:'#fff',padding:2}}
 				rows={rows}
 				disableColumnMenu={false}
 				MoreActionsIcon={<MoreVertIcon />}
