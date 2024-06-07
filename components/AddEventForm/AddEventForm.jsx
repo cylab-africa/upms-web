@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Box, Switch, TextField, LinearProgress, InputLabel, FormControl, MenuItem, FormGroup, Select, FormControlLabel, FormHelperText, Input, Typography, Link } from '@mui/material';
+import { Box, Switch, TextField, LinearProgress, InputLabel, FormControl, MenuItem, FormGroup, Select, FormControlLabel, FormHelperText, Input, Typography, Link, Divider } from '@mui/material';
 import Button from "../Button/Button";
 import { defaultConfig } from '../../config/default';
 import NotificationManager from '../../lib/NotificationManager';
@@ -118,8 +118,11 @@ export default function AddEventForm() {
 					{errorMessage}
 				</Typography>
 			}
+			 <Box py={2}>
+                <Divider />
+            </Box>
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField id="name" disabled={isLoading} size="small" fullWidth label="Name" variant="outlined" required name="name" value={formData.name} onChange={handleChange} />
+				<TextField id="name" disabled={isLoading} size="medium" fullWidth label="Name" variant="outlined" required name="name" value={formData.name} onChange={handleChange} />
 				<FormHelperText margin="dense" id="nameLabel">Add a name</FormHelperText>
 			</FormControl>
 
@@ -129,7 +132,7 @@ export default function AddEventForm() {
 			</FormControl>
 
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField id="attendees" disabled={isLoading} size="small" fullWidth label="Number of attendees" variant="outlined" required name="attendees" value={formData.attendees} onChange={handleChange} />
+				<TextField id="attendees" disabled={isLoading} size="medium" fullWidth label="Number of attendees" variant="outlined" required name="attendees" value={formData.attendees} onChange={handleChange} />
 				<FormHelperText margin="dense" id="nameLabel">Add number of attendees</FormHelperText>
 			</FormControl>
 
@@ -144,7 +147,7 @@ export default function AddEventForm() {
 				<Box sx={{ display: "flex" }}>
 					<TextField disabled={isLoading} sx={{ marginRight: "1em" }} inputProps={{ min: todayDate, type: "date" }} id="expiry_date" name="expiry_date" value={formData.expiry_date} onChange={handleChange} size="small" variant="outlined" />
 				</Box>
-				<FormHelperText margin="dense" id="expiry_dateLabel">Add the start date for the event</FormHelperText>
+				<FormHelperText margin="dense" id="expiry_dateLabel">Add the end date for the event</FormHelperText>
 			</FormControl>
 
 			<FormGroup sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} >
@@ -153,11 +156,11 @@ export default function AddEventForm() {
 			</FormGroup>
 
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField id="file" disabled={isLoading} fullWidth size="small" variant="outlined" inputProps={{ type: "file" }} required type="file" onChange={handleSelectedFile} />
+				<TextField id="file" disabled={isLoading} fullWidth size="medium" variant="outlined" inputProps={{ type: "file" }} required type="file" onChange={handleSelectedFile} />
 				<FormHelperText margin="dense" id="fileLabel">Upload file containing participants <Link href="#">Sample File</Link></FormHelperText>
 			</FormControl>
 
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth size="small" variant='outlined'>
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth size="medium" variant='outlined'>
 				<InputLabel id="demo-simple-select-label">Event Admin</InputLabel>
 				<Select
 					labelId="demo-simple-select-label"

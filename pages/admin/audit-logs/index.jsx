@@ -51,12 +51,12 @@ function AuditLogPage() {
   };
 
   const logHeaders = [
-    { field: "description", headerName: "Description", width: 510 },
-    { field: "actor", headerName: "Username", width: 200 },
+    { field: "description", headerName: "Activity", width: 400 },
+    { field: "actor", headerName: "Created By", width: 200 },
     // { field: "object", headerName: "Event Name", width: 200 },
     { field: "type", headerName: "Log Type", width: 200 },
     { field: "createdAt", headerName: "Start Date", width: 200 },
-    { field: "updatedAt", headerName: "End Date", width: 250 },
+    { field: "updatedAt", headerName: "End Date", width: 200 },
     {
       field: "actions",
       headerName: "Actions",
@@ -65,7 +65,7 @@ function AuditLogPage() {
       getActions: (params) => [
         <Button
           key={params.id}
-          variant="text"
+          variant="text" sx={{fontSize:14}}
           color="inherit"
           startIcon={<RemoveRedEyeIcon />}
           onClick={() => handleViewClick(params.row)}
@@ -129,7 +129,7 @@ function AuditLogPage() {
   };
 
   return (
-    <Layout user_role="admin">
+    <Layout user_role="admin" title="Audit Logs" appBarTitle="Audit Logs">
       <Box display={"flex"} justifyContent={"end"} pb={4}>
         <Button
           variant="contained"
@@ -139,6 +139,7 @@ function AuditLogPage() {
           Search Logs
         </Button>
       </Box>
+			<Divider sx={{ mb: 1 }} />
 
       <AuditLogModal
         filters={filters}
@@ -219,7 +220,7 @@ function AuditLogPage() {
             justifyContent="center"
             py={"10rem"}
           >
-            <Typography variant="h5" color={"primary"}>
+            <Typography variant="h5" color={"error"}>
               Data not found
             </Typography>
           </Box>

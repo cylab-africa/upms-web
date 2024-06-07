@@ -16,7 +16,7 @@ export default function ModalButton({ children, text }) {
 	
 	return (
 		<div>
-			<Button onClick={handleOpen}>{text}</Button>
+			<Button onClick={handleOpen} variant="contained">{text}</Button>
 			<Modal
 				open={openModal}
 				onClose={handleClose}
@@ -26,7 +26,7 @@ export default function ModalButton({ children, text }) {
 				<Box className={styles.Modal}>
 					<Box className={styles.CloseButton}>
 						<IconButton onClick={handleClose}>
-							<CloseIcon />
+							<CloseIcon sx={{color:'#fff'}} />
 						</IconButton>
 					</Box>
 					<Box className={styles.ContentWrapper}>

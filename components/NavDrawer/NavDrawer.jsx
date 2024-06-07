@@ -18,6 +18,11 @@ import Image from "next/image";
 import { useRouter } from "next/router";
 import React from "react";
 import styles from "./NavDrawer.module.scss";
+import Link from "next/link";
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
+import { FaUserLock } from "react-icons/fa6";
+
+
 
 export default function NavDrawer({ user_role }) {
 	const router = useRouter();
@@ -85,7 +90,7 @@ export default function NavDrawer({ user_role }) {
 					<MenuIcon />
 				</IconButton>
 				
-				<a style={{ opacity: open ? 1 : 0 }} className={styles.HeaderLink}>
+				<Link style={{ opacity: open ? 1 : 0 }} className={styles.HeaderLink} href="/admin">
 					<Image
 						src="/favicon.ico"
 						alt="CMU Events"
@@ -95,16 +100,16 @@ export default function NavDrawer({ user_role }) {
 					/>
 					<Typography
 						variant="h6"
-						sx={{ opacity: open ? 1 : 0, marginLeft: 1 }}
+						sx={{ opacity: open ? 1 : 0, marginLeft: 1, color:'#009246' }}
 					>
 						Upanzi Events
 					</Typography>
-				</a>
+				</Link>
 			</DrawerHeader>
 
 			<Divider />
 
-			<List className={styles.MainList}>
+			<List className={styles.MainList} >
 				<ListItem
 					key={"Overview"}
 					disablePadding
@@ -223,7 +228,7 @@ export default function NavDrawer({ user_role }) {
 											justifyContent: "center",
 										}}
 									>
-										<UserIcon />
+										<ManageAccountsIcon />
 									</ListItemIcon>
 									<ListItemText
 										primary={"Event Admins"}

@@ -131,7 +131,7 @@ export default function Viewers() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
 
-	return <Layout user_role="admin">
+	return <Layout user_role="admin" title={'Viewers'} appBarTitle="Viewers">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add viewer"}>
 				<AddViewerForm title={"Viewers"} />

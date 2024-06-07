@@ -131,7 +131,7 @@ export default function EventAdmins() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
 
-	return <Layout user_role="admin">
+	return <Layout user_role="admin" title='Event Admins' appBarTitle="Event Admins">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Event Admin"}>
 				<AddEventAdminForm title={"Event Admin"} />

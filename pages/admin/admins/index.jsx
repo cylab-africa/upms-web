@@ -98,14 +98,14 @@ export default function Admins() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
 	
-	return <Layout user_role="admin">
+	return <Layout user_role="admin" title="Admins" appBarTitle="Admins">
 		<Box component="section" className={styles.TopSection}>
 			<ModalButton text={"Add Admin"}>
 				<AddAdminForm title={"Admins"} />
 			</ModalButton>
 		</Box>
 		<Box component={"section"}>
-			<Divider sx={{ mb: 1 }} />
+			{/* <Divider sx={{ mb: 1 }} /> */}
 			<DataTable title={"Admins"} columns={headCells} rows={adminData} pageSize={10} />
 		</Box>
 		<Modal
