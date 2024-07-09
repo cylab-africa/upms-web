@@ -1,4 +1,4 @@
-import { Box, Typography, Divider } from "@mui/material";
+import { Box, Typography, Divider, Grid, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import DashboardCard from "../../components/DashboardCard/DashboardCard";
 import Layout from "../../components/Layout/Layout";
 import EventIcon from '@mui/icons-material/Event';
@@ -14,6 +14,11 @@ import NotificationManager from "../../lib/NotificationManager";
 import PendingRoundedIcon from '@mui/icons-material/PendingRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
+import DataTable from "../../components/DataTable/DataTable";
+import PillBadge from "../../components/PillBadge";
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import { TbCalendarEvent } from "react-icons/tb";
+
 
 export default function Dashboard() {
 	const router = useRouter();
@@ -94,17 +99,77 @@ export default function Dashboard() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
 
-	return <Layout user_role="event_admin">
-		<Box component="section" className={styles.CardContainer}>
-			<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/event_admin/events"} />
-			<DashboardCard className={styles.Card} number={eventApprovedCount} text="Approved" Icon={<CheckCircleRoundedIcon color="success" />} link={"/event_admin/events"} />
-			<DashboardCard className={styles.Card} number={eventRejectedCount} text="Rejected" Icon={<CancelRoundedIcon sx={{ color: "red" }} />} link={"/event_admin/events"} />
-			<DashboardCard className={styles.Card} number={eventPendingCount} text="Pending" Icon={<PendingRoundedIcon color="action" />} link={"/event_admin/events"} />
+	const headCells = [
+		{ field: 'name', headerName: 'Name', width: 300,  headerAlign: 'left', align: 'left', },
+		{ field: 'set_date', headerName: 'Start date', width: 300 , align:'center', headerAlign:'center'},
+		{ field: 'expiry_date', headerName: 'End date', width: 200,  headerAlign: 'center', align: 'center' },
+		{ field: 'attendees', headerName: 'No. of Attendees', width: 200,  headerAlign: 'center', align: 'center', },
+	];
+
+	return <Layout user_role="event_admin" appBarTitle="Overview" title={'Event Admin'}>
+		<Box component="section" sx={{ display: { xs: "none", md: "block" }, mb:4 }}>
+			<Grid container spacing={2}>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/event_admin/events"} />
+				</Grid>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={eventApprovedCount} text="Approved" Icon={<CheckCircleRoundedIcon color="success" />} link={"/event_admin/events"} />
+				</Grid>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={eventRejectedCount} text="Rejected" Icon={<CancelRoundedIcon sx={{ color: "red" }} />} link={"/event_admin/events"} />
+				</Grid>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={eventPendingCount} text="Pending" Icon={<PendingRoundedIcon color="action" />} link={"/event_admin/events"} />
+				</Grid>
+			</Grid>
 		</Box>
+
+		<Box component={"section"} sx={{ display: { xs: "block", md: "none" }, mb:2 }}>
+			<Accordion>
+				<AccordionSummary
+					expandIcon={<ArrowDownwardIcon />}
+					aria-controls="panel1-content"
+					id="panel1-header"
+				>
+					<Typography variant="body2" sx={{fontWeight:600}} color={'primary'}> View Details</Typography>
+				</AccordionSummary>
+				<AccordionDetails>
+					<Grid container>
+						<Grid item>
+							<PillBadge
+							number={eventCount}
+							text="Events"
+							Icon={<TbCalendarEvent size={20} />}
+							/>
+						</Grid>
+						<Grid item>
+							<PillBadge
+							number={eventApprovedCount}
+							text="Approved"
+							Icon={<CheckCircleRoundedIcon size={20} color="success" />}
+							/>
+						</Grid>
+						<Grid item>
+							<PillBadge
+							number={eventRejectedCount}
+							text="Rejected"
+							Icon={<CancelRoundedIcon size={20} sx={{color:'red'}} />}
+							/>
+						</Grid>
+						<Grid item>
+							<PillBadge
+							number={eventPendingCount}
+							text="Pending"
+							Icon={<PendingRoundedIcon size={20} />}
+							/>
+						</Grid>
+					</Grid>
+				</AccordionDetails>
+			</Accordion>
+        </Box>
 		<Box component={"section"} className={styles.TableSection}>
-			<Typography variant="h4">Recent Events</Typography>
-			<Divider sx={{ mb: 1 }} />
-			<SimpleTable titles={["name", "start date", "end date", "No. of Attendees"]} headings={["name", "set_date", "expiry_date", "attendees"]} rows={events} />
+			<Typography variant="h5" sx={{ mb: 1.5 }}>Recent Events</Typography>
+			<DataTable title={"Event Admin"} columns={headCells} rows={events} pageSize={10} height={"60vh"}/>
 		</Box>
 	</Layout>
 };

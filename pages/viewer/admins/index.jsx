@@ -16,7 +16,7 @@ export default function Admins() {
 	const headCells = [
 		{ field: 'full_name', headerName: 'Name', width: 310 },
 		{ field: 'email', headerName: 'Email', width: 310 },
-		{ field: 'createdAt', headerName: 'Created At', width: 280 },
+		{ field: 'createdAt', headerName: 'Date Created', width: 280 },
 	];
 
 	useEffect(() => {
@@ -54,9 +54,8 @@ export default function Admins() {
 		
 	}, [router]);
 	
-	return <Layout user_role="viewer">
-		<Box component={"section"}>
-			<Divider sx={{ mb: 1 }} />
+	return <Layout user_role="viewer" title={"Admins"} appBarTitle="Admins">
+		<Box component={"section"} sx={{ mb: 1 }}>
 			<DataTable title={"Admins"} columns={headCells} rows={adminData} pageSize={10} />
 		</Box>
 	</Layout>

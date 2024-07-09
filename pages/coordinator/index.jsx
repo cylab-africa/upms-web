@@ -11,6 +11,7 @@ import { useAppContext } from "../../context/AppContext";
 import { defaultConfig } from '../../config/default';
 import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
+import DataTable from "../../components/DataTable/DataTable";
 
 export default function Dashboard() {
 	const router = useRouter();
@@ -65,15 +66,21 @@ export default function Dashboard() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
 
-	return <Layout user_role="coordinator">
+	const headCells = [
+		{ field: 'name', headerName: 'Name', width: 300,  headerAlign: 'left', align: 'left', },
+		{ field: 'set_date', headerName: 'Start date', width: 300 , align:'center', headerAlign:'center'},
+		{ field: 'expiry_date', headerName: 'End date', width: 200,  headerAlign: 'center', align: 'center' },
+		{ field: 'attendees', headerName: 'No. of Attendees', width: 200,  headerAlign: 'center', align: 'center', },
+	];
+
+	return <Layout user_role="coordinator" title={'Coordinator'} appBarTitle="Overview">
 		<Box component="section" className={styles.CardContainer}>
 			<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/coordinator/events"} />
 		</Box>
 
 		<Box component={"section"} className={styles.TableSection}>
-			<Typography variant="h4">Recent Events</Typography>
-			<Divider sx={{ mb: 1 }} />
-			<SimpleTable titles={["name", "start date", "end date", "No. of Attendees"]} headings={["name", "set_date", "expiry_date", "attendees"]} rows={events} />
+			<Typography variant="h5" sx={{ mb: 1.5 }}>Recent Events</Typography>
+			<DataTable title={"Coordinators"} columns={headCells} rows={events} pageSize={10} height={"60vh"}/>
 		</Box>
 	</Layout>
 };

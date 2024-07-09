@@ -16,8 +16,8 @@ export default function Coordinators() {
 	const headCells = [
 		{ field: 'full_name', headerName: 'Name', width: 300 },
 		{ field: 'email', headerName: 'Email', width: 280 },
-		{ field: 'active', headerName: 'Active', width: 100 },
-		{ field: 'createdAt', headerName: 'Created At', width: 250 },
+		{ field: 'active', headerName: 'Status', width: 100 },
+		{ field: 'createdAt', headerName: 'Date Created', width: 250 },
 	];
 
 	useEffect(() => {
@@ -51,9 +51,8 @@ export default function Coordinators() {
 		};
 	}, [router]);
 
-	return <Layout user_role="viewer">
-		<Box component={"section"}>
-			<Divider sx={{ mb: 1 }} />
+	return <Layout user_role="viewer" title={'Coordinators'} appBarTitle="Coordinators">
+		<Box component={"section"} sx={{ mb: 1 }}>
 			<DataTable title={"Coordinators"} columns={headCells} rows={coordinatorData} pageSize={10} />
 		</Box>
 	</Layout>

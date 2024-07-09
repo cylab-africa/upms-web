@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import Box from '@mui/material/Box';
-import { TextField, FormControl, FormHelperText, Typography, LinearProgress } from '@mui/material';
+import { TextField, FormControl, FormHelperText, Typography, LinearProgress, Divider } from '@mui/material';
 import Button from "../Button/Button";
 import { defaultConfig } from '../../config/default';
 import NotificationManager from '../../lib/NotificationManager';
@@ -50,8 +50,8 @@ export default function EditAdminForm({ cb = () => { }, user }) {
 					NotificationManager.notify({ message: res.message, type: "error" })
 				} else {
 					setIsLoading(false);
-					setErrorMessage("Unkown error occurred")
-					NotificationManager.notify({ message: "Unkown error occurred", type: "error" })
+					setErrorMessage("Unknown error occurred")
+					NotificationManager.notify({ message: "Unknown error occurred", type: "error" })
 				}
 
 			}
@@ -70,12 +70,15 @@ export default function EditAdminForm({ cb = () => { }, user }) {
 					{errorMessage}
 				</Typography>
 			}
+			<Box sx={{py:2}}>
+				<Divider/>
+			</Box>	
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField disabled={isLoading} id="name" name="full_name" size="small" onChange={handleChange} value={formData.full_name} fullWidth label="Name" variant="outlined" />
+				<TextField disabled={isLoading} id="name" name="full_name" size="medium" onChange={handleChange} value={formData.full_name} fullWidth label="Name" variant="outlined" />
 				<FormHelperText margin="dense" id="nameLabel">Enter name</FormHelperText>
 			</FormControl>
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField disabled={isLoading} id="email" name="email" type="email" size="small" onChange={handleChange} value={formData.email} fullWidth label="Email" variant="outlined" />
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "1.5em" }} fullWidth variant='outlined'>
+				<TextField disabled={isLoading} id="email" name="email" type="email" size="medium" onChange={handleChange} value={formData.email} fullWidth label="Email" variant="outlined" />
 				<FormHelperText margin="dense" id="emailLabel">Enter email</FormHelperText>
 			</FormControl>
 			<Button disabled={isLoading} onClick={handleFormSubmission}>

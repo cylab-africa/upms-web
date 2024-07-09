@@ -1,4 +1,12 @@
-import { Box, Modal, IconButton, Divider } from "@mui/material";
+import {
+  Box,
+  Modal,
+  IconButton,
+  Divider,
+  Button,
+  LinearProgress,
+  Typography,
+} from "@mui/material";
 import AddParticipantForm from "../../../components/ParticipantForm/AddParticipantForm";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
@@ -16,204 +24,281 @@ import { useAppContext } from "../../../context/AppContext";
 import EditParticipantForm from "../../../components/ParticipantForm/EditParticipantForm";
 import EditParticipantVIDForm from "../../../components/ParticipantForm/EditParticipantVIDForm";
 import NotificationManager from "../../../lib/NotificationManager";
+import { MdOutlineFileUpload } from "react-icons/md";
+import { IoMdAdd } from "react-icons/io";
+import CSVUploadComponent from "../../../components/ParticipantForm/CSVUploadComponent";
+import { TbReload } from "react-icons/tb";
+import { BiReset } from "react-icons/bi";
 
 export default function Participants() {
-	const router = useRouter();
-	const [participantData, setParticipantData] = useState([]);
-	const { isLoading, setLoading } = useAppContext();
-	const [participant, setParticipant] = useState({});
-	const [openModal, setOpenModal] = useState(false);
-	const [openVIDModal, setOpenVIDModal] = useState(false);
+  const router = useRouter();
+  const [participantData, setParticipantData] = useState([]);
+  const { isLoading, setLoading } = useAppContext();
+  const [participant, setParticipant] = useState({});
+  const [openModal, setOpenModal] = useState(false);
+  const [openVIDModal, setOpenVIDModal] = useState(false);
 
-	const handleModalClose = () => {
-		setOpenModal(false);
-	};
+  const handleModalClose = () => {
+    setOpenModal(false);
+  };
 
-	const handleVIDModalClose = () => {
-		setOpenVIDModal(false);
-	};
+  const handleVIDModalClose = () => {
+    setOpenVIDModal(false);
+  };
 
-	const editParticipant = useCallback(
-		(row) => () => {
-			setParticipant(row);
-			setOpenModal(true);
-		},
-		[]
-	);
+  const editParticipant = useCallback(
+    (row) => () => {
+      setParticipant(row);
+      setOpenModal(true);
+    },
+    []
+  );
 
-	const editVIDParticipant = useCallback(
-		(row) => () => {
-			setParticipant(row);
-			setOpenVIDModal(true);
-		},
-		[]
-	);
+  const editVIDParticipant = useCallback(
+    (row) => () => {
+      setParticipant(row);
+      setOpenVIDModal(true);
+    },
+    []
+  );
 
-	const disableParticipant = useCallback(
-		(row) => () => {
-			setLoading(true);
+  
+const updateParticipantStatus = useCallback(
+    (id, status) => {
+      setLoading(true);
+      fetch(defaultConfig.mainApi + "/links/" + id + "/activate", {
+        method: "PATCH",
+        mode: "cors",
+        cache: "no-cache",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          "auth-token": AuthenticationManager.getUserToken(),
+        },
+        body: JSON.stringify({ active: status }),
+      })
+        .then(async (res) => res.json())
+        .then((res) => {
+          if (res.success) {
+            setParticipantData((prevData) =>
+              prevData.map((participant) =>
+                participant._id === id
+                  ? { ...participant, is_active: status }
+                  : participant
+              )
+            );
+            NotificationManager.notify({
+              message: `Participant has been ${
+                status ? "enabled" : "disabled"
+              }`,
+              type: status ? "success" : "warning",
+            });
+          } else {
+            NotificationManager.notify({
+              message: `Failed to ${status ? "enable" : "disable"} participant`,
+              type: "error",
+            });
+          }
+          setLoading(false);
+        })
+        .catch((err) => {
+          console.log(err);
+          setLoading(false);
+          NotificationManager.notify({
+            message: "Internal Server Error",
+            type: "error",
+          });
+        });
+    },
+    [setLoading]
+  );
 
-			fetch(defaultConfig.mainApi + "/links/" + row + "/activate", {
-				method: "PATCH",
-				mode: "cors",
-				cache: "no-cache",
-				headers: {
-					"Content-Type": "application/json",
-					Accept: "application/json",
-					"auth-token": AuthenticationManager.getUserToken(),
-				},
-				body: JSON.stringify({
-					active: false,
-				}),
-			})
-				.then(async (res) => res.json())
-				.then((res) => {
-					if (res.success) {
-						NotificationManager.notify({
-							message: "Participant has been disabled",
-							type: "info",
-						});
-					} else {
-						NotificationManager.notify({
-							message: "Failed to disable participant",
-							type: "warning",
-						});
-					}
-					setLoading(false);
-				})
-				.catch((err) => {
-					console.log(err);
-					setLoading(false);
-					NotificationManager.notify({
-						message: "Internal Server Error",
-						type: "error",
-					});
-				});
-		},
-		[]
-	);
+  const disableParticipant = useCallback(
+    (id) => () => updateParticipantStatus(id, false),
+    [updateParticipantStatus]
+  );
+  const enableParticipant = useCallback(
+    (id) => () => updateParticipantStatus(id, true),
+    [updateParticipantStatus]
+  );
 
-	const headCells = [
-		{ field: "name", headerName: "Name", width: 300 },
-		{ field: "andrewID", headerName: "AndrewID", width: 200 },
-		{ field: "VID_end", headerName: "VID", width: 100 },
-		{ field: "createdAt", headerName: "Created At", width: 200 },
-		{
-			headerName: "Actions",
-			field: "actions",
-			type: "actions",
-			width: 80,
-			getActions: (params) => [
-				<GridActionsCellItem
-					icon={<EditIcon />}
-					label="edit user"
-					onClick={editParticipant(params.row)}
-					key={params.id}
-					showInMenu
-				/>,
-				<GridActionsCellItem
-					icon={<EditIcon />}
-					label="edit vid"
-					onClick={editVIDParticipant(params.row)}
-					key={params.id}
-					showInMenu
-				/>,
-				<GridActionsCellItem
-					icon={<BlockIcon />}
-					label="disable"
-					onClick={disableParticipant(params.id)}
-					key={params.id}
-					showInMenu
-				/>,
-			],
-		},
-	];
+  const headCells = [
+    { field: "name", headerName: "Name", width: 300 },
+    { field: "andrewID", headerName: "andrewID", width: 200 },
+    // { field: `*******${VID_end}`, headerName: "VID", width: 100 },
+    { 
+      field: "VID", 
+      headerName: "VID", 
+      width: 100, 
+      renderCell: (params) => {
+        const vidEnd = params.row.VID_end; // Ensure this key exists in your row data
+        return `*******${vidEnd}`;
+      }
+    },    { field: "createdAt", headerName: "Date Created", width: 200 },
+    {
+      headerName: "Status",
+      field: "disable_actions",
+      type: "actions",
+      width: 120,
+      headerAlign: "center",
+      align: "center",
+      getActions: (params) => [
+        params.row.is_active ? (
+          <Box
+            sx={{
+              display: "flex",
+              gap: 0.5,
+              alignItems: "center",
+              cursor: "pointer",
+            }}
+            onClick={disableParticipant(params.id)}
+            variant="text"
+            color="inherit"
+            key={params.id}
+          >
+            <BiReset size={16} color="#ef5350" />
+            <Typography sx={{ fontSize: 14 }} color={"error"} variant="body1">
+              Disable
+            </Typography>
+          </Box>
+        ) : (
+          <Box
+            sx={{
+              display: "flex",
+              gap: 0.5,
+              alignItems: "center",
+              cursor: "pointer",
+            }}
+            onClick={enableParticipant(params.id)}
+            variant="text"
+            color="inherit"
+            key={params.id}
+          >
+            <TbReload size={16} color="#4caf50" />
+            <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
+              Enable
+            </Typography>
+          </Box>
+        ),
+      ],
+    },
+    {
+      headerName: "Actions",
+      field: "actions",
+      type: "actions",
+      width: 80,
+      getActions: (params) => [
+        <GridActionsCellItem
+          icon={<EditIcon />}
+          label="Edit user"
+          onClick={editParticipant(params.row)}
+          key={params.id}
+          showInMenu
+        />,
+        <GridActionsCellItem
+          icon={<EditIcon />}
+          label="Edit VID"
+          onClick={editVIDParticipant(params.row)}
+          key={params.id}
+          showInMenu
+        />,
+      ],
+    },
+  ];
 
-	useEffect(() => {
-		const user = AuthenticationManager.getLoggedUser();
-		if (!user || user.role !== "admin") {
-			AuthenticationManager.deleteSavedUser();
-			router.push("/");
-		}
-		setLoading(true);
-		fetch(defaultConfig.mainApi + "/links", {
-			cache: "no-cache",
-			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-			method: "GET",
-			headers: {
-				"Content-Type": "application/json",
-				Accept: "application/json",
-				"auth-token": AuthenticationManager.getUserToken(),
-			},
-		})
-			.then((res) => res.json())
-			.then((res) => {
-				const participants = res.data;
-				setParticipantData(participants);
-				setLoading(false);
-			})
-			.catch((err) => {
-				console.log(err);
-				setLoading(false);
-				NotificationManager.notify({
-					message: "Failed to fetch events from server",
-				});
-			});
-		return function cleanup() {
-			setLoading(true);
-		};
-	}, [router]);
+  useEffect(() => {
+    const user = AuthenticationManager.getLoggedUser();
+    if (!user || user.role !== "admin") {
+      AuthenticationManager.deleteSavedUser();
+      router.push("/");
+    }
+    setLoading(true);
+    fetch(defaultConfig.mainApi + "/links", {
+      cache: "no-cache",
+      mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "auth-token": AuthenticationManager.getUserToken(),
+      },
+    })
+      .then((res) => res.json())
+      .then((res) => {
+        const participants = res.data;
+        setParticipantData(participants);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.log(err);
+        setLoading(false);
+        NotificationManager.notify({
+          message: "Failed to fetch participants",
+        });
+      });
+    return function cleanup() {
+      setLoading(true);
+    };
+  }, [router]);
 
-	return (
-		<Layout user_role="admin" title={'Participants'} appBarTitle="Participants">
-			<Box component="section" className={styles.TopSection}>
-				<ModalButton text={"Add participant"}>
-					<AddParticipantForm title={"participants"} />
-				</ModalButton>
-			</Box>
-			<Box component={"section"}>
-				<Divider sx={{ mb: 1 }} />
-				<DataTable
-					title={"Participants"}
-					columns={headCells}
-					rows={participantData}
-					pageSize={10}
-				/>
-			</Box>
+  return (
+    <Layout user_role="admin" title={"Participants"} appBarTitle="Participants">
+      <Box component="section" className={styles.TopSection} sx={{ gap: 2 }}>
+        {/* <ModalButton
+          text={"Upload Participants"}
+          variant="outlined"
+          startIcon={<MdOutlineFileUpload size={20}/>}
+        >
+          <CSVUploadComponent />
+        </ModalButton> */}
+        <ModalButton text={"Add participant"} startIcon={<IoMdAdd size={20} />}>
+          <AddParticipantForm title={"participants"} />
+        </ModalButton>
+      </Box>
+      <Box component={"section"}>
+        <DataTable
+          title={"Participants"}
+          columns={headCells}
+          rows={participantData}
+          pageSize={10}
+          allowRowSelection
+        />
+      </Box>
+      <Modal
+        open={openModal}
+        onClose={handleModalClose}
+        aria-labelledby="modal-modal-title"
+        aria-describedby="modal-modal-description"
+      >
+        <Box className="Modal">
+          <Box className="CloseButton">
+            <IconButton onClick={handleModalClose}>
+              <CloseIcon />
+            </IconButton>
+          </Box>
+          <Box className="ContentWrapper">
+            <EditParticipantForm participant={participant} />
+          </Box>
+        </Box>
+      </Modal>
 
-			<Modal
-				open={openModal}
-				onClose={handleModalClose}
-				aria-labelledby="modal-modal-title"
-				aria-describedby="modal-modal-description">
-				<Box className="Modal">
-					<Box className="CloseButton">
-						<IconButton onClick={handleModalClose}>
-							<CloseIcon />
-						</IconButton>
-					</Box>
-					<Box className="ContentWrapper">
-						<EditParticipantForm participant={participant} />
-					</Box>
-				</Box>
-			</Modal>
-
-			<Modal
-				open={openVIDModal}
-				onClose={handleVIDModalClose}
-				aria-labelledby="modal-modal-title"
-				aria-describedby="modal-modal-description">
-				<Box className="Modal">
-					<Box className="CloseButton">
-						<IconButton onClick={handleVIDModalClose}>
-							<CloseIcon />
-						</IconButton>
-					</Box>
-					<Box className="ContentWrapper">
-						<EditParticipantVIDForm participant={participant} />
-					</Box>
-				</Box>
-			</Modal>
-		</Layout>
-	);
-};
+      <Modal
+        open={openVIDModal}
+        onClose={handleVIDModalClose}
+        aria-labelledby="modal-modal-title"
+        aria-describedby="modal-modal-description"
+      >
+        <Box className="Modal">
+          <Box className="CloseButton">
+            <IconButton onClick={handleVIDModalClose}>
+              <CloseIcon />
+            </IconButton>
+          </Box>
+          <Box className="ContentWrapper">
+            <EditParticipantVIDForm participant={participant} />
+          </Box>
+        </Box>
+      </Modal>
+    </Layout>
+  );
+}

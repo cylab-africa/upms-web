@@ -16,7 +16,7 @@ export default function SimpleTable({ headings = [], rows = [], titles = heading
 					<TableRow>
 						{
 							titles.map((row) => (
-								<TableCell align="center" key={row}><b>{row.toUpperCase()}</b></TableCell>
+								<TableCell align="left" key={row}><b>{row.toUpperCase()}</b></TableCell>
 							))
 						}
 					</TableRow>
@@ -30,7 +30,7 @@ export default function SimpleTable({ headings = [], rows = [], titles = heading
 							>
 								{
 									headings.map((item) => (
-										<TableCell key={key++} align="center">{row[item]}</TableCell>
+										<TableCell key={key++} align="left">{row[item]}</TableCell>
 									))
 								}
 							</TableRow>

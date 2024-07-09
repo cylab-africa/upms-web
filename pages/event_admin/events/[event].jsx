@@ -26,6 +26,7 @@ import FingerprintIcon from "@mui/icons-material/Fingerprint";
 import { useAppContext } from "../../../context/AppContext";
 import ModalButton from "../../../components/ModalButton/ModalButton";
 import AddAttendeeForm from "../../../components/AddAttendeeForm/AddAttendeeForm";
+import { IoMdAdd } from "react-icons/io";
 
 export default function EventDetails() {
   const router = useRouter();
@@ -235,7 +236,7 @@ export default function EventDetails() {
   return (
     <Layout user_role="event_admin" appBarTitle={event.name}>
       <Box component="section" className={styles.TopSection}>
-        <ModalButton text={"Add Attendee"}>
+        <ModalButton text={"Add Attendee"} startIcon={<IoMdAdd size={20} />}>
           <AddAttendeeForm title={"Attendee"} event_id={event_id} />
         </ModalButton>
       </Box>
@@ -373,9 +374,9 @@ export default function EventDetails() {
               disabled={isLoading}
               onClick={() => handleButtonClick(activeUser)}
               sx={{
-                backgroundColor: "#009246",
+                backgroundColor: "#009647",
                 "&:hover": {
-                  backgroundColor: "#009246",
+                  backgroundColor: "#009647",
                   boxShadow: "none",
                 },
               }}

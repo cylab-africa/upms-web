@@ -18,6 +18,9 @@ import ListItemText from "@mui/material/ListItemText";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import ModalButton from "../../../components/ModalButton/ModalButton";
+import { IoFilter } from "react-icons/io5";
+import { CgPlayListSearch } from "react-icons/cg";
+
 
 function AuditLogPage() {
   const { isLoading, setLoading } = useAppContext();
@@ -78,11 +81,15 @@ function AuditLogPage() {
     if (!user || user.role !== "admin") {
       AuthenticationManager.deleteSavedUser();
       router.push("/");
-    } else {
-      handleSearch(filters);
-    }
+    } 
+
+    handleSearch(filters)
+
+    return function cleanup() {
+      setLoading(true);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters, router]);
+  }, [router]);
 
   const handleSearch = async (filters) => {
     setLoading(true);
@@ -135,7 +142,7 @@ function AuditLogPage() {
         justifyContent={"flex-end"}
         mb={"1rem"}
       >
-        <ModalButton text={"Search Logs"}>
+        <ModalButton text={"Search Logs"} startIcon={<CgPlayListSearch size={24} />}>
           <AuditLogModal
             filters={filters}
             setSelectedUsername={setSelectedUsername}
@@ -145,8 +152,7 @@ function AuditLogPage() {
           />
         </ModalButton>
       </Box>
-			<Divider sx={{ mb: 1 }} />
-
+      
       <Box component={"section"}>
         {isLoading && <LinearProgress sx={{ width: "145px", height: "5px" }} />}
 
@@ -157,12 +163,12 @@ function AuditLogPage() {
           variant="temporary"
         >
           {selectedRow && (
-            <Box sx={{ p: 3, width: 500 }}>
+            <Box sx={{ p: 3, width: 400 }}>
               <Box display="flex" gap={4} alignItems="center">
                 <IconButton onClick={handleDrawerClose}>
                   <CloseIcon />
                 </IconButton>
-                <Typography variant="h6">Audit Log Details</Typography>
+                <Typography variant="h6">Activity Log Details</Typography>
               </Box>
               <Divider />
               <List>
@@ -209,7 +215,7 @@ function AuditLogPage() {
             py={"10rem"}
           >
             <Typography variant="h5" color={"primary"}>
-              Audit Logs not found
+              Activity Logs not found
             </Typography>
           </Box>
         ) : (

@@ -13,6 +13,11 @@ import TemporaryDrawer from "../../../components/TemporaryDrawer/TemporaryDrawer
 import { styled } from '@mui/material/styles';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { useTheme } from '@mui/material/styles';
+import { Dialog, DialogContent, DialogTitle, IconButton } from '@mui/material';
+import Button from "../../../components/Button/Button";
+import CloseIcon from '@mui/icons-material/Close';
+
+
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -47,6 +52,8 @@ const chartSetting = {
 export default function EventsReport() {
 	const router = useRouter();
 	const theme = useTheme();
+	const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
 	const { isLoading, setLoading } = useAppContext();
 	const [eventData, setEventData] = useState([]);
 	const [open, setOpen] = useState(false);
@@ -170,9 +177,58 @@ export default function EventsReport() {
 		setUserReportDetails([]);
 	};
 
-	return <Layout user_role="event_admin" appBarTitle={eventData?.name}>
+	const [openModal, setOpenModal] = useState(false);
+	const [modalContent, setModalContent] = useState(null);
+
+
+	const handleOpenModal = (content) => {
+		setModalContent(content);
+		setOpenModal(true);
+	};
+
+
+	return <Layout user_role="event_admin" 
+		appBarTitle={(eventData?.name?.length > 30 ? `${eventData?.name.slice(0,30) + '...'}`: eventData?.name) || "Event Details"} 
+		title={eventData?.name || 'Event Details'}
+		>
 		<Box sx={{ flexGrow: 1 }}>
-			<Grid container spacing={1}>
+			<Grid container spacing={2}>
+				<Grid item xs={12} sx={{display:{xs:'block', md:'none'}}}>
+					<ItemOne>
+						<Grid container spacing={1}> 
+							<Grid item xs={12} sm={6} md={4}>
+								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+								<Typography variant="subtitle2">Number of Attendees:</Typography>
+								<Typography variant="body1">{numOfAttendees ? numOfAttendees : <Skeleton />}</Typography>
+								</Box>
+							</Grid>
+							<Grid item xs={12} sm={6} md={4}>
+								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+								<Typography variant="subtitle2">Date Created:</Typography>
+								<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
+								</Box>
+							</Grid>
+							<Grid item xs={12} sm={6} md={4}>
+								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+								<Typography variant="subtitle2">Start Date:</Typography>
+								<Typography variant="body1">{eventData.set_date ? eventData?.set_date : <Skeleton />}</Typography>
+								</Box>
+							</Grid>
+							<Grid item xs={12} sm={6} md={4}>
+								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+								<Typography variant="subtitle2">End Date:</Typography>
+								<Typography variant="body1">{eventData.expiry_date ? eventData?.expiry_date : <Skeleton />}</Typography>
+								</Box>
+							</Grid>
+							<Grid item xs={12} sm={6} md={4}>
+								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+								<Typography variant="subtitle2">Administered Entity:</Typography>
+								<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
+								</Box>
+							</Grid>
+						</Grid>
+					</ItemOne>
+				</Grid>
 				<Grid item xs={3}>
 					<ItemOne>
 						<FormControl sx={{ m: 1, width: 230 }} fullWidth variant='outlined'>
@@ -202,34 +258,67 @@ export default function EventsReport() {
 					</ItemOne>
 				</Grid>
 
-				<Grid item xs={9}>
+				<Grid item xs={9} sx={{display:{xs:'none', md:'block'}}}>
 					<ItemOne>
-						<Grid container spacing={1}>
-							<Grid item xs={4} md={4}>
-								<Typography variant="subtitle2">Number of Attendees</Typography>
+						<Grid container spacing={1}> 
+							<Grid item xs={12} sm={6} md={4}>
+								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+								<Typography variant="subtitle2">Number of Attendees:</Typography>
 								<Typography variant="body1">{numOfAttendees ? numOfAttendees : <Skeleton />}</Typography>
+								</Box>
 							</Grid>
-							<Grid item xs={4} md={4}>
-								<Typography variant="subtitle2">Date Created</Typography>
+							<Grid item xs={12} sm={6} md={4}>
+								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+								<Typography variant="subtitle2">Date Created:</Typography>
 								<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
+								</Box>
 							</Grid>
-							<Grid item xs={4} md={4}>
-								<Typography variant="subtitle2">Start Date</Typography>
+							<Grid item xs={12} sm={6} md={4}>
+								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+								<Typography variant="subtitle2">Start Date:</Typography>
 								<Typography variant="body1">{eventData.set_date ? eventData?.set_date : <Skeleton />}</Typography>
+								</Box>
 							</Grid>
-							<Grid item xs={4} md={4}>
-								<Typography variant="subtitle2">End Date</Typography>
+							<Grid item xs={12} sm={6} md={4}>
+								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+								<Typography variant="subtitle2">End Date:</Typography>
 								<Typography variant="body1">{eventData.expiry_date ? eventData?.expiry_date : <Skeleton />}</Typography>
+								</Box>
 							</Grid>
-							<Grid item xs={4} md={4}>
-								<Typography variant="subtitle2">Administered Entity</Typography>
+							<Grid item xs={12} sm={6} md={4}>
+								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+								<Typography variant="subtitle2">Administered Entity:</Typography>
 								<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
+								</Box>
 							</Grid>
 						</Grid>
 					</ItemOne>
 				</Grid>
 
 				<Grid item xs={12}>
+					{isMobile ?
+						<Button variant="outlined" onClick={() => handleOpenModal(
+							<ItemTwo>
+								<BarChart
+									xAxis={[
+										{
+											scaleType: 'band',
+											data: ['Verified', 'Biometric', 'Manual', 'Unverified']
+										}
+									]}
+									series={[
+										{
+											data: [numVerified, numBiometric, numManual, numUnverified],
+											label: 'Status'
+										}
+									]}
+									{...chartSetting}
+								/>
+							</ItemTwo>
+						)}>
+							View Status
+						</Button>
+					:	
 					<ItemTwo>
 						<BarChart
 							xAxis={[
@@ -247,9 +336,36 @@ export default function EventsReport() {
 							{...chartSetting}
 						/>
 					</ItemTwo>
+					}
 				</Grid>
 			</Grid>
 		</Box>
 		<TemporaryDrawer open={open} setOpen={setOpen} user={userReportDetails} handleClick={handleClick} />
 	</Layout>
 };
+
+
+const GraphModal = ({ open, onClose, title, children }) => {
+	return (
+		<Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+			<DialogTitle>
+				{title}
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: 'absolute',
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
+				<CloseIcon />
+				</IconButton>
+			</DialogTitle>
+			<DialogContent>
+				{children}
+			</DialogContent>
+		</Dialog>
+	);
+	};

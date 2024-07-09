@@ -1,4 +1,4 @@
-import * as React from "react";
+import React, { useEffect, useState } from "react";
 import ResponsiveAppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Toolbar from "@mui/material/Toolbar";
@@ -18,6 +18,13 @@ import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 
 const AppBar = ({ title = "", userLetter = "U" }) => {
   const router = useRouter();
+  const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    const user = AuthenticationManager.getLoggedUser();
+    setCurrentUser(user);
+  }, []);
+
   if (title === "") {
     let res = router.pathname;
     res = res.split("/");
@@ -37,7 +44,13 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
     router.push("/");
   };
 
-  const handleDashboardMenuClick = () => {
+  const initials =
+    currentUser?.name
+      ?.split(" ")
+      .map((word) => word.charAt(0))
+      .join("") || userLetter;
+
+  const handleAccountClick = () => {
     handleCloseUserMenu();
     const user = AuthenticationManager.getLoggedUser();
     router.push("/" + user.role);
@@ -63,61 +76,31 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
     <ResponsiveAppBar
       position="sticky"
       top={0}
-      sx={{ backgroundColor: "#009246" }}
+      sx={{ backgroundColor: "#009647" }}
     >
-      <Container maxWidth="xxl" disableGutters>
-        <Toolbar disableGutters sx={{ justifyContent: "space-between"}}>
+      <Container maxWidth="xxl" disableGutters sx={{ px: { xs: 1.5, xxl: 0 } }}>
+        <Toolbar disableGutters sx={{ justifyContent: "space-between" }}>
           <Typography
             variant="h6"
             noWrap
             component="a"
             sx={{
-              // mr: 2,
-              display: { xs: "none", md: "flex" },
-              textTransform: "uppercase",
-              textDecoration: "none",
-              // fontFamily: "monospace",
-              // fontWeight: 700,
-              // letterSpacing: ".3rem",
-              // color: "inherit",
-            }}
-          >
-            {title}
-          </Typography>
-
-          {/* <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
-            <IconButton
-              size="large"
-              aria-label="account of current user"
-              aria-controls="menu-appbar"
-              aria-haspopup="true"
-              onClick={handleOpenNavMenu}
-              color="inherit"
-            ></IconButton>
-          </Box> */}
-
-          <Typography
-            variant="h6"
-            noWrap
-            component="a"
-            href=""
-            sx={{
-              mr: 2,
-              display: { xs: "flex", md: "none" },
-              flexGrow: 1,
-              color: "inherit",
-              textDecoration: "none",
+              fontSize: { xs: "1rem", xl: "1.3rem" },
               textTransform: "uppercase",
             }}
           >
             {title}
           </Typography>
-
           <Box sx={{ flexGrow: 0 }}>
             <Tooltip title="Open settings">
-              <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                <Avatar>{userLetter}</Avatar>
-              </IconButton>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography variant="link" sx={{ display: { xs: "none", md: "block" }}}>{currentUser?.email}</Typography>
+                <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
+                  <Avatar sx={{ width: 44, height: 44, fontSize: 16 }}>
+                    {initials.toUpperCase()}
+                  </Avatar>
+                </IconButton>
+              </Box>
             </Tooltip>
             <Menu
               sx={{ mt: "45px" }}
@@ -135,9 +118,6 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
               open={Boolean(anchorElUser)}
               onClose={handleCloseUserMenu}
             >
-              <MenuItem key="dashboard" onClick={handleDashboardMenuClick}>
-                <Typography textAlign="center">Dashboard</Typography>
-              </MenuItem>
               <MenuItem key="logout" onClick={handleLogoutClick}>
                 <Typography textAlign="center">Logout</Typography>
               </MenuItem>

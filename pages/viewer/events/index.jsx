@@ -24,25 +24,25 @@ export default function Events() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 300 },
-		{ field: 'attendees', headerName: 'No. of Attendees', width: 140 },
+		{ field: 'attendees', headerName: 'Max Attendees', width: 200 },
 		{ field: 'set_date', headerName: 'Start Date', width: 250 },
 		{ field: 'expiry_date', headerName: 'End Date', width: 250 },
-		// { field: 'createdAt', headerName: 'Created At', width: 200 },
-		{
-			field: 'actions',
-			headerName: 'Actions',
-			type: 'actions',
-			width: 80,
-			getActions: (params) => [
-				<GridActionsCellItem
-					icon={<SecurityIcon />}
-					label="Administer"
-					onClick={administerEvent(params.id)}
-					key={params.id}
-					showInMenu
-				/>
-			],
-		},
+		{ field: 'createdAt', headerName: 'Date Created', width: 200 },
+		// {
+		// 	field: 'actions',
+		// 	headerName: 'Actions',
+		// 	type: 'actions',
+		// 	width: 80,
+		// 	getActions: (params) => [
+		// 		<GridActionsCellItem
+		// 			icon={<SecurityIcon />}
+		// 			label="Administer"
+		// 			onClick={administerEvent(params.id)}
+		// 			key={params.id}
+		// 			showInMenu
+		// 		/>
+		// 	],
+		// },
 	];
 
 	useEffect(() => {
@@ -74,7 +74,7 @@ export default function Events() {
 			.catch(err => {
 				console.log(err);
 				setLoading(false);
-				NotificationManager.notify({ message: "Failed to fetch events from server" });
+				NotificationManager.notify({ message: "Failed to fetch events" });
 			})
 
 		return function cleanup() {
@@ -83,10 +83,9 @@ export default function Events() {
 		
 	}, [router]);
 
-	return <Layout user_role="viewer">
-		<Box component={"section"}>
-			<Divider sx={{mb: 1}}/>
-			<DataTable title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
+	return <Layout user_role="viewer" title={'Events'} appBarTitle="Events">
+		<Box component={"section"} sx={{my: 1}}>
+			<DataTable handleRowClick={administerEvent} title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
 		</Box>
 	</Layout>
 };

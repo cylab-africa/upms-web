@@ -10,11 +10,12 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 export default function DataTable({
 	rows,
-	columns,
+	columns, style,getRowClassName,
 	pageSize = 10,
 	height = "80vh",
 	handleRowClick = () => { },
 	handleMenuClick = () => { },
+	allowRowSelection
 }) {
 	rows = rows?.map((row) => {
 		row.id = row._id;
@@ -23,26 +24,31 @@ export default function DataTable({
 
 	const handleClickedRow = (params, e, details) => {
 		console.log({ params, e, details });
-		handleRowClick();
+		handleRowClick(params?.id);
 	};
 
+	// const alignedColumns = columns.map((column) => ({
+	// 	...column,
+	// 	align: column.align ? column.align : "left",
+	// 	headerAlign: column.headerAlign ?column.headerAlign : "left",
+	// }));
 	const alignedColumns = columns.map((column) => ({
 		...column,
-		align: "left",
-		headerAlign: "left",
+		align: "center",
+		headerAlign: "center",
 	}));
 
 	return (
-		<div style={{ height: height, width: "100%" }}>
-			<DataGrid sx ={{backgroundColor:'#fff',padding:2}}
-				rows={rows}
+		<div style={{ height:'auto', width: "100%" }}>
+			<DataGrid sx ={{backgroundColor:'#fff',padding:2, ...style}}
+				rows={rows} autoHeight
 				disableColumnMenu={false}
 				MoreActionsIcon={<MoreVertIcon />}
 				pageSize={pageSize}
 				rowsPerPageOptions={[10, 25, 50, 100]}
-				checkboxSelection={false}
+				checkboxSelection={allowRowSelection ? true :false}
 				onRowClick={handleClickedRow}
-				columns={alignedColumns}
+				columns={alignedColumns} 
 				components={{
 					Toolbar: () => (
 						<GridToolbarContainer>

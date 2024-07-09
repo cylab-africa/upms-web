@@ -7,18 +7,19 @@ import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import { useAppContext } from "../../context/AppContext";
 
-export default function ModalButton({ children, text }) {
-	const { openModal, setOpenModal } = useAppContext()
-	const handleOpen = () => setOpenModal(true);
-	const handleClose = () => {
-		setOpenModal(false);
-	}
+
+export default function ModalButton({ children, variant, text, startIcon }) {
+	// const { openModal, setOpenModal } = useAppContext()
+	const [openModal, setOpenModal] = React.useState(false);
+    const handleOpen = () => setOpenModal(true);
+    const handleClose = () => setOpenModal(false);
+
 	
 	return (
 		<div>
-			<Button onClick={handleOpen} variant="contained">{text}</Button>
+			<Button onClick={handleOpen} variant = {variant} startIcon={startIcon}>{text}</Button>
 			<Modal
-				open={openModal}
+				open={openModal} sx={{outline: 'none'}}
 				onClose={handleClose}
 				aria-labelledby="modal-modal-title"
 				aria-describedby="modal-modal-description"

@@ -10,18 +10,19 @@ import AuthenticationManager from '../../lib/AuthenticationManager';
 export default function AddParticipantForm(cb=() => {}) {
 	const router = useRouter();
 	const [isLoading, setIsLoading] = useState(false);
-	const [formData, setformData] = useState({
+	const [formData, setFormData] = useState({
 		name: "",
 		VID: "",
 		andrewID: "",
 	});
 	const [errorMessage, setErrorMessage] = useState("");
 	const handleChange = (evt) => {
-		setformData({
+		setFormData({
 			...formData,
 			[evt.target.name]: evt.target.value
 		});
 	}
+	console.log(JSON.stringify({formData}));
 	const handleFormSubmission = () => {
 		setIsLoading(true);
 		fetch(defaultConfig.mainApi + "/links/", {
@@ -48,8 +49,8 @@ export default function AddParticipantForm(cb=() => {}) {
 					NotificationManager.notify({ message: res.message, type: "error" })
 				} else {
 					setIsLoading(false);
-					setErrorMessage("Unkown error occurred")
-					NotificationManager.notify({ message: "Unkown error occurred", type: "error" })
+					setErrorMessage("Unknown error occurred")
+					NotificationManager.notify({ message: "Unknown error occurred", type: "error" })
 				}
 				
 			}

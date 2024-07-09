@@ -16,6 +16,14 @@ import HighlightOffIcon from "@mui/icons-material/HighlightOff";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
 import { styled } from "@mui/material/styles";
+
+import Accordion from '@mui/material/Accordion';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import Typography from '@mui/material/Typography';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import PillBadge from "../../../components/PillBadge";
+import { TbCalendarEvent } from "react-icons/tb";
 import {
   DataGrid,
   GridToolbarQuickFilter,
@@ -43,7 +51,7 @@ export default function EventsReport() {
   const [data, setData] = useState([]);
   const [numEvent, setNumEvent] = useState("");
   const [numVerified, setNumVerified] = useState("");
-  const [numUnverified, setnumUnverified] = useState("");
+  const [numUnverified, setNumUnverified] = useState("");
   const [numManual, setNumManual] = useState("");
   const [numBiometric, setNumBiometric] = useState("");
   const [selectedStartDate, setSelectedStartDate] = useState(null);
@@ -141,7 +149,7 @@ export default function EventsReport() {
 
         setNumEvent(res.eventsNumber);
         setNumVerified(res.verified);
-        setnumUnverified(res.unverified);
+        setNumUnverified(res.unverified);
         setNumManual(res.manual);
         setNumBiometric(res.biometric);
 
@@ -188,7 +196,7 @@ export default function EventsReport() {
 
         setNumEvent(res.eventsNumber);
         setNumVerified(res.verified);
-        setnumUnverified(res.unverified);
+        setNumUnverified(res.unverified);
         setNumManual(res.manual);
         setNumBiometric(res.biometric);
 
@@ -220,58 +228,125 @@ export default function EventsReport() {
 
   return (
     <Layout user_role="event_admin" title={"Reports"} appBarTitle="Reports">
-      <Box component="section" className={styles.CardContainer}>
-        <ReportCard
-          className={styles.Card}
-          number={numEvent}
-          minWidth={190}
-          height={100}
-          text="Events"
-          Icon={<EventIcon />}
-        />
-        <ReportCard
-          className={styles.Card}
-          number={numVerified}
-          minWidth={190}
-          height={100}
-          text="Verified"
-          Icon={<VerifiedIcon />}
-        />
-        <ReportCard
-          className={styles.Card}
-          number={numBiometric}
-          minWidth={190}
-          height={100}
-          text="Biometric"
-          Icon={<FingerprintIcon />}
-        />
-        <ReportCard
-          className={styles.Card}
-          number={numManual}
-          minWidth={190}
-          height={100}
-          text="Manual"
-          Icon={<ManageAccountsIcon />}
-        />
-        <ReportCard
-          className={styles.Card}
-          number={numUnverified}
-          minWidth={190}
-          height={100}
-          text="Unverified"
-          Icon={<HighlightOffIcon />}
-        />
+        <Box component="section" sx={{ display: { xs: "none", md: "block" }, mb:4 }}>
+          <Grid container spacing={2}>
+            <Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+              <ReportCard
+                className={styles.Card}
+                number={numEvent}
+                minWidth={190}
+                height={100}
+                text="Events"
+                Icon={<EventIcon />}
+              />
+            </Grid>
+            <Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+              <ReportCard
+                className={styles.Card}
+                number={numVerified}
+                minWidth={190}
+                height={100}
+                text="Verified"
+                Icon={<VerifiedIcon />}
+              />
+            </Grid>
+            <Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+              <ReportCard
+                className={styles.Card}
+                number={numBiometric}
+                minWidth={190}
+                height={100}
+                text="Biometric"
+                Icon={<FingerprintIcon />}
+              />
+            </Grid>
+            <Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+              <ReportCard
+                className={styles.Card}
+                number={numManual}
+                minWidth={190}
+                height={100}
+                text="Manual"
+                Icon={<ManageAccountsIcon />}
+              />
+            </Grid>
+            <Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+              <ReportCard
+                className={styles.Card}
+                number={numUnverified}
+                minWidth={190}
+                height={100}
+                text="Unverified"
+                Icon={<HighlightOffIcon />}
+              />
+            </Grid>
+          </Grid>
       </Box>
 
-      <Box sx={{ flexGrow: 1 }}>
-        <Grid container spacing={1}>
-          <Grid item xs={3.8} sx={{ marginRight: "0.5rem" }}>
+      <Box component={"section"} sx={{ display: { xs: "block", md: "none" }, mb:2 }}>
+        <Accordion>
+          <AccordionSummary
+            expandIcon={<ArrowDownwardIcon />}
+            aria-controls="panel1-content"
+            id="panel1-header"
+          >
+            <Typography variant="body2" sx={{fontWeight:600}} color={'primary'}> View Details</Typography>
+          </AccordionSummary>
+        <AccordionDetails>
+        <Grid container>
+          <Grid item>
+            <PillBadge
+              number={numEvent}
+              text="Events"
+              Icon={<TbCalendarEvent size={20} />}
+            />
+          </Grid>
+          <Grid item>
+            <PillBadge
+              number={numVerified}
+              text="Verified"
+              Icon={<VerifiedIcon size={20} />}
+            />
+          </Grid>
+          <Grid item>
+            <PillBadge
+              number={numBiometric}
+              text="Biometric"
+              Icon={<FingerprintIcon size={20} />}
+            />
+          </Grid>
+          <Grid item>
+            <PillBadge
+              number={numManual}
+              text="Manual"
+              Icon={<ManageAccountsIcon size={20} />}
+            />
+          </Grid>
+          <Grid item>
+            <PillBadge
+              number={numUnverified}
+              text="Unverified"
+              Icon={<HighlightOffIcon size={20} />}
+            />
+          </Grid>
+        </Grid>
+        </AccordionDetails>
+        </Accordion>
+      </Box>
+
+      <Box>
+        <Grid container spacing={2}>
+          <Grid item xs={12} md={4} lg={3}>
             <Item sx={{ marginBottom: "1.0rem" }}>
               <Div>{"Duration"}</Div>
               <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <DemoContainer components={["DatePicker", "DatePicker"]}>
-                  <Grid container spacing={2}>
-                    <Grid item xs={12}>
+                    <Box
+                      display={"flex"}
+                      flexDirection={"column"}
+                      gap={2}
+                      sx={{ width: "100%" }}
+                    >
                       <DateItem>
                         <DemoItem>
                           <DatePicker
@@ -285,9 +360,6 @@ export default function EventsReport() {
                           />
                         </DemoItem>
                       </DateItem>
-                    </Grid>
-
-                    <Grid item xs={12}>
                       <DateItem>
                         <DemoItem>
                           <DatePicker
@@ -301,13 +373,9 @@ export default function EventsReport() {
                           />
                         </DemoItem>
                       </DateItem>
-                    </Grid>
-
-                    <Grid item xs={12} sx={{display:'flex', justifyContent:'flex-start'}}>
                       <DateItem>
                         {!isButtonLoading && (
-                          <Button
-                            // children={"VIEW"}
+                          <Button fullWidth={true}  size={"small"}
                             onClick={() => {
                               if (selectedStartDate.isAfter(selectedEndDate)) {
                                 NotificationManager.notify({
@@ -327,18 +395,28 @@ export default function EventsReport() {
                           </Button>
                         )}
                         {isButtonLoading && (
-                          <CircularProgress sx={{ color: "#009246" }} />
+                          <CircularProgress sx={{ color: "#009647" }} />
                         )}
                       </DateItem>
-                    </Grid>
-                  </Grid>
+                  </Box>
                 </DemoContainer>
               </LocalizationProvider>
             </Item>
 
-            <PieItem>
+            <PieItem sx={{ mt: 3.5 }}>
               <Div>{"Event Statistics"}</Div>
               <PieChart
+                slotProps={{
+                  legend: {
+                    itemMarkWidth: 20,
+                    itemMarkHeight: 4,
+                    markGap: 5,
+                    itemGap: 10,
+                    labelStyle: {
+                      fontSize: 14,
+                    },
+                  },
+                }}
                 series={[
                   {
                     paddingAngle: 5,
@@ -357,10 +435,9 @@ export default function EventsReport() {
               />
             </PieItem>
           </Grid>
-
-          <Grid item xs={8}>
+          <Grid item xs={12} md={8} lg={9}>
             <TableItem>
-              <div style={{ height: "48vh", minWidth: "100%" }}>
+              <div style={{ height: "48vh" }}>
                 <DataGrid
                   rows={rows}
                   sx={{
@@ -369,6 +446,7 @@ export default function EventsReport() {
                     },
                     "& .MuiDataGrid-row:hover": {
                       cursor: "pointer",
+                      color: "#009647",
                     },
                   }}
                   disableColumnMenu={false}
