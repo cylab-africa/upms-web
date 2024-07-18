@@ -17,7 +17,7 @@ export default function Participants() {
 		{ field: 'name', headerName: 'Name', width: 300 },
 		{ field: 'andrewID', headerName: 'andrewID', width: 270 },
 		{ field: 'VID_end', headerName: 'VID', width: 100 },
-		{ field: 'createdAt', headerName: 'Created At', width: 270 },
+		{ field: 'createdAt', headerName: 'Date Created', width: 270 },
 	];
 
 	useEffect(() => {
@@ -50,9 +50,8 @@ export default function Participants() {
 		};
 	}, [router]);
 
-	return <Layout user_role="viewer">
+	return <Layout user_role="viewer" sx={{ mb: 1 }} title={'Participants'} appBarTitle="Participants">
 		<Box component={"section"}>
-			<Divider sx={{ mb: 1 }} />
 			<DataTable title={"Participants"} columns={headCells} rows={participantsData} pageSize={10} />
 		</Box>
 	</Layout>

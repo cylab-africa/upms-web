@@ -12,13 +12,13 @@ export default function DashboardCard({ number, text, Icon = <NumbersIcon />, li
 	}; 
 
 	return (
-		<Card raised className={styles.Card} sx={{ width: 180, minHeight: 100 }}>
+		<Card raised className={styles.Card} sx={{ width: { xs: '50%', md: 180 }, minHeight: 100 }}>
 			<CardActionArea onClick={openLink}>
 				<CardContent sx={{ display: "flex", flexDirection: "row", justifyContent: "space-between" }}>
 					<Box sx={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: 80 }}>
 						{
 							number !== "" ?
-								<Typography sx={{ fontSize: "2.2em" }} color="text.secondary" gutterBottom>
+								<Typography sx={{ fontSize:  { xs: '1.2rem', md: '1.5rem', lg:'1.8rem' }}} color="text.secondary" gutterBottom>
 									{number}
 								</Typography>
 								: <Skeleton />
@@ -27,7 +27,7 @@ export default function DashboardCard({ number, text, Icon = <NumbersIcon />, li
 							{text}
 						</Typography>
 					</Box>
-					<Box sx={{ width: 50, height: 65, "& svg": { width: "100%", height: "100%" } }}>
+					<Box sx={{ width: { xs: 30, lg: 50 }, height:  { xs: 30, lg: 50 }, "& svg": { width: "100%", height: "100%" } }}>
 						{Icon}
 					</Box>
 				</CardContent>

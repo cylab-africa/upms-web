@@ -60,7 +60,7 @@ export default function EventDetails() {
 				</Grid>
 				<Grid item xs={4} md={4}>
 					<Typography variant="subtitle2">No. of Attendees:</Typography>
-					<Typography variant="body1">{event.attendees_number ? event.attends.length : <Skeleton />}</Typography>
+					<Typography variant="body1">{event.attends ? event.attends.length : <Skeleton />}</Typography>
 				</Grid>
 				<Grid item xs={4} md={4}>
 					<Typography variant="subtitle2">Description:</Typography>

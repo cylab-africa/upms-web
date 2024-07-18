@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
-import { TextField, FormControl, FormHelperText, Typography, LinearProgress } from '@mui/material';
+import { TextField, FormControl, FormHelperText, Typography, LinearProgress, Divider } from '@mui/material';
 import Button from "../Button/Button";
 import { defaultConfig } from '../../config/default';
 import NotificationManager from '../../lib/NotificationManager';
@@ -65,12 +65,15 @@ export default function EditParticipantForm({ participant }) {
 					{errorMessage}
 				</Typography>
 			}
+			<Box sx={{px:2}}>
+				<Divider/>
+			</Box>
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField disabled={isLoading} id="name" name="name" size="small" onChange={handleChange} value={formData.name} fullWidth label="Name" variant="outlined" />
+				<TextField disabled={isLoading} id="name" name="name" size="medium" onChange={handleChange} value={formData.name} fullWidth label="Name" variant="outlined" />
 				<FormHelperText margin="dense" id="nameLabel">Enter name</FormHelperText>
 			</FormControl>
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField disabled={isLoading} id="andrewID" name="andrewID" type="text" size="small" onChange={handleChange} value={formData.andrewID} fullWidth label="andrewID" variant="outlined" />
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "1.5em" }} fullWidth variant='outlined'>
+				<TextField disabled={isLoading} id="andrewID" name="andrewID" type="text" size="medium" onChange={handleChange} value={formData.andrewID} fullWidth label="andrewID" variant="outlined" />
 				<FormHelperText margin="dense" id="andrewIDLabel">Enter andrewID</FormHelperText>
 			</FormControl>
 			<Button disabled={isLoading} onClick={handleFormSubmission}>

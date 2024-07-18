@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
-import { TextField, FormControl, FormHelperText, Typography, LinearProgress } from '@mui/material';
+import { TextField, FormControl, FormHelperText, Typography, LinearProgress, Divider } from '@mui/material';
 import Button from "../Button/Button";
 import { defaultConfig } from '../../config/default';
 import NotificationManager from '../../lib/NotificationManager';
@@ -49,8 +49,8 @@ export default function AddAttendeeForm({ event_id }) {
 					NotificationManager.notify({ message: res.message, type: "error" })
 				} else {
 					setIsLoading(false);
-					setErrorMessage("Unkown error occurred")
-					NotificationManager.notify({ message: "Unkown error occurred", type: "error" })
+					setErrorMessage("Unknown error occurred")
+					NotificationManager.notify({ message: "Unknown error occurred", type: "error" })
 				}
 				
 			}
@@ -70,7 +70,10 @@ export default function AddAttendeeForm({ event_id }) {
 					{errorMessage}
 				</Typography>
 			}
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
+			<Box sx={{px:2}}>
+				<Divider/>
+			</Box>
+			<FormControl sx={{ marginTop: "1.5em", marginBottom: "1.5em" }} fullWidth variant='outlined'>
 				<TextField required disabled={isLoading} id="andrewID" name="andrewID" size="small" onChange={handleChange} fullWidth label="Andrew ID" variant="outlined" />
 				<FormHelperText margin="dense" id="nameLabel">Enter Andrew ID</FormHelperText>
 			</FormControl>

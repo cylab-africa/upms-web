@@ -21,6 +21,7 @@ import UpdateIcon from '@mui/icons-material/Update';
 import PendingRoundedIcon from '@mui/icons-material/PendingRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
+import { IoMdAdd } from "react-icons/io";
 
 export default function Events() {
 	const router = useRouter();
@@ -158,10 +159,10 @@ export default function Events() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 230 },
-		{ field: 'attendees_number', headerName: 'No. of Attendees', width: 150 },
-		{ field: 'set_date', headerName: 'Start Date', width: 150 },
-		{ field: 'expiry_date', headerName: 'End Date', width: 150 },
-		{ field: 'createdAt', headerName: 'Created At', width: 180 },
+		// { field: 'attendees_number', headerName: 'Max Attendees', width: 150 },
+		{ field: 'set_date', headerName: 'Start Date', width: 180 },
+		{ field: 'expiry_date', headerName: 'End Date', width: 180 },
+		{ field: 'createdAt', headerName: 'Date Created', width: 180 },
 		{
 			field: 'status',
 			headerName: 'Status',
@@ -235,7 +236,7 @@ export default function Events() {
 
 	return <Layout user_role="event_admin" title={'Events'} appBarTitle="Events">
 		<Box component="section" className={styles.TopSection}>
-			<ModalButton text={"Add Event"}>
+			<ModalButton text={"Add Event"} startIcon={<IoMdAdd size={20} />}>
 				<AddEventForm title={"Events"} />
 			</ModalButton>
 		</Box>

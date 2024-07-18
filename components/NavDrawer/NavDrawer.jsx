@@ -1,12 +1,11 @@
 import {
-	Dashboard as DashboardIcon,
-	InsertInvitation as InsertInvitationIcon,
-	Menu as MenuIcon,
+  Menu as MenuIcon,
+  ManageAccounts as ManageAccountsIcon,
+  SupervisorAccount as SupervisorAccountIcon,
+  AdminPanelSettings as AdminPanelSettingsIcon,
 } from "@mui/icons-material";
-import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
-import ReportIcon from "@mui/icons-material/Report";
 import UserIcon from "@mui/icons-material/SupervisorAccount";
-import { Divider, IconButton, Typography } from "@mui/material";
+import { Divider, IconButton, Typography, useMediaQuery } from "@mui/material";
 import MuiDrawer from "@mui/material/Drawer";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
@@ -16,668 +15,201 @@ import ListItemText from "@mui/material/ListItemText";
 import { styled, useTheme } from "@mui/material/styles";
 import Image from "next/image";
 import { useRouter } from "next/router";
-import React from "react";
+import React, { useEffect } from "react";
 import styles from "./NavDrawer.module.scss";
 import Link from "next/link";
-import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import { PiUsersFourBold } from "react-icons/pi";
-import { TbLogs, TbCalendarEvent } from "react-icons/tb";
-import { HiViewGrid } from "react-icons/hi";
+import { TbCalendarEvent } from "react-icons/tb";
+import { HiViewGrid, HiDocumentReport } from "react-icons/hi";
+import { FaPeopleGroup } from "react-icons/fa6";
+import { TiThList } from "react-icons/ti";
 
+const drawerWidth = 240;
 
+const openedMixin = (theme) => ({
+  width: drawerWidth,
+  transition: theme.transitions.create("width", {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.enteringScreen,
+  }),
+  overflowX: "hidden",
+});
 
+const closedMixin = (theme) => ({
+  transition: theme.transitions.create("width", {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.leavingScreen,
+  }),
+  overflowX: "hidden",
+  width: `calc(${theme.spacing(7)} + 1px)`,
+  [theme.breakpoints.up("sm")]: {
+    width: `calc(${theme.spacing(8)} + 1px)`,
+  },
+});
 
+const DrawerHeader = styled("div")(({ theme }) => ({
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "flex-end",
+  padding: theme.spacing(0, 1),
+  ...theme.mixins.toolbar,
+}));
 
-import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
-import SupervisorAccountIcon from '@mui/icons-material/SupervisorAccount';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import PeopleIcon from '@mui/icons-material/People';
+const Drawer = styled(MuiDrawer, {
+  shouldForwardProp: (prop) => prop !== "open",
+})(({ theme, open }) => ({
+  width: drawerWidth,
+  flexShrink: 0,
+  whiteSpace: "nowrap",
+  boxSizing: "border-box",
+  ...(open && {
+    ...openedMixin(theme),
+    "& .MuiDrawer-paper": openedMixin(theme),
+  }),
+  ...(!open && {
+    ...closedMixin(theme),
+    "& .MuiDrawer-paper": closedMixin(theme),
+  }),
+}));
 
-export default function NavDrawer({ user_role }) {
-	const router = useRouter();
-	const drawerWidth = 240;
-	const theme = useTheme();
-	const [open, setOpen] = React.useState(true);
-	const handleDrawerSwitch = () => {
-		setOpen(!open);
-	};
+const NavItem = ({ icon: Icon, label, path, open, color }) => {
+  const router = useRouter();
+  const theme = useTheme();
+  const isActive = router.pathname === path || router.pathname === path.slice(0,-1);
 
-	const openedMixin = (theme) => ({
-		width: drawerWidth,
-		transition: theme.transitions.create("width", {
-			easing: theme.transitions.easing.sharp,
-			duration: theme.transitions.duration.enteringScreen,
-		}),
-		overflowX: "hidden",
-	});
+  return (
+    <ListItem disablePadding sx={{ display: "block" }} onClick={() => router.push(path)}>
+      <ListItemButton
+        sx={{
+          minHeight: 48,
+          justifyContent: open ? "initial" : "center",
+          px: 2.5,
+          backgroundColor: isActive ? theme.palette.action.selected : "inherit",
+        }}
+      >
+        <ListItemIcon
+          sx={{
+            minWidth: 0,
+            mr: open ? 1.5 : "auto",
+            justifyContent: "center",
+            color: isActive ? color : "inherit",
+          }}
+        >
+          <Icon size={22} />
+        </ListItemIcon>
+        <ListItemText primary={label} sx={{ opacity: open ? 1 : 0, color: isActive ? color : "inherit" }} />
+      </ListItemButton>
+    </ListItem>
+  );
+};
 
-	const closedMixin = (theme) => ({
-		transition: theme.transitions.create("width", {
-			easing: theme.transitions.easing.sharp,
-			duration: theme.transitions.duration.leavingScreen,
-		}),
-		overflowX: "hidden",
-		width: `calc(${theme.spacing(7)} + 1px)`,
-		[theme.breakpoints.up("sm")]: {
-			width: `calc(${theme.spacing(8)} + 1px)`,
-		},
-	});
+export default function NavDrawer({ user_role,sx }) {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const [open, setOpen] = React.useState(!isMobile);
 
-	const DrawerHeader = styled("div")(({ theme }) => ({
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "flex-end",
-		padding: theme.spacing(0, 1),
-		// necessary for content to be below app bar
-		...theme.mixins.toolbar,
-	}));
+  const handleDrawerSwitch = () => {
+    setOpen(!open);
+  };
 
-	const Drawer = styled(MuiDrawer, {
-		shouldForwardProp: (prop) => prop !== "open",
-	})(({ theme, open }) => ({
-		width: drawerWidth,
-		flexShrink: 0,
-		whiteSpace: "nowrap",
-		boxSizing: "border-box",
-		...(open && {
-			...openedMixin(theme),
-			"& .MuiDrawer-paper": openedMixin(theme),
-		}),
-		...(!open && {
-			...closedMixin(theme),
-			"& .MuiDrawer-paper": closedMixin(theme),
-		}),
-	}));
+  useEffect(() => {
+    setOpen(!isMobile);
+  }, [isMobile]);
 
-	const isActive = (path) => router.pathname === path;
+  return (
+    <Drawer variant="permanent" open={open}>
+      <DrawerHeader className={styles.DrawerHeader}>
+        <IconButton onClick={handleDrawerSwitch} title={open ? "Click to Collapse" : "Click to Expand"}>
+          <MenuIcon />
+        </IconButton>
 
+        <Link style={{ opacity: open ? 1 : 0 }} className={styles.HeaderLink} href="/admin">
+          <Image src="/favicon.ico" alt="CMU Events" className={styles.img} width={open ? 35 : 30} height={open ? 35 : 30} />
+          <Typography variant="h6" sx={{ marginLeft: 1, color: "#009647" }}>
+            Upanzi Events
+          </Typography>
+        </Link>
+      </DrawerHeader>
 
-	return (
-		<Drawer variant="permanent" open={open}>
-			<DrawerHeader className={styles.DrawerHeader}>
-				<IconButton
-					onClick={handleDrawerSwitch}
-					title={open ? "Click to Collapse" : "Click to Expand"}
-				>
-					<MenuIcon />
-				</IconButton>
-				
-				<Link style={{ opacity: open ? 1 : 0 }} className={styles.HeaderLink} href="/admin">
-					<Image
-						src="/favicon.ico"
-						alt="CMU Events"
-						className={styles.img}
-						width={open ? 35 : 30}
-						height={open ? 35 : 30}
-					/>
-					<Typography
-						variant="h6"
-						sx={{ opacity: open ? 1 : 0, marginLeft: 1, color:'#009246' }}
-					>
-						Upanzi Events
-					</Typography>
-				</Link>
-			</DrawerHeader>
+      <Divider />
 
-			<Divider />
+      <List className={styles.MainList}>
+        <NavItem icon={HiViewGrid} label="Overview" path={`/${user_role}/`} open={open} color="#009647" />
+        <Divider />
 
-			<List className={styles.MainList} >
-				<ListItem
-					key={"Overview"}
-					disablePadding
-					sx={{ display: "block" }}
-					onClick={() => {
-						router.push(`/${user_role}/`);
-					}}
-				>
-					<ListItemButton
-						sx={{
-							minHeight: 48,
-							justifyContent: open ? "initial" : "center",
-							px: 2.5,
-							backgroundColor: isActive(`/admin`) ? theme.palette.action.selected : "inherit",
+        <NavItem icon={TbCalendarEvent} label="Events" path={`/${user_role}/events`} open={open} color="#009647" />
 
-						}}
-					>
-						<ListItemIcon
-							sx={{
-								minWidth: 0,
-								mr: open ? 1.5 : "auto",
-								justifyContent: "center",
-							}}
-						>
-							<HiViewGrid size={22} />
-						</ListItemIcon>
-						<ListItemText primary={"Overview"} sx={{ opacity: open ? 1 : 0 }} />
-					</ListItemButton>
-				</ListItem>
+        <Divider />
 
-				<Divider />
+        {user_role === "admin" && (
+          <>
+            <NavItem icon={AdminPanelSettingsIcon} label="Admins" path="/admin/admins" open={open} color="#009647" />
 
-				<ListItem
-					key={"Events"}
-					disablePadding
-					sx={{ display: "block" }}
-					onClick={() => {
-						router.push(`/${user_role}/events`);
-					}}
-				>
-					<ListItemButton
-						sx={{
-							minHeight: 48,
-							justifyContent: open ? "initial" : "center",
-							px: 2.5,
-							backgroundColor: isActive(`/${user_role}/events`) ? theme.palette.action.selected : "inherit",
+            <Divider />
 
-						}}
-					>
-						<ListItemIcon
-							sx={{
-								minWidth: 0,
-								mr: open ? 1.5 : "auto",
-								justifyContent: "center",
-							}}
-						>
-							<TbCalendarEvent size={22} />
-						</ListItemIcon>
-						<ListItemText primary={"Events"} sx={{ opacity: open ? 1 : 0 }} />
-					</ListItemButton>
-				</ListItem>
+            <NavItem icon={ManageAccountsIcon} label="Event Admins" path="/admin/event_admins" open={open} color="#009647" />
 
-				<Divider />
+            <Divider />
 
-				{
-					user_role === "admin" && (
-						<>
-							<ListItem
-								key={"Admins"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/admin/admins");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive("/admin/admins") ? theme.palette.action.selected : "inherit",
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<AdminPanelSettingsIcon />
-									</ListItemIcon>
-									<ListItemText
-										primary={"Admins"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
+            <NavItem icon={SupervisorAccountIcon} label="Coordinators" path="/admin/coordinators" open={open} color="#009647" />
 
-							<Divider />
+            <Divider />
 
-							<ListItem
-								key={"Event Admins"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/admin/event_admins");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive("/admin/event_admins") ? theme.palette.action.selected : "inherit",
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<ManageAccountsIcon />
-									</ListItemIcon>
-									<ListItemText
-										primary={"Event Admins"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
+            <NavItem icon={FaPeopleGroup} label="Viewers" path="/admin/viewers" open={open} color="#009647" />
 
-							<Divider />
+            <Divider />
 
-							<ListItem
-								key={"Coordinators"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/admin/coordinators");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive("/admin/coordinators") ? theme.palette.action.selected : "inherit",
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<UserIcon />
-									</ListItemIcon>
-									<ListItemText
-										primary={"Coordinators"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
+            <NavItem icon={PiUsersFourBold} label="Participants" path="/admin/participants" open={open} color="#009647" />
 
-							<Divider />
+            <Divider />
 
-							<ListItem
-								key={"viewers"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/admin/viewers");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive(`/admin/viewers/`) ? theme.palette.action.selected : "inherit",
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<VisibilityIcon />
-									</ListItemIcon>
-									<ListItemText
-										primary={"Viewers"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
+            <NavItem icon={TiThList} label="Audit Logs" path="/admin/audit-logs" open={open} color="#009647" />
 
-							<Divider />
+            <Divider />
 
-							<ListItem
-								key={"Participants"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/admin/participants");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive(`/admin/participants`) ? theme.palette.action.selected : "inherit",
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<PiUsersFourBold  size={22}/>
-									</ListItemIcon>
-									<ListItemText
-										primary={"Participants"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
+            <NavItem icon={HiDocumentReport} label="Reports" path="/admin/reports" open={open} color="#009647" />
 
-							<Divider />
+            <Divider />
+          </>
+        )}
 
-							<ListItem
-								key={"Audit Logs"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/admin/audit-logs");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive(`/admin/audit-logs`) ? theme.palette.action.selected : "inherit",
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<TbLogs color='#555' size={22} />
-									</ListItemIcon>
-									<ListItemText
-										primary={"Audit Logs"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
+        {user_role === "event_admin" && (
+          <>
+            <NavItem icon={SupervisorAccountIcon} label="Coordinators" path="/event_admin/coordinators" open={open} color="#009647" />
 
-							<Divider />
+            <Divider />
 
-							<ListItem
-								key={"Reports"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/admin/reports");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive("/admin/reports") ? theme.palette.action.selected : "inherit",
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<ReportIcon />
-									</ListItemIcon>
-									<ListItemText
-										primary={"Reports"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
+            <NavItem icon={TiThList} label="Audit Logs" path="/event_admin/audit-logs" open={open} color="#009647" />
 
-							<Divider />
-						</>
-					)}
+            <Divider />
 
-				{
-					user_role === "event_admin" && (
-						<>
-							<ListItem
-								key={"Coordinators"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/event_admin/coordinators");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive("/event_admin/coordinators") ? theme.palette.action.selected : "inherit",
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<SupervisorAccountIcon />
-									</ListItemIcon>
-									<ListItemText
-										primary={"Coordinators"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
+            <NavItem icon={HiDocumentReport} label="Reports" path="/event_admin/reports" open={open} color="#009647" />
 
-							<Divider />
+            <Divider />
+          </>
+        )}
 
-							<ListItem
-								key={"Audit Logs"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/event_admin/audit-logs");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive("/event_admin/audit-logs") ? theme.palette.action.selected : "inherit",
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<TbLogs color='#555' size={22} />
-									</ListItemIcon>
-									<ListItemText
-										primary={"Audit Logs"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
+        {user_role === "viewer" && (
+          <>
 
-							<Divider />
+            <NavItem icon={AdminPanelSettingsIcon} label="Admins" path="/viewer/admins" open={open} color="#009647"/>
 
-							<ListItem
-								key={"Reports"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/event_admin/reports");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive("/event_admin/reports") ? theme.palette.action.selected : "inherit",
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<ReportIcon />
-									</ListItemIcon>
-									<ListItemText
-										primary={"Reports"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
+            <Divider />
 
-							<Divider />
-						</>
-					)}
+            <NavItem icon={SupervisorAccountIcon} label="Coordinators" path="/viewer/coordinators" open={open} color="#009647" />
 
-				{
-					user_role === "viewer" && (
-						<>
-							<ListItem
-								key={"Admins"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/viewer/admins");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive("/viewer/admins") ? theme.palette.action.selected : "inherit",
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<UserIcon />
-									</ListItemIcon>
-									<ListItemText
-										primary={"Admins"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
+            <Divider />
 
-							<Divider />
+            <NavItem icon={FaPeopleGroup} label="Viewers" path="/viewer/viewers" open={open} color="#009647" />
 
-							<ListItem
-								key={"Coordinators"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/viewer/coordinators");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive("/viewer/coordinators") ? theme.palette.action.selected : "inherit",
+            <Divider />
 
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<SupervisorAccountIcon />
-									</ListItemIcon>
-									<ListItemText
-										primary={"Coordinators"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
+            <NavItem icon={PiUsersFourBold} label="Participants" path="/viewer/participants" open={open} color="#009647" />
 
-							<Divider />
-
-							<ListItem
-								key={"viewers"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/viewer/viewers");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive("/viewer/viewers") ? theme.palette.action.selected : "inherit",
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<VisibilityIcon />
-									</ListItemIcon>
-									<ListItemText
-										primary={"Viewers"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
-
-							<Divider />
-
-							<ListItem
-								key={"Participants"}
-								disablePadding
-								sx={{ display: "block" }}
-								onClick={() => {
-									router.push("/viewer/participants");
-								}}
-							>
-								<ListItemButton
-									sx={{
-										minHeight: 48,
-										justifyContent: open ? "initial" : "center",
-										px: 2.5,
-										backgroundColor: isActive("/viewer/participants") ? theme.palette.action.selected : "inherit",
-									}}
-								>
-									<ListItemIcon
-										sx={{
-											minWidth: 0,
-											mr: open ? 1.5 : "auto",
-											justifyContent: "center",
-										}}
-									>
-										<PiUsersFourBold size={22} />
-									</ListItemIcon>
-									<ListItemText
-										primary={"Participants"}
-										sx={{ opacity: open ? 1 : 0 }}
-									/>
-								</ListItemButton>
-							</ListItem>
-
-							<Divider />
-						</>
-					)}
-			</List>
-		</Drawer>
-	);
+            <Divider />
+          </>
+        )}
+      </List>
+    </Drawer>
+  );
 }

@@ -1,7 +1,13 @@
 import * as React from "react";
 import {
 	Box, Grid, Paper, Typography, FormHelperText, OutlinedInput, InputLabel, MenuItem, FormControl, Select, Skeleton,
-	CircularProgress
+	CircularProgress,
+	Button,
+	useMediaQuery,
+	Divider,
+	Accordion,
+	AccordionSummary,
+	AccordionDetails
 } from "@mui/material";
 import Layout from "../../../components/Layout/Layout";
 import styles from "./Report.module.scss"
@@ -21,6 +27,12 @@ import { LineChart } from '@mui/x-charts/LineChart';
 import { styled } from '@mui/material/styles';
 import { BarChart } from '@mui/x-charts/BarChart';
 import { useTheme } from '@mui/material/styles';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import { Dialog, DialogContent, DialogTitle, IconButton } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
+import PillBadge from "../../../components/PillBadge";
+
+
 
 
 const ITEM_HEIGHT = 48;
@@ -60,6 +72,8 @@ function getStyles(name, personName, theme) {
 export default function EventsReport() {
 	const router = useRouter();
 	const theme = useTheme();
+	const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
 	const { isLoading, setLoading } = useAppContext();
 	const [eventData, setEventData] = useState([]);
 	const [open, setOpen] = useState(false);
@@ -67,7 +81,7 @@ export default function EventsReport() {
 	const [participants, setParticipants] = useState([]);
 	const [numOfAttendees, setNumOfAttendees] = useState("");
 	const [numVerified, setNumVerified] = useState("");
-	const [numUnverified, setnumUnverified] = useState("");
+	const [numUnverified, setNumUnverified] = useState("");
 	const [numManual, setNumManual] = useState("");
 	const [numBiometric, setNumBiometric] = useState("");
 	const [userReportDetails, setUserReportDetails] = useState([]);
@@ -88,7 +102,7 @@ export default function EventsReport() {
 		padding: theme.spacing(1),
 		textAlign: 'center',
 		color: theme.palette.text.secondary,
-		height: 120
+		minHeight: 100
 	}));
 
 	const ItemTwo = styled(Paper)(({ theme }) => ({
@@ -97,7 +111,7 @@ export default function EventsReport() {
 		padding: theme.spacing(1),
 		textAlign: 'center',
 		color: theme.palette.text.secondary,
-		height: 400
+		// height: 400
 	}));
 
 	const biometricLatencyXAxisValues = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -127,7 +141,7 @@ export default function EventsReport() {
 				setNumOfAttendees(res.attendeesNumber);
 				setParticipants(res.attendees);
 				setNumVerified(res.verified);
-				setnumUnverified(res.unverified);
+				setNumUnverified(res.unverified);
 				setNumManual(res.manual);
 				setNumBiometric(res.biometric);
 
@@ -200,128 +214,326 @@ export default function EventsReport() {
 		setUserReportDetails([]);
 	};
 
-	return <Layout user_role="admin" appBarTitle={eventData?.name}>
-		<Box sx={{ flexGrow: 1 }}>
-			<Grid container spacing={1}>
-				<Grid item xs={3}>
-					<ItemOne>
-						<FormControl sx={{ m: 1, width: 230 }} fullWidth variant='outlined'>
-							<InputLabel id="demo-multiple-name-label">Name</InputLabel>
-							<Select
-								labelId="demo-multiple-name-label"
-								id="demo-multiple-name"
-								value={personName}
-								onChange={handleChange}
-								input={<OutlinedInput label="Name" />}
-								MenuProps={MenuProps}
-							>
-								{
-									participants.map((participant) => (
-										<MenuItem
-											key={participant?._id}
-											value={participant?._id}
-											style={getStyles(participant?.name, personName, theme)}
-										>
-											{participant?.name}
-										</MenuItem>
-									))
-								}
-							</Select>
-							<FormHelperText margin="dense" id="nameLabel">Select participant</FormHelperText>
-						</FormControl>
-					</ItemOne>
-				</Grid>
 
-				<Grid item xs={9}>
-					<ItemOne>
-						<Grid container spacing={1}>
-							<Grid item xs={4} md={4}>
-								<Typography variant="subtitle2">Number of Attendees</Typography>
-								<Typography variant="body1">{numOfAttendees ? numOfAttendees : <Skeleton />}</Typography>
-							</Grid>
-							<Grid item xs={4} md={4}>
-								<Typography variant="subtitle2">Date Created</Typography>
-								<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
-							</Grid>
-							<Grid item xs={4} md={4}>
-								<Typography variant="subtitle2">Start Date</Typography>
-								<Typography variant="body1">{eventData.set_date ? eventData?.set_date : <Skeleton />}</Typography>
-							</Grid>
-							<Grid item xs={4} md={4}>
-								<Typography variant="subtitle2">End Date</Typography>
-								<Typography variant="body1">{eventData.expiry_date ? eventData?.expiry_date : <Skeleton />}</Typography>
-							</Grid>
-							<Grid item xs={4} md={4}>
-								<Typography variant="subtitle2">Administered Entity</Typography>
-								<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
-							</Grid>
-						</Grid>
-					</ItemOne>
-				</Grid>
+const [openModal, setOpenModal] = useState(false);
+const [modalContent, setModalContent] = useState(null);
 
-				<Grid item xs={3}>
-					<ItemTwo>
-						<ReportCard className={styles.Card} number={numVerified} minWidth={185} height={80} text="Verified" Icon={<VerifiedIcon />} />
-						<ReportCard className={styles.Card} number={numBiometric} minWidth={185} height={80} text="Biometric" Icon={<FingerprintIcon />} />
-						<ReportCard className={styles.Card} number={numManual} minWidth={185} height={80} text="Manual" Icon={<ManageAccountsIcon />} />
-						<ReportCard className={styles.Card} number={numUnverified} minWidth={185} height={80} text="Unverified" Icon={<HighlightOffIcon />} />
-					</ItemTwo>
-				</Grid>
 
-				<Grid item xs={9}>
-					<ItemTwo>
-						<Grid container spacing={1}>
+const handleOpenModal = (content) => {
+    setModalContent(content);
+    setOpenModal(true);
+};
+
+	return(
+		<Layout user_role="admin" 
+			appBarTitle={(eventData?.name?.length > 30 ? `${eventData?.name.slice(0,30) + '...'}`: eventData?.name) || "Event Details"} 
+			title={eventData?.name || 'Event Details'}>
+			<Box sx={{ flexGrow: 1 }}>
+				<Grid container spacing={2}>
+
+					<Grid item xs={12} sx={{display:{xs:'block', md:'none'}}}>
+						<ItemOne>
+							<Grid container spacing={1}> 
+								<Grid item xs={12} sm={6} md={4}>
+									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+									<Typography variant="subtitle2">Number of Attendees:</Typography>
+									<Typography variant="body1">{numOfAttendees ? numOfAttendees : <Skeleton />}</Typography>
+									</Box>
+								</Grid>
+								<Grid item xs={12} sm={6} md={4}>
+									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+									<Typography variant="subtitle2">Date Created:</Typography>
+									<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
+									</Box>
+								</Grid>
+								<Grid item xs={12} sm={6} md={4}>
+									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+									<Typography variant="subtitle2">Start Date:</Typography>
+									<Typography variant="body1">{eventData.set_date ? eventData?.set_date : <Skeleton />}</Typography>
+									</Box>
+								</Grid>
+								<Grid item xs={12} sm={6} md={4}>
+									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+									<Typography variant="subtitle2">End Date:</Typography>
+									<Typography variant="body1">{eventData.expiry_date ? eventData?.expiry_date : <Skeleton />}</Typography>
+									</Box>
+								</Grid>
+								<Grid item xs={12} sm={6} md={4}>
+									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+									<Typography variant="subtitle2">Administered Entity:</Typography>
+									<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
+									</Box>
+								</Grid>
+							</Grid>
+							</ItemOne>
+							<Box component={"section"} sx={{mt:2 }}>
+								<Accordion>
+									<AccordionSummary
+										expandIcon={<ArrowDownwardIcon />}
+										aria-controls="panel1-content"
+										id="panel1-header"
+									>
+										<Typography variant="body2" sx={{fontWeight:600}} color={'primary'}> View Details</Typography>
+									</AccordionSummary>
+									<AccordionDetails>
+									<Grid container>
+										<Grid item>
+											<PillBadge
+											number={numVerified}
+											text="Verified"
+											Icon={<VerifiedIcon size={20} />}
+											/>
+										</Grid>
+										<Grid item>
+											<PillBadge
+											number={numBiometric}
+											text="Biometric"
+											Icon={<FingerprintIcon size={20} />}
+											/>
+										</Grid>
+										<Grid item>
+											<PillBadge
+											number={numManual}
+											text="Manual"
+											Icon={<ManageAccountsIcon size={20} />}
+											/>
+										</Grid>
+										<Grid item>
+											<PillBadge
+											number={numUnverified}
+											text="Unverified"
+											Icon={<HighlightOffIcon size={20} />}
+											/>
+										</Grid>
+									</Grid>
+									</AccordionDetails>
+								</Accordion>
+							</Box>
+					</Grid>
+
+					<Grid item xs={12} md={2.4}> 
+						<ItemOne>
+							<FormControl sx={{ m: 'auto' }} fullWidth variant='outlined'>
+								<InputLabel id="demo-multiple-name-label">Name</InputLabel>
+								<Select
+									labelId="demo-multiple-name-label"
+									id="demo-multiple-name"
+									value={personName}
+									onChange={handleChange}
+									input={<OutlinedInput label="Name" />}
+									MenuProps={MenuProps}
+								>
+									{
+										participants.map((participant) => (
+											<MenuItem
+												key={participant?._id}
+												value={participant?._id}
+												style={getStyles(participant?.name, personName, theme)}
+											>
+												{participant?.name}
+											</MenuItem>
+										))
+									}
+								</Select>
+								<FormHelperText margin="dense" id="nameLabel">Select participant</FormHelperText>
+							</FormControl>
+						</ItemOne>
+					</Grid>
+
+					<Grid item xs={12} md={9.6} sx={{display:{xs:'none', md:'block'}}}>
+						<ItemOne>
+							<Grid container spacing={1}> 
+								<Grid item xs={12} sm={6} md={4}>
+									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+									<Typography variant="subtitle2">Number of Attendees:</Typography>
+									<Typography variant="body1">{numOfAttendees ? numOfAttendees : <Skeleton />}</Typography>
+									</Box>
+								</Grid>
+								<Grid item xs={12} sm={6} md={4}>
+									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+									<Typography variant="subtitle2">Date Created:</Typography>
+									<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
+									</Box>
+								</Grid>
+								<Grid item xs={12} sm={6} md={4}>
+									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+									<Typography variant="subtitle2">Start Date:</Typography>
+									<Typography variant="body1">{eventData.set_date ? eventData?.set_date : <Skeleton />}</Typography>
+									</Box>
+								</Grid>
+								<Grid item xs={12} sm={6} md={4}>
+									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+									<Typography variant="subtitle2">End Date:</Typography>
+									<Typography variant="body1">{eventData.expiry_date ? eventData?.expiry_date : <Skeleton />}</Typography>
+									</Box>
+								</Grid>
+								<Grid item xs={12} sm={6} md={4}>
+									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
+									<Typography variant="subtitle2">Administered Entity:</Typography>
+									<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
+									</Box>
+								</Grid>
+							</Grid>
+						</ItemOne>
+					</Grid>
+
+					<Grid item xs={2.4} sx={{display:{xs:'none', md:'block'}}}>
+						<ItemTwo>
+							<ReportCard className={styles.Card} number={numVerified} minWidth={185} height={80} text="Verified" Icon={<VerifiedIcon />} />
+							<ReportCard className={styles.Card} number={numBiometric} minWidth={185} height={80} text="Biometric" Icon={<FingerprintIcon />} />
+							<ReportCard className={styles.Card} number={numManual} minWidth={185} height={80} text="Manual" Icon={<ManageAccountsIcon />} />
+							<ReportCard className={styles.Card} number={numUnverified} minWidth={185} height={80} text="Unverified" Icon={<HighlightOffIcon />} />
+						</ItemTwo>
+					</Grid>
+
+
+					<Grid item xs={12} md={9.6}>
+						<ItemTwo>
 							<Grid container spacing={1}>
-								<Grid item xs={12}>
-									<Item>
-										<LineChart
-											xAxis={[{ label: 'Verification', data: biometricLatencyXAxisValues }]}
-											series={[
-												{
-													data: biometricLatencyYAxisValues,
-													label: 'Biometric Verification Latency'
-												},
-											]}
-											{...lineGraphSetting}
-										/>
-									</Item>
-								</Grid>
-
-								<Grid item xs={12}>
-									<Item>
-										<LineChart
-											xAxis={[{ label: 'Verification', data: manualLatencyXAxisValues }]}
-											series={[
-												{
-													data: manualLatencyYAxisValues,
-													label: 'Manual Verification Latency'
-												},
-											]}
-											{...lineGraphSetting}
-										/>
-									</Item>
+								<Grid container spacing={1}>
+									<Grid item xs={12}>
+										{isMobile ?
+										<Button variant="outlined" onClick={() => handleOpenModal(
+											<Item>
+												<LineChart
+													xAxis={[{ label: 'Verification', data: biometricLatencyXAxisValues }]}
+													series={[
+														{
+															data: biometricLatencyYAxisValues,
+															label: 'Biometric Verification Latency'
+														},
+													]}
+													{...lineGraphSetting}
+												/>
+											</Item>
+											)}> View Biometric Verification Latency
+											</Button>
+											: 
+											<Item>
+											<LineChart
+												xAxis={[{ label: 'Verification', data: biometricLatencyXAxisValues }]}
+												series={[
+													{
+														data: biometricLatencyYAxisValues,
+														label: 'Biometric Verification Latency'
+													},
+												]}
+												{...lineGraphSetting}
+											/>
+										</Item>
+										}
+									
+									</Grid>
+									<Divider/>
+									<Grid item xs={12}>
+										{
+											isMobile? 
+											<Button variant="outlined" onClick={() => handleOpenModal(
+												<Item>
+													<LineChart
+														xAxis={[{ label: 'Verification', data: manualLatencyXAxisValues }]}
+														series={[
+															{
+																data: manualLatencyYAxisValues,
+																label: 'Manual Verification Latency'
+															},
+														]}
+														{...lineGraphSetting}
+													/>
+												</Item>
+												)}>	View Manual Verification Latency
+												</Button>
+												: 
+												<Item>
+													<LineChart sx={{mt:4}}
+														xAxis={[{ label: 'Verification', data: manualLatencyXAxisValues }]}
+														series={[
+															{
+																data: manualLatencyYAxisValues,
+																label: 'Manual Verification Latency'
+															},
+														]}
+														{...lineGraphSetting}
+													/>
+												</Item>
+										}
+									</Grid>
+									<Grid item xs={12} >
+										{
+											isMobile ?
+												<Button variant="outlined" onClick={() => handleOpenModal(
+													<Item>
+														<BarChart
+															xAxis={[{ label: 'Verification', scaleType: 'band', data: barGraphXAxisValues }]}
+															series={[
+																{
+																	data: barGraphYAxisValues,
+																	label: 'Errors Per Verification'
+																}
+															]}
+															{...barGraphSetting}
+														/>
+														</Item>
+														)}>
+														View Errors Per Verification
+												</Button>
+											:
+												<Item>
+													<BarChart sx={{mt:4}}
+														xAxis={[{ label: 'Verification', scaleType: 'band', data: barGraphXAxisValues }]}
+														series={[
+															{
+																data: barGraphYAxisValues,
+																label: 'Errors Per Verification'
+															}
+														]}
+														{...barGraphSetting}
+													/>
+												</Item>
+										}
+									</Grid>
 								</Grid>
 							</Grid>
-						</Grid>
-					</ItemTwo>
+						</ItemTwo>
+					</Grid>					
 				</Grid>
+			</Box>
+			<TemporaryDrawer open={open} setOpen={setOpen} user={userReportDetails} handleClick={handleClick} />
+			<GraphModal
+				open={openModal}
+				onClose={() => setOpenModal(false)}
+				title="Graph Details"
+			>
+				{modalContent}
+			</GraphModal>
+		</Layout>
+	)
+};
 
-				<Grid item xs={12}>
-					<ItemTwo>
-						<BarChart
-							xAxis={[{ label: 'Verification', scaleType: 'band', data: barGraphXAxisValues }]}
-							series={[
-								{
-									data: barGraphYAxisValues,
-									label: 'Errors Per Verification'
-								}
-							]}
-							{...barGraphSetting}
-						/>
-					</ItemTwo>
-				</Grid>
-			</Grid>
-		</Box>
-		<TemporaryDrawer open={open} setOpen={setOpen} user={userReportDetails} handleClick={handleClick} />
-	</Layout>
+
+
+
+const GraphModal = ({ open, onClose, title, children }) => {
+return (
+    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+		<DialogTitle>
+			{title}
+			<IconButton
+				aria-label="close"
+				onClick={onClose}
+				sx={{
+					position: 'absolute',
+					right: 8,
+					top: 8,
+					color: (theme) => theme.palette.grey[500],
+				}}
+			>
+			<CloseIcon />
+			</IconButton>
+		</DialogTitle>
+		<DialogContent>
+			{children}
+		</DialogContent>
+    </Dialog>
+);
 };

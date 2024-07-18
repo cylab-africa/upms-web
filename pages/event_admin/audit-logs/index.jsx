@@ -19,6 +19,8 @@ import ListItemText from "@mui/material/ListItemText";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import ModalButton from "../../../components/ModalButton/ModalButton";
+import { IoFilter } from "react-icons/io5";
+import { CgPlayListSearch } from "react-icons/cg";
 
 function AuditLogPage() {
   const { isLoading, setLoading } = useAppContext();
@@ -65,7 +67,7 @@ function AuditLogPage() {
           key={params.id}
           variant="text"
           color="inherit"
-          startIcon={<RemoveRedEyeIcon />}
+          startIcon={<RemoveRedEyeIcon size={22} />}
           onClick={() => handleViewClick(params.row)}
         >
           View
@@ -79,6 +81,8 @@ function AuditLogPage() {
       AuthenticationManager.deleteSavedUser();
       router.push("/");
     }
+    handleSearch();
+    
     return function cleanup() {
       setLoading(true);
     };
@@ -136,7 +140,7 @@ function AuditLogPage() {
         justifyContent={"flex-end"}
         mb={"1rem"}
       >
-        <ModalButton text={"Search Logs"}>
+        <ModalButton text={"Search Logs"}  startIcon={<CgPlayListSearch size={24} />}>
           <AuditLogModal
             filters={filters}
             setSelectedUsername={setSelectedUsername}
@@ -157,12 +161,12 @@ function AuditLogPage() {
           variant="temporary"
         >
           {selectedRow && (
-            <Box sx={{ p: 3, width: 500 }}>
+            <Box sx={{ p: 3, width: 400 }}>
               <Box display="flex" gap={4} alignItems="center">
                 <IconButton onClick={handleDrawerClose}>
                   <CloseIcon />
                 </IconButton>
-                <Typography variant="h6">Row Details</Typography>
+                <Typography variant="h6">Activity Log Details</Typography>
               </Box>
               <Divider />
               <List>
@@ -209,7 +213,7 @@ function AuditLogPage() {
             py={"10rem"}
           >
             <Typography variant="h5" color={"primary"}>
-              Audit Logs not found
+              Activity Logs not found
             </Typography>
           </Box>
         ) : (

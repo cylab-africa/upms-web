@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Box, Switch, TextField, LinearProgress, FormControl, FormGroup, FormControlLabel, FormHelperText, Input, Typography, Link } from '@mui/material';
+import { Box, Switch, TextField, LinearProgress, FormControl, FormGroup, FormControlLabel, FormHelperText, Input, Typography, Link, Divider } from '@mui/material';
 import Button from "../Button/Button";
 import { defaultConfig } from '../../config/default';
 import NotificationManager from '../../lib/NotificationManager';
@@ -73,31 +73,34 @@ export default function EditEventForm({ event }) {
 		<Box
 			component="form"
 		>
-			<Typography variant='h5'>Add Event</Typography>
+			<Typography variant='h5'>Update Event</Typography>
 			{errorMessage !== "" &&
 				<Typography variant="subtitle2" sx={{ color: "#C00" }} component="div">
 					{errorMessage}
 				</Typography>
 			}
+			<Box sx={{py:2}}>
+				<Divider/>
+			</Box>
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField id="name" disabled={isLoading} size="small" fullWidth label="Name" variant="outlined" required name="name" value={formData.name} onChange={handleChange} />
+				<TextField id="name" disabled={isLoading} size="medium" fullWidth label="Name" variant="outlined" required name="name" value={formData.name} onChange={handleChange} />
 				<FormHelperText margin="dense" id="nameLabel">Add a name</FormHelperText>
 			</FormControl>
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField disabled={isLoading} multiline size="small" minRows={2} maxRows={2} id="description" required name="description" value={formData.description} onChange={handleChange} fullWidth label="Description" variant="outlined" />
+				<TextField disabled={isLoading} multiline size="small" minRows={3} id="description" required name="description" value={formData.description} onChange={handleChange} fullWidth label="Description" variant="outlined" />
 				<FormHelperText margin="dense" id="descriptionLabel">Add a description</FormHelperText>
 			</FormControl>
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} variant='outlined'>
 				<Box sx={{ display: "flex" }}>
 					<TextField disabled={isLoading} inputProps={{ min: todayDate, type: "date" }} required sx={{ marginRight: "1em" }} id="set_date" name="set_date" value={formData.set_date} onChange={handleChange} size="small" variant="outlined" />
 				</Box>
-				<FormHelperText margin="dense" id="set_dateLabel">Add the start date for the event</FormHelperText>
+				<FormHelperText margin="dense" id="set_dateLabel">Add event start date</FormHelperText>
 			</FormControl>
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} variant='outlined'>
+			<FormControl sx={{ marginTop: "0.5em", marginBottom: "1.5em" }} variant='outlined'>
 				<Box sx={{ display: "flex" }}>
 					<TextField disabled={isLoading} sx={{ marginRight: "1em" }} inputProps={{ min: todayDate, type: "date" }} id="expiry_date" name="expiry_date" value={formData.expiry_date} onChange={handleChange} size="small" variant="outlined" />
 				</Box>
-				<FormHelperText margin="dense" id="expiry_dateLabel">Add the start date for the event</FormHelperText>
+				<FormHelperText margin="dense" id="expiry_dateLabel">Add event end date</FormHelperText>
 			</FormControl>
 			{/* <FormGroup sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} >
 				<FormControlLabel id="duplication" name="duplicate" control={<Switch checked={duplicate} disabled={isLoading} onChange={handleDuplicateChange} />} label="Duplicate Auth" />

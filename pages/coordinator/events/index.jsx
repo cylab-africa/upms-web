@@ -16,6 +16,7 @@ import { useAppContext } from "../../../context/AppContext";
 import { Close } from "@mui/icons-material";
 import EditEventForm from "../../../components/AddEventForm/EditEventForm";
 import Chip from '@mui/material/Chip';
+import { IoMdAdd } from "react-icons/io";
 
 export default function Events() {
 	const router = useRouter();
@@ -45,10 +46,10 @@ export default function Events() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 250 },
-		{ field: 'attendees_number', headerName: 'No. of Attendees', width: 150 },
-		{ field: 'set_date', headerName: 'Start Date', width: 150 },
-		{ field: 'expiry_date', headerName: 'End Date', width: 150 },
-		{ field: 'createdAt', headerName: 'Created At', width: 180 },
+		// { field: 'attendees_number', headerName: 'Max Attendees', width: 150 },
+		{ field: 'set_date', headerName: 'Start Date', width: 180 },
+		{ field: 'expiry_date', headerName: 'End Date', width: 180 },
+		{ field: 'createdAt', headerName: 'Date Created', width: 180 },
 		{
 			field: 'status',
 			headerName: 'Status',
@@ -122,14 +123,13 @@ export default function Events() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
 	
-	return <Layout user_role="coordinator">
+	return <Layout user_role="coordinator" appBarTitle="Events" title={'Events'}>
 		<Box component="section" className={styles.TopSection}>
-			<ModalButton text={"Add Event"}>
+			<ModalButton text={"Add Event"} startIcon={<IoMdAdd size={20} />}>
 				<AddEventForm title={"Events"} />
 			</ModalButton>
 		</Box>
-		<Box component={"section"}>
-			<Divider sx={{ mb: 1 }} />
+		<Box component={"section"} sx={{ mb: 1 }} >
 			<DataTable title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
 		</Box>
 

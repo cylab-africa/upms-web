@@ -7,13 +7,14 @@ import NavDrawer from "../NavDrawer/NavDrawer";
 import AppBar from "../AppBar/AppBar";
 import ReloadPageView from "../ReloadPageView";
 import { useAppContext } from "../../context/AppContext";
+import Footer from "../Footer";
 
 export default function Layout({ children, user_role, title, appBarTitle = "" }) {
 	const { isLoading } = useAppContext();
 	return (
 		<>
-			<Meta title={ `Upanzi Identity | ${title}`} />
-			<Box sx={{ display: 'flex', }}>
+			<Meta title={ `Upanzi Events | ${title}`} />
+			<Box sx={{ display: 'flex',}}>
 				<CssBaseline />
 				<NavDrawer user_role={user_role} />
 				<Box component="main" sx={{ width: "100%" }}>
@@ -22,13 +23,14 @@ export default function Layout({ children, user_role, title, appBarTitle = "" })
 						isLoading &&
 						<ReloadPageView />
 					}
-					{
-						!isLoading &&
-						<Box component="section" sx={{ flexGrow: 1, py: 3, px:0,}} maxWidth={'xxl'} margin={'auto'}>
+					{!isLoading &&
+						<Box component="section" sx={{ flexGrow: 1, py: 3,  px: { xs: 1.5, xxl: 0 }}} maxWidth={'xxl'} minHeight={'80vh'} margin={'auto'}>
 							{children}
 						</Box>
 					}
+					<Footer/>
 				</Box>
+				
 			</Box>
 		</>
 	);

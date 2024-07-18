@@ -16,7 +16,7 @@ export default function Viewers() {
 	const headCells = [
 		{ field: 'full_name', headerName: 'Name', width: 300 },
 		{ field: 'email', headerName: 'Email', width: 300 },
-		{ field: 'active', headerName: 'Active', width: 120 },
+		{ field: 'active', headerName: 'Status', width: 150 },
 		{ field: 'createdAt', headerName: 'Created At', width: 250 },
 	];
 

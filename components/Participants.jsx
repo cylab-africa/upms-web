@@ -36,7 +36,7 @@ const styles = {
     minWidth: "400px",
     maxHeight: "90vh",
     backgroundColor: "#ffffff",
-    border: "1px solid #009246",
+    border: "1px solid #009647",
     borderRadius: "0.5em",
     boxShadow: "10px 5px 10px #a7a5a5",
     padding: "1em 0em 0.2em 1em",
@@ -49,7 +49,7 @@ const styles = {
   },
   CloseButton: {
     display: "flex",
-    background: "#009246",
+    background: "#009647",
     position: "absolute",
     right: "0px",
     top: "0px",
@@ -77,7 +77,7 @@ export default function Participants() {
 
   const headCells = [
     { field: "name", headerName: "Name", width: 250 },
-    { field: "andrewID", headerName: "andrewID", width: 200 },
+    { field: "andrewID", headerName: "AndrewID", width: 200 },
     { field: "VID_end", headerName: "VID", width: 200 },
     { field: "createdAt", headerName: "Created At", width: 200 },
     {

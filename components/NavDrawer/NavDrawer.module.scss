@@ -13,3 +13,14 @@
 	display: flex;
 	cursor: pointer;
 }
+.NavDrawer {
+	// Common styles for NavDrawer
+	@media (max-width: 600px) {
+	  // Styles for mobile view
+		position: fixed;
+		bottom: 0;
+		width: 100%;
+		z-index: 1000;
+	  // Any other necessary styles
+	}
+}

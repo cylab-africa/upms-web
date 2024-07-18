@@ -1,16 +1,27 @@
 import { useEffect, useState } from 'react';
-import { Box, Divider, Typography } from "@mui/material";
+import { Box, Grid, Typography } from "@mui/material";
 import DashboardCard from "../../components/DashboardCard/DashboardCard";
 import Layout from "../../components/Layout/Layout";
-import EventIcon from '@mui/icons-material/Event';
 import styles from "./styles/Index.module.scss"
-import SimpleTable from '../../components/Table/SimpleTable';
 import UserIcon from '@mui/icons-material/SupervisorAccount';
 import { useRouter } from "next/router"
 import AuthenticationManager from '../../lib/AuthenticationManager';
 import { useAppContext } from "../../context/AppContext";
 import { defaultConfig } from '../../config/default';
 import NotificationManager from "../../lib/NotificationManager";
+import DataTable from '../../components/DataTable/DataTable';
+
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
+import { TbCalendarEvent } from "react-icons/tb";
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import PillBadge from '../../components/PillBadge';
+
+import Accordion from '@mui/material/Accordion';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import { FaPeopleGroup } from 'react-icons/fa6';
 
 export default function Dashboard() {
 	const router = useRouter();
@@ -84,6 +95,7 @@ export default function Dashboard() {
 			AuthenticationManager.deleteSavedUser();
 			router.push("/")
 		}
+		setLoading(true);
 		if (fetchEvents()) {
 			setLoading(false);
 		} else {
@@ -102,20 +114,90 @@ export default function Dashboard() {
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [router]);
+
 	
-	return <Layout user_role="admin" title={'Dashboard'} appBarTitle='Dashboard'>
-		<Box component="section" className={styles.CardContainer}>
-			<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/admin/events"} />
-			<DashboardCard className={styles.Card} number={adminCount} text="Admins" Icon={<UserIcon />} link={"/admin/admins"} />
-			<DashboardCard className={styles.Card} number={coordinatorCount} text="Coordinators" Icon={<UserIcon />} link={"/admin/coordinators"} />
-			<DashboardCard className={styles.Card} number={viewerCount} text="Viewers" Icon={<UserIcon />} link={"/admin/viewers"} />
-			<DashboardCard className={styles.Card} number={eventAdminCount} text="Event Admins" Icon={<UserIcon />} link={"/admin/event_admins"} />
+	const headCells = [
+		{ field: 'name', headerName: 'Name', width: 300,  headerAlign: 'left', align: 'left', },
+		{ field: 'set_date', headerName: 'Start date', width: 300 , align:'center', headerAlign:'center'},
+		{ field: 'expiry_date', headerName: 'End date', width: 200,  headerAlign: 'center', align: 'center' },
+		{ field: 'attendees', headerName: 'No. of Attendees', width: 200,  headerAlign: 'center', align: 'center', },
+	];
+	
+	return <Layout user_role="admin" title={'Dashboard'} appBarTitle='Overview'>
+		<Box component="section" className={styles.CardContainer} sx={{ display: { xs: "none", md: "block" }, mb:4 }}>
+			<Grid container spacing={2}>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<TbCalendarEvent />} link="/admin/events" />
+				</Grid>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={adminCount} text="Admins" Icon={<AdminPanelSettingsIcon />} link="/admin/admins" />
+				</Grid>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={coordinatorCount} text="Coordinators" Icon={<UserIcon />} link="/admin/coordinators" />
+				</Grid>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={viewerCount} text="Viewers" Icon={<FaPeopleGroup />} link="/admin/viewers" />
+				</Grid>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={eventAdminCount} text="Event Admins" Icon={<ManageAccountsIcon />} link="/admin/event_admins" />
+				</Grid>
+			</Grid>
 		</Box>
 
+		<Box component={"section"} sx={{ display: { xs: "block", md: "none" }, mb:2 }}>
+			<Accordion>
+				<AccordionSummary
+					expandIcon={<ArrowDownwardIcon />}
+					aria-controls="panel1-content"
+					id="panel1-header"
+				>
+					<Typography variant="body2" sx={{fontWeight:600}} color={'primary'}> View Details</Typography>
+				</AccordionSummary>
+				<AccordionDetails>
+					<Grid container>
+						<Grid item>
+							<PillBadge
+							number={eventCount}
+							text="Events"
+							Icon={<TbCalendarEvent size={20} />}
+							/>
+						</Grid>
+						<Grid item>
+							<PillBadge
+							number={adminCount}
+							text="Admins"
+							Icon={<AdminPanelSettingsIcon size={20} />}
+							/>
+						</Grid>
+						<Grid item>
+							<PillBadge
+							number={coordinatorCount}
+							text="Coordinators"
+							Icon={<UserIcon size={20} />}
+							/>
+						</Grid>
+						<Grid item>
+							<PillBadge
+							number={viewerCount}
+							text="Viewers"
+							Icon={<FaPeopleGroup size={20} />}
+							/>
+						</Grid>
+						<Grid item>
+							<PillBadge
+							number={eventAdminCount}
+							text="Event Admins"
+							Icon={<ManageAccountsIcon size={20} />}
+							/>
+						</Grid>
+					</Grid>
+				</AccordionDetails>
+			</Accordion>
+        </Box>
+
 		<Box component={"section"} className={styles.TableSection}>
-			<Typography variant="h4">Recent Events</Typography>
-			<Divider sx={{ mb: 1 }} />
-			<SimpleTable titles={["name", "start date", "end date", "No. of Attendees"]} headings={["name", "set_date", "expiry_date", "attendees"]} rows={events} />
+			<Typography variant="h5" sx={{ pt: 3, pb:2 }}>Recent Events</Typography>
+			<DataTable title={"Dashboard"} columns={headCells} rows={events} pageSize={10} height={"70vh"}/>
 		</Box>
 	</Layout>
 };

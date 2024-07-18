@@ -9,8 +9,8 @@ export default function Chip({ label, onClick, disabled = false, variant }) {
       disabled={disabled}
       variant={variant}
       sx={{
-        color: variant === "contained" ? "#fcefef" : "#009246",
-        backgroundColor: variant === "contained" ? "#009246" : "#FCEFEF",
+        color: variant === "contained" ? "#fcefef" : "#009647",
+        backgroundColor: variant === "contained" ? "#009647" : "#FCEFEF",
         "&:hover": { backgroundColor: "#33a76b" },
       }}
     />
