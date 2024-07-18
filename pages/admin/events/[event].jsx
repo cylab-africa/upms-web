@@ -313,6 +313,7 @@ export default function EventDetails() {
         </Grid>
       </Box>
 
+
       <Box>
         {event?.attends ? (
           <DataTable

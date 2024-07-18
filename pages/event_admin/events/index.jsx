@@ -159,9 +159,9 @@ export default function Events() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 230 },
-		{ field: 'attendees_number', headerName: 'Max Attendees', width: 150 },
-		{ field: 'set_date', headerName: 'Start Date', width: 150 },
-		{ field: 'expiry_date', headerName: 'End Date', width: 150 },
+		// { field: 'attendees_number', headerName: 'Max Attendees', width: 150 },
+		{ field: 'set_date', headerName: 'Start Date', width: 180 },
+		{ field: 'expiry_date', headerName: 'End Date', width: 180 },
 		{ field: 'createdAt', headerName: 'Date Created', width: 180 },
 		{
 			field: 'status',
@@ -236,7 +236,7 @@ export default function Events() {
 
 	return <Layout user_role="event_admin" title={'Events'} appBarTitle="Events">
 		<Box component="section" className={styles.TopSection}>
-			<ModalButton text={"Create Event"} startIcon={<IoMdAdd size={20} />}>
+			<ModalButton text={"Add Event"} startIcon={<IoMdAdd size={20} />}>
 				<AddEventForm title={"Events"} />
 			</ModalButton>
 		</Box>

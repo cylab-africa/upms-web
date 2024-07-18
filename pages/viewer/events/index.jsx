@@ -24,10 +24,10 @@ export default function Events() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 300 },
-		{ field: 'attendees', headerName: 'Max Attendees', width: 200 },
-		{ field: 'set_date', headerName: 'Start Date', width: 250 },
-		{ field: 'expiry_date', headerName: 'End Date', width: 250 },
-		{ field: 'createdAt', headerName: 'Date Created', width: 200 },
+		// { field: 'attendees', headerName: 'Max Attendees', width: 200 },
+		{ field: 'set_date', headerName: 'Start Date', width: 180 },
+		{ field: 'expiry_date', headerName: 'End Date', width: 180 },
+		{ field: 'createdAt', headerName: 'Date Created', width: 180 },
 		// {
 		// 	field: 'actions',
 		// 	headerName: 'Actions',

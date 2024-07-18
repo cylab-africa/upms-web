@@ -9,10 +9,15 @@ import { useAppContext } from "../../context/AppContext";
 
 
 export default function ModalButton({ children, variant, text, startIcon }) {
-	// const { openModal, setOpenModal } = useAppContext()
-	const [openModal, setOpenModal] = React.useState(false);
+	const { openModal, setOpenModal } = useAppContext()
+	// const [openModal, setOpenModal] = React.useState(false);
+	
     const handleOpen = () => setOpenModal(true);
-    const handleClose = () => setOpenModal(false);
+	const handleClose = (event, reason) => {
+        if (reason !== 'backdropClick') {
+            setOpenModal(false);
+        }
+    };
 
 	
 	return (

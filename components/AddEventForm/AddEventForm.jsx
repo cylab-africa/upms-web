@@ -173,7 +173,7 @@ export default function AddEventForm() {
 		<Box
 			component="form"
 		>
-			<Typography variant='h5'>Create an event</Typography>
+			<Typography variant='h5'>Add an event</Typography>
 			<Box py={2}>
           <Divider />
       </Box>
@@ -206,13 +206,13 @@ export default function AddEventForm() {
         />
       </FormControl>
 
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
+			{/* <FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
 				<TextField id="attendees" disabled={isLoading} 
           size="small"  
           helperText='Add max number of attendees' 
           label="Max attendees" variant="outlined" name="attendees" 
           value={formData.attendees} onChange={handleChange} />
-			</FormControl>
+			</FormControl> */}
 
       <FormControl
         sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}

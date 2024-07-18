@@ -60,24 +60,24 @@ export default function Events() {
       headerAlign: "left",
       align: "left",
     },
-    {
-      field: "attendees",
-      headerName: "Max Attendees",
-      width: 150,
-      headerAlign: "center",
-      align: "center",
-    },
+    // {
+    //   field: "attendees_number",
+    //   headerName: "Attendees",
+    //   width: 150,
+    //   headerAlign: "center",
+    //   align: "center",
+    // },
     {
       field: "set_date",
       headerName: "Start Date",
-      width: 150,
+      width: 180,
       headerAlign: "center",
       align: "center",
     },
     {
       field: "expiry_date",
       headerName: "End Date",
-      width: 150,
+      width: 180,
       headerAlign: "center",
       align: "center",
     },
@@ -156,7 +156,7 @@ export default function Events() {
   return (
     <Layout user_role="admin" title="Events" appBarTitle="Events">
       <Box component="section" className={styles.TopSection}>
-        <ModalButton text={"Create Event"} startIcon={<IoMdAdd size={20} />}>
+        <ModalButton text={"Add Event"} startIcon={<IoMdAdd size={20} />}>
           <AddEventForm title={"Events"} />
         </ModalButton>
       </Box>
