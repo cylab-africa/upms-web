@@ -1,6 +1,6 @@
 import * as React from "react";
 import {
-	Box, Grid, Paper, Typography, FormHelperText, OutlinedInput, InputLabel, MenuItem, FormControl, Select, Skeleton
+	Box, Grid, Paper, Typography, FormHelperText, OutlinedInput, InputLabel, MenuItem, FormControl, Select, Skeleton, useMediaQuery
 } from "@mui/material";
 import Layout from "../../../components/Layout/Layout";
 import AuthenticationManager from '../../../lib/AuthenticationManager';
