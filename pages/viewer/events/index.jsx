@@ -24,25 +24,25 @@ export default function Events() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 300 },
+		{ field: 'createdAt', headerName: 'Date Created', width: 200, headerAlign:'center', align:'center' },
+		{ field: 'set_date', headerName: 'Start Date', width: 200, headerAlign:'center', align:'center' },
+		{ field: 'expiry_date', headerName: 'End Date', width: 200, headerAlign:'center', align:'center' },
 		// { field: 'attendees', headerName: 'Max Attendees', width: 200 },
-		{ field: 'set_date', headerName: 'Start Date', width: 180 },
-		{ field: 'expiry_date', headerName: 'End Date', width: 180 },
-		{ field: 'createdAt', headerName: 'Date Created', width: 180 },
-		// {
-		// 	field: 'actions',
-		// 	headerName: 'Actions',
-		// 	type: 'actions',
-		// 	width: 80,
-		// 	getActions: (params) => [
-		// 		<GridActionsCellItem
-		// 			icon={<SecurityIcon />}
-		// 			label="Administer"
-		// 			onClick={administerEvent(params.id)}
-		// 			key={params.id}
-		// 			showInMenu
-		// 		/>
-		// 	],
-		// },
+		{
+			field: 'actions', headerAlign:'center', align:'center',
+			headerName: 'Actions',
+			type: 'actions',
+			width: 120,
+			getActions: (params) => [
+				<GridActionsCellItem
+					icon={<SecurityIcon />}
+					label="Administer"
+					onClick={administerEvent(params.id)}
+					key={params.id}
+					showInMenu
+				/>
+			],
+		},
 	];
 
 	useEffect(() => {
@@ -85,7 +85,7 @@ export default function Events() {
 
 	return <Layout user_role="viewer" title={'Events'} appBarTitle="Events">
 		<Box component={"section"} sx={{my: 1}}>
-			<DataTable handleRowClick={administerEvent} title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
+			<DataTable title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
 		</Box>
 	</Layout>
 };

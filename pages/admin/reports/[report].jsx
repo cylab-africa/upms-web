@@ -242,8 +242,8 @@ const handleOpenModal = (content) => {
 								</Grid>
 								<Grid item xs={12} sm={6} md={4}>
 									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
-									<Typography variant="subtitle2">Date Created:</Typography>
-									<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
+									<Typography variant="subtitle2">Administered Entity:</Typography>
+									<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
 									</Box>
 								</Grid>
 								<Grid item xs={12} sm={6} md={4}>
@@ -260,8 +260,8 @@ const handleOpenModal = (content) => {
 								</Grid>
 								<Grid item xs={12} sm={6} md={4}>
 									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
-									<Typography variant="subtitle2">Administered Entity:</Typography>
-									<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
+									<Typography variant="subtitle2">Date Created:</Typography>
+									<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
 									</Box>
 								</Grid>
 							</Grid>
@@ -349,10 +349,11 @@ const handleOpenModal = (content) => {
 									<Typography variant="body1">{numOfAttendees ? numOfAttendees : <Skeleton />}</Typography>
 									</Box>
 								</Grid>
+								
 								<Grid item xs={12} sm={6} md={4}>
 									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
-									<Typography variant="subtitle2">Date Created:</Typography>
-									<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
+									<Typography variant="subtitle2">Administered Entity:</Typography>
+									<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
 									</Box>
 								</Grid>
 								<Grid item xs={12} sm={6} md={4}>
@@ -369,8 +370,8 @@ const handleOpenModal = (content) => {
 								</Grid>
 								<Grid item xs={12} sm={6} md={4}>
 									<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
-									<Typography variant="subtitle2">Administered Entity:</Typography>
-									<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
+									<Typography variant="subtitle2">Date Created:</Typography>
+									<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
 									</Box>
 								</Grid>
 							</Grid>

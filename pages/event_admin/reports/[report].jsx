@@ -204,8 +204,8 @@ export default function EventsReport() {
 							</Grid>
 							<Grid item xs={12} sm={6} md={4}>
 								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
-								<Typography variant="subtitle2">Date Created:</Typography>
-								<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
+								<Typography variant="subtitle2">Administered Entity:</Typography>
+								<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
 								</Box>
 							</Grid>
 							<Grid item xs={12} sm={6} md={4}>
@@ -222,10 +222,10 @@ export default function EventsReport() {
 							</Grid>
 							<Grid item xs={12} sm={6} md={4}>
 								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
-								<Typography variant="subtitle2">Administered Entity:</Typography>
-								<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
+								<Typography variant="subtitle2">Date Created:</Typography>
+								<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
 								</Box>
-							</Grid>
+							</Grid>						
 						</Grid>
 					</ItemOne>
 				</Grid>
@@ -266,11 +266,11 @@ export default function EventsReport() {
 								<Typography variant="subtitle2">Number of Attendees:</Typography>
 								<Typography variant="body1">{numOfAttendees ? numOfAttendees : <Skeleton />}</Typography>
 								</Box>
-							</Grid>
+							</Grid>						
 							<Grid item xs={12} sm={6} md={4}>
 								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
-								<Typography variant="subtitle2">Date Created:</Typography>
-								<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
+								<Typography variant="subtitle2">Administered Entity:</Typography>
+								<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
 								</Box>
 							</Grid>
 							<Grid item xs={12} sm={6} md={4}>
@@ -287,10 +287,11 @@ export default function EventsReport() {
 							</Grid>
 							<Grid item xs={12} sm={6} md={4}>
 								<Box display={'flex'} justifyContent={'left'} alignItems={'center'} gap={1}>
-								<Typography variant="subtitle2">Administered Entity:</Typography>
-								<Typography variant="body1">{eventData.assigned_admin ? eventData?.assigned_admin.name : <Skeleton />}</Typography>
+								<Typography variant="subtitle2">Date Created:</Typography>
+								<Typography variant="body1">{eventData.createdAt ? eventData?.createdAt : <Skeleton />}</Typography>
 								</Box>
 							</Grid>
+							
 						</Grid>
 					</ItemOne>
 				</Grid>

@@ -105,6 +105,8 @@ export default function AddEventForm() {
     formInput.append("expiry_date", formData.expiry_date);
     formInput.append("doc", file);
     formInput.append("admin", eventAdmin);
+    formInput.append("partner_ids", []);
+
 
     try {
       const response = await fetch(defaultConfig.mainApi + "/events", {

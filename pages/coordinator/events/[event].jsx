@@ -52,7 +52,6 @@ export default function EventDetails() {
       width: 100,
       getActions: (params) => {
         const isAuthenticated = params.row.is_authenticated;
-
         if (isAuthenticated) {
           return [
             <GridActionsCellItem

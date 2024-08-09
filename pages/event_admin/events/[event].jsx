@@ -8,6 +8,7 @@ import {
   Button,
   Divider,
   LinearProgress,
+  Tooltip,
 } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import Layout from "../../../components/Layout/Layout";
@@ -27,6 +28,8 @@ import { useAppContext } from "../../../context/AppContext";
 import ModalButton from "../../../components/ModalButton/ModalButton";
 import AddAttendeeForm from "../../../components/AddAttendeeForm/AddAttendeeForm";
 import { IoMdAdd } from "react-icons/io";
+import { SiAuthelia } from "react-icons/si";
+import { FaFingerprint } from "react-icons/fa6";
 
 export default function EventDetails() {
   const router = useRouter();
@@ -43,34 +46,40 @@ export default function EventDetails() {
   const callback = "https://example.com/events/mosip/callback";
 
   const headCells = [
-    { field: "name", headerName: "Name", width: 320 },
-    { field: "andrewID", headerName: "AndrewID", width: 150 },
-    { field: "createdAt", headerName: "Created At", width: 200 },
-    { field: "is_authenticated", headerName: "Authenticated", width: 150 },
+    { field: "name", headerName: "Name", width: 320 , align:'left', headerAlign: 'left'},
+    { field: "andrewID", headerName: "AndrewID", width: 150, align:'center', headerAlign: 'center' },
+    { field: "createdAt", headerName: "Date Created", width: 250, align:'center', headerAlign: 'center'},
+    // { field: "is_authenticated", headerName: "Authenticated", width: 150, headerAlign: "center",align: "center" },
     {
       field: "actions",
       type: "actions",
-      width: 100,
+      width: 200,
+      headerName: "Biometric Auth",
+      headerAlign: "center",
+      align: "center",
       getActions: (params) => {
         const isAuthenticated = params.row.is_authenticated;
-
         if (isAuthenticated) {
           return [
-            <GridActionsCellItem
-              icon={<FingerprintIcon />}
-              label="Authenticate"
-              key={params.id}
-              disabled
-            />,
+            <Tooltip title="Authentication with MOSIP" key={params.id}>
+              <GridActionsCellItem
+                icon={<FaFingerprint size={24} />}
+                label="Authenticate"
+                key={params.id}
+                disabled
+              />
+            </Tooltip>,
           ];
         } else {
           return [
-            <GridActionsCellItem
-              icon={<FingerprintIcon />}
-              label="Authenticate"
-              key={params.id}
-              onClick={authenticateUser(params)}
-            />,
+            <Tooltip title="Authentication with MOSIP" key={params.id}>
+              <GridActionsCellItem
+                icon={<FaFingerprint size={24} color="#555" />}
+                label="Authenticate"
+                key={params.id}
+                onClick={authenticateUser(params)}
+              />
+            </Tooltip>,
           ];
         }
       },
@@ -78,27 +87,32 @@ export default function EventDetails() {
     {
       field: "manual_actions",
       type: "actions",
-      width: 100,
+      width: 200,
+      headerName: "Manual Auth",
+      headerAlign: "center",
+      align: "center",
       getActions: (params) => {
         const isAuthenticated = params.row.is_authenticated;
 
         if (isAuthenticated) {
           return [
-            <GridActionsCellItem
-              icon={<ManageAccountsIcon />}
-              label="Manual Authentication"
-              key={params.id}
-              disabled
-            />,
+            <Tooltip title="Manual Authentication" key={params.id}>
+              <GridActionsCellItem
+                icon={<SiAuthelia size={24} />}
+                label="Manual Authentication"
+                disabled
+              />
+            </Tooltip>,
           ];
         } else {
           return [
-            <GridActionsCellItem
-              icon={<ManageAccountsIcon />}
-              label="Manual Authentication"
-              key={params.id}
-              onClick={manuallyAuthenticateUser(params)}
-            />,
+            <Tooltip title="Manual Authentication" key={params.id}>
+              <GridActionsCellItem
+                icon={<SiAuthelia size={24} color="#555" />}
+                label="Manual Authentication"
+                onClick={manuallyAuthenticateUser(params)}
+              />
+            </Tooltip>,
           ];
         }
       },
@@ -234,50 +248,57 @@ export default function EventDetails() {
   }, [event_id, router]);
 
   return (
-    <Layout user_role="event_admin" appBarTitle={event.name}>
+    <Layout user_role="event_admin" appBarTitle={event?.name} title={event?.name}>
       <Box component="section" className={styles.TopSection}>
         <ModalButton text={"Add Attendee"} startIcon={<IoMdAdd size={20} />}>
           <AddAttendeeForm title={"Attendee"} event_id={event_id} />
         </ModalButton>
       </Box>
-      <Box component={"section"} mb={2}>
+      
+      <Box
+        component={"section"}
+        p={3} my={2}
+        borderTopRadius={2}
+        backgroundColor="#fff"
+      >
         <Grid container spacing={2}>
-          <Grid item xs={4} md={4}>
-            <Typography variant="subtitle2">Name:</Typography>
-            <Typography variant="body1">
-              {event.name ? event.name : <Skeleton />}
-            </Typography>
-          </Grid>
-          <Grid item xs={4} md={4}>
-            <Typography variant="subtitle2">No. of Attendees:</Typography>
-            <Typography variant="body1">
-              {event.attendees_number ? event.attends.length : <Skeleton />}
-            </Typography>
-          </Grid>
-          <Grid item xs={4} md={4}>
+        <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
             <Typography variant="subtitle2">Description:</Typography>
             <Typography variant="body1">
-              {event.description ? event.description : <Skeleton />}
+              {event?.description && event?.description}
             </Typography>
           </Grid>
-          <Grid item xs={4} md={4}>
-            <Typography variant="subtitle2">Start Date:</Typography>
+          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
+            <Typography variant="subtitle2">No. of Attendees:</Typography>
             <Typography variant="body1">
-              {event.set_date ? event.set_date : <Skeleton />}
+              {event?.attends && event?.attends?.length}
             </Typography>
           </Grid>
-          <Grid item xs={4} md={4}>
-            <Typography variant="subtitle2">End Date:</Typography>
-            <Typography variant="body1">
-              {event.expiry_date ? event.expiry_date : <Skeleton />}
-            </Typography>
-          </Grid>
-          <Grid item xs={4} md={4}>
+          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
             <Typography variant="subtitle2">Allow Duplicates:</Typography>
             <Typography variant="body1">
-              {event ? event.duplicate ? "Yes" : "No" : <Skeleton />}
+              {event?.duplicate ? "Yes" : "No"}
             </Typography>
           </Grid>
+          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
+            <Typography variant="subtitle2">Created Date:</Typography>
+            <Typography variant="body1">
+              {event?.createdAt && event?.createdAt}
+            </Typography>
+          </Grid>
+          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
+            <Typography variant="subtitle2">Start Date:</Typography>
+            <Typography variant="body1">
+              {event?.set_date && event?.set_date}
+            </Typography>
+          </Grid>
+          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
+            <Typography variant="subtitle2">End Date:</Typography>
+            <Typography variant="body1">
+              {event?.expiry_date && event?.expiry_date}
+            </Typography>
+          </Grid>
+          
         </Grid>
       </Box>
 

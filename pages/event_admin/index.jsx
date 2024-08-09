@@ -1,7 +1,6 @@
 import { Box, Typography, Divider, Grid, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import DashboardCard from "../../components/DashboardCard/DashboardCard";
 import Layout from "../../components/Layout/Layout";
-import EventIcon from '@mui/icons-material/Event';
 import styles from "./styles/Index.module.scss"
 import SimpleTable from '../../components/Table/SimpleTable';
 import { useRouter } from "next/router";
@@ -11,12 +10,13 @@ import { useAppContext } from "../../context/AppContext";
 import { defaultConfig } from '../../config/default';
 import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
+import EventIcon from '@mui/icons-material/Event';
 import PendingRoundedIcon from '@mui/icons-material/PendingRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import DataTable from "../../components/DataTable/DataTable";
 import PillBadge from "../../components/PillBadge";
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import { TbCalendarEvent } from "react-icons/tb";
 
 
@@ -101,9 +101,10 @@ export default function Dashboard() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 300,  headerAlign: 'left', align: 'left', },
+		{ field: 'createdAt', headerName: 'Date Created', width: 300 , align:'center', headerAlign:'center'},
 		{ field: 'set_date', headerName: 'Start date', width: 300 , align:'center', headerAlign:'center'},
 		{ field: 'expiry_date', headerName: 'End date', width: 200,  headerAlign: 'center', align: 'center' },
-		{ field: 'attendees', headerName: 'No. of Attendees', width: 200,  headerAlign: 'center', align: 'center', },
+		// { field: 'attendees', headerName: 'No. of Attendees', width: 200,  headerAlign: 'center', align: 'center', },
 	];
 
 	return <Layout user_role="event_admin" appBarTitle="Overview" title={'Event Admin'}>

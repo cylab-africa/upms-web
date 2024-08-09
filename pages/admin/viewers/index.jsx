@@ -130,67 +130,151 @@ export default function Viewers() {
 
   const headCells = [
     { field: "full_name", headerName: "Name", width: 300 },
-    { field: "email", headerName: "Email", width: 300 },
+    {
+      field: "email",
+      headerName: "Email",
+      width: 300,
+      headerAlign: "center",
+      align: "center",
+    },
     // { field: 'role', headerName: 'Role', width: 100 },
     // { field: "active", headerName: "Status", width: 100 },
-    { field: "createdAt", headerName: "Date Created", width: 200 },
     {
-      headerName: "Status",
-      field: "disable_actions",
-      type: "actions",
-      width: 120,
+      field: "createdAt",
+      headerName: "Date Created",
+      width: 200,
       headerAlign: "center",
       align: "center",
-      getActions: (params) => [
-        params.row.active ? (
-          <Box
-            sx={{ display: "flex", gap: 0.5, alignItems:'center', cursor: "pointer" }}
-            onClick={disableViewer(params.id)}
-            variant="text"
-            color="inherit"
-            key={params.id}
-          >
-            <BiReset size={16} color="#ef5350" />
-            <Typography sx={{ fontSize: 14 }} color={"error"}>
-              Disable
-            </Typography>
-          </Box>
-        ) : (
-          <Box
-            sx={{ display: "flex", gap: 0.5,  alignItems:'center', cursor: "pointer" }}
-            onClick={enableViewer(params.id)}
-            variant="text"
-            color="inherit"
-            key={params.id}
-          >
-            <TbReload size={16} color="#4caf50" />
-            <Typography sx={{ fontSize: 14 }} color={"primary"}>
-              Enable
-            </Typography>
-          </Box>
-        ),
-      ],
+    },
+    // {
+    //   headerName: "Status",
+    //   field: "disable_actions",
+    //   type: "actions",
+    //   width: 120,
+    //   headerAlign: "center",
+    //   align: "center",
+    //   getActions: (params) => [
+    //     params.row.active ? (
+    //       <Box
+    //         sx={{ display: "flex", gap: 0.5, alignItems:'center', cursor: "pointer" }}
+    //         onClick={disableViewer(params.id)}
+    //         variant="text"
+    //         color="inherit"
+    //         key={params.id}
+    //       >
+    //         <BiReset size={16} color="#ef5350" />
+    //         <Typography sx={{ fontSize: 14 }} color={"error"}>
+    //           Disable
+    //         </Typography>
+    //       </Box>
+    //     ) : (
+    //       <Box
+    //         sx={{ display: "flex", gap: 0.5,  alignItems:'center', cursor: "pointer" }}
+    //         onClick={enableViewer(params.id)}
+    //         variant="text"
+    //         color="inherit"
+    //         key={params.id}
+    //       >
+    //         <TbReload size={16} color="#4caf50" />
+    //         <Typography sx={{ fontSize: 14 }} color={"primary"}>
+    //           Enable
+    //         </Typography>
+    //       </Box>
+    //     ),
+    //   ],
+    // },
+    // {
+    //   headerName: "",
+    //   field: "edit_actions",
+    //   type: "actions",
+    //   width: 120,
+    //   headerAlign: "center",
+    //   align: "center",
+    //   getActions: (params) => [
+    //     <Box
+    //       sx={{ display: "flex", gap: 1, alignItems:'center', cursor: "pointer" }}
+    //       onClick={editViewer(params.row)}
+    //       variant="text"
+    //       color="inherit"
+    //       key={params.id}
+    //     >
+    //       <CiEdit size={16} color="#009647" />
+    //       <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
+    //         Edit
+    //       </Typography>
+    //     </Box>,
+    //   ],
+    // },
+    {
+      field: "active",
+      headerName: "Status",
+      width: 200,
+      headerAlign: "center",
+      align: "center",
+      renderCell: (params) => (
+        <Typography>{params.row.active ? "Active" : "Inactive"}</Typography>
+      ),
     },
     {
-      headerName: "",
-      field: "edit_actions",
+      headerName: "Actions",
+      field: "actions",
       type: "actions",
-      width: 120,
+      width: 100,
       headerAlign: "center",
       align: "center",
       getActions: (params) => [
-        <Box
-          sx={{ display: "flex", gap: 1, alignItems:'center', cursor: "pointer" }}
+        <GridActionsCellItem
+          icon={<CiEdit />}
+          label="Edit"
           onClick={editViewer(params.row)}
-          variant="text"
-          color="inherit"
           key={params.id}
-        >
-          <CiEdit size={16} color="#009647" />
-          <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
-            Edit
-          </Typography>
-        </Box>,
+          showInMenu
+        />,
+        params.row.active ? (
+          <GridActionsCellItem
+            icon={
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 0.5,
+                  alignItems: "center",
+                  cursor: "pointer",
+                }}
+                variant="text"
+                color="inherit"
+                key={params.id}
+              >
+                <BiReset size={16} />
+              </Box>
+            }
+            onClick={disableViewer(params.id)}
+            label="Disable"
+            key={params.id}
+            showInMenu
+          />
+        ) : (
+          <GridActionsCellItem
+            icon={
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 0.5,
+                  alignItems: "center",
+                  cursor: "pointer",
+                }}
+                variant="text"
+                color="inherit"
+                key={params.id}
+              >
+                <TbReload size={16} />
+              </Box>
+            }
+            label="Enable"
+            onClick={enableViewer(params.id)}
+            key={params.id}
+            showInMenu
+          />
+        ),
       ],
     },
   ];

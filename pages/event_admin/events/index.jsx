@@ -50,6 +50,7 @@ export default function Events() {
 		[router],
 	);
 
+
 	const handleStatusModalOpen = () => {
 		setOpenStatusModal(true);
 	};
@@ -158,39 +159,64 @@ export default function Events() {
 	};
 
 	const headCells = [
-		{ field: 'name', headerName: 'Name', width: 230 },
-		// { field: 'attendees_number', headerName: 'Max Attendees', width: 150 },
-		{ field: 'set_date', headerName: 'Start Date', width: 180 },
-		{ field: 'expiry_date', headerName: 'End Date', width: 180 },
-		{ field: 'createdAt', headerName: 'Date Created', width: 180 },
+		{ field: 'name', headerName: 'Name', width: 230, align:'left', headerAlign:'left' },
+		{
+			field: "createdAt",
+			headerName: "Date Created",
+			width: 220,
+			headerAlign: "center",
+			align: "center",
+		},	
+		{
+			field: "set_date",
+			headerName: "Start Date",
+			width: 180,
+			headerAlign: "center",
+			align: "center",
+		},
+		{
+			field: "expiry_date",
+			headerName: "End Date",
+			width: 180,
+			headerAlign: "center",
+			align: "center",
+		},
+		
 		{
 			field: 'status',
 			headerName: 'Status',
-			width: 100,
-			renderCell: (params) => {
-				let icon;
-				switch(params.value) {
-					case 'PENDING':
-						icon = <PendingRoundedIcon color="action" />;
-						// icon = <PendingRoundedIcon />;
-						break;
-					case 'APPROVED':
-						icon = <CheckCircleRoundedIcon color="success" />;
-						// icon = <CheckCircleRoundedIcon />;
-						break;
-					default:
-						icon = <CancelRoundedIcon sx={{ color: "red" }} />;
-						// icon = <CancelRoundedIcon />;
-						break;
-				}
-				return icon;
-			}
+			headerAlign: "center",
+			align: "center",
+			width: 150,
+			// renderCell: (params) => {
+			// 	let icon;
+			// 	switch(params.value) {
+			// 		case 'PENDING':
+			// 			icon = <PendingRoundedIcon color="action" />;
+			// 			// icon = <PendingRoundedIcon />;
+			// 			break;
+			// 		case 'APPROVED':
+			// 			icon = <CheckCircleRoundedIcon color="success" />;
+			// 			// icon = <CheckCircleRoundedIcon />;
+			// 			break;
+			// 		default:
+			// 			icon = <CancelRoundedIcon sx={{ color: "red" }} />;
+			// 			// icon = <CancelRoundedIcon />;
+			// 			break;
+			// 	}
+			// 	return icon;
+			// }
+			renderCell: (params) => (
+				<Typography>{params.value}</Typography>
+			),
 		},
 		{
-			field: 'actions',
 			headerName: 'Actions',
+			field: 'actions',
 			type: 'actions',
-			width: 80,
+			headerAlign: "center",
+			align: "center",
+			width: 100,
 			getActions: (params) => [
 				<GridActionsCellItem
 					icon={<SecurityIcon />}
@@ -243,7 +269,10 @@ export default function Events() {
 
 		<Box component={"section"}>
 			<Divider sx={{ mb: 1 }} />
-			<DataTable title={"Events"} columns={headCells} rows={eventData} pageSize={10} />
+			<DataTable title={"Events"}           
+				handleRowClick={administerEvent}
+				columns={headCells} rows={eventData} pageSize={10}  
+			/>
 		</Box>
 
 		<Modal

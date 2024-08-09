@@ -15,9 +15,30 @@ export default function Coordinators() {
 
 	const headCells = [
 		{ field: 'full_name', headerName: 'Name', width: 300 },
-		{ field: 'email', headerName: 'Email', width: 280 },
-		{ field: 'active', headerName: 'Status', width: 100 },
-		{ field: 'createdAt', headerName: 'Date Created', width: 250 },
+		{
+			field: "email",
+			headerName: "Email",
+			width: 300,
+			headerAlign: "center",
+			align: "center",
+		},
+		{
+			field: "createdAt",
+			headerName: "Date Created",
+			width: 300,
+			headerAlign: "center",
+			align: "center",
+		},
+		{
+			field: "is_active",
+			headerName: "Status",
+			width: 200,
+			headerAlign: "center",
+			align: "center",
+			renderCell: (params) => (
+				<Typography>{params.row.active ? "Active" : "Inactive"}</Typography>
+			),
+		},
 	];
 
 	useEffect(() => {

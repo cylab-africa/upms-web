@@ -96,7 +96,6 @@ export default function Coordinators() {
                   : eventAdmin
               )
             );
-            router.reload();
             NotificationManager.notify({
               message: `Coordinator has been ${
                 status ? "enabled" : "disabled"
@@ -120,7 +119,7 @@ export default function Coordinators() {
           });
         });
     },
-    [setLoading, router]
+    [setLoading]
   );
 
   const disableCoordinator = useCallback(
@@ -131,77 +130,166 @@ export default function Coordinators() {
     (id) => () => updateCoordinatorStatus(id, true),
     [updateCoordinatorStatus]
   );
+  // const headCells = [
+  //   { field: "full_name", headerName: "Name", width: 300 },
+  //   { field: "email", headerName: "Email", width: 300, headerAlign: "center", align: "center", },
+  //   { field: "createdAt", headerName: "Date Created", width: 200, headerAlign: "center", align: "center"},
+  //   {
+  //     headerName: "Status",
+  //     field: "disable_actions",
+  //     type: "actions",
+  //     width: 120,
+  //     headerAlign: "center",
+  //     align: "center",
+  //     getActions: (params) => [
+  //       params.row.active ? (
+  //         <Box
+  //           sx={{
+  //             display: "flex",
+  //             gap: 0.5,
+  //             alignItems: "center",
+  //             cursor: "pointer",
+  //           }}
+  //           onClick={disableCoordinator(params.id)}
+  //           variant="text"
+  //           color="inherit"
+  //           key={params.id}
+  //         >
+  //           <BiReset size={20} color="#ef5350" />
+  //           <Typography sx={{ fontSize: 14 }} color={"error"} variant="body1">
+  //             Disable
+  //           </Typography>
+  //         </Box>
+  //       ) : (
+  //         <Box
+  //           sx={{
+  //             display: "flex",
+  //             gap: 0.5,
+  //             alignItems: "center",
+  //             cursor: "pointer",
+  //           }}
+  //           onClick={enableCoordinator(params.id)}
+  //           variant="text"
+  //           color="inherit"
+  //           key={params.id}
+  //         >
+  //           <TbReload size={20} color="#4caf50" />
+  //           <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
+  //             Enable
+  //           </Typography>
+  //         </Box>
+  //       ),
+  //     ],
+  //   },
+  //   {
+  //     headerName: "",
+  //     field: "edit_actions",
+  //     type: "actions",
+  //     width: 120,
+  //     headerAlign: "center",
+  //     align: "center",
+  //     getActions: (params) => [
+  //       <Box
+  //         sx={{ display: "flex", gap: 1, cursor: "pointer" }}
+  //         onClick={editCoordinator(params.row)}
+  //         variant="text"
+  //         color="inherit"
+  //         key={params.id}
+  //       >
+  //         <CiEdit size={20} color="#009647" />
+  //         <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
+  //           Edit
+  //         </Typography>
+  //       </Box>,
+  //     ],
+  //   },
+  // ];
+
   const headCells = [
-    { field: "full_name", headerName: "Name", width: 300 },
-    { field: "email", headerName: "Email", width: 300 },
-    { field: "active", headerName: "Status", width: 100 },
-    { field: "createdAt", headerName: "Created At", width: 200 },
+    { field: "full_name", headerName: "Name", width: 250 },
     {
-      headerName: "",
-      field: "edit_actions",
-      type: "actions",
-      width: 120,
+      field: "email",
+      headerName: "Email",
+      width: 200,
       headerAlign: "center",
       align: "center",
-      getActions: (params) => [
-        <Box
-          sx={{ display: "flex", gap: 1, cursor: "pointer" }}
-          onClick={editCoordinator(params.row)}
-          variant="text"
-          color="inherit"
-          key={params.id}
-        >
-          <CiEdit size={20} color="#009647" />
-          <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
-            Edit
-          </Typography>
-        </Box>,
-      ],
     },
     {
-      headerName: "",
-      field: "disable_actions",
+      field: "createdAt",
+      headerName: "Date Created",
+      width: 200,
+      headerAlign: "center",
+      align: "center",
+    },
+    {
+      field: "is_active",
+      headerName: "Status",
+      width: 200,
+      headerAlign: "center",
+      align: "center",
+      renderCell: (params) => (
+        <Typography>{params.row.active ? "Active" : "Inactive"}</Typography>
+      ),
+    },
+    {
+      headerName: "Actions",
+      field: "actions",
       type: "actions",
-      width: 120,
+      width: 150,
       headerAlign: "center",
       align: "center",
       getActions: (params) => [
+        <GridActionsCellItem
+          icon={<CiEdit />}
+          label="Edit"
+          onClick={editCoordinator(params.row)}
+          key={params.id}
+          showInMenu
+        />,
         params.row.active ? (
-          <Box
-            sx={{
-              display: "flex",
-              gap: 0.5,
-              alignItems: "center",
-              cursor: "pointer",
-            }}
+          <GridActionsCellItem
+            icon={
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 0.5,
+                  alignItems: "center",
+                  cursor: "pointer",
+                }}
+                variant="text"
+                color="inherit"
+                key={params.id}
+              >
+                <BiReset size={16} />
+              </Box>
+            }
             onClick={disableCoordinator(params.id)}
-            variant="text"
-            color="inherit"
+            label="Disable"
             key={params.id}
-          >
-            <BiReset size={20} color="#ef5350" />
-            <Typography sx={{ fontSize: 14 }} color={"error"} variant="body1">
-              Disable
-            </Typography>
-          </Box>
+            showInMenu
+          />
         ) : (
-          <Box
-            sx={{
-              display: "flex",
-              gap: 0.5,
-              alignItems: "center",
-              cursor: "pointer",
-            }}
+          <GridActionsCellItem
+            icon={
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 0.5,
+                  alignItems: "center",
+                  cursor: "pointer",
+                }}
+                variant="text"
+                color="inherit"
+                key={params.id}
+              >
+                <TbReload size={16} />
+              </Box>
+            }
+            label="Enable"
             onClick={enableCoordinator(params.id)}
-            variant="text"
-            color="inherit"
             key={params.id}
-          >
-            <TbReload size={20} color="#4caf50" />
-            <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
-              Enable
-            </Typography>
-          </Box>
+            showInMenu
+          />
         ),
       ],
     },
