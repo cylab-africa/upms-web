@@ -1,4 +1,4 @@
-import { Box, Typography, Divider } from "@mui/material";
+import { Box, Typography, Divider, Grid } from "@mui/material";
 import DashboardCard from "../../components/DashboardCard/DashboardCard";
 import Layout from "../../components/Layout/Layout";
 import EventIcon from '@mui/icons-material/Event';
@@ -68,14 +68,19 @@ export default function Dashboard() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 300,  headerAlign: 'left', align: 'left', },
+		{ field: 'createdAt', headerName: 'Date Created', width: 300 , align:'center', headerAlign:'center'},
 		{ field: 'set_date', headerName: 'Start date', width: 300 , align:'center', headerAlign:'center'},
 		{ field: 'expiry_date', headerName: 'End date', width: 200,  headerAlign: 'center', align: 'center' },
-		{ field: 'attendees', headerName: 'No. of Attendees', width: 200,  headerAlign: 'center', align: 'center', },
+		// { field: 'attendees', headerName: 'No. of Attendees', width: 200,  headerAlign: 'center', align: 'center', },
 	];
 
 	return <Layout user_role="coordinator" title={'Coordinator'} appBarTitle="Overview">
 		<Box component="section" className={styles.CardContainer}>
-			<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/coordinator/events"} />
+			<Grid container>
+				<Grid  item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/coordinator/events"} />
+				</Grid>
+			</Grid>
 		</Box>
 
 		<Box component={"section"} className={styles.TableSection}>

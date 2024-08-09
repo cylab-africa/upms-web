@@ -47,25 +47,27 @@ export default function Events() {
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 250 },
 		// { field: 'attendees_number', headerName: 'Max Attendees', width: 150 },
-		{ field: 'set_date', headerName: 'Start Date', width: 180 },
-		{ field: 'expiry_date', headerName: 'End Date', width: 180 },
-		{ field: 'createdAt', headerName: 'Date Created', width: 180 },
+		{ field: 'set_date', headerName: 'Start Date', width: 250, headerAlign:'center', align:'center' },
+		{ field: 'expiry_date', headerName: 'End Date', width: 250, headerAlign:'center', align:'center' },
+		{ field: 'createdAt', headerName: 'Date Created', width: 250, headerAlign:'center', align:'center' },
 		{
 			field: 'status',
-			headerName: 'Status',
-			width: 120,
+			headerName: 'Status',headerAlign:'center', align:'center',
+			width: 200,
 			renderCell: (params) => (
-				<Chip
-					label={params.value}
-					color={params.value === 'PENDING' ? 'default' : params.value === 'APPROVED' ? 'success' : 'secondary'}
-				/>
+				<Typography>{params.value}</Typography>
+				// <Chip
+				// 	label={params.value}
+				// 	color={params.value === 'PENDING' ? 'default' : params.value === 'APPROVED' ? 'success' : 'secondary'}
+				// />
 			),
 		},
 		{
-			field: 'actions',
+			field: 'actions', 
+			headerAlign:'center', align:'center',
 			headerName: 'Actions',
 			type: 'actions',
-			width: 80,
+			width: 120,
 			getActions: (params) => [
 				<GridActionsCellItem
 					icon={<SecurityIcon />}

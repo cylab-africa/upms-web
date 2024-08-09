@@ -1,8 +1,7 @@
-import { Box, Divider, Typography } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Box, Divider, Grid, Typography } from "@mui/material";
 import DashboardCard from "../../components/DashboardCard/DashboardCard";
 import Layout from "../../components/Layout/Layout";
 import styles from "./styles/Index.module.scss"
-import SimpleTable from '../../components/Table/SimpleTable';
 import UserIcon from '@mui/icons-material/SupervisorAccount';
 import { useRouter } from "next/router"
 import AuthenticationManager from '../../lib/AuthenticationManager';
@@ -15,8 +14,13 @@ import DataTable from "../../components/DataTable/DataTable";
 
 import { TbCalendarEvent } from "react-icons/tb";
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
-import VisibilityIcon from '@mui/icons-material/Visibility';
+import EventIcon from '@mui/icons-material/Event';
+import PendingRoundedIcon from '@mui/icons-material/PendingRounded';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import { FaPeopleGroup } from "react-icons/fa6";
+import PillBadge from "../../components/PillBadge";
 
 export default function Dashboard() {
 	const router = useRouter();
@@ -112,19 +116,75 @@ export default function Dashboard() {
 		
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 300 },
-		{ field: 'set_date', headerName: 'Start date', width: 300 },
-		{ field: 'expiry_date', headerName: 'End date', width: 200 },
-		{ field: 'attendees', headerName: 'No. of Attendees', width: 200 },
+		{ field: 'createdAt', headerName: 'Date Created', width: 300, headerAlign:'center', align:'center' },
+		{ field: 'set_date', headerName: 'Start date', width: 300, headerAlign:'center', align:'center' },
+		{ field: 'expiry_date', headerName: 'End date', width: 200 , headerAlign:'center', align:'center'},
+		// { field: 'attendees', headerName: 'No. of Attendees', width: 200 },
 
 	];
 	
 	return <Layout user_role="viewer" appBarTitle='Viewers' title={'Viewers'}>
-		<Box component="section" className={styles.CardContainer}>
-			<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<TbCalendarEvent />} link={"/viewer/events"} />
-			<DashboardCard className={styles.Card} number={adminCount} text="Admins" Icon={<AdminPanelSettingsIcon />} link={"/viewer/admins"} />
-			<DashboardCard className={styles.Card} number={coordinatorCount} text="Coordinators" Icon={<UserIcon />} link={"/viewer/coordinators"} />
-			<DashboardCard className={styles.Card} number={viewerCount} text="Viewers" Icon={<FaPeopleGroup />} link={"/viewer/viewers"} />
+		<Box component="section" sx={{ display: { xs: "none", md: "block" }, mb:4 }}>
+			<Grid container spacing={2}>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={eventCount} text="Events" Icon={<EventIcon />} link={"/viewer/events"} />
+				</Grid>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={adminCount} text="Admins" Icon={<AdminPanelSettingsIcon />} link={"/viewer/admins"} />
+				</Grid>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={coordinatorCount} text="Coordinators" Icon={<UserIcon />} link={"/viewer/coordinators"} />
+				</Grid>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={viewerCount} text="Viewers" Icon={<FaPeopleGroup />} link={"/viewer/viewers"} />
+				</Grid>
+			</Grid>
 		</Box>
+
+		<Box component={"section"} sx={{ display: { xs: "block", md: "none" }, mb:2 }}>
+			<Accordion>
+				<AccordionSummary
+					expandIcon={<ArrowDownwardIcon />}
+					aria-controls="panel1-content"
+					id="panel1-header"
+				>
+					<Typography variant="body2" sx={{fontWeight:600}} color={'primary'}> View Details</Typography>
+				</AccordionSummary>
+				<AccordionDetails>
+					<Grid container>
+						<Grid item>
+							<PillBadge
+							number={eventCount}
+							text="Events"
+							Icon={<EventIcon size={20} />}
+							/>
+						</Grid>
+						<Grid item>
+							<PillBadge
+							number={adminCount}
+							text="Admins"
+							Icon={<AdminPanelSettingsIcon size={20} color="success" />}
+							/>
+						</Grid>
+						<Grid item>
+							<PillBadge
+							number={coordinatorCount}
+							text="Coordinators"
+							Icon={<UserIcon size={20} sx={{color:'red'}} />}
+							/>
+						</Grid>
+						<Grid item>
+							<PillBadge
+							number={viewerCount}
+							text="Viewers"
+							Icon={<FaPeopleGroup size={20} />}
+							/>
+						</Grid>
+					</Grid>
+				</AccordionDetails>
+			</Accordion>
+        </Box>
+
 		<Box component={"section"} className={styles.TableSection}>
 			<Typography variant="h5" sx={{ mb: 1.5 }}>Recent Events</Typography>
 			<DataTable title={"Dashboard"} columns={headCells} rows={events} pageSize={10} height={"60vh"}/>

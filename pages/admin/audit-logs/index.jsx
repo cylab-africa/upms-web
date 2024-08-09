@@ -20,6 +20,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import ModalButton from "../../../components/ModalButton/ModalButton";
 import { IoFilter } from "react-icons/io5";
 import { CgPlayListSearch } from "react-icons/cg";
+import { GridActionsCellItem } from "@mui/x-data-grid";
 
 
 function AuditLogPage() {
@@ -52,16 +53,15 @@ function AuditLogPage() {
 
   const logHeaders = [
     { field: "description", headerName: "Activity", width: 400 },
-    { field: "actor", headerName: "Created By", width: 200 },
-    // { field: "object", headerName: "Event Name", width: 200 },
-    { field: "type", headerName: "Log Type", width: 200 },
-    { field: "createdAt", headerName: "Start Date", width: 200 },
-    { field: "updatedAt", headerName: "End Date", width: 200 },
+    { field: "actor", headerName: "Created By", width: 200, headerAlign:'center', align: 'center'},
+    { field: "type", headerName: "Log Type", width: 200,  headerAlign:'center', align: 'center' },
+    { field: "createdAt", headerName: "Start Date", width: 200,  headerAlign:'center', align: 'center' },
+    { field: "updatedAt", headerName: "End Date", width: 200, headerAlign:'center', align: 'center' },
     {
       field: "actions",
       headerName: "Actions",
       type: "actions",
-      width: 150,
+      width: 180,  headerAlign:'center', align: 'center',
       getActions: (params) => [
         <Button
           key={params.id}

@@ -15,9 +15,19 @@ export default function Participants() {
 
 	const headCells = [
 		{ field: 'name', headerName: 'Name', width: 300 },
-		{ field: 'andrewID', headerName: 'andrewID', width: 270 },
-		{ field: 'VID_end', headerName: 'VID', width: 100 },
-		{ field: 'createdAt', headerName: 'Date Created', width: 270 },
+		{ field: 'andrewID', headerName: 'andrewID', width: 270, headerAlign: "center",align: "center", },
+		{
+			field: "VID",
+			headerName: "VID",
+			headerAlign: "center",
+			align: "center",
+			width: 200,
+			renderCell: (params) => {
+				const vidEnd = params.row.VID_end; 
+				return `*******${vidEnd}`;
+			},
+		},		
+		{ field: 'createdAt', headerName: 'Date Created', width: 270, headerAlign: "center",align: "center", },
 	];
 
 	useEffect(() => {

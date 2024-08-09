@@ -54,13 +54,13 @@ export default function EventDetails() {
       headerAlign: "left",
       align: "left",
     },
-    { field: "andrewID", headerName: "AndrewID", width: 150 },
-    { field: "createdAt", headerName: "Date Created", width: 250, align:'center', headerAlign: 'center'},
-    { field: "is_authenticated", headerName: "Authenticated", width: 150, headerAlign: "center",align: "center" },
+    { field: "andrewID", headerName: "AndrewID", width: 250, align:'center', headerAlign: 'center' },
+    // { field: "createdAt", headerName: "Date Created", width: 250, align:'center', headerAlign: 'center'},
+    // { field: "is_authenticated", headerName: "Authenticated", width: 150, headerAlign: "center",align: "center" },
     {
       field: "actions",
       type: "actions",
-      width: 200,
+      width: 250,
       headerName: "Biometric Auth",
       headerAlign: "center",
       align: "center",
@@ -95,7 +95,7 @@ export default function EventDetails() {
     {
       field: "manual_actions",
       type: "actions",
-      width: 200,
+      width: 250,
       headerName: "Manual Auth",
       headerAlign: "center",
       align: "center",
@@ -261,7 +261,7 @@ export default function EventDetails() {
   }, [event_id, router]);
 
   return (
-    <Layout user_role="admin" appBarTitle={(event?.name?.length > 20 ? `${event?.name.slice(0,20) + '...'}`: event?.name) || "Event Details"}>
+    <Layout user_role="admin" appBarTitle={(event?.name?.length > 20 ? `${event?.name.slice(0,20) + '...'}`: event?.name) || "Event Details"} title={event?.name}>
       <Box component="section" className={styles.TopSection}>
         <ModalButton text={"Add Attendee"} startIcon={<IoMdAdd size={20} />}>
           <AddAttendeeForm title={"Attendee"} event_id={event_id} />
@@ -269,50 +269,51 @@ export default function EventDetails() {
       </Box>
       <Box
         component={"section"}
-        p={3}
+        p={3} mb={4}
         borderTopRadius={2}
         backgroundColor="#fff"
       >
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">Name:</Typography>
-            <Typography variant="body1">
-              {event?.name && event?.name}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">No. of Attendees:</Typography>
-            <Typography variant="body1">
-              {event?.attends && event?.attends.length}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">Description:</Typography>
-            <Typography variant="body1">
-              {event?.description && event?.description}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">Start Date:</Typography>
-            <Typography variant="body1">
-              {event?.set_date && event?.set_date}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">End Date:</Typography>
-            <Typography variant="body1">
-              {event?.expiry_date && event?.expiry_date}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">Allow Duplicates:</Typography>
-            <Typography variant="body1">
-              {event?.duplicate ? "Yes" : "No"}
-            </Typography>
-          </Grid>
+              <Typography variant="subtitle2">Description:</Typography>
+              <Typography variant="body1">
+                {event?.description && event?.description}
+              </Typography>
+            </Grid>
+            <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
+              <Typography variant="subtitle2">No. of Attendees:</Typography>
+              <Typography variant="body1">
+                {event?.attends && event?.attends?.length}
+              </Typography>
+            </Grid>
+            <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
+              <Typography variant="subtitle2">Allow Duplicates:</Typography>
+              <Typography variant="body1">
+                {event?.duplicate ? "Yes" : "No"}
+              </Typography>
+            </Grid>
+            <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
+              <Typography variant="subtitle2">Created Date:</Typography>
+              <Typography variant="body1">
+                {event?.createdAt && event?.createdAt}
+              </Typography>
+            </Grid>
+            <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
+              <Typography variant="subtitle2">Start Date:</Typography>
+              <Typography variant="body1">
+                {event?.set_date && event?.set_date}
+              </Typography>
+            </Grid>
+            <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
+              <Typography variant="subtitle2">End Date:</Typography>
+              <Typography variant="body1">
+                {event?.expiry_date && event?.expiry_date}
+              </Typography>
+            </Grid>
+          
         </Grid>
       </Box>
-
+      {/* <pre>{JSON.stringify(event?.attends, null,4)}</pre> */}
 
       <Box>
         {event?.attends ? (

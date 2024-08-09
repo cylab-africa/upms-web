@@ -16,6 +16,7 @@ import { CiEdit } from "react-icons/ci";
 import { TbReload } from "react-icons/tb";
 import { BiReset } from "react-icons/bi";
 import { IoMdAdd } from "react-icons/io";
+import { GridActionsCellItem } from "@mui/x-data-grid";
 
 export default function EventAdmins() {
   const router = useRouter();
@@ -58,12 +59,11 @@ export default function EventAdmins() {
                 admin._id === id ? { ...admin, active: status } : admin
               )
             );
-            router.reload();
             NotificationManager.notify({
               message: `Event admin has been ${
                 status ? "enabled" : "disabled"
               }`,
-              type: status ? "warning" : "warning",
+              type: status ? "success" : "warning",
             });
           } else {
             NotificationManager.notify({
@@ -82,7 +82,7 @@ export default function EventAdmins() {
           });
         });
     },
-    [setLoading, router]
+    [setLoading]
   );
 
   const disableEventAdmin = useCallback(
@@ -117,62 +117,75 @@ export default function EventAdmins() {
       align: "center",
     },
     {
+      field: "active",
       headerName: "Status",
-      field: "disable_actions",
-      type: "actions",
-      width: 120,
+      width: 200,
       headerAlign: "center",
       align: "center",
-      getActions: (params) => [
-        params.row.active ? (
-          <Box
-            sx={{ display: "flex", gap: 1, cursor: "pointer" }}
-            onClick={disableEventAdmin(params.id)}
-            variant="text"
-            color="inherit"
-            key={params.id}
-          >
-            <BiReset size={20} color="#ef5350" />
-            <Typography sx={{ fontSize: 14 }} color={"error"} variant="body2">
-              Disable
-            </Typography>
-          </Box>
-        ) : (
-          <Box
-            sx={{ display: "flex", gap: 1, cursor: "pointer" }}
-            onClick={enableEventAdmin(params.id)}
-            variant="text"
-            color="inherit"
-            key={params.id}
-          >
-            <TbReload size={20} color="#4caf50" />
-            <Typography sx={{ fontSize: 14 }} color={"success"} variant="body2">
-              Enable
-            </Typography>
-          </Box>
-        ),
-      ],
+      renderCell: (params) => (
+        <Typography>{params.row.active ? "Active" : "Inactive"}</Typography>
+      ),
     },
     {
-      headerName: "",
-      field: "edit_actions",
+      headerName: "Actions",
+      field: "actions",
       type: "actions",
-      width: 120,
+      width: 100,
       headerAlign: "center",
       align: "center",
       getActions: (params) => [
-        <Box
-          sx={{ display: "flex", gap: 1, cursor: "pointer" }}
+        <GridActionsCellItem
+          icon={<CiEdit />}
+          label="Edit"
           onClick={editEventAdmin(params.row)}
-          variant="text"
-          color="inherit"
           key={params.id}
-        >
-          <CiEdit size={20} color="#009647" />
-          <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body2">
-            Edit
-          </Typography>
-        </Box>,
+          showInMenu
+        />,
+        params.row.active ? (
+          <GridActionsCellItem
+            icon={
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 0.5,
+                  alignItems: "center",
+                  cursor: "pointer",
+                }}
+                variant="text"
+                color="inherit"
+                key={params.id}
+              >
+                <BiReset size={16} />
+              </Box>
+            }
+            onClick={disableEventAdmin(params.id)}
+            label="Disable"
+            key={params.id}
+            showInMenu
+          />
+        ) : (
+          <GridActionsCellItem
+            icon={
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 0.5,
+                  alignItems: "center",
+                  cursor: "pointer",
+                }}
+                variant="text"
+                color="inherit"
+                key={params.id}
+              >
+                <TbReload size={16} />
+              </Box>
+            }
+            label="Enable"
+            onClick={enableEventAdmin(params.id)}
+            key={params.id}
+            showInMenu
+          />
+        ),
       ],
     },
   ];

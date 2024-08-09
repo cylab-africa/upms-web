@@ -10,7 +10,7 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 export default function DataTable({
 	rows,
-	columns, style,getRowClassName,
+	columns, style,getRowClassName,pagination,
 	pageSize = 10,
 	height = "80vh",
 	handleRowClick = () => { },
@@ -27,17 +27,12 @@ export default function DataTable({
 		handleRowClick(params?.id);
 	};
 
-	// const alignedColumns = columns.map((column) => ({
-	// 	...column,
-	// 	align: column.align ? column.align : "left",
-	// 	headerAlign: column.headerAlign ?column.headerAlign : "left",
-	// }));
 	const alignedColumns = columns.map((column) => ({
 		...column,
-		align: "center",
-		headerAlign: "center",
+		align: column.align ? column.align : "left",
+		headerAlign: column.headerAlign ?column.headerAlign : "left",
 	}));
-
+	
 	return (
 		<div style={{ height:'auto', width: "100%" }}>
 			<DataGrid sx ={{backgroundColor:'#fff',padding:2, ...style}}

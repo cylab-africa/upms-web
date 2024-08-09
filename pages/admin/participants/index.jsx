@@ -62,9 +62,9 @@ export default function Participants() {
     []
   );
 
-  
-const updateParticipantStatus = useCallback(
+  const updateParticipantStatus = useCallback(
     (id, status) => {
+      console.log(`participant with id: ${id} and  ${status}`);
       setLoading(true);
       fetch(defaultConfig.mainApi + "/links/" + id + "/activate", {
         method: "PATCH",
@@ -123,70 +123,50 @@ const updateParticipantStatus = useCallback(
   );
 
   const headCells = [
-    { field: "name", headerName: "Name", width: 300 },
-    { field: "andrewID", headerName: "andrewID", width: 200 },
-    // { field: `*******${VID_end}`, headerName: "VID", width: 100 },
-    { 
-      field: "VID", 
-      headerName: "VID", 
-      width: 100, 
-      renderCell: (params) => {
-        const vidEnd = params.row.VID_end; // Ensure this key exists in your row data
-        return `*******${vidEnd}`;
-      }
-    },    { field: "createdAt", headerName: "Date Created", width: 200 },
+    { field: "name", headerName: "Name", width: 200 },
     {
-      headerName: "Status",
-      field: "disable_actions",
-      type: "actions",
-      width: 120,
+      field: "andrewID",
+      headerName: "andrewID",
+      width: 200,
       headerAlign: "center",
       align: "center",
-      getActions: (params) => [
-        params.row.is_active ? (
-          <Box
-            sx={{
-              display: "flex",
-              gap: 0.5,
-              alignItems: "center",
-              cursor: "pointer",
-            }}
-            onClick={disableParticipant(params.id)}
-            variant="text"
-            color="inherit"
-            key={params.id}
-          >
-            <BiReset size={16} color="#ef5350" />
-            <Typography sx={{ fontSize: 14 }} color={"error"} variant="body1">
-              Disable
-            </Typography>
-          </Box>
-        ) : (
-          <Box
-            sx={{
-              display: "flex",
-              gap: 0.5,
-              alignItems: "center",
-              cursor: "pointer",
-            }}
-            onClick={enableParticipant(params.id)}
-            variant="text"
-            color="inherit"
-            key={params.id}
-          >
-            <TbReload size={16} color="#4caf50" />
-            <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
-              Enable
-            </Typography>
-          </Box>
-        ),
-      ],
+    },
+    {
+      field: "VID",
+      headerName: "VID",
+      headerAlign: "center",
+      align: "center",
+      width: 200,
+      renderCell: (params) => {
+        const vidEnd = params.row.VID_end; 
+        return `*******${vidEnd}`;
+      },
+    },
+    {
+      field: "createdAt",
+      headerName: "Date Created",
+      width: 200,
+      headerAlign: "center",
+      align: "center",
+    },
+    // { field: "is_active", headerName: "Status", width: 200, headerAlign: "center",align: "center", },
+    {
+      field: "is_active",
+      headerName: "Status",
+      width: 200,
+      headerAlign: "center",
+      align: "center",
+      renderCell: (params) => (
+        <Typography>{params.row.is_active ? "Active" : "Inactive"}</Typography>
+      ),
     },
     {
       headerName: "Actions",
       field: "actions",
       type: "actions",
       width: 80,
+      headerAlign: "center",
+      align: "center",
       getActions: (params) => [
         <GridActionsCellItem
           icon={<EditIcon />}
@@ -202,6 +182,51 @@ const updateParticipantStatus = useCallback(
           key={params.id}
           showInMenu
         />,
+        params.row.is_active ? (
+          <GridActionsCellItem
+            icon={
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 0.5,
+                  alignItems: "center",
+                  cursor: "pointer",
+                }}
+                variant="text"
+                color="inherit"
+                key={params.id}
+              >
+                <BiReset size={16} />
+              </Box>
+            }
+            onClick={disableParticipant(params.id)}
+            label="Disable"
+            key={params.id}
+            showInMenu
+          />
+        ) : (
+          <GridActionsCellItem
+            icon={
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 0.5,
+                  alignItems: "center",
+                  cursor: "pointer",
+                }}
+                variant="text"
+                color="inherit"
+                key={params.id}
+              >
+                <TbReload size={16} />
+              </Box>
+            }
+            label="Enable"
+            onClick={enableParticipant(params.id)}
+            key={params.id}
+            showInMenu
+          />
+        ),
       ],
     },
   ];

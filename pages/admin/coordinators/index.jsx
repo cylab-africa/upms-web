@@ -113,62 +113,75 @@ export default function Coordinators() {
       align: "center",
     },
     {
+      field: "is_active",
       headerName: "Status",
-      field: "disable_actions",
-      type: "actions",
-      width: 120,
+      width: 200,
       headerAlign: "center",
       align: "center",
-      getActions: (params) => [
-        params.row.active ? (
-          <Box
-            sx={{ display: "flex", gap: 1, cursor: "pointer" }}
-            onClick={disableCoordinator(params.id)}
-            variant="text"
-            color="inherit"
-            key={params.id}
-          >
-            <BiReset size={16} color="#ef5350" />
-            <Typography sx={{ fontSize: 14 }} color={"error"} variant="body1">
-              Disable
-            </Typography>
-          </Box>
-        ) : (
-          <Box
-            sx={{ display: "flex", gap: 1, cursor: "pointer" }}
-            onClick={enableCoordinator(params.id)}
-            variant="text"
-            color="inherit"
-            key={params.id}
-          >
-            <TbReload size={16} color="#4caf50" />
-            <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
-              Enable
-            </Typography>
-          </Box>
-        ),
-      ],
+      renderCell: (params) => (
+        <Typography>{params.row.active ? "Active" : "Inactive"}</Typography>
+      ),
     },
     {
-      headerName: "",
-      field: "edit_actions",
+      headerName: "Actions",
+      field: "actions",
       type: "actions",
-      width: 120,
+      width: 150,
       headerAlign: "center",
       align: "center",
       getActions: (params) => [
-        <Box
-          sx={{ display: "flex", gap: 1, cursor: "pointer" }}
+        <GridActionsCellItem
+          icon={<CiEdit />}
+          label="Edit"
           onClick={editCoordinator(params.row)}
-          variant="text"
-          color="inherit"
           key={params.id}
-        >
-          <CiEdit size={20} color="#009647" />
-          <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
-            Edit
-          </Typography>
-        </Box>,
+          showInMenu
+        />,
+        params.row.active ? (
+          <GridActionsCellItem
+            icon={
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 0.5,
+                  alignItems: "center",
+                  cursor: "pointer",
+                }}
+                variant="text"
+                color="inherit"
+                key={params.id}
+              >
+                <BiReset size={16} />
+              </Box>
+            }
+            onClick={disableCoordinator(params.id)}
+            label="Disable"
+            key={params.id}
+            showInMenu
+          />
+        ) : (
+          <GridActionsCellItem
+            icon={
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 0.5,
+                  alignItems: "center",
+                  cursor: "pointer",
+                }}
+                variant="text"
+                color="inherit"
+                key={params.id}
+              >
+                <TbReload size={16} />
+              </Box>
+            }
+            label="Enable"
+            onClick={enableCoordinator(params.id)}
+            key={params.id}
+            showInMenu
+          />
+        ),
       ],
     },
   ];

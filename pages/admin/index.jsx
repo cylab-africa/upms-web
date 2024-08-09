@@ -49,7 +49,9 @@ export default function Dashboard() {
 			const length = res.data.length;
 			setEventCount(length);
 
-			let recent = res.data.slice(length - 10, length);
+			// let recent = res.data.slice(length - 10, length);
+			let recent = res.data.slice(0,7);
+
 			recent = recent.map(item => ({
 				...item,
 				attendees: item.attendees_number,
@@ -117,10 +119,11 @@ export default function Dashboard() {
 
 	
 	const headCells = [
-		{ field: 'name', headerName: 'Name', width: 300,  headerAlign: 'left', align: 'left', },
+		{ field: 'name', headerName: 'Name', width: 350,  headerAlign: 'left', align: 'left', },
+		{ field: 'createdAt', headerName: 'Date Created', width: 300 , align:'center', headerAlign:'center'},
 		{ field: 'set_date', headerName: 'Start date', width: 300 , align:'center', headerAlign:'center'},
-		{ field: 'expiry_date', headerName: 'End date', width: 200,  headerAlign: 'center', align: 'center' },
-		{ field: 'attendees', headerName: 'No. of Attendees', width: 200,  headerAlign: 'center', align: 'center', },
+		{ field: 'expiry_date', headerName: 'End date', width: 300,  headerAlign: 'center', align: 'center' },
+		// { field: 'attendees', headerName: 'No. of Attendees', width: 200,  headerAlign: 'center', align: 'center', },
 	];
 	
 	return <Layout user_role="admin" title={'Dashboard'} appBarTitle='Overview'>
@@ -133,17 +136,17 @@ export default function Dashboard() {
 					<DashboardCard className={styles.Card} number={adminCount} text="Admins" Icon={<AdminPanelSettingsIcon />} link="/admin/admins" />
 				</Grid>
 				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+					<DashboardCard className={styles.Card} number={eventAdminCount} text="Event Admins" Icon={<ManageAccountsIcon />} link="/admin/event_admins" />
+				</Grid>
+				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
 					<DashboardCard className={styles.Card} number={coordinatorCount} text="Coordinators" Icon={<UserIcon />} link="/admin/coordinators" />
 				</Grid>
 				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
 					<DashboardCard className={styles.Card} number={viewerCount} text="Viewers" Icon={<FaPeopleGroup />} link="/admin/viewers" />
 				</Grid>
-				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
-					<DashboardCard className={styles.Card} number={eventAdminCount} text="Event Admins" Icon={<ManageAccountsIcon />} link="/admin/event_admins" />
-				</Grid>
+	
 			</Grid>
 		</Box>
-
 		<Box component={"section"} sx={{ display: { xs: "block", md: "none" }, mb:2 }}>
 			<Accordion>
 				<AccordionSummary
@@ -197,7 +200,7 @@ export default function Dashboard() {
 
 		<Box component={"section"} className={styles.TableSection}>
 			<Typography variant="h5" sx={{ pt: 3, pb:2 }}>Recent Events</Typography>
-			<DataTable title={"Dashboard"} columns={headCells} rows={events} pageSize={10} height={"70vh"}/>
+			<DataTable title={"Dashboard"} columns={headCells} rows={events} height={"70vh"}/>
 		</Box>
 	</Layout>
 };

@@ -65,25 +65,20 @@ export default function Admins() {
       headerAlign: "center",
     },
     {
-      headerName: "",
+      headerName: "Actions",
       type: "actions",
       field: "actions",
       align: "center",
       headerAlign: "center",
-      width: 120,
+      width: 150,
       getActions: (params) => [
-        <Box
-          sx={{ display: "flex", gap: 1, cursor: "pointer" }}
+        <GridActionsCellItem
+          icon={<EditIcon />}
+          label="Edit user"
           onClick={editAdmin(params.row)}
-          variant="text"
-          color="inherit"
           key={params.id}
-        >
-          <CiEdit size={20} color="#009647" />
-          <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body2">
-            Edit
-          </Typography>
-        </Box>,
+          showInMenu
+        />,
       ],
     },
   ];

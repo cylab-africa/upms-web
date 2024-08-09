@@ -14,10 +14,19 @@ export default function Viewers() {
 	const { isLoading, setLoading } = useAppContext();
 
 	const headCells = [
-		{ field: 'full_name', headerName: 'Name', width: 300 },
-		{ field: 'email', headerName: 'Email', width: 300 },
-		{ field: 'active', headerName: 'Status', width: 150 },
-		{ field: 'createdAt', headerName: 'Created At', width: 250 },
+		{ field: 'full_name', headerName: 'Name', width: 300,  },
+		{ field: 'email', headerName: 'Email', width: 300, headerAlign: "center",align: "center", },
+		{ field: 'createdAt', headerName: 'Created At', width: 250, headerAlign: "center",align: "center", },
+		{
+			field: "is_active",
+			headerName: "Status",
+			width: 200,
+			headerAlign: "center",
+			align: "center",
+			renderCell: (params) => (
+				<Typography>{params.row.active ? "Active" : "Inactive"}</Typography>
+			),
+		},
 	];
 
 	useEffect(() => {

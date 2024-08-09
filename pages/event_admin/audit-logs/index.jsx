@@ -51,17 +51,16 @@ function AuditLogPage() {
   };
 
   const logHeaders = [
-    { field: "description", headerName: "Description", width: 510 },
-    { field: "actor", headerName: "Username", width: 200 },
-    // { field: "object", headerName: "Event Name", width: 200 },
-    { field: "type", headerName: "Log Type", width: 200 },
-    { field: "createdAt", headerName: "Start Date", width: 200 },
-    { field: "updatedAt", headerName: "End Date", width: 250 },
+    { field: "description", headerName: "Activity", width: 400 },
+    { field: "actor", headerName: "Created By", width: 200, headerAlign:'center', align: 'center'},
+    { field: "type", headerName: "Log Type", width: 200,  headerAlign:'center', align: 'center' },
+    { field: "createdAt", headerName: "Start Date", width: 200,  headerAlign:'center', align: 'center' },
+    { field: "updatedAt", headerName: "End Date", width: 200, headerAlign:'center', align: 'center' },
     {
       field: "actions",
       headerName: "Actions",
       type: "actions",
-      width: 150,
+      width: 200,headerAlign:'center', align: 'center',
       getActions: (params) => [
         <Button
           key={params.id}

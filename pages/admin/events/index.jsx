@@ -68,34 +68,41 @@ export default function Events() {
     //   align: "center",
     // },
     {
+      field: "createdAt",
+      headerName: "Date Created",
+      width: 250,
+      headerAlign: "center",
+      align: "center",
+    },
+    {
       field: "set_date",
       headerName: "Start Date",
-      width: 180,
+      width: 200,
       headerAlign: "center",
       align: "center",
     },
     {
       field: "expiry_date",
       headerName: "End Date",
-      width: 180,
-      headerAlign: "center",
-      align: "center",
-    },
-    {
-      field: "createdAt",
-      headerName: "Date Created",
-      width: 220,
+      width: 200,
       headerAlign: "center",
       align: "center",
     },
     {
       field: "actions",
-      headerName: "",
+      headerName: "Actions",
       type: "actions",
       width: 150,
+      headerAlign: "center",
+      align: "center",
       getActions: (params) => [
         <Box
-          sx={{ display: "flex", gap: 0.5, cursor: "pointer", justifyItems: "center" }}
+          sx={{
+            display: "flex",
+            gap: 0.5,
+            cursor: "pointer",
+            justifyItems: "center",
+          }}
           onClick={EditEvent(params.row)}
           variant="text"
           color="inherit"
@@ -109,8 +116,6 @@ export default function Events() {
       ],
     },
   ];
-
-  
 
   useEffect(() => {
     const user = AuthenticationManager.getLoggedUser();
