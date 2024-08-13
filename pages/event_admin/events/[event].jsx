@@ -134,13 +134,20 @@ export default function EventDetails() {
   };
 
   const handleModalOpen = () => setOpenModal(true);
-  const handleModalClose = () => {
-    // fetchEventData();
-    setOpenModal(false);
+  const handleModalClose = (event, reason) => {
+    if (reason !== 'backdropClick') {
+      setOpenModal(false);
+      // fetchEventData();
+    }
   };
 
   const handleManualModalOpen = () => setOpenManualModal(true);
-  const handleManualModalClose = () => setOpenManualModal(false);
+  
+  const handleManualModalClose = (event, reason) =>{
+    if (reason !== 'backdropClick') {
+      setOpenManualModal(false);
+    }
+  } 
 
   const fetchEventData = () => {
     setLoading(true);
