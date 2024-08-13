@@ -21,7 +21,7 @@ import Link from "next/link";
 import { PiUsersFourBold } from "react-icons/pi";
 import { TbCalendarEvent } from "react-icons/tb";
 import { HiViewGrid, HiDocumentReport } from "react-icons/hi";
-import { FaPeopleGroup } from "react-icons/fa6";
+import { MdGroups } from "react-icons/md";
 import { TiThList } from "react-icons/ti";
 
 const drawerWidth = 240;
@@ -75,10 +75,15 @@ const Drawer = styled(MuiDrawer, {
 const NavItem = ({ icon: Icon, label, path, open, color }) => {
   const router = useRouter();
   const theme = useTheme();
-  const isActive = router.pathname === path || router.pathname === path.slice(0,-1);
+  const isActive =
+    router.pathname === path || router.pathname === path.slice(0, -1);
 
   return (
-    <ListItem disablePadding sx={{ display: "block" }} onClick={() => router.push(path)}>
+    <ListItem
+      disablePadding
+      sx={{ display: "block" }}
+      onClick={() => router.push(path)}
+    >
       <ListItemButton
         sx={{
           minHeight: 48,
@@ -97,13 +102,16 @@ const NavItem = ({ icon: Icon, label, path, open, color }) => {
         >
           <Icon size={22} />
         </ListItemIcon>
-        <ListItemText primary={label} sx={{ opacity: open ? 1 : 0, color: isActive ? color : "inherit" }} />
+        <ListItemText
+          primary={label}
+          sx={{ opacity: open ? 1 : 0, color: isActive ? color : "inherit" }}
+        />
       </ListItemButton>
     </ListItem>
   );
 };
 
-export default function NavDrawer({ user_role,sx }) {
+export default function NavDrawer({ user_role, sx }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [open, setOpen] = React.useState(!isMobile);
@@ -119,12 +127,25 @@ export default function NavDrawer({ user_role,sx }) {
   return (
     <Drawer variant="permanent" open={open}>
       <DrawerHeader className={styles.DrawerHeader}>
-        <IconButton onClick={handleDrawerSwitch} title={open ? "Click to Collapse" : "Click to Expand"}>
+        <IconButton
+          onClick={handleDrawerSwitch}
+          title={open ? "Click to Collapse" : "Click to Expand"}
+        >
           <MenuIcon />
         </IconButton>
 
-        <Link style={{ opacity: open ? 1 : 0 }} className={styles.HeaderLink} href="/admin">
-          <Image src="/favicon.ico" alt="CMU Events" className={styles.img} width={open ? 35 : 30} height={open ? 35 : 30} />
+        <Link
+          style={{ opacity: open ? 1 : 0 }}
+          className={styles.HeaderLink}
+          href="/admin"
+        >
+          <Image
+            src="/favicon.ico"
+            alt="CMU Events"
+            className={styles.img}
+            width={open ? 35 : 30}
+            height={open ? 35 : 30}
+          />
           <Typography variant="h6" sx={{ marginLeft: 1, color: "#009647" }}>
             Upanzi Events
           </Typography>
@@ -134,40 +155,94 @@ export default function NavDrawer({ user_role,sx }) {
       <Divider />
 
       <List className={styles.MainList}>
-        <NavItem icon={HiViewGrid} label="Overview" path={`/${user_role}/`} open={open} color="#009647" />
+        <NavItem
+          icon={HiViewGrid}
+          label="Overview"
+          path={`/${user_role}/`}
+          open={open}
+          color="#009647"
+        />
         <Divider />
 
-        <NavItem icon={TbCalendarEvent} label="Events" path={`/${user_role}/events`} open={open} color="#009647" />
+        <NavItem
+          icon={TbCalendarEvent}
+          label="Events"
+          path={`/${user_role}/events`}
+          open={open}
+          color="#009647"
+        />
 
         <Divider />
 
         {user_role === "admin" && (
           <>
-            <NavItem icon={AdminPanelSettingsIcon} label="Admins" path="/admin/admins" open={open} color="#009647" />
+            <NavItem
+              icon={AdminPanelSettingsIcon}
+              label="Admins"
+              path="/admin/admins"
+              open={open}
+              color="#009647"
+            />
 
             <Divider />
 
-            <NavItem icon={ManageAccountsIcon} label="Event Admins" path="/admin/event_admins" open={open} color="#009647" />
+            <NavItem
+              icon={ManageAccountsIcon}
+              label="Event Admins"
+              path="/admin/event_admins"
+              open={open}
+              color="#009647"
+            />
 
             <Divider />
 
-            <NavItem icon={SupervisorAccountIcon} label="Coordinators" path="/admin/coordinators" open={open} color="#009647" />
+            <NavItem
+              icon={SupervisorAccountIcon}
+              label="Coordinators"
+              path="/admin/coordinators"
+              open={open}
+              color="#009647"
+            />
 
             <Divider />
 
-            <NavItem icon={FaPeopleGroup} label="Viewers" path="/admin/viewers" open={open} color="#009647" />
+            <NavItem
+              icon={MdGroups}
+              label="Viewers"
+              path="/admin/viewers"
+              open={open}
+              color="#009647"
+            />
 
             <Divider />
 
-            <NavItem icon={PiUsersFourBold} label="Participants" path="/admin/participants" open={open} color="#009647" />
+            <NavItem
+              icon={PiUsersFourBold}
+              label="Participants"
+              path="/admin/participants"
+              open={open}
+              color="#009647"
+            />
 
             <Divider />
 
-            <NavItem icon={TiThList} label="Audit Logs" path="/admin/audit-logs" open={open} color="#009647" />
+            <NavItem
+              icon={TiThList}
+              label="Audit Logs"
+              path="/admin/audit-logs"
+              open={open}
+              color="#009647"
+            />
 
             <Divider />
 
-            <NavItem icon={HiDocumentReport} label="Reports" path="/admin/reports" open={open} color="#009647" />
+            <NavItem
+              icon={HiDocumentReport}
+              label="Reports"
+              path="/admin/reports"
+              open={open}
+              color="#009647"
+            />
 
             <Divider />
           </>
@@ -175,15 +250,33 @@ export default function NavDrawer({ user_role,sx }) {
 
         {user_role === "event_admin" && (
           <>
-            <NavItem icon={SupervisorAccountIcon} label="Coordinators" path="/event_admin/coordinators" open={open} color="#009647" />
+            <NavItem
+              icon={SupervisorAccountIcon}
+              label="Coordinators"
+              path="/event_admin/coordinators"
+              open={open}
+              color="#009647"
+            />
 
             <Divider />
 
-            <NavItem icon={TiThList} label="Audit Logs" path="/event_admin/audit-logs" open={open} color="#009647" />
+            <NavItem
+              icon={TiThList}
+              label="Audit Logs"
+              path="/event_admin/audit-logs"
+              open={open}
+              color="#009647"
+            />
 
             <Divider />
 
-            <NavItem icon={HiDocumentReport} label="Reports" path="/event_admin/reports" open={open} color="#009647" />
+            <NavItem
+              icon={HiDocumentReport}
+              label="Reports"
+              path="/event_admin/reports"
+              open={open}
+              color="#009647"
+            />
 
             <Divider />
           </>
@@ -191,20 +284,43 @@ export default function NavDrawer({ user_role,sx }) {
 
         {user_role === "viewer" && (
           <>
-
-            <NavItem icon={AdminPanelSettingsIcon} label="Admins" path="/viewer/admins" open={open} color="#009647"/>
-
-            <Divider />
-
-            <NavItem icon={SupervisorAccountIcon} label="Coordinators" path="/viewer/coordinators" open={open} color="#009647" />
-
-            <Divider />
-
-            <NavItem icon={FaPeopleGroup} label="Viewers" path="/viewer/viewers" open={open} color="#009647" />
+            <NavItem
+              icon={AdminPanelSettingsIcon}
+              label="Admins"
+              path="/viewer/admins"
+              open={open}
+              color="#009647"
+            />
 
             <Divider />
 
-            <NavItem icon={PiUsersFourBold} label="Participants" path="/viewer/participants" open={open} color="#009647" />
+            <NavItem
+              icon={SupervisorAccountIcon}
+              label="Coordinators"
+              path="/viewer/coordinators"
+              open={open}
+              color="#009647"
+            />
+
+            <Divider />
+
+            <NavItem
+              icon={MdGroups}
+              label="Viewers"
+              path="/viewer/viewers"
+              open={open}
+              color="#009647"
+            />
+
+            <Divider />
+
+            <NavItem
+              icon={PiUsersFourBold}
+              label="Participants"
+              path="/viewer/participants"
+              open={open}
+              color="#009647"
+            />
 
             <Divider />
           </>

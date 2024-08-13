@@ -95,18 +95,16 @@ function AuditLogPage() {
     setLoading(true);
 
     const requestData = {
-      actor: selectedUsername,
-      start_date: filters?.fromDate,
-      end_date: filters?.toDate,
-      // limit: 20,
+      actor: selectedUsername || "",
+      start_date: filters?.fromDate || "",
+      end_date: filters?.toDate || "",
+      limit: 50,
     };
 
     try {
-      const response = await fetch(
-        `${defaultConfig.mainApi}/audit-logs/filter/`,
-        {
+      const response = await fetch(defaultConfig.mainApi + "/audit-logs/filter/",{
           cache: "no-cache",
-          mode: process.env.NODE_ENV === "production" ? "no-cors" : "cors",
+          // mode: process.env.NODE_ENV === "production" ? "no-cors" : "cors",
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -118,7 +116,8 @@ function AuditLogPage() {
       );
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorText = await response.text();
+        throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
       }
 
       const auditLogsData = await response.json();
@@ -133,7 +132,6 @@ function AuditLogPage() {
       setLoading(false);
     }
   };
-
   return (
     <Layout user_role="admin" title={'Audit Logs'} appBarTitle="Audit Logs">
       <Box

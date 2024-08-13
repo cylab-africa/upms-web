@@ -19,7 +19,7 @@ import PendingRoundedIcon from '@mui/icons-material/PendingRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
-import { FaPeopleGroup } from "react-icons/fa6";
+import { MdGroups } from "react-icons/md";
 import PillBadge from "../../components/PillBadge";
 
 export default function Dashboard() {
@@ -136,7 +136,7 @@ export default function Dashboard() {
 					<DashboardCard className={styles.Card} number={coordinatorCount} text="Coordinators" Icon={<UserIcon />} link={"/viewer/coordinators"} />
 				</Grid>
 				<Grid item xs={6} sm={4} md={2.4} lg={1.5}>
-					<DashboardCard className={styles.Card} number={viewerCount} text="Viewers" Icon={<FaPeopleGroup />} link={"/viewer/viewers"} />
+					<DashboardCard className={styles.Card} number={viewerCount} text="Viewers" Icon={<MdGroups />} link={"/viewer/viewers"} />
 				</Grid>
 			</Grid>
 		</Box>
@@ -177,7 +177,7 @@ export default function Dashboard() {
 							<PillBadge
 							number={viewerCount}
 							text="Viewers"
-							Icon={<FaPeopleGroup size={20} />}
+							Icon={<MdGroups size={20} />}
 							/>
 						</Grid>
 					</Grid>

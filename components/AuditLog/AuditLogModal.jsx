@@ -57,6 +57,7 @@ function AuditLogModal({
 
   const [uniqueUsernames, setUniqueUsernames] = useState([]);
   const [uniqueEventNames, setUniqueEventNames] = useState([]);
+  const [allEventData, setAllEventData] = useState([]);
 
   const DateItem = styled(Paper)(({ theme }) => ({
     backgroundColor: "transparent",
@@ -68,11 +69,11 @@ function AuditLogModal({
 
   const currentDate = dayjs();
 
-  const fetchUsernames = async () => {
+  const fetchData = async () => {
     try {
-      const response = await fetch(`${defaultConfig.mainApi}/events/`, {
+      const response = await fetch(defaultConfig.mainApi + "/events", {
         cache: "no-cache",
-        mode: process.env.NODE_ENV === "production" ? "no-cors" : "cors",
+        // mode: process.env.NODE_ENV === "production" ? "no-cors" : "cors",
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -81,7 +82,8 @@ function AuditLogModal({
         },
       });
       const data = await response.json();
-
+  
+      // Process usernames
       const usernameDataSet = new Set(
         data.data.map((item) =>
           JSON.stringify({
@@ -93,48 +95,32 @@ function AuditLogModal({
       const usernameData = Array.from(usernameDataSet).map((usernameStr) =>
         JSON.parse(usernameStr)
       );
-
       setUniqueUsernames(usernameData);
+  
+      // Store all event data for filtering later
+      setAllEventData(data.data);
     } catch (err) {
       console.error(err);
       NotificationManager.notify({
-        message: "Failed to fetch usernames from server",
+        message: "Failed to fetch data from server",
       });
     }
   };
-
-  const fetchEventNamesForUsername = async (username) => {
-    try {
-      const response = await fetch(`${defaultConfig.mainApi}/events/`, {
-        cache: "no-cache",
-        mode: process.env.NODE_ENV === "production" ? "no-cors" : "cors",
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          "auth-token": AuthenticationManager.getUserToken(),
-        },
-      });
-      const data = await response.json();
-      const eventNameData = data.data
-        .filter((item) => item.creator === username)
-        .map((item) => ({
-          eventID: item._id,
-          name: item.name,
-        }));
-      setUniqueEventNames(eventNameData);
-    } catch (err) {
-      console.error(err);
-      NotificationManager.notify({
-        message: "Failed to fetch event names from server",
-      });
-    }
+  
+  const fetchEventNamesForUsername = (username) => {
+    const eventNameData = allEventData
+      .filter((item) => item.creator === username)
+      .map((item) => ({
+        eventID: item._id,
+        name: item.name,
+      }));
+    setUniqueEventNames(eventNameData);
   };
-
+  
   useEffect(() => {
-    fetchUsernames();
+    fetchData();
   }, []);
-
+  
   const handleInputChange = (eventOrDate, field) => {
     if (field === "toDate" || field === "fromDate") {
       setFilters((prevFilters) => ({
@@ -154,6 +140,7 @@ function AuditLogModal({
       }
     }
   };
+  
 
   const handleSubmit = () => {
     onSearch(filters);

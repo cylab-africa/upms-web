@@ -122,11 +122,15 @@ export default function EventDetails() {
   };
 
   const handleModalOpen = () => setOpenModal(true);
-  const handleModalClose = () => setOpenModal(false);
-
+  const handleModalClose = (event, reason) => {
+    if (reason !== "backdropClick") setOpenModal(false);
+  };
   const handleManualModalOpen = () => setOpenManualModal(true);
-  const handleManualModalClose = () => setOpenManualModal(false);
-
+  const handleManualModalClose = (event, reason) => {
+    if (reason !== "backdropClick") {
+      setOpenManualModal(false);
+    }
+  };
   const fetchEventData = () => {
     setLoading(true);
     fetch(defaultConfig.mainApi + "/events/" + event_id + "/attends", {

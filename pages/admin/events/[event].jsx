@@ -148,8 +148,11 @@ export default function EventDetails() {
   const handleModalOpen = () => setOpenModal(true);
 
   const handleManualModalOpen = () => setOpenManualModal(true);
-  const handleManualModalClose = () => setOpenManualModal(false);
-
+  const handleManualModalClose = ( event, reason) => {
+    if (reason !== 'backdropClick') {
+      setOpenManualModal(false);
+    }
+  }
   const fetchEventData = () => {
     setLoading(true);
     fetch(defaultConfig.mainApi + "/events/" + event_id + "/attends", {
@@ -176,10 +179,13 @@ export default function EventDetails() {
       });
   };
 
-  const handleModalClose = () => {
-    setOpenModal(false);
-    fetchEventData();
+  const handleModalClose =  (event, reason) => {
+    if (reason !== 'backdropClick') {
+      setOpenModal(false);
+      // fetchEventData();
+    }
   };
+
 
   const handleButtonClick = (user) => {
     fetch(
@@ -313,8 +319,7 @@ export default function EventDetails() {
           
         </Grid>
       </Box>
-      {/* <pre>{JSON.stringify(event?.attends, null,4)}</pre> */}
-
+      
       <Box>
         {event?.attends ? (
           <DataTable
