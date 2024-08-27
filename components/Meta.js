@@ -1,11 +1,11 @@
 import Head from 'next/head'
 import { ToastContainer } from 'react-toastify';
 
-export default function Meta({ title = "Upanzi Events" }) {
+export default function Meta({ title = "Upanzi Programs Management System" }) {
 	return <>
 		<Head>
 			<title>{title}</title>
-			<meta name="description" content="Upanzi Events app for authenticating with biometrics" />
+			<meta name="description" content="Upanzi app for authenticating with biometrics" />
 			<link rel="icon" href="/favicon.ico" />
 			<meta charSet="utf-8" />
 			<meta name="viewport" content="initial-scale=1, width=device-width" />
