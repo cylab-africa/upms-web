@@ -141,8 +141,8 @@ export default function Home() {
   return (
     <div className={styles.container}>
       <Head>
-        <title>Upanzi Events Authenticator | Home</title>
-        <meta name="description" content="Upanzi Events Authenticator" />
+        <title>Upanzi Programs Management System | Home</title>
+        <meta name="description" content="Upanzi Programs Management System" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <main style={style.main}>

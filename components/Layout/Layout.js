@@ -13,7 +13,7 @@ export default function Layout({ children, user_role, title, appBarTitle = "" })
 	const { isLoading } = useAppContext();
 	return (
 		<>
-			<Meta title={ `Upanzi Events | ${title}`} />
+			<Meta title={ `Upanzi Programs Management System | ${title}`} />
 			<Box sx={{ display: 'flex',}}>
 				<CssBaseline />
 				<NavDrawer user_role={user_role} />
