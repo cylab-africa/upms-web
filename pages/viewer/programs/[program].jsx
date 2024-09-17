@@ -20,7 +20,7 @@ export default function EventDetails() {
   const router = useRouter();
   const [event, setEvent] = useState([]);
   const { isLoading, setLoading } = useAppContext();
-  const event_id = router.query.event;
+  const event_id = router.query.program;
 
   const headCells = [
     { field: "name", headerName: "Name", width: 320 },
@@ -37,7 +37,7 @@ export default function EventDetails() {
 
     if (event_id) setLoading(true);
 
-    fetch(defaultConfig.mainApi + "/events/" + event_id + "/attends", {
+    fetch(defaultConfig.mainApi + "/programs/" + event_id + "/attends", {
       cache: "no-cache",
       mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
       method: "GET",
@@ -63,41 +63,6 @@ export default function EventDetails() {
 
   return (
     <Layout user_role="viewer" appBarTitle={event.name} title={event?.name}>
-      {/* <Box component={"section"} mb={5}>
-        <Grid container spacing={2}>
-          <Grid item xs={4} md={4}>
-            <Typography variant="subtitle2">Description:</Typography>
-            <Typography variant="body1">
-              {event.description ? event.description : <Skeleton />}
-            </Typography>
-          </Grid>
-          <Grid item xs={4} md={4}>
-            <Typography variant="subtitle2">No. of Attendees:</Typography>
-            <Typography variant="body1">
-              {event.attends ? event.attends.length : <Skeleton />}
-            </Typography>
-          </Grid>
-          <Grid item xs={4} md={4}>
-            <Typography variant="subtitle2">Start Date:</Typography>
-            <Typography variant="body1">
-              {event.set_date ? event.set_date : <Skeleton />}
-            </Typography>
-          </Grid>
-          <Grid item xs={4} md={4}>
-            <Typography variant="subtitle2">End Date:</Typography>
-            <Typography variant="body1">
-              {event.expiry_date ? event.expiry_date : <Skeleton />}
-            </Typography>
-          </Grid>
-          <Grid item xs={4} md={4}>
-            <Typography variant="subtitle2">Allow Duplicates:</Typography>
-            <Typography variant="body1">
-              {event ? event.duplicate ? "Yes" : "No" : <Skeleton />}
-            </Typography>
-          </Grid>
-        </Grid>
-      </Box> */}
-
       <Grid container spacing={2}>
         <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
           <Typography variant="subtitle2">Description:</Typography>

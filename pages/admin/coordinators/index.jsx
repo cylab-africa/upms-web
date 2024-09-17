@@ -232,7 +232,7 @@ export default function Coordinators() {
         </ModalButton>
       </Box>
       <Box component={"section"}>
-        <Divider sx={{ mb: 1 }} />
+        {/* <Divider sx={{ mb: 1 }} /> */}
         <DataTable
           title={"Coordinators"}
           columns={headCells}

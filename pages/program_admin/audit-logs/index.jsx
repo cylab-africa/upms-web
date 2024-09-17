@@ -52,15 +52,41 @@ function AuditLogPage() {
 
   const logHeaders = [
     { field: "description", headerName: "Activity", width: 400 },
-    { field: "actor", headerName: "Created By", width: 200, headerAlign:'center', align: 'center'},
-    { field: "type", headerName: "Log Type", width: 200,  headerAlign:'center', align: 'center' },
-    { field: "createdAt", headerName: "Start Date", width: 200,  headerAlign:'center', align: 'center' },
-    { field: "updatedAt", headerName: "End Date", width: 200, headerAlign:'center', align: 'center' },
+    {
+      field: "actor",
+      headerName: "Created By",
+      width: 200,
+      headerAlign: "center",
+      align: "center",
+    },
+    {
+      field: "type",
+      headerName: "Log Type",
+      width: 200,
+      headerAlign: "center",
+      align: "center",
+    },
+    {
+      field: "createdAt",
+      headerName: "Start Date",
+      width: 200,
+      headerAlign: "center",
+      align: "center",
+    },
+    {
+      field: "updatedAt",
+      headerName: "End Date",
+      width: 200,
+      headerAlign: "center",
+      align: "center",
+    },
     {
       field: "actions",
       headerName: "Actions",
       type: "actions",
-      width: 200,headerAlign:'center', align: 'center',
+      width: 200,
+      headerAlign: "center",
+      align: "center",
       getActions: (params) => [
         <Button
           key={params.id}
@@ -81,7 +107,7 @@ function AuditLogPage() {
       router.push("/");
     }
     handleSearch();
-    
+
     return function cleanup() {
       setLoading(true);
     };
@@ -132,14 +158,21 @@ function AuditLogPage() {
   }, []);
 
   return (
-    <Layout user_role="event_admin" title={'Audit Logs'} appBarTitle="Audit Logs">
+    <Layout
+      user_role="event_admin"
+      title={"Audit Logs"}
+      appBarTitle="Audit Logs"
+    >
       <Box
         component="section"
         display={"flex"}
         justifyContent={"flex-end"}
         mb={"1rem"}
       >
-        <ModalButton text={"Search Logs"}  startIcon={<CgPlayListSearch size={24} />}>
+        <ModalButton
+          text={"Search Logs"}
+          startIcon={<CgPlayListSearch size={24} />}
+        >
           <AuditLogModal
             filters={filters}
             setSelectedUsername={setSelectedUsername}

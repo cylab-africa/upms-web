@@ -75,3 +75,5 @@ yarn-error.log*
 #history
 .history/
 
+update_routes.sh
+patterns.txt

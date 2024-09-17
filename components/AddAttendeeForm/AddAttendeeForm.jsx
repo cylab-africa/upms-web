@@ -10,12 +10,12 @@ import AuthenticationManager from '../../lib/AuthenticationManager';
 export default function AddAttendeeForm({ event_id }) {
 	const router = useRouter();
 	const [isLoading, setIsLoading] = useState(false);
-	const [formData, setformData] = useState({ 
+	const [formData, setFormData] = useState({ 
         andrewID: ""
     });
 	const [errorMessage, setErrorMessage] = useState("");
 	const handleChange = (evt) => {
-		setformData({
+		setFormData({
 			...formData,
 			[evt.target.name]: evt.target.value
 		});
@@ -24,7 +24,7 @@ export default function AddAttendeeForm({ event_id }) {
 	console.log(event_id)
 	const handleFormSubmission = () => {
 		setIsLoading(true);
-		fetch(defaultConfig.mainApi + "/events/" + event_id, {
+		fetch(defaultConfig.mainApi + "/programs/" + event_id, {
 			method: "POST",
 			mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
 			headers: {
@@ -65,17 +65,16 @@ export default function AddAttendeeForm({ event_id }) {
 			component="form" onSubmit={handleFormSubmission}
 		>
 			<Typography variant='h5'>Add Attendee</Typography>
-			{errorMessage !== "" &&
+			{/* {errorMessage !== "" &&
 				<Typography variant="subtitle2" sx={{ color: "#C00" }} component="div">
 					{errorMessage}
 				</Typography>
-			}
-			<Box sx={{px:2}}>
+			} */}
+			<Box sx={{py:2}}>
 				<Divider/>
 			</Box>
 			<FormControl sx={{ marginTop: "1.5em", marginBottom: "1.5em" }} fullWidth variant='outlined'>
-				<TextField required disabled={isLoading} id="andrewID" name="andrewID" size="small" onChange={handleChange} fullWidth label="Andrew ID" variant="outlined" />
-				<FormHelperText margin="dense" id="nameLabel">Enter Andrew ID</FormHelperText>
+				<TextField required disabled={isLoading} id="andrewID" name="andrewID" size="small" onChange={handleChange} fullWidth label="Andrew ID" variant="outlined" helperText={"Enter Andrew ID"} />
 			</FormControl>
 			<Button disabled={isLoading} onClick={handleFormSubmission}>
 				Add Attendee

@@ -1,5 +1,19 @@
-import { useState, useEffect } from 'react';
-import { Box, Switch, TextField, LinearProgress, InputLabel, FormControl, MenuItem, FormGroup, Select, FormControlLabel, FormHelperText, Typography, Divider } from '@mui/material';
+import { useState, useEffect } from "react";
+import {
+  Box,
+  Switch,
+  TextField,
+  LinearProgress,
+  InputLabel,
+  FormControl,
+  MenuItem,
+  FormGroup,
+  Select,
+  FormControlLabel,
+  FormHelperText,
+  Typography,
+  Divider,
+} from "@mui/material";
 import Button from "../Button/Button";
 import { defaultConfig } from "../../config/default";
 import NotificationManager from "../../lib/NotificationManager";
@@ -55,7 +69,7 @@ export default function AddEventForm() {
       .catch((err) => {
         console.log(err);
         NotificationManager.notify({
-          message: "Failed to fetch event from server",
+          message: "Failed to fetch program from server",
         });
       });
   }, []);
@@ -82,8 +96,6 @@ export default function AddEventForm() {
     });
   };
 
-
-
   const handleFormSubmission = async () => {
     setIsLoading(true);
     setErrors({
@@ -107,9 +119,8 @@ export default function AddEventForm() {
     formInput.append("admin", eventAdmin);
     formInput.append("partner_ids", []);
 
-
     try {
-      const response = await fetch(defaultConfig.mainApi + "/events", {
+      const response = await fetch(defaultConfig.mainApi + "/programs", {
         method: "POST",
         headers: {
           "auth-token": AuthenticationManager.getUserToken(),
@@ -120,11 +131,11 @@ export default function AddEventForm() {
 
       if (!res.success) {
         setIsLoading(false);
-        if (typeof res.message === 'string') {
+        if (typeof res.message === "string") {
           // Handle single error message (e.g., file upload error)
-          setErrors(prevErrors => ({
+          setErrors((prevErrors) => ({
             ...prevErrors,
-            file: res.message.includes('file') ? res.message : prevErrors.file,
+            file: res.message.includes("file") ? res.message : prevErrors.file,
           }));
           NotificationManager.notify({
             message: res.message,
@@ -157,7 +168,7 @@ export default function AddEventForm() {
       } else {
         router.reload();
         NotificationManager.notify({
-          message: "Event added successfully.",
+          message: "Program added successfully.",
           type: "success",
         });
       }
@@ -169,23 +180,32 @@ export default function AddEventForm() {
         type: "error",
       });
     }
-  }
+  };
 
-	return (
-		<Box
-			component="form"
-		>
-			<Typography variant='h5'>Add an event</Typography>
-			<Box py={2}>
-          <Divider />
+  return (
+    <Box component="form">
+      <Typography variant="h5">Add Program</Typography>
+      <Box py={2}>
+        <Divider />
       </Box>
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField id="name" disabled={isLoading} 
-        helperText={"Add event name"}
-        error={Boolean(errors?.name)}
-        size="small" label="Name" 
-        required name="name" value={formData.name} onChange={handleChange} />
-			</FormControl>
+      <FormControl
+        sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}
+        fullWidth
+        variant="outlined"
+      >
+        <TextField
+          id="name"
+          disabled={isLoading}
+          helperText={"Add Program name"}
+          error={Boolean(errors?.name)}
+          size="small"
+          label="Name"
+          required
+          name="name"
+          value={formData.name}
+          onChange={handleChange}
+        />
+      </FormControl>
 
       <FormControl
         sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}
@@ -204,11 +224,11 @@ export default function AddEventForm() {
           onChange={handleChange}
           label="Description"
           error={Boolean(errors?.description)}
-          helperText={'Add a description'}
+          helperText={"Add a description"}
         />
       </FormControl>
 
-			{/* <FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
+      {/* <FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
 				<TextField id="attendees" disabled={isLoading} 
           size="small"  
           helperText='Add max number of attendees' 
@@ -230,18 +250,27 @@ export default function AddEventForm() {
           value={formData.set_date}
           onChange={handleChange}
           size="small"
-          helperText={"Add event start date"}
+          helperText={"Add Program start date"}
         />
       </FormControl>
 
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} variant='outlined'>
-					<TextField disabled={isLoading} sx={{ marginRight: "1em" }} inputProps={{ min: todayDate, type: "date" }} id="expiry_date" 
-            name="expiry_date" 
-            value={formData.expiry_date} 
-            onChange={handleChange} size="small" 
-            error={Boolean(errors?.expiry_date)}
-            helperText={"Add event end date"}/>
-			</FormControl>
+      <FormControl
+        sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}
+        variant="outlined"
+      >
+        <TextField
+          disabled={isLoading}
+          sx={{ marginRight: "1em" }}
+          inputProps={{ min: todayDate, type: "date" }}
+          id="expiry_date"
+          name="expiry_date"
+          value={formData.expiry_date}
+          onChange={handleChange}
+          size="small"
+          error={Boolean(errors?.expiry_date)}
+          helperText={"Add Program end date"}
+        />
+      </FormControl>
 
       <FormGroup sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}>
         <FormControlLabel
@@ -261,36 +290,54 @@ export default function AddEventForm() {
         </FormHelperText>
       </FormGroup>
 
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField id="file" disabled={isLoading} error={Boolean(errors?.file)} fullWidth size="medium"  
-          inputProps={{ type: "file" }} required type="file" 
-          onChange={handleSelectedFile} 
-          helperText={'Upload CSV file containing participants'}
-          />
-			</FormControl>
+      <FormControl
+        sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}
+        fullWidth
+        variant="outlined"
+      >
+        <TextField
+          id="file"
+          disabled={isLoading}
+          error={Boolean(errors?.file)}
+          fullWidth
+          size="medium"
+          inputProps={{ type: "file" }}
+          required
+          type="file"
+          onChange={handleSelectedFile}
+          helperText={"Upload CSV file containing participants"}
+        />
+      </FormControl>
 
-			<FormControl sx={{ marginTop: "0.5em", marginBottom: "1.5em" }} fullWidth size="small" variant='outlined'>
-				<InputLabel id="demo-simple-select-label">Event Admin</InputLabel>
-				<Select
-					labelId="demo-simple-select-label"
-					id="demo-simple-select"
-					value={eventAdmin}
-					label="Event Admin"
-					onChange={handleEventAdminSelect}
-          helperText="Select event admin"
-					disabled={userRole === 'event_admin' || userRole === 'admin'}
-				>
-					{
-						menuEventAdmins?.map((item, index) => (
-							<MenuItem key={index} value={item._id}>{item.full_name}</MenuItem>
-						))
-					}
-				</Select>
-				<FormHelperText margin="dense" id="demo-simple-select">Select event admin</FormHelperText>
-			</FormControl>
+      <FormControl
+        sx={{ marginTop: "0.5em", marginBottom: "1.5em" }}
+        fullWidth
+        size="small"
+        variant="outlined"
+      >
+        <InputLabel id="demo-simple-select-label">Program Admin</InputLabel>
+        <Select
+          labelId="demo-simple-select-label"
+          id="demo-simple-select"
+          value={eventAdmin}
+          label="Program Admin"
+          onChange={handleEventAdminSelect}
+          helperText="Select program admin"
+          disabled={userRole === "event_admin" || userRole === "admin"}
+        >
+          {menuEventAdmins?.map((item, index) => (
+            <MenuItem key={index} value={item._id}>
+              {item.full_name}
+            </MenuItem>
+          ))}
+        </Select>
+        <FormHelperText margin="dense" id="demo-simple-select">
+          Select Program admin
+        </FormHelperText>
+      </FormControl>
 
       <Button disabled={isLoading} onClick={handleFormSubmission}>
-        Add Event
+        Add Program
       </Button>
       {isLoading && <LinearProgress sx={{ width: "116px", height: "5px" }} />}
     </Box>

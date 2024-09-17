@@ -21,15 +21,14 @@ import EditIcon from "@mui/icons-material/Edit";
 import CloseIcon from "@mui/icons-material/Close";
 import { useAppContext } from "../../../context/AppContext";
 import EditEventForm from "../../../components/AddEventForm/EditEventForm";
-import Button from "../../../components/Button/Button";
 import { CiEdit } from "react-icons/ci";
 import { IoMdAdd } from "react-icons/io";
 
-export default function Events() {
+export default function ProgramsPage() {
   const router = useRouter();
   const { isLoading, setLoading } = useAppContext();
 
-  const [eventData, setEventData] = useState([]);
+  const [programsData, setProgramsData] = useState([]);
   const [currentRow, setCurrentRow] = useState({});
   const [openModal, setOpenModal] = useState(false);
 
@@ -39,7 +38,7 @@ export default function Events() {
 
   const administerEvent = useCallback(
     (id) => {
-      router.push(`/admin/events/${id}`);
+      router.push(`programs/${id}`);
     },
     [router]
   );
@@ -88,31 +87,55 @@ export default function Events() {
       headerAlign: "center",
       align: "center",
     },
+    // {
+    //   field: "actions",
+    //   headerName: "Actions",
+    //   type: "actions",
+    //   width: 150,
+    //   headerAlign: "center",
+    //   align: "center",
+    //   getActions: (params) => [
+    //     <Box
+    //       sx={{
+    //         display: "flex",
+    //         gap: 0.5,
+    //         cursor: "pointer",
+    //         justifyItems: "center",
+    //       }}
+    //       onClick={EditEvent(params.row)}
+    //       variant="text"
+    //       color="inherit"
+    //       key={params.id}
+    //     >
+    //       <CiEdit size={16} color="#009647" />
+    //       <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
+    //         Edit
+    //       </Typography>
+    //     </Box>,
+    //   ],
+    // },
     {
-      field: "actions",
       headerName: "Actions",
+      field: "actions",
       type: "actions",
-      width: 150,
       headerAlign: "center",
       align: "center",
+      width: 100,
       getActions: (params) => [
-        <Box
-          sx={{
-            display: "flex",
-            gap: 0.5,
-            cursor: "pointer",
-            justifyItems: "center",
-          }}
-          onClick={EditEvent(params.row)}
-          variant="text"
-          color="inherit"
+        <GridActionsCellItem
+          icon={<SecurityIcon />}
+          label="Administer"
+          onClick={() => administerEvent(params.id)}
           key={params.id}
-        >
-          <CiEdit size={16} color="#009647" />
-          <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
-            Edit
-          </Typography>
-        </Box>,
+          showInMenu
+        />,
+        <GridActionsCellItem
+          icon={<EditIcon />}
+          label="Edit"
+          onClick={EditEvent(params.row)}
+          key={params.id}
+          showInMenu
+        />,
       ],
     },
   ];
@@ -124,7 +147,7 @@ export default function Events() {
       router.push("/");
     }
     setLoading(true);
-    fetch(defaultConfig.mainApi + "/events", {
+    fetch(defaultConfig.mainApi + "/programs", {
       method: "GET",
       mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
       headers: {
@@ -141,14 +164,14 @@ export default function Events() {
           attendees: item.attendees_number,
         }));
 
-        setEventData(events);
+        setProgramsData(events);
         setLoading(false);
       })
       .catch((err) => {
         console.log(err);
         setLoading(false);
         NotificationManager.notify({
-          message: "Failed to fetch events from server",
+          message: "Failed to fetch programs from server",
         });
       });
 
@@ -159,35 +182,21 @@ export default function Events() {
   }, [router]);
 
   return (
-    <Layout user_role="admin" title="Events" appBarTitle="Events">
+    <Layout user_role="admin" title="Programs" appBarTitle="Programs">
       <Box component="section" className={styles.TopSection}>
-        <ModalButton text={"Add Event"} startIcon={<IoMdAdd size={20} />}>
-          <AddEventForm title={"Events"} />
+        <ModalButton text={"Add Program"} startIcon={<IoMdAdd size={20} />}>
+          <AddEventForm title={"Programs"} />
         </ModalButton>
       </Box>
       <Box component={"section"}>
         <DataTable
-          title={"Events"}
+          title={"Programs"}
           columns={headCells}
-          rows={eventData}
+          rows={programsData}
           checkboxSelection={true}
-          handleRowClick={administerEvent}
+          // handleRowClick={administerEvent}
           pageSize={10}
-          style={{
-            ".MuiDataGrid-cell:focus": {
-              outline: "none",
-            },
-            "& .MuiDataGrid-row:hover": {
-              cursor: "pointer",
-              color: "#009647",
-            },
-          }}
           disableColumnMenu={false}
-          componentsProps={{
-            row: {
-              style: { cursor: "pointer" },
-            },
-          }}
         />
       </Box>
       <Modal

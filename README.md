@@ -1,5 +1,6 @@
-# CMU Event Authenticator Frontend
-This project is the frontend for the CMU Events authenticator. It consumed the API gateway in the CEB-API repo. This project is written in JS using the nextJS framework. 
+# Upanzi Program Management System  
+The Upanzi Program Management System is a robust platform designed to streamline the organization and management of programs. It consumed the API gateway in the Backend API repo. This project is written in JS using the nextJS framework. 
+
 
 ## Getting Started
 

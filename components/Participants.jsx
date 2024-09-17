@@ -120,7 +120,7 @@ export default function Participants() {
           setParticipantData(res.data);
         } else {
           NotificationManager.notify({
-            message: "Failed to fetch events from server",
+            message: "Failed to fetch programs from server",
           });
         }
       })
@@ -128,7 +128,7 @@ export default function Participants() {
         setLoading(false);
         console.log(err);
         NotificationManager.notify({
-          message: "Failed to fetch events from server",
+          message: "Failed to fetch programs from server",
         });
       });
   }, []);
