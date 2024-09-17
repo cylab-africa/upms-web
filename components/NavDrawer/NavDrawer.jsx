@@ -121,6 +121,8 @@ export default function NavDrawer({ user_role, sx }) {
     setOpen(!isMobile);
   }, [isMobile]);
 
+  const role = user_role === 'event_admin' ? 'program_admin' : user_role;
+
   return (
     <Drawer variant="permanent" open={open}>
       <DrawerHeader className={styles.DrawerHeader}>
@@ -133,16 +135,21 @@ export default function NavDrawer({ user_role, sx }) {
         <Link
           style={{ opacity: open ? 1 : 0 }}
           className={styles.HeaderLink}
-          href="/admin">
+          href="/admin"
+        >
+          {/* <div style={{ position: 'relative', width: '50px', height: '100px' }}> */}
           <Image
-            src="/favicon.ico"
-            alt="CMU Events"
+            src="/img/Upanzi Network transparent logo.png"
+            alt="CMU Programs"
             className={styles.img}
             width={open ? 35 : 30}
             height={open ? 35 : 30}
           />
+
+          {/* </div> */}
+
           <Typography variant="h6" sx={{ marginLeft: 1, color: "#009647" }}>
-            U.P.M.S
+            UPMS
           </Typography>
         </Link>
       </DrawerHeader>
@@ -153,7 +160,7 @@ export default function NavDrawer({ user_role, sx }) {
         <NavItem
           icon={HiViewGrid}
           label="Overview"
-          path={`/${user_role}/`}
+          path={`/${role}/`}
           open={open}
           color="#009647"
         />
@@ -161,15 +168,15 @@ export default function NavDrawer({ user_role, sx }) {
 
         <NavItem
           icon={TbCalendarEvent}
-          label="Events"
-          path={`/${user_role}/events`}
+          label="Programs"
+          path={`/${role}/programs`}
           open={open}
           color="#009647"
         />
 
         <Divider />
 
-        {user_role === "admin" && (
+        {role === "admin" && (
           <>
             <NavItem
               icon={AdminPanelSettingsIcon}
@@ -183,8 +190,8 @@ export default function NavDrawer({ user_role, sx }) {
 
             <NavItem
               icon={ManageAccountsIcon}
-              label="Event Admins"
-              path="/admin/event_admins"
+              label="Program Admins"
+              path="/admin/program_admins"
               open={open}
               color="#009647"
             />
@@ -243,12 +250,12 @@ export default function NavDrawer({ user_role, sx }) {
           </>
         )}
 
-        {user_role === "event_admin" && (
+        {role === "program_admin" && (
           <>
             <NavItem
               icon={SupervisorAccountIcon}
               label="Coordinators"
-              path="/event_admin/coordinators"
+              path="/program_admin/coordinators"
               open={open}
               color="#009647"
             />
@@ -258,7 +265,7 @@ export default function NavDrawer({ user_role, sx }) {
             <NavItem
               icon={TiThList}
               label="Audit Logs"
-              path="/event_admin/audit-logs"
+              path="/program_admin/audit-logs"
               open={open}
               color="#009647"
             />
@@ -268,7 +275,7 @@ export default function NavDrawer({ user_role, sx }) {
             <NavItem
               icon={HiDocumentReport}
               label="Reports"
-              path="/event_admin/reports"
+              path="/program_admin/reports"
               open={open}
               color="#009647"
             />
@@ -277,7 +284,7 @@ export default function NavDrawer({ user_role, sx }) {
           </>
         )}
 
-        {user_role === "viewer" && (
+        {role === "viewer" && (
           <>
             <NavItem
               icon={AdminPanelSettingsIcon}

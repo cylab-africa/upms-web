@@ -36,7 +36,7 @@ export default function Dashboard() {
 
   const fetchEvents = async () => {
     try {
-      const response = await fetch(defaultConfig.mainApi + "/events", {
+      const response = await fetch(defaultConfig.mainApi + "/programs", {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -78,7 +78,9 @@ export default function Dashboard() {
       const admins = res.data.filter((row) => row.role === "admin");
       const coordinators = res.data.filter((row) => row.role === "coordinator");
       const viewers = res.data.filter((row) => row.role === "viewer");
-      const eventAdmins = res.data.filter((row) => row.role === "event_admin");
+      const eventAdmins = res.data.filter(
+        (row) => row.role === "event_admin"
+      );
 
       setAdminCount(admins.length);
       setCoordinatorCount(coordinators.length);
@@ -103,7 +105,7 @@ export default function Dashboard() {
     } else {
       setLoading(false);
       NotificationManager.notify({
-        message: "Failed to fetch events from server",
+        message: "Failed to fetch programs from server",
       });
     }
     if (fetchUsers()) {
@@ -160,17 +162,17 @@ export default function Dashboard() {
         className={styles.CardContainer}
         sx={{ display: { xs: "none", md: "block" }, mb: 4 }}
       >
-        <Grid container spacing={2}>
-          <Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+        <Grid container spacing={4}>
+          <Grid item xs={6} sm={4} md={2.4} lg={1.8}>
             <DashboardCard
               className={styles.Card}
               number={eventCount}
-              text="Events"
+              text="Programs"
               Icon={<TbCalendarEvent />}
-              link="/admin/events"
+              link="/admin/programs"
             />
           </Grid>
-          <Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+          <Grid item xs={6} sm={4} md={2.4} lg={1.8}>
             <DashboardCard
               className={styles.Card}
               number={adminCount}
@@ -179,16 +181,16 @@ export default function Dashboard() {
               link="/admin/admins"
             />
           </Grid>
-          <Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+          <Grid item xs={6} sm={4} md={2.4} lg={1.8}>
             <DashboardCard
               className={styles.Card}
               number={eventAdminCount}
-              text="Event Admins"
+              text="Program Admins"
               Icon={<ManageAccountsIcon />}
-              link="/admin/event_admins"
+              link="/admin/program_admins"
             />
           </Grid>
-          <Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+          <Grid item xs={6} sm={4} md={2.4} lg={1.8}>
             <DashboardCard
               className={styles.Card}
               number={coordinatorCount}
@@ -197,7 +199,7 @@ export default function Dashboard() {
               link="/admin/coordinators"
             />
           </Grid>
-          <Grid item xs={6} sm={4} md={2.4} lg={1.5}>
+          <Grid item xs={6} sm={4} md={2.4} lg={1.8}>
             <DashboardCard
               className={styles.Card}
               number={viewerCount}
@@ -232,7 +234,7 @@ export default function Dashboard() {
               <Grid item>
                 <PillBadge
                   number={eventCount}
-                  text="Events"
+                  text="Programs"
                   Icon={<TbCalendarEvent size={20} />}
                 />
               </Grid>
@@ -260,7 +262,7 @@ export default function Dashboard() {
               <Grid item>
                 <PillBadge
                   number={eventAdminCount}
-                  text="Event Admins"
+                  text="Program Admins"
                   Icon={<ManageAccountsIcon size={20} />}
                 />
               </Grid>
@@ -271,7 +273,7 @@ export default function Dashboard() {
 
       <Box component={"section"} className={styles.TableSection}>
         <Typography variant="h5" sx={{ pt: 3, pb: 2 }}>
-          Recent Events
+          Recent Programs
         </Typography>
         <DataTable
           title={"Dashboard"}

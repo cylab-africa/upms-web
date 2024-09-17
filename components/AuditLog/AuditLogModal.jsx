@@ -71,7 +71,7 @@ function AuditLogModal({
 
   const fetchData = async () => {
     try {
-      const response = await fetch(defaultConfig.mainApi + "/events", {
+      const response = await fetch(defaultConfig.mainApi + "/programs", {
         cache: "no-cache",
         // mode: process.env.NODE_ENV === "production" ? "no-cors" : "cors",
         method: "GET",
@@ -184,7 +184,7 @@ function AuditLogModal({
             </Box>
             <Box mb={4}>
               <FormControl fullWidth>
-                <InputLabel id="eventName">Event name</InputLabel>
+                <InputLabel id="eventName">Program name</InputLabel>
                 <Select
                   labelId="eventName"
                   sx={{ width: "100%" }}

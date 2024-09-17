@@ -109,7 +109,7 @@ export default function Home() {
               router.push("/viewer");
               break;
             case "event_admin":
-              router.push("/event_admin");
+              router.push("/program_admin");
               break;
             default:
               setLoading(false);
@@ -141,8 +141,8 @@ export default function Home() {
   return (
     <div className={styles.container}>
       <Head>
-        <title>Upanzi Programs Management System | Home</title>
-        <meta name="description" content="Upanzi Programs Management System" />
+        <title>UPMS | Home</title>
+        <meta name="description" content="Upanzi Program Management System" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <main style={style.main}>
@@ -161,7 +161,7 @@ export default function Home() {
           <Paper elevation={1} sx={{ borderRadius: 2 }}>
             <Grid
               container
-              sx={{ height:'80vh', display: "flex", alignItems: "center" }}
+              sx={{ height: "80vh", display: "flex", alignItems: "center" }}
             >
               <Grid
                 item
@@ -174,23 +174,23 @@ export default function Home() {
                   padding: 2,
                 }}
               >
-                <Tooltip title='Read more about Upanzi'>
-                <Link
-                  href={
-                    "https://www.africa.engineering.cmu.edu/research/upanzi/index.html"
-                  }
-                  target="_blank"
-                >
-                  <Image
-                    src="/img/Upanzi Network transparent logo.png"
-                    alt="Upanzi Network transparent logo"
-                    width={300}
-                    height={100}
-                    style={{ width: "100%" }}
-                    objectFit="contained"
-                  />
-                </Link>
-              </Tooltip>
+                <Tooltip title="Read more about Upanzi">
+                  <Link
+                    href={
+                      "https://www.africa.engineering.cmu.edu/research/upanzi/index.html"
+                    }
+                    target="_blank"
+                  >
+                    <Image
+                      src="/img/Upanzi Network transparent logo.png"
+                      alt="Upanzi Network transparent logo"
+                      width={300}
+                      height={100}
+                      style={{ width: "100%" }}
+                      objectFit="contained"
+                    />
+                  </Link>
+                </Tooltip>
               </Grid>
               <Grid
                 item
@@ -213,7 +213,7 @@ export default function Home() {
                   <Typography variant="h5" gutterBottom>
                     Login to your account
                   </Typography>
-                  <Box onSubmit={handleFormSubmit} component={'form'}>
+                  <Box onSubmit={handleFormSubmit} component={"form"}>
                     <TextField
                       onChange={handleChange}
                       id="email"
@@ -251,7 +251,11 @@ export default function Home() {
                       }}
                     >
                       {!isLoading && (
-                        <Button onClick={handleFormSubmit} type="submit" fullWidth={true} >
+                        <Button
+                          onClick={handleFormSubmit}
+                          type="submit"
+                          fullWidth={true}
+                        >
                           Login
                         </Button>
                       )}

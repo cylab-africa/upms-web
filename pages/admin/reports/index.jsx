@@ -16,12 +16,12 @@ import HighlightOffIcon from "@mui/icons-material/HighlightOff";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
 import { styled } from "@mui/material/styles";
-import Accordion from '@mui/material/Accordion';
-import AccordionSummary from '@mui/material/AccordionSummary';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import Typography from '@mui/material/Typography';
+import Accordion from "@mui/material/Accordion";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import Typography from "@mui/material/Typography";
 import PillBadge from "../../../components/PillBadge";
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import { TbCalendarEvent } from "react-icons/tb";
 
 import {
@@ -161,7 +161,7 @@ export default function EventsReport() {
         console.log(err);
         setLoading(false);
         NotificationManager.notify({
-          message: "Failed to fetch events from server",
+          message: "Failed to fetch programs from server",
         });
       });
   };
@@ -208,7 +208,7 @@ export default function EventsReport() {
         console.log(err);
         setIsButtonLoading(false);
         NotificationManager.notify({
-          message: "Failed to fetch events from server",
+          message: "Failed to fetch programs from server",
         });
       });
   };
@@ -230,7 +230,10 @@ export default function EventsReport() {
 
   return (
     <Layout user_role="admin" title={"Reports"} appBarTitle="Reports">
-      <Box component="section" sx={{ display: { xs: "none", md: "block" }, mb:4 }}>
+      <Box
+        component="section"
+        sx={{ display: { xs: "none", md: "block" }, mb: 4 }}
+      >
         <Grid container spacing={2}>
           <Grid item xs={6} sm={4} md={2.4} lg={1.5}>
             <ReportCard
@@ -238,7 +241,7 @@ export default function EventsReport() {
               number={numEvent}
               minWidth={190}
               height={100}
-              text="Events"
+              text="Programs"
               Icon={<EventIcon />}
             />
           </Grid>
@@ -285,54 +288,64 @@ export default function EventsReport() {
         </Grid>
       </Box>
 
-      <Box component={"section"} sx={{ display: { xs: "block", md: "none" }, mb:2 }}>
+      <Box
+        component={"section"}
+        sx={{ display: { xs: "block", md: "none" }, mb: 2 }}
+      >
         <Accordion>
           <AccordionSummary
             expandIcon={<ArrowDownwardIcon />}
             aria-controls="panel1-content"
             id="panel1-header"
           >
-            <Typography variant="body2" sx={{fontWeight:600}} color={'primary'}> View Details</Typography>
+            <Typography
+              variant="body2"
+              sx={{ fontWeight: 600 }}
+              color={"primary"}
+            >
+              {" "}
+              View Details
+            </Typography>
           </AccordionSummary>
-        <AccordionDetails>
-        <Grid container>
-          <Grid item>
-            <PillBadge
-              number={numEvent}
-              text="Events"
-              Icon={<TbCalendarEvent size={20} />}
-            />
-          </Grid>
-          <Grid item>
-            <PillBadge
-              number={numVerified}
-              text="Verified"
-              Icon={<VerifiedIcon size={20} />}
-            />
-          </Grid>
-          <Grid item>
-            <PillBadge
-              number={numBiometric}
-              text="Biometric"
-              Icon={<FingerprintIcon size={20} />}
-            />
-          </Grid>
-          <Grid item>
-            <PillBadge
-              number={numManual}
-              text="Manual"
-              Icon={<ManageAccountsIcon size={20} />}
-            />
-          </Grid>
-          <Grid item>
-            <PillBadge
-              number={numUnverified}
-              text="Unverified"
-              Icon={<HighlightOffIcon size={20} />}
-            />
-          </Grid>
-        </Grid>
-        </AccordionDetails>
+          <AccordionDetails>
+            <Grid container>
+              <Grid item>
+                <PillBadge
+                  number={numEvent}
+                  text="Programs"
+                  Icon={<TbCalendarEvent size={20} />}
+                />
+              </Grid>
+              <Grid item>
+                <PillBadge
+                  number={numVerified}
+                  text="Verified"
+                  Icon={<VerifiedIcon size={20} />}
+                />
+              </Grid>
+              <Grid item>
+                <PillBadge
+                  number={numBiometric}
+                  text="Biometric"
+                  Icon={<FingerprintIcon size={20} />}
+                />
+              </Grid>
+              <Grid item>
+                <PillBadge
+                  number={numManual}
+                  text="Manual"
+                  Icon={<ManageAccountsIcon size={20} />}
+                />
+              </Grid>
+              <Grid item>
+                <PillBadge
+                  number={numUnverified}
+                  text="Unverified"
+                  Icon={<HighlightOffIcon size={20} />}
+                />
+              </Grid>
+            </Grid>
+          </AccordionDetails>
         </Accordion>
       </Box>
 
@@ -379,7 +392,9 @@ export default function EventsReport() {
                     </DateItem>
                     <DateItem>
                       {!isButtonLoading && (
-                        <Button fullWidth={true}  size={"small"}
+                        <Button
+                          fullWidth={true}
+                          size={"small"}
                           onClick={() => {
                             if (selectedStartDate.isAfter(selectedEndDate)) {
                               NotificationManager.notify({
@@ -407,7 +422,7 @@ export default function EventsReport() {
               </LocalizationProvider>
             </Item>
             <PieItem sx={{ mt: 3.5 }}>
-              <Div>{"Event Statistics"}</Div>
+              <Div>{"Program Statistics"}</Div>
               <PieChart
                 slotProps={{
                   legend: {

@@ -14,7 +14,6 @@ import { useEffect, useState, useCallback } from "react";
 import DataTable from "../../../components/DataTable/DataTable";
 import styles from "./Admin.module.scss";
 import { useAppContext } from "../../../context/AppContext";
-//import Modal from "../../../components/Modal/Modal";
 import EditAdminForm from "../../../components/AdminForm/EditAdminForm";
 import { CiEdit } from "react-icons/ci";
 import { IoMdAdd } from "react-icons/io";
@@ -110,7 +109,7 @@ export default function Admins() {
         console.log(err);
         setLoading(false);
         NotificationManager.notify({
-          message: "Failed to fetch events from server",
+          message: "Failed to fetch programs from server",
         });
       });
     return function cleanup() {

@@ -39,40 +39,6 @@ export default function Viewers() {
     []
   );
 
-  // const disableViewer = useCallback(
-  // 	(row) => () => {
-  // 		console.log(row)
-  // 		setLoading(true);
-  // 		fetch(defaultConfig.mainApi + "/users/activate/" + row, {
-  // 			method: "PATCH",
-  // 			mode: "cors",
-  // 			cache: "no-cache",
-  // 			headers: {
-  // 				"Content-Type": "application/json",
-  // 				"Accept": "application/json",
-  // 				"auth-token": AuthenticationManager.getUserToken()
-  // 			},
-  // 			body: JSON.stringify({
-  // 				active: false
-  // 			})
-  // 		})
-  // 			.then(async res => res.json())
-  // 			.then(res => {
-  // 				if (res.success) {
-  // 					NotificationManager.notify({ message: "Viewer has been disabled", type: "info" })
-  // 				} else {
-  // 					NotificationManager.notify({ message: "Failed to disable viewer", type: "warning" })
-  // 				}
-  // 				setLoading(false);
-  // 			}).catch(err => {
-  // 				console.log(err);
-  // 				setLoading(false);
-  // 				NotificationManager.notify({ message: "Internal Server Error", type: "error" })
-  // 			})
-  // 	},
-  // 	[],
-  // );
-
   const updateViewerStatus = useCallback(
     (id, status) => {
       setLoading(true);
@@ -137,8 +103,6 @@ export default function Viewers() {
       headerAlign: "center",
       align: "center",
     },
-    // { field: 'role', headerName: 'Role', width: 100 },
-    // { field: "active", headerName: "Status", width: 100 },
     {
       field: "createdAt",
       headerName: "Date Created",
@@ -146,65 +110,6 @@ export default function Viewers() {
       headerAlign: "center",
       align: "center",
     },
-    // {
-    //   headerName: "Status",
-    //   field: "disable_actions",
-    //   type: "actions",
-    //   width: 120,
-    //   headerAlign: "center",
-    //   align: "center",
-    //   getActions: (params) => [
-    //     params.row.active ? (
-    //       <Box
-    //         sx={{ display: "flex", gap: 0.5, alignItems:'center', cursor: "pointer" }}
-    //         onClick={disableViewer(params.id)}
-    //         variant="text"
-    //         color="inherit"
-    //         key={params.id}
-    //       >
-    //         <BiReset size={16} color="#ef5350" />
-    //         <Typography sx={{ fontSize: 14 }} color={"error"}>
-    //           Disable
-    //         </Typography>
-    //       </Box>
-    //     ) : (
-    //       <Box
-    //         sx={{ display: "flex", gap: 0.5,  alignItems:'center', cursor: "pointer" }}
-    //         onClick={enableViewer(params.id)}
-    //         variant="text"
-    //         color="inherit"
-    //         key={params.id}
-    //       >
-    //         <TbReload size={16} color="#4caf50" />
-    //         <Typography sx={{ fontSize: 14 }} color={"primary"}>
-    //           Enable
-    //         </Typography>
-    //       </Box>
-    //     ),
-    //   ],
-    // },
-    // {
-    //   headerName: "",
-    //   field: "edit_actions",
-    //   type: "actions",
-    //   width: 120,
-    //   headerAlign: "center",
-    //   align: "center",
-    //   getActions: (params) => [
-    //     <Box
-    //       sx={{ display: "flex", gap: 1, alignItems:'center', cursor: "pointer" }}
-    //       onClick={editViewer(params.row)}
-    //       variant="text"
-    //       color="inherit"
-    //       key={params.id}
-    //     >
-    //       <CiEdit size={16} color="#009647" />
-    //       <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
-    //         Edit
-    //       </Typography>
-    //     </Box>,
-    //   ],
-    // },
     {
       field: "active",
       headerName: "Status",
@@ -306,7 +211,7 @@ export default function Viewers() {
         console.log(err);
         setLoading(false);
         NotificationManager.notify({
-          message: "Failed to fetch events from server",
+          message: "Failed to fetch programs from server",
         });
       });
     return function cleanup() {

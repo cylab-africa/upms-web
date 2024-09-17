@@ -51,8 +51,8 @@ export default function EditEventAdminForm({ cb = () => { }, user }) {
 					NotificationManager.notify({ message: res.message, type: "error" })
 				} else {
 					setIsLoading(false);
-					setErrorMessage("Unkown error occurred")
-					NotificationManager.notify({ message: "Unkown error occurred", type: "error" })
+					setErrorMessage("Unknown error occurred")
+					NotificationManager.notify({ message: "Unknown error occurred", type: "error" })
 				};
 			}
 			).catch(err => {

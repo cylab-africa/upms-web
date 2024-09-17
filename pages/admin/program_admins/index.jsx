@@ -220,7 +220,7 @@ export default function EventAdmins() {
         console.log(err);
         setLoading(false);
         NotificationManager.notify({
-          message: "Failed to fetch event admins from server",
+          message: "Failed to fetch program admins from server",
         });
       });
     return function cleanup() {
@@ -230,9 +230,12 @@ export default function EventAdmins() {
   }, [router]);
 
   return (
-    <Layout user_role="admin" title="Event Admins" appBarTitle="Event Admins">
+    <Layout user_role="admin" title="Program Admins" appBarTitle="Program Admins">
       <Box component="section" className={styles.TopSection}>
-        <ModalButton text={"Add Event Admin"} startIcon={<IoMdAdd size={20} />}>
+        <ModalButton
+          text={"Add Program Admin"}
+          startIcon={<IoMdAdd size={20} />}
+        >
           <AddEventAdminForm title={"Event Admin"} />
         </ModalButton>
       </Box>

@@ -29,8 +29,8 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
     let res = router.pathname;
     res = res.split("/");
 
-    if (res[res.length - 1].toLocaleUpperCase() === "EVENT_ADMIN") {
-      title = "EVENT ADMIN";
+    if (res[res.length - 1].toLocaleUpperCase() === "event_admin") {
+      title = "Program Admin";
     } else {
       title = res[res.length - 1].toLocaleUpperCase();
     }
@@ -85,7 +85,7 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
             noWrap
             component="a"
             sx={{
-              fontSize: { xs: "1rem", xl: "1.3rem" },
+              fontSize: { xs: "1rem", xl: "1.1rem" },
               textTransform: "uppercase",
             }}
           >
@@ -94,7 +94,12 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
           <Box sx={{ flexGrow: 0 }}>
             <Tooltip title="Open settings">
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <Typography variant="link" sx={{ display: { xs: "none", md: "block" }}}>{currentUser?.email}</Typography>
+                <Typography
+                  variant="link"
+                  sx={{ display: { xs: "none", md: "block" } }}
+                >
+                  {currentUser?.email}
+                </Typography>
                 <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
                   <Avatar sx={{ width: 44, height: 44, fontSize: 16 }}>
                     {initials.toUpperCase()}

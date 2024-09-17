@@ -58,7 +58,7 @@ export default function Login() {
           } else if (res.data.role === "viewer") {
             router.push("/viewer");
           } else if (res.data.role === "event_admin") {
-            router.push("/event_admin");
+            router.push("/program_admin");
           } else {
             setLoading(false);
             NotificationManager.notify({
@@ -88,7 +88,7 @@ export default function Login() {
 
   return (
     <>
-      <Meta title="Upanzi Programs Management System | Login" />
+      <Meta title="UPMS | Login" />
       <Box
         sx={{
           height: "100vh",
