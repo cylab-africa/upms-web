@@ -1,7 +1,8 @@
 import Head from "next/head";
 import { ToastContainer } from "react-toastify";
 
-export default function Meta({ title = "Upanzi Program Management System" }) {
+
+export default function Meta({ title = "UPMS" }) {
   return (
     <>
       <Head>
@@ -29,3 +30,4 @@ export default function Meta({ title = "Upanzi Program Management System" }) {
     </>
   );
 }
+

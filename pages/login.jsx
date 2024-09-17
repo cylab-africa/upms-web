@@ -88,7 +88,7 @@ export default function Login() {
 
   return (
     <>
-      <Meta title="Upanzi Program Management System | Login" />
+      <Meta title="UPMS | Login" />
       <Box
         sx={{
           height: "100vh",
@@ -97,14 +97,12 @@ export default function Login() {
           backgroundImage:
             "url('/img/cmu-zoom-background-tartan-straight.jpg')",
           backgroundSize: "cover",
-        }}
-      >
+        }}>
         <Container maxWidth={"lg"} margin={"auto"}>
           <Paper elevation={1} sx={{ borderRadius: 2 }}>
             <Grid
               container
-              sx={{ height: "80vh", display: "flex", alignItems: "center" }}
-            >
+              sx={{ height: "80vh", display: "flex", alignItems: "center" }}>
               <Grid
                 item
                 xs={12}
@@ -114,8 +112,7 @@ export default function Login() {
                   alignItems: "center",
                   justifyContent: "center",
                   padding: 2,
-                }}
-              >
+                }}>
                 <Link href={"/"}>
                   <Image
                     src="/img/Upanzi Network transparent logo.png"
@@ -136,8 +133,7 @@ export default function Login() {
                   alignItems: "center",
                   justifyContent: "center",
                   p: 6,
-                }}
-              >
+                }}>
                 <Paper
                   elevation={2}
                   sx={{
@@ -145,8 +141,7 @@ export default function Login() {
                     px: 6,
                     // maxWidth: "500px",
                     // width: "100%",
-                  }}
-                >
+                  }}>
                   <Typography variant="h5" gutterBottom>
                     LOG IN
                   </Typography>
@@ -182,8 +177,7 @@ export default function Login() {
                         alignItems: "center",
                         justifyContent: "flex-start",
                         py: 2,
-                      }}
-                    >
+                      }}>
                       {!isLoading && (
                         <Button onClick={handleFormSubmit} type="submit">
                           Login

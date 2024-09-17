@@ -9,6 +9,7 @@ import ReloadPageView from "../ReloadPageView";
 import { useAppContext } from "../../context/AppContext";
 import Footer from "../Footer";
 
+
 export default function Layout({
   children,
   user_role,
@@ -42,3 +43,4 @@ export default function Layout({
     </>
   );
 }
+

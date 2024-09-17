@@ -82,24 +82,21 @@ const NavItem = ({ icon: Icon, label, path, open, color }) => {
     <ListItem
       disablePadding
       sx={{ display: "block" }}
-      onClick={() => router.push(path)}
-    >
+      onClick={() => router.push(path)}>
       <ListItemButton
         sx={{
           minHeight: 48,
           justifyContent: open ? "initial" : "center",
           px: 2.5,
           backgroundColor: isActive ? theme.palette.action.selected : "inherit",
-        }}
-      >
+        }}>
         <ListItemIcon
           sx={{
             minWidth: 0,
             mr: open ? 1.5 : "auto",
             justifyContent: "center",
             color: isActive ? color : "inherit",
-          }}
-        >
+          }}>
           <Icon size={22} />
         </ListItemIcon>
         <ListItemText
@@ -131,8 +128,7 @@ export default function NavDrawer({ user_role, sx }) {
       <DrawerHeader className={styles.DrawerHeader}>
         <IconButton
           onClick={handleDrawerSwitch}
-          title={open ? "Click to Collapse" : "Click to Expand"}
-        >
+          title={open ? "Click to Collapse" : "Click to Expand"}>
           <MenuIcon />
         </IconButton>
 

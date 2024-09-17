@@ -141,7 +141,7 @@ export default function Home() {
   return (
     <div className={styles.container}>
       <Head>
-        <title>Upanzi Program Management System | Home</title>
+        <title>UPMS | Home</title>
         <meta name="description" content="Upanzi Program Management System" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
