@@ -32,7 +32,7 @@ import { MdSecurity } from "react-icons/md";
 import { IoMdAdd } from "react-icons/io";
 import { SiAuthelia } from "react-icons/si";
 
-export default function EventDetails() {
+export default function ProgramDetails() {
   const router = useRouter();
   const [event, setEvent] = useState([]);
   const [mosip_secrets, setMosipSecrets] = useState([]);

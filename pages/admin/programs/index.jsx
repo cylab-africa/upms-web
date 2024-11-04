@@ -23,6 +23,8 @@ import { useAppContext } from "../../../context/AppContext";
 import EditEventForm from "../../../components/AddEventForm/EditEventForm";
 import { CiEdit } from "react-icons/ci";
 import { IoMdAdd } from "react-icons/io";
+import CreateProgram from "../../../components/Program/CreateProgram";
+import EventTest from "../../../components/Program/EventTest";
 
 export default function ProgramsPage() {
   const router = useRouter();
@@ -87,33 +89,7 @@ export default function ProgramsPage() {
       headerAlign: "center",
       align: "center",
     },
-    // {
-    //   field: "actions",
-    //   headerName: "Actions",
-    //   type: "actions",
-    //   width: 150,
-    //   headerAlign: "center",
-    //   align: "center",
-    //   getActions: (params) => [
-    //     <Box
-    //       sx={{
-    //         display: "flex",
-    //         gap: 0.5,
-    //         cursor: "pointer",
-    //         justifyItems: "center",
-    //       }}
-    //       onClick={EditEvent(params.row)}
-    //       variant="text"
-    //       color="inherit"
-    //       key={params.id}
-    //     >
-    //       <CiEdit size={16} color="#009647" />
-    //       <Typography sx={{ fontSize: 14 }} color={"primary"} variant="body1">
-    //         Edit
-    //       </Typography>
-    //     </Box>,
-    //   ],
-    // },
+   
     {
       headerName: "Actions",
       field: "actions",
@@ -185,7 +161,8 @@ export default function ProgramsPage() {
     <Layout user_role="admin" title="Programs" appBarTitle="Programs">
       <Box component="section" className={styles.TopSection}>
         <ModalButton text={"Add Program"} startIcon={<IoMdAdd size={20} />}>
-          <AddEventForm title={"Programs"} />
+          {/* <AddEventForm title={"Programs"} /> */}
+          <CreateProgram title={"Programs"}  />
         </ModalButton>
       </Box>
       <Box component={"section"}>
@@ -199,6 +176,7 @@ export default function ProgramsPage() {
           disableColumnMenu={false}
         />
       </Box>
+      {/* <EventTest/> */}
       <Modal
         open={openModal}
         onClose={handleModalClose}
