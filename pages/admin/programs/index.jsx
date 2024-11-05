@@ -24,7 +24,6 @@ import EditEventForm from "../../../components/AddEventForm/EditEventForm";
 import { CiEdit } from "react-icons/ci";
 import { IoMdAdd } from "react-icons/io";
 import CreateProgram from "../../../components/Program/CreateProgram";
-import EventTest from "../../../components/Program/EventTest";
 
 export default function ProgramsPage() {
   const router = useRouter();
