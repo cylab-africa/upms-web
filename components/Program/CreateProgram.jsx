@@ -16,12 +16,15 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  Stack,
+  Alert,
 } from "@mui/material";
 
 import { LocalizationProvider, DateTimePicker } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { Upload, HelpCircle } from "lucide-react";
+import { Save } from "@mui/icons-material";
+import NotificationManager from "../../lib/NotificationManager";
+import AuthenticationManager from "../../lib/AuthenticationManager";
 
 const ProgramCreationStepper = () => {
   const [activeStep, setActiveStep] = useState(0);
@@ -50,6 +53,57 @@ const ProgramCreationStepper = () => {
       file: null,
     },
   });
+
+  // Add state for tracking what's been uploaded
+  const [uploadStatus, setUploadStatus] = useState({
+    integrators: false,
+    coordinators: false,
+    product: false,
+    beneficiaries: false,
+  });
+
+  // Modify isStepValid to only require basic information
+
+  const isStepValid = (step) => {
+    switch (step) {
+      case 0:
+        return (
+          formData.name &&
+          formData.description &&
+          formData.recurrence.startDate &&
+          formData.recurrence.endDate
+        );
+      case 1:
+      case 2:
+        return true; // Make these steps optional
+      default:
+        return true;
+    }
+  };
+
+  // const isStepValid = (step) => {
+  //   switch (step) {
+  //     case 0:
+  //       return (
+  //         formData.name &&
+  //         formData.description &&
+  //         formData.recurrence.startDate &&
+  //         formData.recurrence.endDate
+  //       );
+  //     case 1:
+  //       return (
+  //         (formData.integrators.text || formData.integrators.file) &&
+  //         (formData.coordinators.text || formData.coordinators.file)
+  //       );
+  //     case 2:
+  //       return (
+  //         (formData.product.text || formData.product.file) &&
+  //         (formData.beneficiaries.text || formData.beneficiaries.file)
+  //       );
+  //     default:
+  //       return true;
+  //   }
+  // };
 
   const steps = [
     "Basic Information",
@@ -86,30 +140,6 @@ const ProgramCreationStepper = () => {
         text: value,
       },
     }));
-  };
-
-  const isStepValid = (step) => {
-    switch (step) {
-      case 0:
-        return (
-          formData.name &&
-          formData.description &&
-          formData.recurrence.startDate &&
-          formData.recurrence.endDate
-        );
-      case 1:
-        return (
-          (formData.integrators.text || formData.integrators.file) &&
-          (formData.coordinators.text || formData.coordinators.file)
-        );
-      case 2:
-        return (
-          (formData.product.text || formData.product.file) &&
-          (formData.beneficiaries.text || formData.beneficiaries.file)
-        );
-      default:
-        return true;
-    }
   };
 
   const FileUploadSection = ({ field, label, helperText }) => (
@@ -194,7 +224,6 @@ const ProgramCreationStepper = () => {
             color="primary"
             component="span"
             sx={{ marginTop: 1 }}
-           
           >
             <Upload style={{ marginRight: 8 }} /> Choose File
           </Button>
@@ -387,10 +416,152 @@ const ProgramCreationStepper = () => {
     }
   };
 
-  const handleSubmit = () => {
-    // Handle form submission here
-    console.log(formData);
+  const handleSaveAndExit = async () => {
+    // Save current progress
+    const programData = {
+      ...formData,
+      status: "draft",
+      completedSteps: activeStep,
+      pendingUploads: Object.entries(uploadStatus)
+        .filter(([key, status]) => !status)
+        .map(([key]) => key),
+    };
+
+    try {
+      // API call to save program
+      const response = await fetch(`${defaultConfig.mainApi}/programs`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "auth-token": AuthenticationManager.getUserToken(),
+        },
+        body: JSON.stringify(programData),
+      });
+
+      if (response.ok) {
+        NotificationManager.notify({
+          message:
+            "Program saved successfully. You can complete remaining steps later.",
+          type: "success",
+        });
+        router.push("/admin/programs");
+      }
+    } catch (error) {
+      NotificationManager.notify({
+        message: "Error saving program",
+        type: "error",
+      });
+    }
   };
+
+  // const MissingFilesAlert = () => (
+  //   <Alert severity="info" sx={{ mb: 2 }}>
+  //     Some files are pending upload. You can save the program now and upload
+  //     them later.
+  //   </Alert>
+  // );
+
+  const MissingFilesAlert = () => {
+    const missingFiles = [];
+
+    if (!formData.integrators.file) missingFiles.push("Integrators");
+    if (!formData.coordinators.file) missingFiles.push("Coordinators");
+    if (!formData.product.file) missingFiles.push("Product");
+    if (!formData.beneficiaries.file) missingFiles.push("Beneficiaries");
+
+    if (missingFiles.length === 0) return null;
+
+    return (
+      <Alert severity="info" sx={{ mb: 2 }}>
+        The following files are pending upload: {missingFiles.join(", ")}. You
+        can continue and upload them later.
+      </Alert>
+    );
+  };
+  const handleSubmit = async () => {
+    const formDataToSubmit = new FormData();
+
+    // Add basic program info
+    formDataToSubmit.append("name", formData.name);
+    formDataToSubmit.append("description", formData.description);
+    formDataToSubmit.append("startDate", formData.recurrence.startDate);
+    formDataToSubmit.append("endDate", formData.recurrence.endDate);
+    formDataToSubmit.append("frequency", formData.recurrence.frequency);
+
+    // Add files if they exist
+    if (formData.integrators.file) {
+      formDataToSubmit.append("integratorsFile", formData.integrators.file);
+    }
+    if (formData.coordinators.file) {
+      formDataToSubmit.append("coordinatorsFile", formData.coordinators.file);
+    }
+    if (formData.product.file) {
+      formDataToSubmit.append("productFile", formData.product.file);
+    }
+    if (formData.beneficiaries.file) {
+      formDataToSubmit.append("beneficiariesFile", formData.beneficiaries.file);
+    }
+
+    try {
+      const response = await fetch(`${defaultConfig.mainApi}/programs`, {
+        method: "POST",
+        headers: {
+          "auth-token": AuthenticationManager.getUserToken(),
+        },
+        body: formDataToSubmit,
+      });
+
+      if (response.ok) {
+        NotificationManager.notify({
+          message: "Program created successfully",
+          type: "success",
+        });
+        router.push("/admin/programs");
+      } else {
+        throw new Error("Failed to create program");
+      }
+    } catch (error) {
+      NotificationManager.notify({
+        message: "Error creating program",
+        type: "error",
+      });
+    }
+  };
+  // Update the stepper buttons section
+  const StepperButtons = () => (
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "space-between",
+        mt: 4,
+        borderTop: "1px solid",
+        borderColor: "divider",
+        pt: 3,
+      }}
+    >
+      <Button
+        startIcon={<Save />}
+        onClick={handleSaveAndExit}
+        variant="outlined"
+        color="primary"
+      >
+        Save & Exit
+      </Button>
+
+      <Box sx={{ display: "flex", gap: 2 }}>
+        <Button disabled={activeStep === 0} onClick={handleBack}>
+          Back
+        </Button>
+        <Button
+          variant="contained"
+          onClick={activeStep === steps.length - 1 ? handleSubmit : handleNext}
+          disabled={!isStepValid(activeStep)}
+        >
+          {activeStep === steps.length - 1 ? "Create Program" : "Next"}
+        </Button>
+      </Box>
+    </Box>
+  );
 
   return (
     <Box className="w-full max-w-4xl mx-auto" sx={{ marginTop: "1rem" }}>
@@ -403,6 +574,8 @@ const ProgramCreationStepper = () => {
       </Stepper>
 
       <Paper className="mt-6 p-6" elevation={0}>
+        {/* Show info alert if files are missing */}
+        {(activeStep === 1 || activeStep === 2) && <MissingFilesAlert />}
         <Divider sx={{ margin: "0.5rem 0" }} />
 
         {activeStep === steps.length ? (
@@ -410,6 +583,16 @@ const ProgramCreationStepper = () => {
             <Typography className="mb-4">
               Program created successfully!
             </Typography>
+            {/* Check for any missing files before showing the alert */}
+            {(!formData.integrators.file ||
+              !formData.coordinators.file ||
+              !formData.product.file ||
+              !formData.beneficiaries.file) && (
+              <Alert severity="info" sx={{ mb: 2 }}>
+                Remember to upload the remaining files by visiting the program
+                details page.
+              </Alert>
+            )}
             <Button onClick={() => setActiveStep(0)} className="mt-2">
               Create Another Program
             </Button>
@@ -417,23 +600,7 @@ const ProgramCreationStepper = () => {
         ) : (
           <>
             {getStepContent(activeStep)}
-            <Box
-              className="mt-8 flex justify-between"
-              sx={{ marginTop: "2rem" }}
-            >
-              <Button disabled={activeStep === 0} onClick={handleBack}>
-                Back
-              </Button>
-              <Button
-                variant="contained"
-                onClick={
-                  activeStep === steps.length - 1 ? handleSubmit : handleNext
-                }
-                disabled={!isStepValid(activeStep)}
-              >
-                {activeStep === steps.length - 1 ? "Submit" : "Next"}
-              </Button>
-            </Box>
+            <StepperButtons />
           </>
         )}
       </Paper>
