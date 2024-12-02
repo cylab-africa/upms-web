@@ -26,6 +26,8 @@ import { Save } from "@mui/icons-material";
 import NotificationManager from "../../lib/NotificationManager";
 import AuthenticationManager from "../../lib/AuthenticationManager";
 
+import dayjs from "dayjs";
+
 const ProgramCreationStepper = () => {
   const [activeStep, setActiveStep] = useState(0);
   const [formData, setFormData] = useState({
@@ -81,29 +83,7 @@ const ProgramCreationStepper = () => {
     }
   };
 
-  // const isStepValid = (step) => {
-  //   switch (step) {
-  //     case 0:
-  //       return (
-  //         formData.name &&
-  //         formData.description &&
-  //         formData.recurrence.startDate &&
-  //         formData.recurrence.endDate
-  //       );
-  //     case 1:
-  //       return (
-  //         (formData.integrators.text || formData.integrators.file) &&
-  //         (formData.coordinators.text || formData.coordinators.file)
-  //       );
-  //     case 2:
-  //       return (
-  //         (formData.product.text || formData.product.file) &&
-  //         (formData.beneficiaries.text || formData.beneficiaries.file)
-  //       );
-  //     default:
-  //       return true;
-  //   }
-  // };
+  const currentDateTime = dayjs(); // Get the current date and time
 
   const steps = [
     "Basic Information",
@@ -251,6 +231,13 @@ const ProgramCreationStepper = () => {
               fullWidth
               variant="outlined"
             >
+              <Typography
+                variant="subtitle1"
+                className="mb-3"
+                sx={{ margin: "10px 0" }}
+              >
+                Program Name
+              </Typography>
               <TextField
                 id="name"
                 // disabled={isLoading}
@@ -270,6 +257,13 @@ const ProgramCreationStepper = () => {
               fullWidth
               variant="outlined"
             >
+              <Typography
+                variant="subtitle1"
+                className="mb-3"
+                sx={{ margin: "10px 0" }}
+              >
+                Description
+              </Typography>
               <TextField
                 // disabled={isLoading}
                 // size="small"
@@ -287,79 +281,63 @@ const ProgramCreationStepper = () => {
                 // error={Boolean(errors?.description)}
               />
             </FormControl>
-            <FormControl>
-              <Typography
-                variant="subtitle1"
-                className="mb-3"
-                sx={{ margin: "10px 0" }}
-              >
-                Program Schedule
-              </Typography>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <Grid container spacing={2}>
-                  <Grid item xs={12} md={6}>
-                    <FormControl fullWidth variant="outlined">
-                      <DateTimePicker
-                        label="Start Date"
-                        value={formData.recurrence.startDate}
-                        onChange={(newValue) =>
-                          setFormData({
-                            ...formData,
-                            recurrence: {
-                              ...formData.recurrence,
-                              startDate: newValue,
-                            },
-                          })
-                        }
-                        className="w-full"
-                      />
-                    </FormControl>
-                  </Grid>
-                  <Grid item xs={12} md={6}>
-                    <FormControl fullWidth variant="outlined">
-                      <DateTimePicker
-                        label="End Date"
-                        value={formData.recurrence.endDate}
-                        onChange={(newValue) =>
-                          setFormData({
-                            ...formData,
-                            recurrence: {
-                              ...formData.recurrence,
-                              endDate: newValue,
-                            },
-                          })
-                        }
-                        className="w-full"
-                      />
-                    </FormControl>
-                  </Grid>
-                  <Grid item xs={12} md={6}>
-                    <FormControl fullWidth variant="outlined">
-                      <InputLabel>Recurrence</InputLabel>
-                      <Select
-                        value={formData.recurrence.frequency}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            recurrence: {
-                              ...formData.recurrence,
-                              frequency: e.target.value,
-                            },
-                          })
-                        }
-                      >
-                        <MenuItem value="none">None</MenuItem>
-                        <MenuItem value="daily">Daily</MenuItem>
-                        <MenuItem value="weekly">Weekly</MenuItem>
-                        <MenuItem value="monthly">Monthly</MenuItem>
-                        <MenuItem value="yearly">Yearly</MenuItem>
-                      </Select>
-                    </FormControl>
-                  </Grid>
-                  {/* <Grid item xs={12}>
-                    <TextField
+            <Typography
+              variant="subtitle1"
+              className="mb-3"
+              sx={{ margin: "10px 0" }}
+            >
+              Program Schedule
+            </Typography>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={4}>
+                  <FormControl fullWidth>
+                    <DateTimePicker
                       fullWidth
-                      label="Frequency (e.g., 'Every Monday', 'First Sunday of each month')"
+                      label="Start Date"
+                      value={formData.recurrence.startDate}
+                      onChange={(newValue) =>
+                        setFormData({
+                          ...formData,
+                          recurrence: {
+                            ...formData.recurrence,
+                            startDate: newValue,
+                          },
+                        })
+                      }
+                      minDateTime={currentDateTime}
+                    />
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} md={4}>
+                  <FormControl fullWidth>
+                    <DateTimePicker
+                      fullWidth
+                      label="End Date"
+                      value={formData.recurrence.endDate}
+                      onChange={(newValue) =>
+                        setFormData({
+                          ...formData,
+                          recurrence: {
+                            ...formData.recurrence,
+                            endDate: newValue,
+                          },
+                        })
+                      }
+                      minDateTime={
+                        formData.recurrence.startDate || currentDateTime
+                      }
+                    />
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} md={4}>
+                  <FormControl fullWidth>
+                    <InputLabel id="recurrence-select-label" variant="outlined">
+                      Recurrence
+                    </InputLabel>
+                    <Select
+                      labelId="recurrence-select-label"
+                      label="Recurrence"
                       value={formData.recurrence.frequency}
                       onChange={(e) =>
                         setFormData({
@@ -370,11 +348,17 @@ const ProgramCreationStepper = () => {
                           },
                         })
                       }
-                    />
-                  </Grid> */}
+                    >
+                      <MenuItem value="none">None</MenuItem>
+                      <MenuItem value="daily">Daily</MenuItem>
+                      <MenuItem value="weekly">Weekly</MenuItem>
+                      <MenuItem value="monthly">Monthly</MenuItem>
+                      <MenuItem value="yearly">Yearly</MenuItem>
+                    </Select>
+                  </FormControl>
                 </Grid>
-              </LocalizationProvider>
-            </FormControl>
+              </Grid>
+            </LocalizationProvider>
           </Box>
         );
 
@@ -384,13 +368,13 @@ const ProgramCreationStepper = () => {
             <FileUploadSection
               field="integrators"
               label="Integrators"
-              helperText="Enter integrator information or upload a CSV file containing the data"
+              helperText="Upload a CSV file containing the data"
             />
             <Divider className="my-4" />
             <FileUploadSection
               field="coordinators"
               label="Coordinators"
-              helperText="Enter coordinator information or upload a CSV file containing the data"
+              helperText="Upload a CSV file containing the data"
             />
           </Box>
         );
@@ -401,13 +385,13 @@ const ProgramCreationStepper = () => {
             <FileUploadSection
               field="product"
               label="Product"
-              helperText="Enter product information or upload a CSV file containing the data"
+              helperText="Upload a CSV file containing the data"
             />
             <Divider className="my-4" />
             <FileUploadSection
               field="beneficiaries"
               label="Beneficiaries"
-              helperText="Enter beneficiary information or upload a CSV file containing the data"
+              helperText="Upload a CSV file containing the data"
             />
           </Box>
         );
@@ -418,6 +402,7 @@ const ProgramCreationStepper = () => {
 
   const handleSaveAndExit = async () => {
     // Save current progress
+
     const programData = {
       ...formData,
       status: "draft",
@@ -426,6 +411,7 @@ const ProgramCreationStepper = () => {
         .filter(([key, status]) => !status)
         .map(([key]) => key),
     };
+    console.log({ programData });
 
     try {
       // API call to save program
