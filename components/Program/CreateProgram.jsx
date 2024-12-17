@@ -29,6 +29,8 @@ import AuthenticationManager from "../../lib/AuthenticationManager";
 import dayjs from "dayjs";
 
 const ProgramCreationStepper = () => {
+  const currentDateTime = dayjs(); // Get the current date and time
+
   const [activeStep, setActiveStep] = useState(0);
   const [formData, setFormData] = useState({
     name: "",
@@ -67,23 +69,39 @@ const ProgramCreationStepper = () => {
   // Modify isStepValid to only require basic information
 
   const isStepValid = (step) => {
+    const isStartDateValid =
+      formData.recurrence.startDate &&
+      dayjs(formData.recurrence.startDate).isAfter(currentDateTime, "minute");
+
+    const isEndDateValid =
+      formData.recurrence.endDate &&
+      formData.recurrence.startDate &&
+      dayjs(formData.recurrence.endDate).isAfter(
+        formData.recurrence.startDate,
+        "hour"
+      );
     switch (step) {
       case 0:
         return (
           formData.name &&
           formData.description &&
-          formData.recurrence.startDate &&
-          formData.recurrence.endDate
+          isStartDateValid &&
+          isEndDateValid
         );
       case 1:
+        return (
+          (formData.integrators.text || formData.integrators.file) &&
+          (formData.coordinators.text || formData.coordinators.file)
+        );
       case 2:
-        return true; // Make these steps optional
+        return (
+          (formData.product.text || formData.product.file) &&
+          (formData.beneficiaries.text || formData.beneficiaries.file)
+        );
       default:
         return true;
     }
   };
-
-  const currentDateTime = dayjs(); // Get the current date and time
 
   const steps = [
     "Basic Information",
@@ -226,18 +244,7 @@ const ProgramCreationStepper = () => {
       case 0:
         return (
           <Box component="div" sx={{ marginTop: "1rem" }}>
-            <FormControl
-              sx={{ margin: "0.5em 0" }}
-              fullWidth
-              variant="outlined"
-            >
-              <Typography
-                variant="subtitle1"
-                className="mb-3"
-                sx={{ margin: "10px 0" }}
-              >
-                Program Name
-              </Typography>
+            <FormControl sx={{ margin: "1rem 0" }} fullWidth variant="outlined">
               <TextField
                 id="name"
                 // disabled={isLoading}
@@ -252,21 +259,8 @@ const ProgramCreationStepper = () => {
               />
             </FormControl>
 
-            <FormControl
-              sx={{ margin: "0.5em 0" }}
-              fullWidth
-              variant="outlined"
-            >
-              <Typography
-                variant="subtitle1"
-                className="mb-3"
-                sx={{ margin: "10px 0" }}
-              >
-                Description
-              </Typography>
+            <FormControl sx={{ margin: "1rem 0" }} fullWidth variant="outlined">
               <TextField
-                // disabled={isLoading}
-                // size="small"
                 multiline
                 minRows={2}
                 maxRows={4}
@@ -281,21 +275,16 @@ const ProgramCreationStepper = () => {
                 // error={Boolean(errors?.description)}
               />
             </FormControl>
-            <Typography
-              variant="subtitle1"
-              className="mb-3"
-              sx={{ margin: "10px 0" }}
-            >
-              Program Schedule
-            </Typography>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <Grid container spacing={2}>
+              <Grid container spacing={2} sx={{ marginTop: "0rem" }}>
                 <Grid item xs={12} md={4}>
                   <FormControl fullWidth>
                     <DateTimePicker
                       fullWidth
                       label="Start Date"
+                      disablePast
                       value={formData.recurrence.startDate}
+                      defaultValue={currentDateTime}
                       onChange={(newValue) =>
                         setFormData({
                           ...formData,
@@ -310,10 +299,11 @@ const ProgramCreationStepper = () => {
                   </FormControl>
                 </Grid>
                 <Grid item xs={12} md={4}>
-                  <FormControl fullWidth>
+                  <FormControl fullWidth required>
                     <DateTimePicker
                       fullWidth
                       label="End Date"
+                      disablePast
                       value={formData.recurrence.endDate}
                       onChange={(newValue) =>
                         setFormData({
@@ -324,9 +314,7 @@ const ProgramCreationStepper = () => {
                           },
                         })
                       }
-                      minDateTime={
-                        formData.recurrence.startDate || currentDateTime
-                      }
+                      minDateTime={formData.recurrence.startDate}
                     />
                   </FormControl>
                 </Grid>
@@ -440,30 +428,36 @@ const ProgramCreationStepper = () => {
     }
   };
 
-  // const MissingFilesAlert = () => (
-  //   <Alert severity="info" sx={{ mb: 2 }}>
-  //     Some files are pending upload. You can save the program now and upload
-  //     them later.
-  //   </Alert>
-  // );
-
   const MissingFilesAlert = () => {
-    const missingFiles = [];
+    let missingFiles = [];
 
-    if (!formData.integrators.file) missingFiles.push("Integrators");
-    if (!formData.coordinators.file) missingFiles.push("Coordinators");
-    if (!formData.product.file) missingFiles.push("Product");
-    if (!formData.beneficiaries.file) missingFiles.push("Beneficiaries");
+    if (activeStep === 1) {
+      // Show alerts only for Step 1 files
+      if (!formData.integrators.file) missingFiles.push("Integrators");
+      if (!formData.coordinators.file) missingFiles.push("Coordinators");
+    } else if (activeStep === 2) {
+      // Show alerts only for Step 2 files
+      if (!formData.product.file) missingFiles.push("Product");
+      if (!formData.beneficiaries.file) missingFiles.push("Beneficiaries");
+    }
 
+    // If no files are missing, do not render the alert
     if (missingFiles.length === 0) return null;
 
     return (
       <Alert severity="info" sx={{ mb: 2 }}>
-        The following files are pending upload: {missingFiles.join(", ")}. You
-        can continue and upload them later.
-      </Alert>
+        Please upload
+        <span style={{ color: "red" }}> {missingFiles[0]}</span>
+        {missingFiles.length > 1 && (
+          <span>
+            {" "}and <span style={{ color: "red" }}>{missingFiles.slice(1).join(", ")}</span>
+          </span>
+        )}{" "}
+        {missingFiles.length > 1 ? "files" : "file"} to proceed.
+    </Alert>    
     );
   };
+
   const handleSubmit = async () => {
     const formDataToSubmit = new FormData();
 
@@ -513,6 +507,7 @@ const ProgramCreationStepper = () => {
       });
     }
   };
+
   // Update the stepper buttons section
   const StepperButtons = () => (
     <Box
@@ -525,14 +520,19 @@ const ProgramCreationStepper = () => {
         pt: 3,
       }}
     >
-      <Button
-        startIcon={<Save />}
-        onClick={handleSaveAndExit}
-        variant="outlined"
-        color="primary"
-      >
-        Save & Exit
-      </Button>
+      {activeStep !== steps.length - 1 ? (
+        <Button
+          startIcon={<Save />}
+          onClick={handleSaveAndExit}
+          variant="outlined"
+          color="primary"
+          disabled={activeStep === 0 && !isStepValid(0)}
+        >
+          Create & Exit
+        </Button>
+      ) : (
+        <div></div>
+      )}
 
       <Box sx={{ display: "flex", gap: 2 }}>
         <Button disabled={activeStep === 0} onClick={handleBack}>
