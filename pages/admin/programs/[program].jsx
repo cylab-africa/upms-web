@@ -19,26 +19,20 @@ import { useRouter } from "next/router";
 import { defaultConfig } from "../../../config/default";
 import NotificationManager from "../../../lib/NotificationManager";
 import DataTable from "../../../components/DataTable/DataTable";
-import {
-  Security as SecurityIcon,
-  Close as CloseIcon,
-  ManageAccounts as ManageAccountsIcon,
-} from "@mui/icons-material";
+import { Close as CloseIcon } from "@mui/icons-material";
 import { useAppContext } from "../../../context/AppContext";
 import ModalButton from "../../../components/ModalButton/ModalButton";
 import AddAttendeeForm from "../../../components/AddAttendeeForm/AddAttendeeForm";
 import { FaFingerprint } from "react-icons/fa";
-import { MdSecurity } from "react-icons/md";
-import { IoMdAdd } from "react-icons/io";
 import { SiAuthelia } from "react-icons/si";
+import { IoMdAdd } from "react-icons/io";
 
 export default function EventDetails() {
   const router = useRouter();
-  const [event, setEvent] = useState([]);
+  const [attendees, setAttendees] = useState([]);
+  const [eventDetails, setEventDetails] = useState(null);
   const [mosip_secrets, setMosipSecrets] = useState([]);
-  const [MIDDLEWARE_ROUTE, setMIDDLEWARE_ROUTE] = useState(
-    "https://example.com/"
-  );
+  const [MIDDLEWARE_ROUTE] = useState("https://example.com/");
   const [openModal, setOpenModal] = useState(false);
   const [openManualModal, setOpenManualModal] = useState(false);
   const [activeUser, setActiveUser] = useState({});
@@ -53,13 +47,23 @@ export default function EventDetails() {
       width: 300,
       headerAlign: "left",
       align: "left",
+      valueGetter: (params) => params.row.user.name,
     },
     {
       field: "andrewID",
-      headerName: "AndrewID",
+      headerName: "Andrew ID",
+      width: 300,
+      headerAlign: "center",
+      align: "center",
+      valueGetter: (params) => params.row.user.andrewID,
+    },
+    {
+      field: "VID_end",
+      headerName: "VID",
       width: 250,
       align: "center",
       headerAlign: "center",
+      valueGetter: (params) => "********" + params.row.user.VID_end,
     },
     {
       field: "actions",
@@ -77,7 +81,6 @@ export default function EventDetails() {
               <GridActionsCellItem
                 icon={<FaFingerprint size={24} />}
                 label="Authenticate"
-                key={params.id}
                 disabled
               />
             </Tooltip>,
@@ -88,8 +91,7 @@ export default function EventDetails() {
               <GridActionsCellItem
                 icon={<FaFingerprint size={24} color="#555" />}
                 label="Authenticate"
-                key={params.id}
-                onClick={authenticateUser(params)}
+                onClick={() => authenticateUser(params.row)}
               />
             </Tooltip>,
           ];
@@ -122,7 +124,7 @@ export default function EventDetails() {
               <GridActionsCellItem
                 icon={<SiAuthelia size={24} color="#555" />}
                 label="Manual Authentication"
-                onClick={manuallyAuthenticateUser(params)}
+                onClick={() => manuallyAuthenticateUser(params.row)}
               />
             </Tooltip>,
           ];
@@ -131,32 +133,25 @@ export default function EventDetails() {
     },
   ];
 
-  const getActiveUser = () => {
-    return activeUser;
+  const authenticateUser = (user) => {
+    setActiveUser(user);
+    handleModalOpen();
   };
 
-  const authenticateUser = (params) => {
-    return () => {
-      setActiveUser(params.row);
-      handleModalOpen();
-    };
-  };
-
-  const manuallyAuthenticateUser = (params) => {
-    return () => {
-      setActiveUser(params.row);
-      handleManualModalOpen();
-    };
+  const manuallyAuthenticateUser = (user) => {
+    setActiveUser(user);
+    handleManualModalOpen();
   };
 
   const handleModalOpen = () => setOpenModal(true);
-
   const handleManualModalOpen = () => setOpenManualModal(true);
+
   const handleManualModalClose = (event, reason) => {
     if (reason !== "backdropClick") {
       setOpenManualModal(false);
     }
   };
+
   const fetchEventData = () => {
     setLoading(true);
     fetch(defaultConfig.mainApi + "/programs/" + event_id + "/attends", {
@@ -171,14 +166,18 @@ export default function EventDetails() {
     })
       .then((res) => res.json())
       .then((res) => {
-        setEvent(res.data);
+        if (Array.isArray(res) && res.length > 0) {
+          setAttendees(res);
+          setEventDetails(res[0].event); // Get event details from first attendee
+        }
         setLoading(false);
       })
       .catch((err) => {
-        console.log(err);
+        console.error(err);
         setLoading(false);
         NotificationManager.notify({
           message: "Failed to fetch event from server",
+          type: "error",
         });
       });
   };
@@ -186,13 +185,13 @@ export default function EventDetails() {
   const handleModalClose = (event, reason) => {
     if (reason !== "backdropClick") {
       setOpenModal(false);
-      // fetchEventData();
     }
   };
 
   const handleButtonClick = (user) => {
+    setLoading(true);
     fetch(
-      defaultConfig.mainApi + "/programs/" + event_id + "/persons/" + user.id,
+      defaultConfig.mainApi + "/programs/" + event_id + "/persons/" + user._id,
       {
         cache: "no-cache",
         mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
@@ -209,22 +208,23 @@ export default function EventDetails() {
       }
     )
       .then((res) => res.json())
-      .then((res) => {
+      .then(() => {
         NotificationManager.notify({
           message: "Authentication successful",
           type: "success",
         });
-        setLoading(false);
         handleManualModalClose();
-
         fetchEventData();
       })
       .catch((err) => {
-        console.log(err);
-        setLoading(false);
+        console.error(err);
         NotificationManager.notify({
-          message: "Failed to fetch event from server",
+          message: "Failed to authenticate user",
+          type: "error",
         });
+      })
+      .finally(() => {
+        setLoading(false);
       });
   };
 
@@ -233,13 +233,10 @@ export default function EventDetails() {
     if (!user || user.role !== "admin") {
       AuthenticationManager.deleteSavedUser();
       router.push("/");
+      return;
     }
 
-    setOpenModal(false);
-    setOpenManualModal(false);
-
-    if (event_id && !event?.length) {
-      setLoading(true);
+    if (event_id) {
       fetchEventData();
     }
 
@@ -254,30 +251,25 @@ export default function EventDetails() {
       .then((res) => res.json())
       .then((res) => {
         setMosipSecrets(res.data);
-        setLoading(false);
       })
       .catch((err) => {
-        console.log(err);
-        setLoading(false);
+        console.error(err);
         NotificationManager.notify({
           message: "Failed to fetch important data from server",
+          type: "error",
         });
       });
-
-    return function cleanup() {
-      setLoading(true);
-    };
   }, [event_id, router]);
 
   return (
     <Layout
       user_role="admin"
       appBarTitle={
-        (event?.name?.length > 20
-          ? `${event?.name.slice(0, 30) + "..."}`
-          : event?.name) || "Program Details"
+        (eventDetails?.name?.length > 20
+          ? `${eventDetails.name.slice(0, 30) + "..."}`
+          : eventDetails?.name) || "Program Details"
       }
-      title={event?.name}
+      title={eventDetails?.name}
     >
       <Box component="section" className={styles.TopSection}>
         <ModalButton text={"Add Attendee"} startIcon={<IoMdAdd size={20} />}>
@@ -292,51 +284,44 @@ export default function EventDetails() {
         backgroundColor="#fff"
       >
         <Grid container spacing={2}>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">Description:</Typography>
-            <Typography variant="body1">
-              {event?.description && event?.description}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">No. of Attendees:</Typography>
-            <Typography variant="body1">
-              {event?.attends && event?.attends?.length}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">Allow Duplicates:</Typography>
-            <Typography variant="body1">
-              {event?.duplicate ? "Yes" : "No"}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">Created Date:</Typography>
-            <Typography variant="body1">
-              {event?.createdAt && event?.createdAt}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">Start Date:</Typography>
-            <Typography variant="body1">
-              {event?.set_date && event?.set_date}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">End Date:</Typography>
-            <Typography variant="body1">
-              {event?.expiry_date && event?.expiry_date}
-            </Typography>
-          </Grid>
+          {[
+            { label: "Description", value: eventDetails?.description },
+            { label: "No. of Attendees", value: attendees?.length || 0 },
+            {
+              label: "Allow Duplicates",
+              value: eventDetails?.duplicate ? "Yes" : "No",
+            },
+            { label: "Status", value: eventDetails?.status },
+            {
+              label: "Start Date",
+              value: new Date(eventDetails?.startDate).toDateString(),
+            },
+            {
+              label: "End Date",
+              value: new Date(eventDetails?.endDate).toDateString(),
+            },
+          ].map((info, index) => (
+            <Grid
+              key={info.label + index + "status"}
+              item
+              xs={12}
+              sm={6}
+              lg={4}
+              sx={{ display: "flex", gap: 0.6 }}
+            >
+              <Typography variant="subtitle2">{info.label}:</Typography>
+              <Typography variant="body1">{info.value}</Typography>
+            </Grid>
+          ))}
         </Grid>
       </Box>
 
       <Box>
-        {event?.attends ? (
+        {!isLoading ? (
           <DataTable
             title={"Program Attendees"}
             columns={headCells}
-            rows={event?.attends}
+            rows={attendees}
             pageSize={10}
             height={"70vh"}
           />
@@ -367,7 +352,7 @@ export default function EventDetails() {
             <iframe
               width="580px"
               height="480px"
-              src={`${MIDDLEWARE_ROUTE}${activeUser.VID}/${mosip_secrets}?callback=${callback}&userId=${activeUser?._id}&eventId=${event_id}`}
+              src={`${MIDDLEWARE_ROUTE}${activeUser.user?.VID}/${mosip_secrets}?callback=${callback}&userId=${activeUser?._id}&eventId=${event_id}`}
               title="MOSIP middleware"
             ></iframe>
           </Box>
@@ -402,7 +387,9 @@ export default function EventDetails() {
             }}
           >
             <Typography variant="h6" gutterBottom>
-              <p>Would you like to authenticate {activeUser.name} manually?</p>
+              <p>
+                Would you like to authenticate {activeUser.user?.name} manually?
+              </p>
               <Divider style={{ margin: "16px 0" }} />
             </Typography>
 
