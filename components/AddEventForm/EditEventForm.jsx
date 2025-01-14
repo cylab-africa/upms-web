@@ -23,12 +23,11 @@ const axios = require("axios").default;
 
 export default function EditEventForm({ event }) {
   const router = useRouter();
-  console.log(event);
   const [formData, setformData] = useState({
     name: event.name,
     description: event.description,
-    set_date: event.set_date,
-    expiry_date: event.expiry_date,
+    startDate: event.startDate,
+    endDate: event.endDate,
     //duplicate: event.duplicate
   });
   const [isLoading, setIsLoading] = useState(false);
@@ -53,8 +52,8 @@ export default function EditEventForm({ event }) {
     const body = {
       name: formData.name,
       description: formData.description,
-      set_date: formData.set_date,
-      expiry_date: formData.expiry_date,
+      startDate: formData.startDate,
+      endDte: formData.endDate,
       //duplicate: formData.duplicate
     };
     try {
@@ -163,9 +162,9 @@ export default function EditEventForm({ event }) {
             inputProps={{ min: todayDate, type: "date" }}
             required
             sx={{ marginRight: "1em" }}
-            id="set_date"
-            name="set_date"
-            value={formData.set_date}
+            id="startDate"
+            name="startDate"
+            value={formData.startDate}
             onChange={handleChange}
             size="small"
             variant="outlined"
@@ -184,15 +183,15 @@ export default function EditEventForm({ event }) {
             disabled={isLoading}
             sx={{ marginRight: "1em" }}
             inputProps={{ min: todayDate, type: "date" }}
-            id="expiry_date"
-            name="expiry_date"
-            value={formData.expiry_date}
+            id="endDate"
+            name="endDate"
+            value={formData.endDate}
             onChange={handleChange}
             size="small"
             variant="outlined"
           />
         </Box>
-        <FormHelperText margin="dense" id="expiry_dateLabel">
+        <FormHelperText margin="dense" id="endDateLabel">
           Add Program end date
         </FormHelperText>
       </FormControl>

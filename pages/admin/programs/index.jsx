@@ -74,14 +74,14 @@ export default function ProgramsPage() {
       align: "center",
     },
     {
-      field: "set_date",
+      field: "startDate",
       headerName: "Start Date",
       width: 200,
       headerAlign: "center",
       align: "center",
     },
     {
-      field: "expiry_date",
+      field: "endDate",
       headerName: "End Date",
       width: 200,
       headerAlign: "center",
