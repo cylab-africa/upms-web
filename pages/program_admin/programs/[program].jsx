@@ -288,10 +288,10 @@ export default function EventDetails() {
         component={"section"}
         p={3}
         my={2}
-        borderTopRadius={2}
+        // borderTopRadius={2}
         backgroundColor="#fff"
       >
-        <Grid container spacing={2}>
+        {/* <Grid container spacing={2}>
           <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
             <Typography variant="subtitle2">Description:</Typography>
             <Typography variant="body1">
@@ -328,6 +328,39 @@ export default function EventDetails() {
               {event?.expiry_date && event?.expiry_date}
             </Typography>
           </Grid>
+        </Grid> */}
+
+        <Grid container spacing={2}>
+          {[
+            { label: "Description", value: event?.description },
+            { label: "No. of Attendees", value: attendees?.length || 0 },
+            {
+              label: "Allow Duplicates",
+              value: event?.duplicate ? "Yes" : "No",
+            },
+            { label: "Status", value: event?.status },
+            {
+              label: "Start Date",
+              value:
+                event?.startDate && new Date(event?.startDate).toDateString(),
+            },
+            {
+              label: "End Date",
+              value: event?.endDate && new Date(event?.endDate).toDateString(),
+            },
+          ].map((info, index) => (
+            <Grid
+              key={info.label + index + "status"}
+              item
+              xs={12}
+              sm={6}
+              lg={4}
+              sx={{ display: "flex", gap: 0.6 }}
+            >
+              <Typography variant="subtitle2">{info.label}:</Typography>
+              <Typography variant="body1">{info.value}</Typography>
+            </Grid>
+          ))}
         </Grid>
       </Box>
 

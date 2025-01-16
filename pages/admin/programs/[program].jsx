@@ -1,31 +1,36 @@
+import { Close as CloseIcon } from "@mui/icons-material";
 import {
   Box,
-  Typography,
-  Grid,
-  Skeleton,
-  Modal,
-  IconButton,
   Button,
   Divider,
+  Drawer,
+  Grid,
+  IconButton,
   LinearProgress,
+  List,
+  ListItem,
+  ListItemText,
+  Modal,
+  Skeleton,
   Tooltip,
+  Typography,
 } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
-import Layout from "../../../components/Layout/Layout";
-import styles from "./Event.module.scss";
-import AuthenticationManager from "../../../lib/AuthenticationManager";
-import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import { defaultConfig } from "../../../config/default";
-import NotificationManager from "../../../lib/NotificationManager";
-import DataTable from "../../../components/DataTable/DataTable";
-import { Close as CloseIcon } from "@mui/icons-material";
-import { useAppContext } from "../../../context/AppContext";
-import ModalButton from "../../../components/ModalButton/ModalButton";
-import AddAttendeeForm from "../../../components/AddAttendeeForm/AddAttendeeForm";
+import { useEffect, useState } from "react";
+import { BsEye } from "react-icons/bs";
 import { FaFingerprint } from "react-icons/fa";
-import { SiAuthelia } from "react-icons/si";
 import { IoMdAdd } from "react-icons/io";
+import { SiAuthelia } from "react-icons/si";
+import AddAttendeeForm from "../../../components/AddAttendeeForm/AddAttendeeForm";
+import DataTable from "../../../components/DataTable/DataTable";
+import Layout from "../../../components/Layout/Layout";
+import ModalButton from "../../../components/ModalButton/ModalButton";
+import { defaultConfig } from "../../../config/default";
+import { useAppContext } from "../../../context/AppContext";
+import AuthenticationManager from "../../../lib/AuthenticationManager";
+import NotificationManager from "../../../lib/NotificationManager";
+import styles from "./Event.module.scss";
 
 export default function ProgramDetails() {
   const router = useRouter();
@@ -39,6 +44,20 @@ export default function ProgramDetails() {
   const { isLoading, setLoading } = useAppContext();
   const event_id = router.query.program;
   const callback = "https://example.com/programs/mosip/callback";
+
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const [selectedRow, setSelectedRow] = useState();
+
+  const handleDrawerClose = () => {
+    setSelectedRow(null);
+    setIsDrawerOpen(false);
+  };
+
+  const handleViewClick = (row) => {
+    setSelectedRow(row);
+    setIsDrawerOpen(true);
+  };
 
   const headCells = [
     {
@@ -66,9 +85,9 @@ export default function ProgramDetails() {
       valueGetter: (params) => "********" + params.row.user.VID_end,
     },
     {
-      field: "actions",
-      type: "actions",
+      field: "biometric_auth",
       width: 250,
+      type: "actions",
       headerName: "Biometric Auth",
       headerAlign: "center",
       align: "center",
@@ -99,9 +118,9 @@ export default function ProgramDetails() {
       },
     },
     {
-      field: "manual_actions",
-      type: "actions",
+      field: "manual_auth",
       width: 250,
+      type: "actions",
       headerName: "Manual Auth",
       headerAlign: "center",
       align: "center",
@@ -130,6 +149,23 @@ export default function ProgramDetails() {
           ];
         }
       },
+    },
+    {
+      headerName: "Actions",
+      field: "actions",
+      type: "actions",
+      headerAlign: "center",
+      align: "center",
+      width: 100,
+      getActions: (params) => [
+        <GridActionsCellItem
+          icon={<BsEye />}
+          label="View More"
+          onClick={() => handleViewClick(params.row)}
+          key={params.id}
+          showInMenu
+        />,
+      ],
     },
   ];
 
@@ -280,7 +316,7 @@ export default function ProgramDetails() {
         component={"section"}
         p={3}
         mb={4}
-        borderTopRadius={2}
+        // borderTopRadius={2}
         backgroundColor="#fff"
       >
         <Grid container spacing={2}>
@@ -294,11 +330,15 @@ export default function ProgramDetails() {
             { label: "Status", value: eventDetails?.status },
             {
               label: "Start Date",
-              value: new Date(eventDetails?.startDate).toDateString(),
+              value:
+                eventDetails?.startDate &&
+                new Date(eventDetails?.startDate).toDateString(),
             },
             {
               label: "End Date",
-              value: new Date(eventDetails?.endDate).toDateString(),
+              value:
+                eventDetails?.endDate &&
+                new Date(eventDetails?.endDate).toDateString(),
             },
           ].map((info, index) => (
             <Grid
@@ -334,6 +374,52 @@ export default function ProgramDetails() {
           />
         )}
       </Box>
+      <pre>{JSON.stringify(selectedRow, null, 4)}</pre>
+
+      <Drawer
+        open={isDrawerOpen}
+        onClose={handleDrawerClose}
+        anchor="right"
+        variant="temporary"
+      >
+        {selectedRow && (
+          <Box sx={{ p: 3, width: 400 }}>
+            <Box display="flex" gap={4} alignItems="center">
+              <IconButton onClick={handleDrawerClose}>
+                <CloseIcon />
+              </IconButton>
+              <Typography variant="h6">Details</Typography>
+            </Box>
+            <Divider />
+            <List>
+              <ListItem>
+                <ListItemText
+                  primary="Description"
+                  secondary={selectedRow.description}
+                />
+              </ListItem>
+              <ListItem>
+                <ListItemText primary="Name" secondary={selectedRow.actor} />
+              </ListItem>
+              <ListItem>
+                <ListItemText primary="Discount" secondary={selectedRow.type} />
+              </ListItem>
+              {/* <ListItem>
+                <ListItemText
+                  primary="Start Date"
+                  secondary={selectedRow.createdAt}
+                />
+              </ListItem>
+              <ListItem>
+                <ListItemText
+                  primary="End Date"
+                  secondary={selectedRow.updatedAt}
+                />
+              </ListItem> */}
+            </List>
+          </Box>
+        )}
+      </Drawer>
 
       <Modal
         open={openModal}
