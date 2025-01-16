@@ -1,20 +1,17 @@
-import React, { useEffect, useState } from "react";
+import { Chip } from "@mui/material";
 import ResponsiveAppBar from "@mui/material/AppBar";
-import Box from "@mui/material/Box";
-import Toolbar from "@mui/material/Toolbar";
-import IconButton from "@mui/material/IconButton";
-import Typography from "@mui/material/Typography";
-import Menu from "@mui/material/Menu";
-import Container from "@mui/material/Container";
 import Avatar from "@mui/material/Avatar";
-import Tooltip from "@mui/material/Tooltip";
+import Box from "@mui/material/Box";
+import Container from "@mui/material/Container";
+import IconButton from "@mui/material/IconButton";
+import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import Toolbar from "@mui/material/Toolbar";
+import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
 import { useRouter } from "next/router";
+import React, { useEffect, useState } from "react";
 import AuthenticationManager from "../../lib/AuthenticationManager";
-import Badge from "@mui/material/Badge";
-import Stack from "@mui/material/Stack";
-import MailIcon from "@mui/icons-material/Mail";
-import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 
 const AppBar = ({ title = "", userLetter = "U" }) => {
   const router = useRouter();
@@ -73,11 +70,7 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
   };
 
   return (
-    <ResponsiveAppBar
-      position="sticky"
-      top={0}
-      sx={{ backgroundColor: "#009647" }}
-    >
+    <ResponsiveAppBar position="sticky" top={0} backgroundColor="primary.main">
       <Container maxWidth="xxl" disableGutters sx={{ px: { xs: 1.5, xxl: 0 } }}>
         <Toolbar disableGutters sx={{ justifyContent: "space-between" }}>
           <Typography
@@ -94,14 +87,31 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
           <Box sx={{ flexGrow: 0 }}>
             <Tooltip title="Open settings">
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <Typography
-                  variant="link"
-                  sx={{ display: { xs: "none", md: "block" } }}
+                <Box
+                  display={"flex"}
+                  alignItems={"flex-end"}
+                  flexDirection={"column"}
+                  sx={{ display: { xs: "none", md: "flex" } }}
                 >
-                  {currentUser?.email}
-                </Typography>
+                  <Typography variant="link">{currentUser?.email}</Typography>
+                  {currentUser?.role && (
+                    <Box
+                      component={"div"}
+                      sx={{
+                        padding: "0 8px",
+                        width: "fit-content",
+                        borderRadius: "20px",
+                        fontSize: "12px",
+                        border: "1px solid #fff",
+                      }}
+                    >
+                      {currentUser?.role?.charAt(0).toUpperCase() +
+                        currentUser?.role?.slice(1)}
+                    </Box>
+                  )}
+                </Box>
                 <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                  <Avatar sx={{ width: 44, height: 44, fontSize: 16 }}>
+                  <Avatar sx={{ width: 50, height: 50, fontSize: 16 }}>
                     {initials.toUpperCase()}
                   </Avatar>
                 </IconButton>

@@ -159,7 +159,7 @@ export default function NavDrawer({ user_role, sx }) {
       <List className={styles.MainList}>
         <NavItem
           icon={HiViewGrid}
-          label="Overview"
+          label="Dashboard"
           path={`/${role}/`}
           open={open}
           color="#009647"
