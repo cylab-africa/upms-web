@@ -21,7 +21,6 @@ export default function AddAttendeeForm({ event_id }) {
 		});
 	}
 
-	console.log(event_id)
 	const handleFormSubmission = () => {
 		setIsLoading(true);
 		fetch(defaultConfig.mainApi + "/programs/" + event_id, {
