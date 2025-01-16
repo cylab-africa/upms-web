@@ -119,13 +119,15 @@ export default function AddEventForm() {
     formInput.append("admin", eventAdmin);
     formInput.append("partner_ids", []);
 
+    console.log("formInput", formInput.get('name'));
+
     try {
       const response = await fetch(defaultConfig.mainApi + "/programs", {
         method: "POST",
         headers: {
           "auth-token": AuthenticationManager.getUserToken(),
         },
-        body: formInput,
+        body: {programInfo:{name: formInput.get("name")}},
       });
       const res = await response.json();
 
