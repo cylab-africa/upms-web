@@ -12,7 +12,7 @@ export default function AddParticipantForm(cb=() => {}) {
 	const [isLoading, setIsLoading] = useState(false);
 	const [formData, setFormData] = useState({
 		name: "",
-		VID: "",
+		UIN: "",
 		andrewID: "",
 	});
 	const [errorMessage, setErrorMessage] = useState("");
@@ -39,9 +39,10 @@ export default function AddParticipantForm(cb=() => {}) {
 		})
 			.then(res => res.json())
 			.then(res => {
+				console.log("RESULT", res)
 				if(res.success){
 					router.reload();
-					NotificationManager.notify({ message: "Participant added successfully.", type: "success" })
+					NotificationManager.notify({ message: res.message, type: "success" })
 				}
 				else if (!res.success) {
 					setIsLoading(false);
@@ -66,7 +67,7 @@ export default function AddParticipantForm(cb=() => {}) {
 		>
 			<Typography variant='h5'>Add Participant</Typography>
 			{errorMessage !== "" &&
-				<Typography variant="subtitle2" sx={{ color: "#C00" }} component="div">
+				<Typography variant="subtitle2" sx={{ color: "#C00" }}mt={1}>
 					{errorMessage}
 				</Typography>
 			}
@@ -78,12 +79,12 @@ export default function AddParticipantForm(cb=() => {}) {
 				<FormHelperText margin="dense" id="nameLabel">Enter name</FormHelperText>
 			</FormControl>
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant='outlined'>
-				<TextField disabled={isLoading} id="andrewID" name="andrewID" type="text" size="medium" onChange={handleChange} fullWidth label="AndrewID" variant="outlined" />
+				<TextField disabled={isLoading} id="andrewID" name="andrewID" type="text" size="medium" onChange={handleChange} fullWidth label="Andrew ID" variant="outlined" />
 				<FormHelperText margin="dense" id="andrewIDLabel">Enter andrewID</FormHelperText>
 			</FormControl>
 			<FormControl sx={{ marginTop: "0.5em", marginBottom: "1.5em" }} fullWidth variant='outlined'>
-				<TextField disabled={isLoading} id="VID" name="VID" type="text" size="medium" onChange={handleChange} fullWidth label="VID" variant="outlined" />
-				<FormHelperText margin="dense" id="VIDLabel">Enter VID</FormHelperText>
+				<TextField disabled={isLoading} id="UIN" name="UIN" type="text" size="medium" onChange={handleChange} fullWidth label="UIN" variant="outlined" />
+				<FormHelperText margin="dense" id="UINLabel">Enter UIN</FormHelperText>
 			</FormControl>
 			<Button disabled={isLoading} onClick={handleFormSubmission}>
 				Add Participant

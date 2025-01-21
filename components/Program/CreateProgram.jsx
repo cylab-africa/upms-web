@@ -103,9 +103,6 @@ const ProgramCreationStepper = () => {
         NotificationManager.notify({
           message: "Failed to fetch integrators",
         });
-      })
-      .finally(() => {
-        setLoading(false);
       });
   }, [router]);
 
@@ -131,11 +128,8 @@ const ProgramCreationStepper = () => {
           isEndDateValid
         );
       case 1:
-        return (
-          formData.integrators.length > 0 &&
-          formData.coordinators.length 
-          // formData.beneficiariesInfo
-        );
+        return formData.coordinators.length;
+      // formData.beneficiariesInfo
       default:
         return true;
     }
@@ -169,7 +163,7 @@ const ProgramCreationStepper = () => {
           loading={isLoading}
           multiple
           options={coordinatorsData}
-          getOptionLabel={(option) => `${option.full_name} (${option.email})`}
+          getOptionLabel={(option) => `${option.full_name}`}
           value={formData.coordinators}
           onChange={(_, newValue) => {
             setFormData((prev) => ({
@@ -192,7 +186,7 @@ const ProgramCreationStepper = () => {
           renderTags={(value, getTagProps) =>
             value.map((option, index) => (
               <Chip
-                key={index}
+                key={`option ` + index}
                 label={option.full_name}
                 {...getTagProps({ index })}
                 color="primary"
@@ -231,7 +225,7 @@ const ProgramCreationStepper = () => {
           renderTags={(value, getTagProps) =>
             value.map((option, index) => (
               <Chip
-                key={index}
+                key={`option ` + index}
                 label={option.name}
                 {...getTagProps({ index })}
                 color="primary"
@@ -248,43 +242,7 @@ const ProgramCreationStepper = () => {
         Beneficiaries
       </Typography>
 
-      {/* <FormControl fullWidth>
-        <Autocomplete
-          multiple
-          options={participantsData}
-          getOptionLabel={(option) => `${option.full_name} (${option.email})`}
-          value={formData.beneficiaries.searchSelected}
-          onChange={(_, newValue) => {
-            setFormData((prev) => ({
-              ...prev,
-              beneficiaries: {
-                ...prev.beneficiaries,
-                searchSelected: newValue,
-              },
-            }));
-          }}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="Search and Add Beneficiaries"
-              placeholder="Search by name or email..."
-            />
-          )}
-          renderTags={(value, getTagProps) =>
-            value.map((option, index) => (
-              <Chip
-                key={index}
-                label={option.full_name}
-                {...getTagProps({ index })}
-                color="primary"
-                variant="outlined"
-              />
-            ))
-          }
-        />
-      </FormControl>
-      <Divider>OR</Divider> */}
-
+      
       <Paper
         sx={{
           p: 3,
@@ -360,6 +318,7 @@ const ProgramCreationStepper = () => {
                 label="Program Name"
                 required
                 value={formData.name}
+                // value={"Test event"}
                 onChange={handleChange}
               />
             </FormControl>
@@ -374,6 +333,7 @@ const ProgramCreationStepper = () => {
                 minRows={2}
                 maxRows={4}
                 value={formData.description}
+                // value={"Test event"}
                 onChange={handleChange}
               />
             </FormControl>
@@ -453,108 +413,11 @@ const ProgramCreationStepper = () => {
     setActiveStep((prevStep) => prevStep - 1);
   };
 
-  // const handleSaveAndExit = async () => {
-  //   try {
-  //     setLoading(true);
-
-  //     const programInfo = {
-  //       name: formData.name.trim(),
-  //       description: formData.description.trim(),
-  //       startDate: dayjs(formData.recurrence.startDate).toISOString(),
-  //       endDate: dayjs(formData.recurrence.endDate).toISOString(),
-  //       recurrence: formData.recurrence.frequency,
-  //     };
-
-  //     const dataToSubmit = {
-  //       programInfo,
-  //       coordinators: formData.coordinators.map((coord) => coord._id),
-  //       integrators: formData.integrators.map((integ) => integ._id),
-  //     };
-
-  //     // If on the second step, include coordinators, integrators, and beneficiaries
-  //     if (activeStep === 1) {
-  //       dataToSubmit.coordinators = formData.coordinators.map(
-  //         (coord) => coord._id
-  //       );
-  //       dataToSubmit.integrators = formData.integrators.map(
-  //         (integ) => integ._id
-  //       );
-
-  //       // Create FormData for file upload
-  //       const formDataToSubmit = new FormData();
-  //       formDataToSubmit.append("programData", JSON.stringify(dataToSubmit));
-
-  //       if (formData.beneficiariesInfo) {
-  //         formDataToSubmit.append(
-  //           "beneficiariesInfo",
-  //           formData.beneficiariesInfo
-  //         );
-  //       }
-
-  //       // Submit all data
-  //       const response = await fetch(`${defaultConfig.mainApi}/programs`, {
-  //         method: "POST",
-  //         headers: {
-  //           "auth-token": AuthenticationManager.getUserToken(),
-  //         },
-  //         body: formDataToSubmit,
-  //       });
-
-  //       console.log("formDataToSubmit", formDataToSubmit);
-  //       console.log("programInfo", dataToSubmit);
-
-  //       if (!response.ok) {
-  //         const errorData = await response.json();
-  //         throw new Error(errorData.message || "Failed to create program");
-  //       }
-  //     } else {
-  //       // If on the first step, submit only programInfo
-  //       const response = await fetch(`${defaultConfig.mainApi}/programs`, {
-  //         method: "POST",
-  //         headers: {
-  //           "auth-token": AuthenticationManager.getUserToken(),
-  //         },
-  //         body: JSON.stringify(dataToSubmit),
-  //       });
-
-  //       if (!response.ok) {
-  //         const errorData = await response.json();
-  //         throw new Error(
-  //           errorData.message || "Failed to save program information"
-  //         );
-  //       }
-  //     }
-
-  //     NotificationManager.notify({
-  //       message:
-  //         activeStep === 1
-  //           ? "Program created successfully"
-  //           : "Program information saved",
-  //       type: "success",
-  //     });
-  //     router.reload();
-
-  //     // Redirect or reset stepper after saving
-  //     // if (activeStep === 1) {
-  //     //   router.push("/admin/programs");
-  //     // } else {
-  //     //   setActiveStep(0); // Reset to first step if saved and exited
-  //     // }
-  //   } catch (error) {
-  //     NotificationManager.notify({
-  //       message: error.message || "Error saving program data",
-  //       type: "error",
-  //     });
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-
+  
   const handleSaveAndExit = async () => {
     try {
-      setLoading(true);
-  
+      // setLoading(true);
+
       // Prepare the program info object
       const programInfo = {
         name: formData.name.trim(),
@@ -562,92 +425,69 @@ const ProgramCreationStepper = () => {
         startDate: dayjs(formData.recurrence.startDate).toISOString(),
         endDate: dayjs(formData.recurrence.endDate).toISOString(),
         recurrence: formData.recurrence.frequency,
-      };
-  
-      // Initialize the request data structure to match the API schema
-      const dataToSubmit = {
-        programInfo: programInfo,  
-        attendees_number: 0,
-        coordinators: [],
+        coordinators: formData.coordinators.map((coord) => coord._id),
         integrators: [],
-        beneficiariesInfo: {},
-        partners: []
       };
-  
-      // If on the second step, add the additional data
-      if (activeStep === 1) {
-        // Add coordinators and integrators IDs
-        dataToSubmit.coordinators = formData.coordinators.map(coord => coord._id);
-        dataToSubmit.integrators = formData.integrators.map(integ => integ._id);
-  
-        // Create FormData instance
+
+      // Initialize the request data structure
+      const dataToSubmit = {
+        programInfo: programInfo,
+        beneficiariesInfo: {},
+      };
+
+      let requestConfig = {
+        method: "POST",
+        headers: {
+          "auth-token": AuthenticationManager.getUserToken(),
+        },
+      };
+
+      // Handle data submission based on step and file presence
+      if (activeStep === 1 && formData.beneficiariesInfo) {
+        // If we have a file, use FormData
         const formDataToSubmit = new FormData();
-  
-        // Append the JSON data first
         formDataToSubmit.append("programData", JSON.stringify(dataToSubmit));
-  
-        // Append the beneficiaries file if it exists
-        if (formData.beneficiariesInfo) {
-          formDataToSubmit.append("beneficiariesInfo", formData.beneficiariesInfo);
-        }
-  
-        // Make the API request with FormData
-        const response = await fetch(`${defaultConfig.mainApi}/programs`, {
-          method: "POST",
-          headers: {
-            "auth-token": AuthenticationManager.getUserToken(),
-          },
-          body: formDataToSubmit,
-        });
-  
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(Array.isArray(errorData.message) 
-            ? errorData.message[0] 
-            : errorData.message || "Failed to create program");
-        }
+        formDataToSubmit.append(
+          "beneficiariesInfo",
+          formData.beneficiariesInfo
+        );
+        requestConfig.body = formDataToSubmit;
       } else {
-        // For first step, send the data as JSON
-        const response = await fetch(`${defaultConfig.mainApi}/programs`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "auth-token": AuthenticationManager.getUserToken(),
-          },
-          body: JSON.stringify(dataToSubmit),  // Send the complete structure
-        });
-  
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(Array.isArray(errorData.message) 
-            ? errorData.message[0] 
-            : errorData.message || "Failed to save program information");
-        }
+        // No file, use JSON
+        requestConfig.headers["Content-Type"] = "application/json";
+        requestConfig.body = JSON.stringify(dataToSubmit);
       }
-  
+
+      const response = await fetch(
+        `${defaultConfig.mainApi}/programs`,
+        requestConfig
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(
+          Array.isArray(errorData.message)
+            ? errorData.message[0]
+            : errorData.message || "Failed to create program"
+        );
+      }
+
       NotificationManager.notify({
-        message: activeStep === 1 
-          ? "Program created successfully" 
-          : "Program information saved",
+        message: "Program created successfully",
         type: "success",
       });
-  
-      // Redirect to programs list instead of reloading
+
+      // Redirect to programs list
       // router.push("/admin/programs");
       router.reload();
-
     } catch (error) {
       NotificationManager.notify({
         message: error.message || "Error saving program data",
         type: "error",
       });
-    } finally {
-      setLoading(false);
     }
   };
 
-
-  
   const StepperButtons = () => (
     <Box
       sx={{

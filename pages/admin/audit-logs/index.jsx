@@ -21,6 +21,7 @@ import ModalButton from "../../../components/ModalButton/ModalButton";
 import { IoFilter } from "react-icons/io5";
 import { CgPlayListSearch } from "react-icons/cg";
 import { GridActionsCellItem } from "@mui/x-data-grid";
+import { BsEye } from "react-icons/bs";
 
 
 function AuditLogPage() {
@@ -52,28 +53,27 @@ function AuditLogPage() {
   };
 
   const logHeaders = [
-    { field: "description", headerName: "Activity", width: 400 },
-    { field: "actor", headerName: "Created By", width: 200, headerAlign:'center', align: 'center'},
-    { field: "type", headerName: "Log Type", width: 200,  headerAlign:'center', align: 'center' },
-    { field: "createdAt", headerName: "Start Date", width: 200,  headerAlign:'center', align: 'center' },
-    { field: "updatedAt", headerName: "End Date", width: 200, headerAlign:'center', align: 'center' },
-    {
-      field: "actions",
-      headerName: "Actions",
-      type: "actions",
-      width: 180,  headerAlign:'center', align: 'center',
-      getActions: (params) => [
-        <Button
-          key={params.id}
-          variant="text" sx={{fontSize:14}}
-          color="inherit"
-          startIcon={<RemoveRedEyeIcon />}
-          onClick={() => handleViewClick(params.row)}
-        >
-          View
-        </Button>,
-      ],
-    },
+    { field: "description", headerName: "Activity", width: 500 },
+    { field: "actor", headerName: "Created By", width: 250, headerAlign:'center', align: 'center'},
+    { field: "type", headerName: "Log Type", width: 250,  headerAlign:'center', align: 'center' },
+    { field: "createdAt", headerName: "Date", width: 200,  headerAlign:'center', align: 'center',  valueGetter: (params) => new Date (params.row.createdAt).toDateString(), },
+     {
+          headerName: "Actions",
+          field: "actions",
+          type: "actions",
+          headerAlign: "center",
+          align: "center",
+          width: 100,
+          getActions: (params) => [
+            <GridActionsCellItem
+              icon={<BsEye />}
+              label="View More"
+              onClick={() => handleViewClick(params.row)}
+              key={params.id}
+              showInMenu
+            />,
+          ],
+        },
   ];
 
   useEffect(() => {
@@ -107,7 +107,6 @@ function AuditLogPage() {
           // mode: process.env.NODE_ENV === "production" ? "no-cors" : "cors",
           method: "POST",
           headers: {
-            "Content-Type": "application/json",
             Accept: "application/json",
             "auth-token": AuthenticationManager.getUserToken(),
           },
@@ -204,6 +203,7 @@ function AuditLogPage() {
             </Box>
           )}
         </Drawer>
+        {/* <pre>{JSON.stringify(auditLogsData, null, 4)}</pre> */}
 
         {auditLogsData?.length < 1 || auditLogsData == null ? (
           <Box

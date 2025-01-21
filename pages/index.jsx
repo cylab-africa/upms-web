@@ -18,6 +18,7 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import { HttpStatusCode } from "axios";
 
 const style = {
   main: {
@@ -82,8 +83,8 @@ export default function Home() {
     })
       .then(async (res) => res.json())
       .then((res) => {
-        if (!res.success) {
-          const errorMessages = res.message; // Assuming error messages are returned as an array
+        if (res.statusCode !== HttpStatusCode.Ok) {
+          const errorMessages = res.message; 
           const errorObj = errorMessages.reduce((acc, msg) => {
             if (msg.toLowerCase().includes("email")) {
               acc.email = acc.email ? `${acc.email} ${msg}` : msg;
@@ -94,7 +95,7 @@ export default function Home() {
           }, {});
           setErrors(errorObj);
           setLoading(false);
-          // NotificationManager.notify({ message: errorMessages.join(", "), type: "error" });
+          NotificationManager.notify({ message: errorMessages[0] || errorMessages[1], type: "error" });
         } else {
           AuthenticationManager.saveAuthToken(res.data.token);
 

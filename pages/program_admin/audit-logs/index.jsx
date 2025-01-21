@@ -1,26 +1,24 @@
-import { Box, Button, LinearProgress, Typography } from "@mui/material";
-import FilterAltIcon from "@mui/icons-material/FilterAlt";
+import CloseIcon from "@mui/icons-material/Close";
+import { Box, LinearProgress, Typography } from "@mui/material";
+import Divider from "@mui/material/Divider";
+import Drawer from "@mui/material/Drawer";
+import IconButton from "@mui/material/IconButton";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
+import { BsEye } from "react-icons/bs";
+import { CgPlayListSearch } from "react-icons/cg";
 import AuditLogModal from "../../../components/AuditLog/AuditLogModal";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
+import ModalButton from "../../../components/ModalButton/ModalButton";
 import { defaultConfig } from "../../../config/default";
 import { useAppContext } from "../../../context/AppContext";
 import AuthenticationManager from "../../../lib/AuthenticationManager";
 import NotificationManager from "../../../lib/NotificationManager";
-import Drawer from "@mui/material/Drawer";
-import { GridActionsCellItem } from "@mui/x-data-grid";
-import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
-import Divider from "@mui/material/Divider";
-import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
-import ListItemText from "@mui/material/ListItemText";
-import IconButton from "@mui/material/IconButton";
-import CloseIcon from "@mui/icons-material/Close";
-import ModalButton from "../../../components/ModalButton/ModalButton";
-import { IoFilter } from "react-icons/io5";
-import { CgPlayListSearch } from "react-icons/cg";
 
 function AuditLogPage() {
   const { isLoading, setLoading } = useAppContext();
@@ -51,55 +49,28 @@ function AuditLogPage() {
   };
 
   const logHeaders = [
-    { field: "description", headerName: "Activity", width: 400 },
-    {
-      field: "actor",
-      headerName: "Created By",
-      width: 200,
-      headerAlign: "center",
-      align: "center",
-    },
-    {
-      field: "type",
-      headerName: "Log Type",
-      width: 200,
-      headerAlign: "center",
-      align: "center",
-    },
-    {
-      field: "createdAt",
-      headerName: "Start Date",
-      width: 200,
-      headerAlign: "center",
-      align: "center",
-    },
-    {
-      field: "updatedAt",
-      headerName: "End Date",
-      width: 200,
-      headerAlign: "center",
-      align: "center",
-    },
-    {
-      field: "actions",
-      headerName: "Actions",
-      type: "actions",
-      width: 200,
-      headerAlign: "center",
-      align: "center",
-      getActions: (params) => [
-        <Button
-          key={params.id}
-          variant="text"
-          color="inherit"
-          startIcon={<RemoveRedEyeIcon size={22} />}
-          onClick={() => handleViewClick(params.row)}
-        >
-          View
-        </Button>,
-      ],
-    },
-  ];
+      { field: "description", headerName: "Activity", width: 500 },
+      { field: "actor", headerName: "Created By", width: 250, headerAlign:'center', align: 'center'},
+      { field: "type", headerName: "Log Type", width: 250,  headerAlign:'center', align: 'center' },
+      { field: "createdAt", headerName: "Date", width: 200,  headerAlign:'center', align: 'center',  valueGetter: (params) => new Date (params.row.createdAt).toDateString(), },
+       {
+            headerName: "Actions",
+            field: "actions",
+            type: "actions",
+            headerAlign: "center",
+            align: "center",
+            width: 100,
+            getActions: (params) => [
+              <GridActionsCellItem
+                icon={<BsEye />}
+                label="View More"
+                onClick={() => handleViewClick(params.row)}
+                key={params.id}
+                showInMenu
+              />,
+            ],
+          },
+    ];
   useEffect(() => {
     const user = AuthenticationManager.getLoggedUser();
     if (!user || user.role !== "event_admin") {

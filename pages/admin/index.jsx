@@ -1,156 +1,83 @@
-import { Box, Divider, Grid, Paper, Stack, Typography } from "@mui/material";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { Box, Grid, Paper, Typography } from "@mui/material";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  Cell,
+  Bar,
+  BarChart,
+  CartesianGrid,
   Legend,
-  Pie,
-  PieChart,
   RadialBar,
   RadialBarChart,
   ResponsiveContainer,
   Tooltip,
+  XAxis,
+  YAxis,
 } from "recharts";
 import Layout from "../../components/Layout/Layout";
 import { defaultConfig } from "../../config/default";
 import { useAppContext } from "../../context/AppContext";
 import AuthenticationManager from "../../lib/AuthenticationManager";
 import NotificationManager from "../../lib/NotificationManager";
-import styles from "./styles/Index.module.scss";
 
 // Icons
 import {
+  AccessAlarmOutlined,
   AdminPanelSettings as AdminPanelSettingsIcon,
+  FingerprintOutlined,
   ManageAccounts as ManageAccountsIcon,
   SupervisorAccount as SupervisorAccountIcon,
 } from "@mui/icons-material";
-import { CalendarIcon } from "@mui/x-date-pickers";
 import { MdGroups } from "react-icons/md";
 import { PiUsersFourBold } from "react-icons/pi";
+import ProgramsByDate from "../../components/Program/ProgramsByDate";
+import ProgramsByStatus from "../../components/Program/ProgramsByStatus";
+import VerificationSummary from "../../components/Program/VerificationSummary";
+import ProgramStatusChart from "../../components/Program/ProgramStatusChart";
 
 export default function Dashboard() {
   const { setLoading } = useAppContext();
-  const [programData, setProgramData] = useState([]);
-  const [verificationData, setVerificationData] = useState([]);
-  const [upcomingPrograms, setUpcomingPrograms] = useState([]);
-  const [userCounts, setUserCounts] = useState({
-    Admin: 0,
-    Coordinators: 0,
-    ProgramAdmins: 0,
-    Viewers: 0,
-    Participants: 0,
-    Integrators: 0,
+
+  const [dashboardData, setDashboardData] = useState({
+    programs: {
+      list: [],
+      numberOfPrograms: 0,
+      numberOfPendingPrograms: 0,
+    },
+    verifications: {
+      numberOfAll: 0,
+      numberOfBiometric: 0,
+      numberOfManual: 0,
+      numberOfUnverified: 0,
+      numberOfVerified: 0,
+    },
+    users: {
+      numberOfAll: 0,
+      numberOfAdmins: 0,
+      numberOfProgramAdmins: 0,
+      numberOfCoordinators: 0,
+      numberOfViewers: 0,
+      numberOfCitizens: 0,
+      numberOfIntegrators: 0,
+    },
   });
 
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [programRes, userRes, reportRes, citizensRes] = await Promise.all([
-        fetch(`${defaultConfig.mainApi}/programs`, {
-          headers: {
-            Accept: "application/json",
-            "auth-token": AuthenticationManager.getUserToken(),
-          },
-        }),
-        fetch(`${defaultConfig.mainApi}/users`, {
-          headers: {
-            Accept: "application/json",
-            "auth-token": AuthenticationManager.getUserToken(),
-          },
-        }),
-        fetch(`${defaultConfig.mainApi}/reports`, {
-          headers: {
-            Accept: "application/json",
-            "auth-token": AuthenticationManager.getUserToken(),
-          },
-        }),
-        fetch(`${defaultConfig.mainApi}/links`, {
-          headers: {
-            Accept: "application/json",
-            "auth-token": AuthenticationManager.getUserToken(),
-          },
-        }),
-      ]);
-
-      const programJson = await programRes.json();
-      const userJson = await userRes.json();
-      const reportJson = await reportRes.json();
-      const citizenJson = await citizensRes.json();
-
-      // Handle programs
-      const programs = programJson.data || [];
-      setUpcomingPrograms(programs);
-
-      // Handle program status
-      const calculateProgramStatus = (programs) => {
-        const now = new Date();
-
-        return [
-          {
-            name: "Upcoming",
-            value: programs.filter(
-              (p) => new Date(p.startDate) > now && !p.isClosed
-            ).length,
-          },
-          {
-            name: "Ongoing",
-            value: programs.filter(
-              (p) =>
-                new Date(p.startDate) <= now &&
-                new Date(p.endDate) >= now &&
-                !p.isClosed
-            ).length,
-          },
-          {
-            name: "Completed",
-            value: programs.filter((p) => p.isClosed).length,
-          },
-          {
-            name: "Pending Approval",
-            value: programs.filter(
-              (p) =>
-                p.status === "PENDING" &&
-                new Date(p.startDate) > now &&
-                !p.isClosed
-            ).length,
-          },
-          {
-            name: "Rejected",
-            value: programs.filter((p) => p.status === "REJECTED").length,
-          },
-        ];
-      };
-
-      setProgramData(calculateProgramStatus(programs));
-
-      // Handle users
-      const users = userJson.data || [];
-      const citizens = citizenJson.data || [];
-      setUserCounts({
-        Admin: users.filter((user) => user.role === "admin").length,
-        Coordinators: users.filter((user) => user.role === "coordinator")
-          .length,
-        ProgramAdmins: users.filter((user) => user.role === "event_admin")
-          .length,
-        Viewers: users.filter((user) => user.role === "viewer").length,
-        Participants: citizens.length,
+      const response = await fetch(`${defaultConfig.mainApi}/dashboard`, {
+        headers: {
+          Accept: "application/json",
+          "auth-token": AuthenticationManager.getUserToken(),
+        },
       });
 
-      // Handle verification data
-      setVerificationData([
-        { name: "Biometric", value: reportJson.biometric, fill: "#2196F3" },
-        { name: "Manual", value: reportJson.manual, fill: "#ffc658" },
-        { name: "Verified", value: reportJson.verified, fill: "#4CAF50" },
-        { name: "Unverified", value: reportJson.unverified, fill: "#F44336" },
-        {
-          name: "Total Users",
-          value: reportJson.verified + reportJson.unverified,
-          fill: "#83a6ed",
-        },
-      ]);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const dashboardJson = await response.json();
+
+      setDashboardData(dashboardJson);
     } catch (error) {
       console.error("Dashboard data fetch error:", error);
       NotificationManager.notify({
@@ -166,7 +93,38 @@ export default function Dashboard() {
     fetchDashboardData();
   }, []);
 
-  const COLORS = ["#ffc658", "#83a6ed", "#4CAF50", "#2196F3", "#F44336"];
+  const verificationData = [
+    {
+      name: "Biometric",
+      value: dashboardData.verifications.numberOfBiometric,
+      fill: "#2196F3",
+    },
+    {
+      name: "Manual",
+      value: dashboardData.verifications.numberOfManual,
+      fill: "#ffc658",
+    },
+    {
+      name: "Verified",
+      value: dashboardData.verifications.numberOfVerified,
+      fill: "#4CAF50",
+    },
+    {
+      name: "Unverified",
+      value: dashboardData.verifications.numberOfUnverified,
+      fill: "#F44336",
+    },
+  ];
+
+  // Process user counts for UserBreakdown
+  const userCounts = {
+    Admin: dashboardData.users.numberOfAdmins,
+    ProgramAdmins: dashboardData.users.numberOfProgramAdmins,
+    Coordinators: dashboardData.users.numberOfCoordinators,
+    Viewers: dashboardData.users.numberOfViewers,
+    Participants: dashboardData.users.numberOfCitizens,
+    Integrators: dashboardData.users.numberOfIntegrators,
+  };
 
   const style = {
     top: "50%",
@@ -177,84 +135,105 @@ export default function Dashboard() {
 
   return (
     <Layout user_role="admin" title="Dashboard" appBarTitle="Dashboard">
-      <Box>
-        <Grid container spacing={3}>
-          {/* Calendar */}
-          <Grid item xs={12} height={'100%'} lg={4}>
-            <Paper className={styles.Card} elevation={1}>
-              <Typography variant="h6" p={3}>
-                Calendar
-              </Typography>
-              <Box>
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DateCalendar
-                    sx={{
-                      width: "100%",
-                    }}
-                  />
-                </LocalizationProvider>
-              </Box>
-
-              <UpcomingEvents upcomingPrograms={upcomingPrograms} />
+      <Box mb={5}>
+        <Grid container spacing={3} alignItems={"stretch"}>
+          {/* Calendar Section */}
+          <Grid item xs={12} md={4} lg={3} order={{ xs: 2, md: 1 }}>
+            <Paper elevation={1} sx={{ height: "100%" }}>
+              <ProgramsByDate programs={dashboardData.programs.list} />
             </Paper>
           </Grid>
 
-          {/* <pre>{JSON.stringify(upcomingPrograms, null, 4)}</pre> */}
+          {/* <pre>{JSON.stringify(dashboardData.programs.list, null, 4)}</pre> */}
 
           {/* Charts Section */}
-          <Grid item xs={12} lg={8}>
-            <Grid container spacing={3}>
-              {/* Programs Status Pie Chart */}
-              <Grid item xs={12} height={'100%'} lg={6}>
-                <Paper className={styles.Card} elevation={1}>
-                  <Typography variant="h6" p={3}>
-                    Programs Status
-                  </Typography>
+          <Grid item xs={12} md={8} lg={9} order={{ xs: 1, md: 2 }}>
+            <Grid container spacing={3} alignItems="stretch">
+              {/* Programs Status Section */}
+              <Grid item xs={12} lg={6}>
+                <Paper elevation={1} sx={{ height: "100%" }}>
                   <Box
                     display={"flex"}
-                    justifyContent={"flex-start"}
-                    px={3}
-                    py={2}
-                    backgroundColor={"#f5f5f5"}
-                    mb={2}
+                    justifyContent={"space-between"}
+                    p={3}
+                    mb={3}
                   >
-                    Total Programs: {upcomingPrograms.length}
+                    <Box display="flex" alignItems="center" gap={1}>
+                      <AccessAlarmOutlined color="primary" />
+                      <Typography variant="h6">Programs Status</Typography>
+                    </Box>
+                    <Typography variant="body1">
+                      Total: {dashboardData.programs.numberOfPrograms}
+                    </Typography>
                   </Box>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <PieChart>
-                      <Pie
-                        data={programData}
-                        cx="50%"
-                        cy="50%"
-                        labelLine={false}
-                        innerRadius={40}
-                        outerRadius={80}
-                        fill="#8884d8"
-                        dataKey="value"
-                      >
-                        {programData.map((_, index) => (
-                          <Cell
-                            key={`cell-${index}`}
-                            fill={COLORS[index % COLORS.length]}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                      <Legend
-                        layout="vertical"
-                        verticalAlign="middle"
-                        align="right"
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
+                  <ProgramStatusChart programs={dashboardData.programs.list} />
                 </Paper>
+              </Grid>
 
-                {/* Verification Status Radial Bar Chart */}
-                <Paper className={styles.Card} elevation={1} sx={{ mt: 3 }}>
-                  <Typography variant="h6" p={3}>
-                    Verification Status
-                  </Typography>
+              {/* Users Breakdown */}
+              <Grid item xs={12} lg={6}>
+                <Paper elevation={1} sx={{ height: "100%", pb: 3 }}>
+                  <Box display={"flex"} justifyContent={"space-between"} p={3}>
+                    <Box display="flex" alignItems="center" gap={1} mb={3}>
+                      <ManageAccountsIcon color="primary" />
+                      <Typography variant="h6">Users Breakdown</Typography>
+                    </Box>
+                    Total: {dashboardData.users.numberOfAll}
+                  </Box>
+                  <Grid container spacing={3}>
+                    <UserLink
+                      href="admin/admins"
+                      icon={<AdminPanelSettingsIcon size={32} />}
+                      label="Admins"
+                      count={userCounts.Admin}
+                    />
+                    <UserLink
+                      href="admin/program_admins"
+                      icon={<ManageAccountsIcon size={32} />}
+                      label="Program Admins"
+                      count={userCounts.ProgramAdmins}
+                    />
+                    <UserLink
+                      href="admin/coordinators"
+                      icon={<SupervisorAccountIcon size={32} />}
+                      label="Coordinators"
+                      count={userCounts.Coordinators}
+                    />
 
+                    <UserLink
+                      href="admin/viewers"
+                      icon={<MdGroups size={32} />}
+                      label="Viewers"
+                      count={userCounts.Viewers}
+                    />
+                    <UserLink
+                      href="admin/participants"
+                      icon={<PiUsersFourBold size={22} />}
+                      label="Citizens"
+                      // count={userCounts.Participants}
+                      count={0}
+                    />
+                    <UserLink
+                      href="admin/integrators"
+                      icon={<PiUsersFourBold size={22} />}
+                      label="Integrators"
+                      // count={userCounts.Integrators}
+                      count={0}
+                    />
+                  </Grid>
+                </Paper>
+              </Grid>
+
+              {/* Verification Status Chart */}
+              {/* <Grid item xs={12} lg={6}>
+                <Paper elevation={1} sx={{ height: "100%" }}>
+                  <Box display={"flex"} justifyContent={"space-between"} p={3}>
+                    <Box display="flex" alignItems="center" gap={1} mb={3}>
+                      <FingerprintOutlined color="primary" />
+                      <Typography variant="h6">Verification Summary</Typography>
+                    </Box>
+                    Total: {dashboardData.verifications.numberOfAll}
+                  </Box>
                   <ResponsiveContainer width="100%" height={300}>
                     <RadialBarChart
                       innerRadius="5%"
@@ -283,73 +262,16 @@ export default function Dashboard() {
                     </RadialBarChart>
                   </ResponsiveContainer>
                 </Paper>
+              </Grid> */}
+              <Grid item xs={12} lg={6}>
+                <VerificationSummary
+                  verifications={dashboardData.verifications}
+                />
               </Grid>
 
-              {/* Users Breakdown */}
-              <Grid item xs={12} height={'100%'} lg={6}>
-                <Paper className={styles.Card} elevation={1}>
-                  <Typography variant="h6" p={3}>
-                    Users Breakdown
-                  </Typography>
-
-                  <Box
-                    display={"flex"}
-                    justifyContent={"flex-start"}
-                    px={3}
-                    py={2}
-                    backgroundColor={"#f5f5f5"}
-                    mb={2}
-                  >
-                    Total Users:{" "}
-                    {userCounts.Participants +
-                      userCounts.Admin +
-                      userCounts.Coordinators +
-                      userCounts.ProgramAdmins +
-                      userCounts.Viewers}
-                  </Box>
-                  <Stack spacing={1} sx={{ px: 3, pb: 2 }}>
-                    <Box display={"flex"} justifyContent={"space-between"}>
-                      <UserLink
-                        href="admin/admins"
-                        icon={<AdminPanelSettingsIcon size={32} />}
-                        label="Admins"
-                        count={userCounts.Admin}
-                      />
-                      <UserLink
-                        href="admin/program_admins"
-                        icon={<ManageAccountsIcon size={32} />}
-                        label="Program Admins"
-                        count={userCounts.ProgramAdmins}
-                      />
-                      <UserLink
-                        href="admin/coordinators"
-                        icon={<SupervisorAccountIcon size={32} />}
-                        label="Coordinators"
-                        count={userCounts.Coordinators}
-                      />
-                    </Box>
-                    <Box display={"flex"} justifyContent={"space-between"}>
-                      <UserLink
-                        href="admin/viewers"
-                        icon={<MdGroups size={32} />}
-                        label="Viewers"
-                        count={userCounts.Viewers}
-                      />
-                      <UserLink
-                        href="admin/participants"
-                        icon={<PiUsersFourBold size={22} />}
-                        label="Citizens"
-                        count={userCounts.Participants}
-                      />
-                      <UserLink
-                        href="admin/integrators"
-                        icon={<PiUsersFourBold size={22} />}
-                        label="Integrators"
-                        count={0}
-                      />
-                    </Box>
-                  </Stack>
-                </Paper>
+              {/* Recent Programs */}
+              <Grid item xs={12} lg={6}>
+                <ProgramsByStatus programs={dashboardData.programs.list} />
               </Grid>
             </Grid>
           </Grid>
@@ -359,161 +281,199 @@ export default function Dashboard() {
   );
 }
 
+// const ProgramStatusChart = ({ programs }) => {
+//   const getCurrentStatus = (program) => {
+//     const now = new Date();
+//     const startDate = new Date(program.startDate);
+//     const endDate = new Date(program.endDate);
+
+//     if (program.status === "REJECTED") {
+//       return "rejected";
+//     }
+
+//     if (program.isClosed && program.status === "APPROVED") {
+//       return "completed";
+//     }
+
+//     if (program.status === "PENDING") {
+//       if (startDate > now) {
+//         return "pending";
+//       }
+//       return "notApproved";
+//     }
+
+//     if (program.status === "APPROVED") {
+//       if (startDate <= now && endDate >= now) {
+//         return "ongoing";
+//       }
+//       if (endDate < now) {
+//         return "completed";
+//       }
+//       if (startDate > now) {
+//         return "upcoming";
+//       }
+//     }
+
+//     return "other";
+//   };
+
+//   const processData = () => {
+//     const statusCounts = programs.reduce((acc, program) => {
+//       const status = getCurrentStatus(program);
+//       acc[status] = (acc[status] || 0) + 1;
+//       return acc;
+//     }, {});
+
+//     return [
+//       {
+//         group: "Status",
+//         approved: statusCounts.completed || 0,
+//         rejected: statusCounts.rejected || 0,
+//         pending: statusCounts.pending || 0,
+//         expired: statusCounts.notApproved || 0,
+//         unresolved: 0,
+//       },
+//       {
+//         group: "Date",
+//         open_approved: statusCounts.upcoming || 0,
+//         open_rejected: 0,
+//         closed_approved: statusCounts.completed || 0,
+//         closed_rejected: statusCounts.rejected || 0,
+//         ongoing_approved: statusCounts.ongoing || 0,
+//         ongoing_rejected: 0,
+//       },
+//     ];
+//   };
+
+//   return (
+//     <ResponsiveContainer width="100%" height={360}>
+//       <BarChart
+//         data={processData()}
+//         margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+//       >
+//         <CartesianGrid strokeDasharray="3 3" />
+//         <XAxis dataKey="group" />
+//         <YAxis />
+//         <Tooltip />
+//         {/* <Legend /> */}
+
+//         <Bar
+//           dataKey="approved"
+//           stackId="status"
+//           name="Approved"
+//           fill="#4CAF50"
+//         />
+//         <Bar
+//           dataKey="rejected"
+//           stackId="status"
+//           name="Rejected"
+//           fill="#F44336"
+//         />
+//         <Bar
+//           dataKey="pending"
+//           stackId="status1"
+//           name="Pending"
+//           fill="#FFC107"
+//         />
+//         <Bar
+//           dataKey="expired"
+//           stackId="status1"
+//           name="Expired"
+//           fill="#FF9800"
+//         />
+//         <Bar
+//           dataKey="unresolved"
+//           stackId="status1"
+//           name="Unresolved"
+//           fill="#9E9E9E"
+//         />
+
+//         {/* Date Group Bars */}
+//         <Bar
+//           dataKey="open_approved"
+//           stackId="open"
+//           name="Open (Approved)"
+//           fill="#2196F3"
+//         />
+//         <Bar
+//           dataKey="open_rejected"
+//           stackId="open"
+//           name="Open (Rejected)"
+//           fill="#F44336"
+//         />
+//         <Bar
+//           dataKey="closed_approved"
+//           stackId="closed"
+//           name="Closed (Approved)"
+//           fill="#4CAF50"
+//         />
+//         <Bar
+//           dataKey="closed_rejected"
+//           stackId="closed"
+//           name="Closed (Rejected)"
+//           fill="#F44336"
+//         />
+//         <Bar
+//           dataKey="ongoing_approved"
+//           stackId="ongoing"
+//           name="Ongoing (Approved)"
+//           fill="#9C27B0"
+//         />
+//         <Bar
+//           dataKey="ongoing_rejected"
+//           stackId="ongoing"
+//           name="Ongoing (Rejected)"
+//           fill="#F44336"
+//         />
+//       </BarChart>
+//     </ResponsiveContainer>
+//   );
+// };
+
 const UserLink = ({ href, icon, label, count }) => (
-  <Link href={href} passHref>
-    <Box
-      sx={{
-        cursor: "pointer",
-        color: "primary.main",
-        "&:hover": { color: "primary.main" },
-        padding: 2,
-        display: "flex",
-        alignItems: "center",
-        flexDirection: "column",
-        justifyContent: "center",
-      }}
-    >
+  <Grid item xs={6} sm={4}>
+    <Link href={href} passHref>
       <Box
         sx={{
-          width: "60px",
-          height: "60px",
-          borderRadius: "50%",
+          cursor: "pointer",
+          color: "primary.main",
+          "&:hover": { color: "primary.main" },
+          padding: 2,
           display: "flex",
           alignItems: "center",
+          flexDirection: "column",
           justifyContent: "center",
-          backgroundColor: "#f5f5f5",
         }}
       >
-        {icon}
+        <Box
+          sx={{
+            width: "60px",
+            height: "60px",
+            borderRadius: "50%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: "#f5f5f5",
+            border: "1px solid #ddd",
+          }}
+        >
+          {icon}
+        </Box>
+        <Typography
+          variant="subtitle2"
+          mt={1.4}
+          sx={{
+            color: "#333",
+            fontSize: { xs: "0.9rem", md: "1rem" },
+          }}
+        >
+          {label}
+        </Typography>
+        <Typography variant="body2" color="textSecondary">
+          {count} Users
+        </Typography>
       </Box>
-      <Typography
-        variant="subtitle2"
-        sx={{
-          color: "#333",
-          fontSize: "1rem",
-        }}
-      >
-        {label}
-      </Typography>
-      <Typography variant="body2" color="textSecondary">
-        {count} Users
-      </Typography>
-    </Box>
-  </Link>
+    </Link>
+  </Grid>
 );
 
-const UpcomingEvents = ({ upcomingPrograms }) => {
-  const today = new Date();
-
-  // Filter for only upcoming events
-  const filteredEvents = upcomingPrograms
-    .filter((event) => new Date(event.startDate) >= today)
-    .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
-    .slice(0, 10);
-
-  const formatTime = (dateStr) => {
-    return new Date(dateStr).toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    });
-  };
-
-  return (
-    <>
-      <Typography variant="h6" p={3}>
-        Upcoming Programs
-      </Typography>
-      <Box
-        sx={{
-          px: 3,
-          pb: 3,
-          height: "360px", 
-          overflowY: "auto",
-          "&::-webkit-scrollbar": {
-            width: "6px",
-          },
-          "&::-webkit-scrollbar-track": {
-            background: "#f1f1f1",
-            borderRadius: "10px",
-          },
-          "&::-webkit-scrollbar-thumb": {
-            background: "#888",
-            borderRadius: "10px",
-          },
-          "&::-webkit-scrollbar-thumb:hover": {
-            background: "#555",
-          },
-        }}
-      >
-        {filteredEvents.length > 0 ? (
-          filteredEvents.map((event, index) => (
-            <Link
-              href={`/admin/programs/${event._id}`}
-              key={event._id}
-              passHref
-              style={{ textDecoration: "none", color: "inherit" }}
-            >
-              <Box
-                mb={2}
-                sx={{
-                  cursor: "pointer",
-                  transition: "all 0.2s ease-in-out",
-                  "&:hover": {
-                    backgroundColor: "rgba(0, 0, 0, 0.04)",
-                    // transform: "translateX(8px)",
-                    borderRadius: 1,
-                  },
-                  padding: 1,
-                }}
-              >
-                <Box display="flex" alignItems="center" gap={2}>
-                  <Box
-                    sx={{
-                      minWidth: "70px",
-                      textAlign: "center",
-                      backgroundColor: "primary.main",
-                      color: "white",
-                      borderRadius: 1,
-                      p: 1,
-                    }}
-                  >
-                    <Typography variant="caption" sx={{ fontWeight: "medium" }}>
-                      {formatTime(event.startDate)}
-                    </Typography>
-                  </Box>
-                  <Box flex={1}>
-                    <Typography
-                      variant="body1"
-                      fontWeight={500}
-                      sx={{
-                        color: "primary.main",
-                        transition: "color 0.2s ease-in-out",
-                        "&:hover": {
-                          color: "primary.dark",
-                        },
-                      }}
-                    >
-                      {event.name}
-                    </Typography>
-                    <Typography variant="body2" py={1} color="text.secondary">
-                      {new Date(event.startDate).toLocaleDateString("en-US", {
-                        weekday: "long",
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
-                    </Typography>
-                  </Box>
-                </Box>
-                <Divider sx={{ mt: 2 }} />
-              </Box>
-            </Link>
-          ))
-        ) : (
-          <Typography color="text.secondary">No upcoming programs</Typography>
-        )}
-      </Box>
-    </>
-  );
-};
