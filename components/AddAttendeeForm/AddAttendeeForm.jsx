@@ -43,9 +43,9 @@ export default function AddAttendeeForm({ event_id }) {
     })
       .then((res) => res.json())
       .then((res) => {
-        if (res.success) {
+        if (res.status === 200) {
           NotificationManager.notify({
-            message: "Attendee added successfully.",
+            message: res.message,
             type: "success",
           });
           router.reload();

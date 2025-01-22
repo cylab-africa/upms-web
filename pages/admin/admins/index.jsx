@@ -48,28 +48,34 @@ export default function Admins() {
   );
 
   const headCells = [
-    { field: "full_name", headerName: "Name", width: 300 },
+    { field: "full_name", headerName: "Name", 
+      // width: 300 '
+      flex:1,
+    },
     {
       field: "email",
       headerName: "Email",
-      width: 300,
-      align: "center",
-      headerAlign: "center",
+      // width: 300,'
+      flex:1,
+      align: "left",
+      headerAlign: "left",
     },
     {
       field: "createdAt",
       headerName: "Date Created",
-      width: 300,
-      align: "center",
-      headerAlign: "center",
+      // width: 300,'
+      flex:1,
+      align: "left",
+      headerAlign: "left",
     },
     {
       headerName: "Actions",
       type: "actions",
       field: "actions",
-      align: "center",
-      headerAlign: "center",
-      width: 150,
+      align: "left",
+      headerAlign: "left",
+      // width: 150,'
+      flex:1,
       getActions: (params) => [
         <GridActionsCellItem
           icon={<EditIcon />}

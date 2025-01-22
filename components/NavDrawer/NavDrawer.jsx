@@ -93,7 +93,7 @@ const NavItem = ({ icon: Icon, label, path, open, color }) => {
         <ListItemIcon
           sx={{
             minWidth: 0,
-            mr: open ? 1.5 : "auto",
+            marginRight: open ? 1.5 : "auto",
             justifyContent: "center",
             color: isActive ? color : "inherit",
           }}>

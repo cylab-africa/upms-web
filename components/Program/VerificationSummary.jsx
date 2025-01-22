@@ -27,8 +27,21 @@ const VerificationSummary = ({ verifications }) => {
         <Box display="flex" alignItems="center" gap={1} mb={3}>
           <FingerprintOutlined color="primary" />
           <Typography variant="h6">Verification Summary</Typography>
+          <Typography
+            variant="caption"
+            sx={{
+              display: "inline-block",
+              padding: "2px 10px",
+              mt: 1,
+              backgroundColor: "grey.300",
+              color: "text.secondary",
+              borderRadius: "20px",
+            }}
+          >
+            Total: {totalVerifications}
+          </Typography>
         </Box>
-        <Typography>Total: {totalVerifications}</Typography>
+
         {/* <pre>{JSON.stringify(verifications,null,4)}</pre> */}
       </Box>
       <Box display="flex" justifyContent="center" alignItems="center">

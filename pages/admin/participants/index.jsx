@@ -79,7 +79,7 @@ export default function Participants() {
       })
         .then(async (res) => res.json())
         .then((res) => {
-          if (res.success) {
+          if (res.statusCode== 200) {
             setParticipantData((prevData) =>
               prevData.map((participant) =>
                 participant._id === id
@@ -127,7 +127,8 @@ export default function Participants() {
     {
       field: "andrewID",
       headerName: "andrewID",
-      width: 200,
+      // width: 200,
+      flex: 1,
       headerAlign: "center",
       align: "center",
     },
@@ -136,7 +137,8 @@ export default function Participants() {
       headerName: "VID",
       headerAlign: "center",
       align: "center",
-      width: 200,
+      // width: 200,
+      flex: 1,
       renderCell: (params) => {
         const vidEnd = params.row.VID_end; 
         return `*******${vidEnd}`;
@@ -145,15 +147,16 @@ export default function Participants() {
     {
       field: "createdAt",
       headerName: "Date Created",
-      width: 200,
+      // width: 200,
+      flex: 1,
       headerAlign: "center",
       align: "center",
     },
-    // { field: "is_active", headerName: "Status", width: 200, headerAlign: "center",align: "center", },
     {
       field: "is_active",
       headerName: "Status",
-      width: 200,
+      // width: 200,
+      flex: 1,
       headerAlign: "center",
       align: "center",
       renderCell: (params) => (

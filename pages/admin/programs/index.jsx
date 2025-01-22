@@ -56,7 +56,8 @@ export default function ProgramsPage() {
     {
       field: "name",
       headerName: "Name",
-      width: 350,
+      // width: 350,
+      flex: 1,
       headerAlign: "left",
       align: "left",
     },
@@ -70,23 +71,26 @@ export default function ProgramsPage() {
     {
       field: "createdAt",
       headerName: "Date Created",
-      width: 250,
-      headerAlign: "center",
-      align: "center",
+      // width: 250,
+      flex: 1,
+      headerAlign: "left",
+      align: "left",
     },
     {
       field: "startDate",
       headerName: "Start Date",
-      width: 200,
-      headerAlign: "center",
-      align: "center",
+      // width: 200,
+      flex: 1,
+      headerAlign: "left",
+      align: "left",
     },
     {
       field: "endDate",
       headerName: "End Date",
-      width: 200,
-      headerAlign: "center",
-      align: "center",
+      // width: 200,
+      flex: 1,
+      headerAlign: "left",
+      align: "left",
     },
    
     {
@@ -95,7 +99,8 @@ export default function ProgramsPage() {
       type: "actions",
       headerAlign: "center",
       align: "center",
-      width: 100,
+      // width: 100,
+      flex: 1,
       getActions: (params) => [
         <GridActionsCellItem
           icon={<SecurityIcon />}

@@ -66,7 +66,7 @@ export default function EditEventForm({ event }) {
           },
         }
       );
-      if (!res.data.success) {
+      if (res.status !== 200) {
         setIsLoading(false);
         setErrorMessage(res.data.message);
         NotificationManager.notify({
@@ -76,21 +76,21 @@ export default function EditEventForm({ event }) {
       } else {
         router.reload();
         NotificationManager.notify({
-          message: "Program updated successfully.",
+          message: res.data.message,
           type: "success",
         });
       }
     } catch (err) {
       console.log(err);
       setIsLoading(false);
-      if (!err.response.data.success) {
+      if (err.response.data.statusCode === 400) {
         NotificationManager.notify({
-          message: err.response.data.message,
+          message: err.response.data.message[0],
           type: "error",
         });
       } else {
         NotificationManager.notify({
-          message: "Internal Server Error. Try again later.",
+          message: "Internal Server Error.",
           type: "error",
         });
       }

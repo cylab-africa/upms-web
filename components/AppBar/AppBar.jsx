@@ -1,4 +1,3 @@
-import { Chip } from "@mui/material";
 import ResponsiveAppBar from "@mui/material/AppBar";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
@@ -11,7 +10,10 @@ import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
+import { AiOutlineLogout } from "react-icons/ai";
 import AuthenticationManager from "../../lib/AuthenticationManager";
+import { Divider } from "@mui/material";
+import { ChangeCircleOutlined } from "@mui/icons-material";
 
 const AppBar = ({ title = "", userLetter = "U" }) => {
   const router = useRouter();
@@ -70,7 +72,11 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
   };
 
   return (
-    <ResponsiveAppBar position="sticky" top={0} backgroundColor="primary.main">
+    <ResponsiveAppBar
+      position="sticky"
+      top={0}
+      sx={{ backgroundColor: "primary.main" }}
+    >
       <Container maxWidth="xxl" disableGutters sx={{ px: { xs: 1.5, xxl: 0 } }}>
         <Toolbar disableGutters sx={{ justifyContent: "space-between" }}>
           <Typography
@@ -134,7 +140,17 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
               onClose={handleCloseUserMenu}
             >
               <MenuItem key="logout" onClick={handleLogoutClick}>
-                <Typography textAlign="center">Logout</Typography>
+                <AiOutlineLogout color="red" />
+                <Typography sx={{ marginLeft: 1 }} textAlign="center">
+                  Logout
+                </Typography>
+              </MenuItem>
+              <Divider />
+              <MenuItem key="changePassword" onClick={handleLogoutClick}>
+                <ChangeCircleOutlined />
+                <Typography sx={{ marginLeft: 1 }} textAlign="center">
+                  Change Password
+                </Typography>
               </MenuItem>
             </Menu>
           </Box>

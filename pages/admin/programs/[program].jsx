@@ -1,10 +1,15 @@
-import { Close as CloseIcon } from "@mui/icons-material";
+import {
+  AutorenewOutlined,
+  CalendarMonthOutlined,
+  Close as CloseIcon,
+  GroupOutlined,
+} from "@mui/icons-material";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import {
   Box,
   Button,
   Divider,
   Drawer,
-  Grid,
   IconButton,
   LinearProgress,
   List,
@@ -16,10 +21,12 @@ import {
   Typography,
 } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
+import { DateRangeIcon } from "@mui/x-date-pickers";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { BsEye } from "react-icons/bs";
 import { FaFingerprint } from "react-icons/fa";
+import { FiUpload } from "react-icons/fi";
 import { IoMdAdd } from "react-icons/io";
 import { SiAuthelia } from "react-icons/si";
 import AddAttendeeForm from "../../../components/AddAttendeeForm/AddAttendeeForm";
@@ -31,7 +38,6 @@ import { useAppContext } from "../../../context/AppContext";
 import AuthenticationManager from "../../../lib/AuthenticationManager";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
-import { FiUpload } from "react-icons/fi";
 
 export default function ProgramDetails() {
   const router = useRouter();
@@ -47,6 +53,8 @@ export default function ProgramDetails() {
   const callback = "https://example.com/programs/mosip/callback";
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const [openProgramDetail, setOpenProgramDetail] = useState(false);
 
   const [selectedRow, setSelectedRow] = useState();
 
@@ -191,15 +199,13 @@ export default function ProgramDetails() {
     const file = event.target.files[0];
     if (file) {
       setUploadFile(file);
-    }
-    else {
+    } else {
       NotificationManager.notify({
         message: "Please upload a valid CSV file.",
         type: "error",
       });
     }
   };
-
 
   const handleFileUpload = async () => {
     if (!uploadFile) {
@@ -268,11 +274,11 @@ export default function ProgramDetails() {
     })
       .then((res) => res.json())
       .then((res) => {
-        if (Array.isArray(res) && res.length > 0) {
-          setAttendees(res);
-          setEventDetails(res[0].event); // Get event details from first attendee
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          setAttendees(res.data);
+          setEventDetails(res.data[0].event); // Get event details from first attendee
         } else {
-          setEventDetails(res.event);
+          setEventDetails(res.data.event);
         }
         setLoading(false);
       })
@@ -312,13 +318,20 @@ export default function ProgramDetails() {
       }
     )
       .then((res) => res.json())
-      .then(() => {
-        NotificationManager.notify({
-          message: "Authentication successful",
-          type: "success",
-        });
-        handleManualModalClose();
-        fetchEventData();
+      .then((res) => {
+        if (res.success) {
+          NotificationManager.notify({
+            message: res.message,
+            type: "success",
+          });
+          handleManualModalClose();
+          fetchEventData();
+        } else {
+          NotificationManager.notify({
+            message: res.message,
+            type: "error",
+          });
+        }
       })
       .catch((err) => {
         console.error(err);
@@ -413,82 +426,62 @@ export default function ProgramDetails() {
       }
       title={eventDetails?.name || "Program Details"}
     >
-      <Box component="section" className={styles.TopSection} gap={2}>
-        <Button variant="outlined" startIcon={<FiUpload />} component="label" mr>
-          Upload Beneficiaries
-          <input
-            type="file"
-            hidden
-            accept=".csv,.xlsx"
-            onChange={handleFileChange}
-          />
-        </Button>
-
-        {/* Display file name and upload button */}
-        {uploadFile && (
-          <Box mt={2}>
-            <Typography variant="body2" sx={{ fontWeight: "bold" }}>
-              File: {uploadFile.name}
-            </Typography>
-            <Button
-              variant="contained"
-              size="small"
-              sx={{ mt: 1 }}
-              onClick={handleFileUpload}
-              disabled={isUploading}
-            >
-              {isUploading ? "Uploading..." : "Upload"}
-            </Button>
-          </Box>
-        )}
-        <ModalButton text={"Add Attendee"} startIcon={<IoMdAdd size={20} />}>
-          <AddAttendeeForm title={"Attendee"} event_id={event_id} />
-        </ModalButton>
-      </Box>
       <Box
-        component={"section"}
-        p={3}
-        mb={2}
-        borderRadius={1}
-        backgroundColor="#fff"
+        display={"flex"}
+        alignItems={"center"}
+        justifyContent={"space-between"}
       >
-        <Grid container spacing={2}>
-          {[
-            { label: "Description", value: eventDetails?.description },
-            { label: "No. of Attendees", value: attendees?.length || 0 },
-            {
-              label: "Allow Duplicates",
-              value: eventDetails?.duplicate ? "Yes" : "No",
-            },
-            { label: "Status", value: eventDetails?.status },
-            {
-              label: "Start Date",
-              value:
-                eventDetails?.startDate &&
-                new Date(eventDetails?.startDate).toDateString(),
-            },
-            {
-              label: "End Date",
-              value:
-                eventDetails?.endDate &&
-                new Date(eventDetails?.endDate).toDateString(),
-            },
-          ].map((info, index) => (
-            <Grid
-              key={info.label + index + "status"}
-              item
-              xs={12}
-              sm={6}
-              lg={4}
-              sx={{ display: "flex", gap: 0.6 }}
-            >
-              <Typography variant="subtitle2">{info.label}:</Typography>
-              <Typography variant="body1">{info.value}</Typography>
-            </Grid>
-          ))}
-        </Grid>
+        <Tooltip title="View Program Details">
+          <Button
+            variant="outlined"
+            type="link"
+            sx={{ borderRadius: "8px" }}
+            onClick={() => setOpenProgramDetail(true)}
+          >
+            View Details
+          </Button>
+        </Tooltip>
+        <Box component="section" className={styles.TopSection} gap={2}>
+          <Button variant="outlined" startIcon={<FiUpload />} component="label">
+            Upload Beneficiaries
+            <input
+              type="file"
+              hidden
+              accept=".csv,.xlsx"
+              onChange={handleFileChange}
+            />
+          </Button>
+
+          {/* Display file name and upload button */}
+          {uploadFile && (
+            <Box mt={2}>
+              <Typography variant="body2" sx={{ fontWeight: "bold" }}>
+                File: {uploadFile.name}
+              </Typography>
+              <Button
+                variant="contained"
+                size="small"
+                sx={{ mt: 1 }}
+                onClick={handleFileUpload}
+                disabled={isUploading}
+              >
+                {isUploading ? "Uploading..." : "Upload"}
+              </Button>
+            </Box>
+          )}
+          <ModalButton text={"Add Attendee"} startIcon={<IoMdAdd size={20} />}>
+            <AddAttendeeForm title={"Attendee"} event_id={event_id} />
+          </ModalButton>
+        </Box>
       </Box>
+
       {/* <pre>{JSON.stringify(selectedRow, null, 4)}</pre> */}
+      <EventDetailsModal
+        eventDetails={eventDetails}
+        attendees={attendees}
+        openProgramDetail={openProgramDetail}
+        setOpenProgramDetail={setOpenProgramDetail}
+      />
 
       <Box>
         {!isLoading ? (
@@ -687,13 +680,13 @@ export default function ProgramDetails() {
         <Box className={styles.Modal}>
           <Box className={styles.CloseButton}>
             <IconButton onClick={handleModalClose}>
-              <CloseIcon />
+              <CloseIcon sx={{ color: "white" }} />
             </IconButton>
           </Box>
           <Box className={styles.ContentWrapper}>
             <iframe
-              width="580px"
-              height="480px"
+              width="600px"
+              height="500px"
               src={`${MIDDLEWARE_ROUTE}${activeUser.user?.VID}/${mosip_secrets}?callback=${callback}&userId=${activeUser?._id}&eventId=${event_id}`}
               title="MOSIP middleware"
             ></iframe>
@@ -715,7 +708,7 @@ export default function ProgramDetails() {
         <Box className={styles.Modal}>
           <Box className={styles.CloseButton}>
             <IconButton onClick={handleManualModalClose}>
-              <CloseIcon />
+              <CloseIcon sx={{ color: "#fff" }} />
             </IconButton>
           </Box>
           <Box
@@ -740,9 +733,9 @@ export default function ProgramDetails() {
               disabled={isLoading}
               onClick={() => handleButtonClick(activeUser)}
               sx={{
-                backgroundColor: "#009647",
+                backgroundColor: "primary.main",
                 "&:hover": {
-                  backgroundColor: "#009647",
+                  backgroundColor: "primary.main",
                   boxShadow: "none",
                 },
               }}
@@ -758,3 +751,111 @@ export default function ProgramDetails() {
     </Layout>
   );
 }
+
+const EventDetailsModal = ({
+  eventDetails,
+  attendees,
+  setOpenProgramDetail,
+  openProgramDetail,
+}) => {
+  return (
+    <div>
+      <Modal
+        open={openProgramDetail}
+        onClose={() => setOpenProgramDetail(false)}
+      >
+        <Box
+          sx={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: { xs: "90%", sm: 500, md: 700 },
+            bgcolor: "background.paper",
+            boxShadow: 24,
+            p: 4,
+            borderRadius: 2,
+          }}
+        >
+          <Typography variant="h6" mb={3}>
+            {eventDetails?.name}
+          </Typography>
+          {/* <pre>{JSON.stringify(eventDetails, null, 4)}</pre> */}
+          <Divider />
+          <Box my={2}>
+            {[
+              {
+                icon: <CalendarMonthOutlined />,
+                label: "Start Date",
+                value:
+                  eventDetails?.startDate &&
+                  new Date(eventDetails?.startDate).toDateString(),
+              },
+              {
+                icon: <CalendarMonthOutlined />,
+                label: "End Date",
+                value:
+                  eventDetails?.endDate &&
+                  new Date(eventDetails?.endDate).toDateString(),
+              },
+
+              // {
+              //   icon: <CalendarMonthOutlined />,
+              //   label: "Date Created",
+              //   value:
+              //     eventDetails?.createdAt &&
+              //     new Date(eventDetails?.createdAt).toDateString(),
+              // },
+              {
+                icon: <AutorenewOutlined />,
+                label: "Status",
+                value: eventDetails?.status,
+              },
+              {
+                icon: <GroupOutlined />,
+                label: "No. of Attendees",
+                value: attendees?.length || 0,
+              },
+              // {
+              //   label: "Allow Duplicates",
+              //   value: eventDetails?.duplicate ? "Yes" : "No",
+              // },
+
+              {
+                icon: <DescriptionOutlinedIcon />,
+                label: "Description",
+                value: eventDetails?.description,
+              },
+            ].map((info, index) => (
+              <Box
+                key={info.label + index + "status"}
+                display={"flex"}
+                gap={1}
+                mt={1}
+                py={1}
+                px={2}
+                borderRadius={1}
+                backgroundColor={"grey.100"}
+              >
+                <Typography mt={0.5}> {info.icon}</Typography>
+                <Box>
+                  <Typography variant="body1">{info.label}</Typography>
+                  <Typography variant="caption">{info.value}</Typography>
+                </Box>
+              </Box>
+            ))}
+          </Box>
+          <Divider />
+          <Box mt={3} textAlign="right">
+            <Button
+              variant="contained"
+              onClick={() => setOpenProgramDetail(false)}
+            >
+              Close
+            </Button>
+          </Box>
+        </Box>
+      </Modal>
+    </div>
+  );
+};

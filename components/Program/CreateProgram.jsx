@@ -1,110 +1,75 @@
-import React, { useState, useEffect } from "react";
 import {
+  Alert,
   Box,
-  Stepper,
-  Step,
-  StepLabel,
   Button,
-  Typography,
-  Paper,
-  TextField,
+  Divider,
   FormControl,
   Grid,
-  Divider,
-  Chip,
-  Autocomplete,
+  IconButton,
   InputLabel,
-  Select,
   MenuItem,
+  Paper,
+  Select,
+  Step,
+  StepLabel,
+  Stepper,
+  TextField,
+  Tooltip,
+  Typography,
 } from "@mui/material";
-import { LocalizationProvider, DateTimePicker } from "@mui/x-date-pickers";
+import React, { useState } from "react";
+
+import { Save } from "@mui/icons-material";
+import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { Save, Upload } from "@mui/icons-material";
-import NotificationManager from "../../lib/NotificationManager";
-import { defaultConfig } from "../../config/default";
+import { HelpCircle, Upload } from "lucide-react";
 import AuthenticationManager from "../../lib/AuthenticationManager";
+import NotificationManager from "../../lib/NotificationManager";
+
 import dayjs from "dayjs";
 import { useRouter } from "next/router";
-import { useAppContext } from "../../context/AppContext";
+import { defaultConfig } from "../../config/default";
 
 const ProgramCreationStepper = () => {
+  const currentDateTime = dayjs(); // Get the current date and time
   const router = useRouter();
-  const currentDateTime = dayjs();
-  const { isLoading, setLoading } = useAppContext();
-  const [activeStep, setActiveStep] = useState(0);
-  const [integratorsData, setIntegratorsData] = useState([]);
-  const [coordinatorsData, setCoordinatorsData] = useState([]);
-  const [participantsData, setParticipantsData] = useState([]);
 
+  const [activeStep, setActiveStep] = useState(0);
   const [formData, setFormData] = useState({
     name: "",
     description: "",
     recurrence: {
-      startDate: currentDateTime.add(1, "minute"),
+      startDate: currentDateTime.add(2, "minute"),
       endDate: currentDateTime.add(1, "hour"),
       frequency: "none",
     },
-    integrators: [],
-    coordinators: [],
-    beneficiariesInfo: null,
+    integrators: {
+      text: "",
+      file: null,
+    },
+    coordinators: {
+      text: "",
+      file: null,
+    },
+    product: {
+      text: "",
+      file: null,
+    },
+    beneficiaries: {
+      text: "",
+      file: null,
+    },
   });
 
-  const steps = ["Basic Information", "Organizers & Beneficiaries"];
+  // Add state for tracking what's been uploaded
+  const [uploadStatus, setUploadStatus] = useState({
+    integrators: false,
+    coordinators: false,
+    product: false,
+    beneficiaries: false,
+  });
 
-  useEffect(() => {
-    const user = AuthenticationManager.getLoggedUser();
-    if (!user || user.role !== "admin") {
-      AuthenticationManager.deleteSavedUser();
-      router.push("/");
-    }
-
-    // Fetch coordinators
-    fetch(defaultConfig.mainApi + "/users", {
-      cache: "no-cache",
-      mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "auth-token": AuthenticationManager.getUserToken(),
-      },
-    })
-      .then((res) => res.json())
-      .then((res) => {
-        const coordinators = res.data.filter(
-          (row) => row.role === "coordinator"
-        );
-        setCoordinatorsData(coordinators);
-      })
-      .catch((err) => {
-        console.log(err);
-        NotificationManager.notify({
-          message: "Failed to fetch coordinators",
-        });
-      });
-
-    // Fetch integrators
-    fetch(defaultConfig.mainApi + "/links", {
-      cache: "no-cache",
-      mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "auth-token": AuthenticationManager.getUserToken(),
-      },
-    })
-      .then((res) => res.json())
-      .then((res) => {
-        setIntegratorsData(res.data || []);
-      })
-      .catch((err) => {
-        console.log(err);
-        NotificationManager.notify({
-          message: "Failed to fetch integrators",
-        });
-      });
-  }, [router]);
+  // isStepValid to only require basic information
 
   const isStepValid = (step) => {
     const isStartDateValid =
@@ -118,7 +83,6 @@ const ProgramCreationStepper = () => {
         formData.recurrence.startDate,
         "hour"
       );
-
     switch (step) {
       case 0:
         return (
@@ -128,178 +92,118 @@ const ProgramCreationStepper = () => {
           isEndDateValid
         );
       case 1:
-        return formData.coordinators.length;
-      // formData.beneficiariesInfo
+        return (
+          (formData.integrators.text || formData.integrators.file) &&
+          (formData.coordinators.text || formData.coordinators.file)
+        );
+      case 2:
+        return (
+          (formData.product.text || formData.product.file) &&
+          (formData.beneficiaries.text || formData.beneficiaries.file)
+        );
       default:
         return true;
     }
   };
 
-  const handleRecurrenceChange = (field) => (value) => {
+  const steps = [
+    "Basic Information",
+    "Integrators & Coordinators",
+    "Product & Beneficiaries",
+  ];
+
+  const handleNext = () => {
+    setActiveStep((prevStep) => prevStep + 1);
+  };
+
+  const handleBack = () => {
+    setActiveStep((prevStep) => prevStep - 1);
+  };
+
+  const handleFileUpload = (field) => (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      setFormData((prev) => ({
+        ...prev,
+        [field]: {
+          ...prev[field],
+          file: file,
+        },
+      }));
+    }
+  };
+
+  const handleTextChange = (field, value) => {
     setFormData((prev) => ({
       ...prev,
-      recurrence: {
-        ...prev.recurrence,
-        [field]: value,
+      [field]: {
+        ...prev[field],
+        text: value,
       },
     }));
   };
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
 
-  const BeneficiariesStep = () => (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 3, mt: 2 }}>
-      <Typography variant="h6" gutterBottom>
-        Coordinators and Integrators
-      </Typography>
-
-      <FormControl fullWidth>
-        <Autocomplete
-          loading={isLoading}
-          multiple
-          options={coordinatorsData}
-          getOptionLabel={(option) => `${option.full_name}`}
-          value={formData.coordinators}
-          onChange={(_, newValue) => {
-            setFormData((prev) => ({
-              ...prev,
-              coordinators: newValue,
-            }));
-          }}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="Select Coordinators"
-              placeholder="Search coordinators..."
-              helperText={
-                formData.coordinators.length === 0
-                  ? "At least one integrator is required"
-                  : ""
-              }
-            />
-          )}
-          renderTags={(value, getTagProps) =>
-            value.map((option, index) => (
-              <Chip
-                key={`option ` + index}
-                label={option.full_name}
-                {...getTagProps({ index })}
-                color="primary"
-                variant="outlined"
-              />
-            ))
-          }
-        />
-      </FormControl>
-
-      <FormControl fullWidth>
-        <Autocomplete
-          loading={isLoading}
-          multiple
-          options={integratorsData}
-          getOptionLabel={(option) => option.name}
-          value={formData.integrators}
-          onChange={(_, newValue) => {
-            setFormData((prev) => ({
-              ...prev,
-              integrators: newValue,
-            }));
-          }}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="Select Integrators"
-              placeholder="Search integrators..."
-              helperText={
-                formData.integrators.length === 0
-                  ? "At least one integrator is required"
-                  : ""
-              }
-            />
-          )}
-          renderTags={(value, getTagProps) =>
-            value.map((option, index) => (
-              <Chip
-                key={`option ` + index}
-                label={option.name}
-                {...getTagProps({ index })}
-                color="primary"
-                variant="outlined"
-              />
-            ))
-          }
-        />
-      </FormControl>
-
-      <Divider sx={{ my: 2 }} />
-
-      <Typography variant="h6" gutterBottom>
-        Beneficiaries
-      </Typography>
-
-      
-      <Paper
+  const FileUploadSection = ({ field, label, helperText }) => (
+    <Box marginTop={"1rem"}>
+      <Box
+        className="flex items-center gap-2 mb-2"
         sx={{
-          p: 3,
-          border: "1px dashed",
-          borderColor: formData.beneficiariesInfo ? "success.main" : "divider",
-          textAlign: "center",
+          display: "flex",
+          alignItems: "center",
+          gap: 0.5,
+          marginBottom: 1,
         }}
       >
-        <Typography variant="subtitle1" gutterBottom>
-          Upload Beneficiaries File
+        <Typography variant="subtitle2">{label}</Typography>
+        <Tooltip title={helperText}>
+          <IconButton size="small">
+            <HelpCircle className="w-4 h-4" />
+          </IconButton>
+        </Tooltip>
+      </Box>
+
+      <Paper elevation={0} 
+        className="p-4 border-2 border-dashed border-gray-300"
+        sx={{
+          padding: 3,
+          marginBottom: 3,
+          border: "1px dashed #aaa",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          textAlign: "center",
+          backgroundColor: "#fafafa",
+          borderRadius: "8px",
+        }}
+      >
+        <Typography variant="body2" color="textSecondary">
+          Drag & drop a file here, or
         </Typography>
         <input
           type="file"
           accept=".csv,.xlsx"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) {
-              // Validate file type
-              const validTypes = [
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                "application/vnd.ms-excel",
-                "text/csv",
-              ];
-              if (!validTypes.includes(file.type)) {
-                NotificationManager.notify({
-                  message: "Please upload only CSV or Excel files",
-                  type: "error",
-                });
-                return;
-              }
-              setFormData((prev) => ({
-                ...prev,
-                beneficiariesInfo: file,
-              }));
-            }
-          }}
+          onChange={handleFileUpload(field)}
+          id={`${field}-upload`}
           style={{ display: "none" }}
-          id="beneficiaries-file"
+          required
         />
-        <label htmlFor="beneficiaries-file">
+        <label htmlFor={`${field}-upload`}>
           <Button
             variant="outlined"
+            color="primary"
             component="span"
-            startIcon={<Upload />}
-            color={formData.beneficiariesInfo ? "success" : "primary"}
+            sx={{ marginTop: 1 }}
           >
-            {formData.beneficiariesInfo ? "Change File" : "Choose File"}
+            <Upload style={{ marginRight: 8 }} /> Choose File
           </Button>
         </label>
-        {formData.beneficiariesInfo && (
-          <Typography variant="body2" sx={{ mt: 1, color: "success.main" }}>
-            Selected: {formData.beneficiariesInfo.name}
-          </Typography>
-        )}
-        {!formData.beneficiariesInfo && (
-          <Typography variant="body2" sx={{ mt: 1, color: "error.main" }}>
-            Please upload a beneficiaries file (CSV or Excel)
+        {formData[field].file && (
+          <Typography
+            variant="body2"
+            color="textSecondary"
+            sx={{ marginTop: 1 }}
+          >
+            Selected file: <strong>{formData[field].file.name}</strong>
           </Typography>
         )}
       </Paper>
@@ -314,39 +218,52 @@ const ProgramCreationStepper = () => {
             <FormControl sx={{ margin: "1rem 0" }} fullWidth variant="outlined">
               <TextField
                 id="name"
-                name="name"
+                // disabled={isLoading}
+                // error={Boolean(errors?.name)}
                 label="Program Name"
                 required
+                name="name"
                 value={formData.name}
-                // value={"Test event"}
-                onChange={handleChange}
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
               />
             </FormControl>
 
             <FormControl sx={{ margin: "1rem 0" }} fullWidth variant="outlined">
               <TextField
-                id="description"
-                name="description"
-                label="Description"
-                required
                 multiline
                 minRows={2}
                 maxRows={4}
+                id="description"
+                name="description"
+                required
                 value={formData.description}
-                // value={"Test event"}
-                onChange={handleChange}
+                onChange={(e) =>
+                  setFormData({ ...formData, description: e.target.value })
+                }
+                label="Description"
+                // error={Boolean(errors?.description)}
               />
             </FormControl>
-
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <Grid container spacing={2} sx={{ marginTop: "0rem" }}>
                 <Grid item xs={12} md={4}>
                   <FormControl fullWidth>
                     <DateTimePicker
+                      fullWidth
                       label="Start Date"
                       disablePast
                       value={formData.recurrence.startDate}
-                      onChange={handleRecurrenceChange("startDate")}
+                      onChange={(newValue) =>
+                        setFormData({
+                          ...formData,
+                          recurrence: {
+                            ...formData.recurrence,
+                            startDate: newValue,
+                          },
+                        })
+                      }
                       minDateTime={currentDateTime}
                       slotProps={{
                         textField: {
@@ -357,14 +274,22 @@ const ProgramCreationStepper = () => {
                     />
                   </FormControl>
                 </Grid>
-
                 <Grid item xs={12} md={4}>
                   <FormControl fullWidth required>
                     <DateTimePicker
+                      fullWidth
                       label="End Date"
                       disablePast
                       value={formData.recurrence.endDate}
-                      onChange={handleRecurrenceChange("endDate")}
+                      onChange={(newValue) =>
+                        setFormData({
+                          ...formData,
+                          recurrence: {
+                            ...formData.recurrence,
+                            endDate: newValue,
+                          },
+                        })
+                      }
                       minDateTime={formData.recurrence.startDate}
                       slotProps={{
                         textField: {
@@ -375,7 +300,6 @@ const ProgramCreationStepper = () => {
                     />
                   </FormControl>
                 </Grid>
-
                 <Grid item xs={12} md={4}>
                   <FormControl fullWidth>
                     <InputLabel>Recurrence</InputLabel>
@@ -383,7 +307,13 @@ const ProgramCreationStepper = () => {
                       label="Recurrence"
                       value={formData.recurrence.frequency}
                       onChange={(e) =>
-                        handleRecurrenceChange("frequency")(e.target.value)
+                        setFormData({
+                          ...formData,
+                          recurrence: {
+                            ...formData.recurrence,
+                            frequency: e.target.value,
+                          },
+                        })
                       }
                     >
                       <MenuItem value="none">None</MenuItem>
@@ -398,104 +328,174 @@ const ProgramCreationStepper = () => {
             </LocalizationProvider>
           </Box>
         );
+
       case 1:
-        return <BeneficiariesStep />;
+        return (
+          <Box className="space-y-6">
+            <FileUploadSection
+              field="integrators"
+              label="Integrators"
+              helperText="Upload a CSV file containing the data"
+            />
+            <Divider className="my-4" />
+            <FileUploadSection
+              field="coordinators"
+              label="Coordinators"
+              helperText="Upload a CSV file containing the data"
+            />
+          </Box>
+        );
+
+      case 2:
+        return (
+          <Box className="space-y-6">
+            <FileUploadSection
+              field="product"
+              label="Product"
+              helperText="Upload a CSV file containing the data"
+            />
+            <Divider className="my-4" />
+            <FileUploadSection
+              field="beneficiaries"
+              label="Beneficiaries"
+              helperText="Upload a CSV file containing the data"
+            />
+          </Box>
+        );
       default:
         return "Unknown step";
     }
   };
 
-  const handleNext = () => {
-    setActiveStep((prevStep) => prevStep + 1);
-  };
-
-  const handleBack = () => {
-    setActiveStep((prevStep) => prevStep - 1);
-  };
-
-  
   const handleSaveAndExit = async () => {
+    // Save current progress
+
+    const programData = {
+      ...formData,
+      completedSteps: activeStep,
+      pendingUploads: Object.entries(uploadStatus)
+        .filter(([key, status]) => !status)
+        .map(([key]) => key),
+    };
+
     try {
-      // setLoading(true);
-
-      // Prepare the program info object
-      const programInfo = {
-        name: formData.name.trim(),
-        description: formData.description.trim(),
-        startDate: dayjs(formData.recurrence.startDate).toISOString(),
-        endDate: dayjs(formData.recurrence.endDate).toISOString(),
-        recurrence: formData.recurrence.frequency,
-        coordinators: formData.coordinators.map((coord) => coord._id),
-        integrators: [],
-      };
-
-      // Initialize the request data structure
-      const dataToSubmit = {
-        programInfo: programInfo,
-        beneficiariesInfo: {},
-      };
-
-      let requestConfig = {
+      // API call to save program
+      const response = await fetch(`${defaultConfig.mainApi}/programs`, {
         method: "POST",
         headers: {
+          "Content-Type": "application/json",
           "auth-token": AuthenticationManager.getUserToken(),
         },
-      };
-
-      // Handle data submission based on step and file presence
-      if (activeStep === 1 && formData.beneficiariesInfo) {
-        // If we have a file, use FormData
-        const formDataToSubmit = new FormData();
-        formDataToSubmit.append("programData", JSON.stringify(dataToSubmit));
-        formDataToSubmit.append(
-          "beneficiariesInfo",
-          formData.beneficiariesInfo
-        );
-        requestConfig.body = formDataToSubmit;
-      } else {
-        // No file, use JSON
-        requestConfig.headers["Content-Type"] = "application/json";
-        requestConfig.body = JSON.stringify(dataToSubmit);
-      }
-
-      const response = await fetch(
-        `${defaultConfig.mainApi}/programs`,
-        requestConfig
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(
-          Array.isArray(errorData.message)
-            ? errorData.message[0]
-            : errorData.message || "Failed to create program"
-        );
-      }
-
-      NotificationManager.notify({
-        message: "Program created successfully",
-        type: "success",
+        body: JSON.stringify(programData),
       });
 
-      // Redirect to programs list
-      // router.push("/admin/programs");
-      router.reload();
+      if (response.ok) {
+        NotificationManager.notify({
+          message:
+            "Program saved successfully. You can complete remaining steps later.",
+          type: "success",
+        });
+        router.push("/admin/programs");
+      }
     } catch (error) {
       NotificationManager.notify({
-        message: error.message || "Error saving program data",
+        message: "Error saving program",
         type: "error",
       });
     }
   };
 
+  const MissingFilesAlert = () => {
+    let missingFiles = [];
+
+    if (activeStep === 1) {
+      // Show alerts only for Step 1 files
+      if (!formData.integrators.file) missingFiles.push("Integrators");
+      if (!formData.coordinators.file) missingFiles.push("Coordinators");
+    } else if (activeStep === 2) {
+      // Show alerts only for Step 2 files
+      if (!formData.product.file) missingFiles.push("Product");
+      if (!formData.beneficiaries.file) missingFiles.push("Beneficiaries");
+    }
+
+    // If no files are missing, do not render the alert
+    if (missingFiles.length === 0) return null;
+
+    return (
+      <Alert severity="info" sx={{ mb: 2 }}>
+        Please upload {" "}
+        <span style={{ color: "red" }}>{missingFiles[0]} </span>
+        {missingFiles.length > 1 && (
+          <span>
+            {" "}
+            and{" "}
+            <span style={{ color: "red" }}>
+              {missingFiles.slice(1).join(", ")}
+            </span>
+          </span>
+        )}{" "}
+        {missingFiles.length > 1 ? "files" : "file"} to proceed.
+      </Alert>
+    );
+  };
+
+  const handleSubmit = async () => {
+    const formDataToSubmit = new FormData();
+
+    // Add basic program info
+    formDataToSubmit.append("name", formData.name);
+    formDataToSubmit.append("description", formData.description);
+    formDataToSubmit.append("startDate", formData.recurrence.startDate);
+    formDataToSubmit.append("endDate", formData.recurrence.endDate);
+    formDataToSubmit.append("frequency", formData.recurrence.frequency);
+
+    // Add files if they exist
+    if (formData.integrators.file) {
+      formDataToSubmit.append("integratorsFile", formData.integrators.file);
+    }
+    if (formData.coordinators.file) {
+      formDataToSubmit.append("coordinatorsFile", formData.coordinators.file);
+    }
+    if (formData.product.file) {
+      formDataToSubmit.append("productFile", formData.product.file);
+    }
+    if (formData.beneficiaries.file) {
+      formDataToSubmit.append("beneficiariesFile", formData.beneficiaries.file);
+    }
+
+    try {
+      const response = await fetch(`${defaultConfig.mainApi}/programs`, {
+        method: "POST",
+        headers: {
+          "auth-token": AuthenticationManager.getUserToken(),
+        },
+        body: formDataToSubmit,
+      });
+
+      if (response.ok) {
+        NotificationManager.notify({
+          message: "Program created successfully",
+          type: "success",
+        });
+        router.push("/admin/programs");
+      } else {
+        throw new Error("Failed to create program");
+      }
+    } catch (error) {
+      NotificationManager.notify({
+        message: "Error creating program",
+        type: "error",
+      });
+    }
+  };
+
+  // Update the stepper buttons section
   const StepperButtons = () => (
     <Box
       sx={{
         display: "flex",
         justifyContent: "space-between",
         mt: 4,
-        borderTop: "1px solid",
-        borderColor: "divider",
         pt: 3,
       }}
     >
@@ -505,7 +505,6 @@ const ProgramCreationStepper = () => {
           onClick={handleSaveAndExit}
           variant="outlined"
           color="primary"
-          sx={{ fontWeight: 600 }}
           disabled={activeStep === 0 && !isStepValid(0)}
         >
           Save & Exit
@@ -520,9 +519,7 @@ const ProgramCreationStepper = () => {
         </Button>
         <Button
           variant="contained"
-          onClick={
-            activeStep === steps.length - 1 ? handleSaveAndExit : handleNext
-          }
+          onClick={activeStep === steps.length - 1 ? handleSubmit : handleNext}
           disabled={!isStepValid(activeStep)}
         >
           {activeStep === steps.length - 1 ? "Create Program" : "Next"}
@@ -542,8 +539,35 @@ const ProgramCreationStepper = () => {
       </Stepper>
 
       <Paper className="mt-6 p-6" elevation={0}>
-        {getStepContent(activeStep)}
-        <StepperButtons />
+        {/* Show info alert if files are missing */}
+        {(activeStep === 1 || activeStep === 2) && <MissingFilesAlert />}
+        <Divider sx={{ margin: "0.5rem 0" }} />
+
+        {activeStep === steps.length ? (
+          <Box className="text-center">
+            <Typography className="mb-4">
+              Program created successfully!
+            </Typography>
+            {/* Check for any missing files before showing the alert */}
+            {(!formData.integrators.file ||
+              !formData.coordinators.file ||
+              !formData.product.file ||
+              !formData.beneficiaries.file) && (
+              <Alert severity="info" sx={{ mb: 2 }}>
+                Remember to upload the remaining files by visiting the program
+                details page.
+              </Alert>
+            )}
+            <Button onClick={() => setActiveStep(0)} className="mt-2">
+              Create Another Program
+            </Button>
+          </Box>
+        ) : (
+          <>
+            {getStepContent(activeStep)}
+            <StepperButtons />
+          </>
+        )}
       </Paper>
     </Box>
   );

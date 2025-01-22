@@ -45,7 +45,7 @@ const ProgramsByStatus = ({ programs }) => {
     <Paper className="card" elevation={1} sx={{ p: 3, height: "100%" }}>
       <Box display="flex" alignItems="center" gap={1} mb={3}>
         <FeedOutlined color="primary" />
-        <Typography variant="h6">Programs by Status</Typography>
+        <Typography variant="h6">Administered Programs</Typography>
       </Box>
       {/* <pre>{JSON.stringify(combinedPrograms,null,4)}</pre> */}
 

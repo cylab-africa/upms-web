@@ -51,34 +51,40 @@ export default function AddCoordinatorForm(cb=() => {}) {
 		})
 			.then(res => res.json())
 			.then(res => {
-				if(res.success){
-					NotificationManager.notify({ message: "Coordinator added successfully.", type: "success" })
+				if(res.success) {
+					NotificationManager.notify({ message:res.message, type: "success" })
 					router.reload();
 				}
-				else if (!res.success) {
+				else   {
 				setIsLoading(false);
 				const newErrors = {
                     full_name: "",
                     email: "",
                     password: ""
                 };
-                res.message.forEach(msg => {
-                    if (msg.toLowerCase().includes("full_name")) newErrors.full_name = msg;
-                    if (msg.toLowerCase().includes("email")) newErrors.email = msg;
-                    if (msg.toLowerCase().includes("password")) newErrors.password = msg;
-                });
-                setErrors(newErrors);
-				} else {
-					setIsLoading(false);
-					setErrorMessage("Unknown error occurred")
-					NotificationManager.notify({ message: "Unknown error occurred", type: "error" })
+                if (Array.isArray(res.message)) {
+					res.message.forEach(msg => {
+					  if (msg.toLowerCase().includes("full_name")) {
+						newErrors.full_name = msg;
+					  } 
+					  if (msg.toLowerCase().includes("email")) {
+						newErrors.email = msg;
+					  } 
+					  if (msg.toLowerCase().includes("password")) {
+						newErrors.password = msg;
+					  }
+					});
+				}
+                setErrors(newErrors || res.message);
+				NotificationManager.notify({ message: res.message, type: "error" });
+				setIsLoading(false);
 				}
 				
 			}
 			).catch(err => {
 				console.log(err);
 				setIsLoading(false);
-				NotificationManager.notify({ message: "User with this email already exists!", type: "error" })
+				NotificationManager.notify({ message: "Internal Server Error", type: "error" })
 			})
 	};
 

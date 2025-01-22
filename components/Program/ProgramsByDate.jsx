@@ -48,9 +48,9 @@ const ProgramsByDate = ({ programs = [] }) => {
             <History color="primary" />
             <Typography variant="h6">Programs by Date</Typography>
           </Stack>
-          <Typography variant="body2" color="textSecondary">
+          {/* <Typography variant="body2" color="textSecondary">
             {selectedDate.format("MMM DD, YYYY")}
-          </Typography>
+          </Typography> */}
         </Box>
       </Box>
 

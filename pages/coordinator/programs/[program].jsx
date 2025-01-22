@@ -376,9 +376,9 @@ export default function EventDetails() {
               disabled={isLoading}
               onClick={() => handleButtonClick(activeUser)}
               sx={{
-                backgroundColor: "#009647",
+                backgroundColor: "primary.main",
                 "&:hover": {
-                  backgroundColor: "#009647",
+                  backgroundColor: "primary.main",
                   boxShadow: "none",
                 },
               }}

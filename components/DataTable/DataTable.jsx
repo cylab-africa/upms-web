@@ -37,7 +37,7 @@ export default function DataTable({
 		<div style={{ height:'auto', width: "100%" }}>
 			<DataGrid sx ={{backgroundColor:'#fff',padding:2, ...style}}
 				rows={rows} autoHeight
-				disableColumnMenu={false}
+				disableColumnMenu={false} flex={1}
 				MoreActionsIcon={<MoreVertIcon />}
 				pageSize={pageSize}
 				rowsPerPageOptions={[10, 25, 50, 100]}
