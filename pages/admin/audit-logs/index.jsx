@@ -1,232 +1,279 @@
-import { Box, Button, LinearProgress, Typography } from "@mui/material";
-import FilterAltIcon from "@mui/icons-material/FilterAlt";
+import CloseIcon from "@mui/icons-material/Close";
+import {
+    Box,
+    Divider,
+    Drawer,
+    IconButton,
+    List,
+    ListItem,
+    ListItemText,
+    Typography,
+} from "@mui/material";
+import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { BsEye } from "react-icons/bs";
+import { CgPlayListSearch } from "react-icons/cg";
+import { useSelector } from "react-redux";
+
 import AuditLogModal from "../../../components/AuditLog/AuditLogModal";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
-import { defaultConfig } from "../../../config/default";
-import { useAppContext } from "../../../context/AppContext";
-import AuthenticationManager from "../../../lib/AuthenticationManager";
-import NotificationManager from "../../../lib/NotificationManager";
-import Drawer from "@mui/material/Drawer";
-import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
-import Divider from "@mui/material/Divider";
-import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
-import ListItemText from "@mui/material/ListItemText";
-import IconButton from "@mui/material/IconButton";
-import CloseIcon from "@mui/icons-material/Close";
 import ModalButton from "../../../components/ModalButton/ModalButton";
-import { IoFilter } from "react-icons/io5";
-import { CgPlayListSearch } from "react-icons/cg";
-import { GridActionsCellItem } from "@mui/x-data-grid";
-import { BsEye } from "react-icons/bs";
-
+import { useAppContext } from "../../../context/AppContext";
+import {
+    selectAllAuditLogs,
+    useFilterAuditLogsMutation,
+    useGetAuditLogsQuery,
+} from "../../../lib/features/auditLog/auditLogSlice";
+import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
+import NotificationManager from "../../../lib/NotificationManager";
 
 function AuditLogPage() {
-  const { isLoading, setLoading } = useAppContext();
-  const [auditLogsData, setAuditLogsData] = useState([]);
-  const [selectedUsername, setSelectedUsername] = useState("");
+    const router = useRouter();
+    const { setLoading } = useAppContext();
+    const role = useSelector(selectCurrentRole);
 
-  const [filters, setFilters] = useState({
-    eventName: "",
-    username: "",
-    activity: "",
-    fromDate: null,
-    toDate: null,
-  });
+    const [selectedRow, setSelectedRow] = useState(null);
+    const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    const [selectedUsername, setSelectedUsername] = useState("");
+    const [filters, setFilters] = useState({
+        programName: "",
+        username: "",
+        activity: "",
+        fromDate: null,
+        toDate: null,
+    });
 
-  const router = useRouter();
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+    const {
+        error,
+        isError,
+        isLoading: isLoadingBasic,
+    } = useGetAuditLogsQuery();
 
-  const [selectedRow, setSelectedRow] = useState();
+    // For advanced filtering
+    const [filterLogs, { isLoading: isLoadingFiltered }] =
+        useFilterAuditLogsMutation();
 
-  const handleDrawerClose = () => {
-    setSelectedRow(null);
-    setIsDrawerOpen(false);
-  };
+    const allLogs = useSelector(selectAllAuditLogs);
+    const isLoading = isLoadingBasic || isLoadingFiltered;
 
-  const handleViewClick = (row) => {
-    setSelectedRow(row);
-    setIsDrawerOpen(true);
-  };
-
-  const logHeaders = [
-    { field: "description", headerName: "Activity", width: 500 },
-    { field: "actor", headerName: "Created By", width: 250, headerAlign:'center', align: 'center'},
-    { field: "type", headerName: "Log Type", width: 250,  headerAlign:'center', align: 'center' },
-    { field: "createdAt", headerName: "Date", width: 200,  headerAlign:'center', align: 'center',  valueGetter: (params) => new Date (params.row.createdAt).toDateString(), },
-     {
-          headerName: "Actions",
-          field: "actions",
-          type: "actions",
-          headerAlign: "center",
-          align: "center",
-          width: 100,
-          getActions: (params) => [
-            <GridActionsCellItem
-              icon={<BsEye />}
-              label="View More"
-              onClick={() => handleViewClick(params.row)}
-              key={params.id}
-              showInMenu
-            />,
-          ],
-        },
-  ];
-
-  useEffect(() => {
-    const user = AuthenticationManager.getLoggedUser();
-    if (!user || user.role !== "admin") {
-      AuthenticationManager.deleteSavedUser();
-      router.push("/");
-    } 
-
-    handleSearch(filters)
-
-    return function cleanup() {
-      setLoading(true);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router]);
-
-  const handleSearch = async (filters) => {
-    setLoading(true);
-
-    const requestData = {
-      actor: selectedUsername || "",
-      start_date: filters?.fromDate || "",
-      end_date: filters?.toDate || "",
-      limit: 50,
-    };
-
-    try {
-      const response = await fetch(defaultConfig.mainApi + "/audit-logs/filter/",{
-          cache: "no-cache",
-          // mode: process.env.NODE_ENV === "production" ? "no-cors" : "cors",
-          method: "POST",
-          headers: {
-            Accept: "application/json",
-            "auth-token": AuthenticationManager.getUserToken(),
-          },
-          body: JSON.stringify(requestData),
+    const handleSearch = async (searchFilters) => {
+        setLoading(isLoadingFiltered);
+        const requestData = {
+            actor: selectedUsername || "",
+            start_date: searchFilters?.fromDate || "",
+            end_date: searchFilters?.toDate || "",
+            limit: 20,
+        };
+        try {
+            await filterLogs(requestData).unwrap();
+            // console.log("response", response);
+            setLoading(isLoadingFiltered);
+        } catch (err) {
+            setLoading(isLoadingFiltered);
+            console.log(err);
+            NotificationManager.notify({
+                message: err.data?.message || "Failed to fetch Audit logs",
+                type: "error",
+            });
         }
-      );
+    };
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
-      }
+    useEffect(() => {
+        if (role !== "admin") {
+            router.push("/");
+            return;
+        }
 
-      const auditLogsData = await response.json();
-      setAuditLogsData(auditLogsData);
-    } catch (error) {
-      console.error("Fetch Error:", error);
-      NotificationManager.notify({
-        message: "Failed to fetch Audit logs",
-        type: "error",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-  return (
-    <Layout user_role="admin" title={'Audit Logs'} appBarTitle="Audit Logs">
-      <Box
-        component="section"
-        display={"flex"}
-        justifyContent={"flex-end"}
-        mb={"1rem"}
-      >
-        <ModalButton text={"Search Logs"} startIcon={<CgPlayListSearch size={24} />}>
-          <AuditLogModal
-            filters={filters}
-            setSelectedUsername={setSelectedUsername}
-            selectedUsername={selectedUsername}
-            setFilters={setFilters}
-            onSearch={handleSearch}
-          />
-        </ModalButton>
-      </Box>
-      
-      <Box component={"section"}>
-        {isLoading && <LinearProgress sx={{ width: "145px", height: "5px" }} />}
+        if (allLogs) {
+            setLoading(isLoading);
+        }
 
-        <Drawer
-          open={isDrawerOpen}
-          onClose={handleDrawerClose}
-          anchor="right"
-          variant="temporary"
-        >
-          {selectedRow && (
-            <Box sx={{ p: 3, width: 400 }}>
-              <Box display="flex" gap={4} alignItems="center">
-                <IconButton onClick={handleDrawerClose}>
-                  <CloseIcon />
-                </IconButton>
-                <Typography variant="h6">Activity Log Details</Typography>
-              </Box>
-              <Divider />
-              <List>
-                <ListItem>
-                  <ListItemText
-                    primary="Description"
-                    secondary={selectedRow.description}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemText
-                    primary="Username"
-                    secondary={selectedRow.actor}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemText
-                    primary="Log Type"
-                    secondary={selectedRow.type}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemText
-                    primary="Start Date"
-                    secondary={selectedRow.createdAt}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemText
-                    primary="End Date"
-                    secondary={selectedRow.updatedAt}
-                  />
-                </ListItem>
-              </List>
+        if (isError) {
+            NotificationManager.notify({
+                message: error?.data?.message || "Failed to fetch Audit logs!",
+            });
+        }
+
+        // handleSearch(filters);
+    }, [
+        role,
+        router,
+        isLoading,
+        setLoading,
+        error,
+        isError,
+        allLogs,
+        // filters,
+        // handleSearch,
+    ]);
+
+    const handleViewClick = (row) => {
+        setSelectedRow(row);
+        setIsDrawerOpen(true);
+    };
+
+    const handleDrawerClose = () => {
+        setSelectedRow(null);
+        setIsDrawerOpen(false);
+    };
+
+    const logHeaders = [
+        {
+            field: "description",
+            headerName: "Activity",
+            // width: 500,
+            flex: 1,
+        },
+        {
+            field: "actor",
+            headerName: "Created By",
+            // width: 250,
+            flex: 1,
+            headerAlign: "center",
+            align: "center",
+        },
+        {
+            field: "type",
+            headerName: "Log Type",
+            // width: 250,
+            flex: 1,
+            headerAlign: "center",
+            align: "center",
+        },
+        {
+            field: "createdAt",
+            headerName: "Date",
+            // width: 200,
+            flex: 1,
+            headerAlign: "center",
+            align: "center",
+            valueGetter: (params) =>
+                new Date(params.row.createdAt).toDateString(),
+        },
+        {
+            headerName: "Actions",
+            field: "actions",
+            type: "actions",
+            headerAlign: "center",
+            align: "center",
+            // width: 100,
+            flex: 1,
+            getActions: (params) => [
+                <GridActionsCellItem
+                    icon={<BsEye />}
+                    label="View More"
+                    onClick={() => handleViewClick(params.row)}
+                    key={params.id}
+                    showInMenu
+                />,
+            ],
+        },
+    ];
+
+    return (
+        <Layout user_role={role} title="Audit Logs" appBarTitle="Audit Logs">
+            <Box
+                component="section"
+                display="flex"
+                justifyContent="flex-end"
+                mb="1rem"
+            >
+                <ModalButton
+                    text="Search Logs"
+                    startIcon={<CgPlayListSearch size={24} />}
+                >
+                    <AuditLogModal
+                        filters={filters}
+                        setSelectedUsername={setSelectedUsername}
+                        selectedUsername={selectedUsername}
+                        setFilters={setFilters}
+                        onSearch={handleSearch}
+                    />
+                </ModalButton>
             </Box>
-          )}
-        </Drawer>
-        {/* <pre>{JSON.stringify(auditLogsData, null, 4)}</pre> */}
 
-        {auditLogsData?.length < 1 || auditLogsData == null ? (
-          <Box
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            py={"10rem"}
-          >
-            <Typography variant="h5" color={"primary"}>
-              Activity Logs not found
-            </Typography>
-          </Box>
-        ) : (
-          <DataTable
-            title={"AuditLogs"}
-            columns={logHeaders}
-            rows={auditLogsData}
-            pageSize={10}
-          />
-        )}
-      </Box>
-    </Layout>
-  );
+            <Box component="section">
+                {!allLogs?.length > 0 ? (
+                    <Box
+                        display="flex"
+                        alignItems="center"
+                        justifyContent="center"
+                        py="10rem"
+                    >
+                        <Typography variant="h5" color="primary">
+                            Activity Logs not found
+                        </Typography>
+                    </Box>
+                ) : (
+                    <DataTable
+                        title="Audit Logs"
+                        columns={logHeaders}
+                        rows={allLogs}
+                        pageSize={10}
+                    />
+                )}
+
+                <Drawer
+                    open={isDrawerOpen}
+                    onClose={handleDrawerClose}
+                    anchor="right"
+                    variant="temporary"
+                >
+                    {selectedRow && (
+                        <Box sx={{ p: 3, width: 400 }}>
+                            <Box display="flex" gap={4} alignItems="center">
+                                <IconButton onClick={handleDrawerClose}>
+                                    <CloseIcon />
+                                </IconButton>
+                                <Typography variant="h6">
+                                    Activity Log Details
+                                </Typography>
+                            </Box>
+                            <Divider />
+                            <List>
+                                <ListItem>
+                                    <ListItemText
+                                        primary="Description"
+                                        secondary={selectedRow.description}
+                                    />
+                                </ListItem>
+                                <ListItem>
+                                    <ListItemText
+                                        primary="Username"
+                                        secondary={selectedRow.actor}
+                                    />
+                                </ListItem>
+                                <ListItem>
+                                    <ListItemText
+                                        primary="Log Type"
+                                        secondary={selectedRow.type}
+                                    />
+                                </ListItem>
+                                <ListItem>
+                                    <ListItemText
+                                        primary="Start Date"
+                                        secondary={new Date(
+                                            selectedRow.createdAt
+                                        ).toDateString()}
+                                    />
+                                </ListItem>
+                                <ListItem>
+                                    <ListItemText
+                                        primary="End Date"
+                                        secondary={new Date(
+                                            selectedRow.updatedAt
+                                        ).toDateString()}
+                                    />
+                                </ListItem>
+                            </List>
+                        </Box>
+                    )}
+                </Drawer>
+            </Box>
+        </Layout>
+    );
 }
 
 export default AuditLogPage;

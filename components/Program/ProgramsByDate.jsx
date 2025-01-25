@@ -8,141 +8,146 @@ import Link from "next/link";
 import React, { useState } from "react";
 
 const ProgramsByDate = ({ programs = [] }) => {
-  const [selectedDate, setSelectedDate] = useState(dayjs());
-  const today = dayjs();
+    const [selectedDate, setSelectedDate] = useState(dayjs());
+    const today = dayjs();
 
-  const handleDateChange = (newDate) => {
-    setSelectedDate(newDate);
-  };
+    const handleDateChange = (newDate) => {
+        setSelectedDate(newDate);
+    };
 
-  const getFilteredPrograms = () => {
-    return programs.filter((program) => {
-      const programDate = dayjs(program.startDate);
-      return (
-        programDate.format("YYYY-MM-DD") === selectedDate.format("YYYY-MM-DD")
-      );
-    });
-  };
+    const getFilteredPrograms = () => {
+        return programs.filter((program) => {
+            const programDate = dayjs(program.startDate);
+            return (
+                programDate.format("YYYY-MM-DD") === selectedDate.format("YYYY-MM-DD")
+            );
+        });
+    };
 
-  const isPastEvent = (date) => {
-    return dayjs(date).isBefore(today, "day");
-  };
+    const isPastEvent = (date) => {
+        return dayjs(date).isBefore(today, "day");
+    };
 
-  const formatTime = (dateStr) => {
-    return dayjs(dateStr).format("hh:mm A");
-  };
+    const formatTime = (dateStr) => {
+        return dayjs(dateStr).format("hh:mm A");
+    };
 
-  const filteredPrograms = getFilteredPrograms();
+    const filteredPrograms = getFilteredPrograms();
 
-  return (
-    <Box sx={{ height: "100%" }}>
-      <Box sx={{ padding: 2 }}>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            mb: 2,
-          }}
-        >
-          <Stack direction="row" spacing={1} alignItems="center">
-            <History color="primary" />
-            <Typography variant="h6">Programs by Date</Typography>
-          </Stack>
-          {/* <Typography variant="body2" color="textSecondary">
+    return (
+        <Box sx={{ height: "100%" }}>
+            <Box sx={{ padding: 2 }}>
+                <Box
+                    sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        mb: 2,
+                    }}
+                >
+                    <Stack direction="row" spacing={1} alignItems="center">
+                        <History color="primary" />
+                        <Typography variant="h6">Programs by Date</Typography>
+                    </Stack>
+                    {/* <Typography variant="body2" color="textSecondary">
             {selectedDate.format("MMM DD, YYYY")}
           </Typography> */}
-        </Box>
-      </Box>
+                </Box>
+            </Box>
 
-      <Box sx={{ px: 2 }}>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DateCalendar
-            value={selectedDate}
-            onChange={handleDateChange}
-            sx={{ width: "100%" }}
-          />
-        </LocalizationProvider>
-        <Divider sx={{ my: 2 }} />
-      </Box>
+            <Box sx={{ px: 2 }}>
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DateCalendar
+                        value={selectedDate}
+                        onChange={handleDateChange}
+                        sx={{ width: "100%" }}
+                    />
+                </LocalizationProvider>
+                <Divider sx={{ my: 2 }} />
+            </Box>
 
-      <Box sx={{ px: 2 }}>
-        <Typography variant="h6" gutterBottom>
-          Programs on {selectedDate.format("MMM D, YYYY")}
-        </Typography>
+            <Box sx={{ px: 2 }}>
+                <Typography variant="h6" gutterBottom>
+                    Programs on {selectedDate.format("MMM D, YYYY")}
+                </Typography>
 
-        <Box sx={{ maxHeight: 360, overflowY: "auto", mt: 2 }}>
-          {filteredPrograms.length > 0 ? (
-            filteredPrograms.map((program) => {
-              const isPast = isPastEvent(program.startDate);
+                <Box sx={{ maxHeight: 360, overflowY: "auto", mt: 2 }}>
+                    {filteredPrograms.length > 0 ? (
+                        filteredPrograms.map((program) => {
+                            const isPast = isPastEvent(program.startDate);
 
-              return (
-                <Link
-                  href={`/admin/programs/${program._id}`}
-                  key={program._id}
-                  passHref
-                >
-                  <Box
-                    sx={{
-                      py: 2,
-                      transition: "all 0.2s ease-in-out",
-                      // backgroundColor: isPast ? "grey.100" : "white",
-                      "&:hover": { backgroundColor: "grey.50" },
-                    }}
-                  >
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                      <Box
-                        sx={{
-                          minWidth: 70,
-                          textAlign: "center",
-                          padding: 1,
-                          borderRadius: 1,
-                          backgroundColor: isPast
-                            ? "grey.500"
-                            : "primary.light",
-                          color: "white",
-                        }}
-                      >
-                        <Typography variant="caption">
-                          {formatTime(program.startDate)}
-                        </Typography>
-                      </Box>
+                            return (
+                                <Link
+                                    href={`/admin/programs/${program._id}`}
+                                    key={program._id}
+                                    passHref
+                                >
+                                    <Box
+                                        sx={{
+                                            py: 2,
+                                            transition: "all 0.2s ease-in-out",
+                                            // backgroundColor: isPast ? "grey.100" : "white",
+                                            "&:hover": { backgroundColor: "grey.50" },
+                                        }}
+                                    >
+                                        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                                            <Box
+                                                sx={{
+                                                    minWidth: 70,
+                                                    textAlign: "center",
+                                                    padding: 1,
+                                                    borderRadius: 1,
+                                                    backgroundColor: isPast
+                                                        ? "grey.500"
+                                                        : "primary.light",
+                                                    color: "white",
+                                                }}
+                                            >
+                                                <Typography variant="caption">
+                                                    {formatTime(program.startDate)}
+                                                </Typography>
+                                            </Box>
 
-                      <Box sx={{ flex: 1 }}>
+                                            <Box sx={{ flex: 1 }}>
+                                                <Typography
+                                                    variant="h6"
+                                                    fontSize={"1rem"}
+                                                    sx={{
+                                                        color: isPast ? "text.secondary" : "primary.main",
+                                                        "&:hover": { color: "primary.dark" },
+                                                    }}
+                                                >
+                                                    {program.name}
+                                                </Typography>
+
+                                                <Typography
+                                                    //   variant="body2"
+                                                    pt={1}
+                                                    fontSize={"14px"}
+                                                    color={isPast ? "text.secondary" : "text.primary"}
+                                                >
+                                                    Status: {program.status}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+                                    </Box>
+                                    <Divider />
+                                </Link>
+                            );
+                        })
+                    ) : (
                         <Typography
-                          variant="h6"
-                          fontSize={"1rem"}
-                          sx={{
-                            color: isPast ? "text.secondary" : "primary.main",
-                            "&:hover": { color: "primary.dark" },
-                          }}
+                            color="textSecondary"
+                            textAlign={"left"}
+                            align="center"
+                            sx={{ py: 2 }}
                         >
-                          {program.name}
+                            No programs scheduled for this date
                         </Typography>
-
-                        <Typography
-                          //   variant="body2"
-                          pt={1}
-                          fontSize={"14px"}
-                          color={isPast ? "text.secondary" : "text.primary"}
-                        >
-                          Status: {program.status}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </Box>
-                  <Divider />
-                </Link>
-              );
-            })
-          ) : (
-            <Typography color="textSecondary" textAlign={'left'} align="center" sx={{ py: 2 }}>
-              No programs scheduled for this date
-            </Typography>
-          )}
+                    )}
+                </Box>
+            </Box>
         </Box>
-      </Box>
-    </Box>
-  );
+    );
 };
 
 export default ProgramsByDate;

@@ -5,4 +5,5 @@ export const defaultConfig = {
 	mainApiLive: "https://example.com",
 	mosipCallbackUrl: "https://example.com/programs/mosip/callback",
 	middlewareUrl: "https://example.com/"
+	
 }

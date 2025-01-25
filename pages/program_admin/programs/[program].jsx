@@ -291,45 +291,7 @@ export default function EventDetails() {
         // borderTopRadius={2}
         backgroundColor="#fff"
       >
-        {/* <Grid container spacing={2}>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">Description:</Typography>
-            <Typography variant="body1">
-              {event?.description && event?.description}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">No. of Attendees:</Typography>
-            <Typography variant="body1">
-              {event?.attends && event?.attends?.length}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">Allow Duplicates:</Typography>
-            <Typography variant="body1">
-              {event?.duplicate ? "Yes" : "No"}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">Created Date:</Typography>
-            <Typography variant="body1">
-              {event?.createdAt && event?.createdAt}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">Start Date:</Typography>
-            <Typography variant="body1">
-              {event?.set_date && event?.set_date}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} lg={4} sx={{ display: "flex", gap: 0.6 }}>
-            <Typography variant="subtitle2">End Date:</Typography>
-            <Typography variant="body1">
-              {event?.expiry_date && event?.expiry_date}
-            </Typography>
-          </Grid>
-        </Grid> */}
-
+       
         <Grid container spacing={2}>
           {[
             { label: "Description", value: event?.description },
