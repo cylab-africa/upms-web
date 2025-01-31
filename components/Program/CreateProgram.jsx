@@ -1,6 +1,6 @@
-import { useState, useCallback } from "react";
-import { useRouter } from "next/router";
+import { Save } from "@mui/icons-material";
 import {
+    Alert,
     Box,
     Button,
     Divider,
@@ -15,36 +15,32 @@ import {
     Stepper,
     TextField,
     Typography,
-    Alert,
-    IconButton,
-    Tooltip,
 } from "@mui/material";
-import { Save } from "@mui/icons-material";
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { HelpCircle, Upload } from "lucide-react";
 import dayjs from "dayjs";
+import { useRouter } from "next/router";
+import { useCallback, useState } from "react";
 import { useCreateProgramMutation } from "../../lib/features/program/programSlice";
 import NotificationManager from "../../lib/NotificationManager";
+import FileUploadSection from "../FileUpload/FileUploadSection";
 
-const CreateProgram = () => {
+export const CreateProgram = () => {
     const router = useRouter();
     const currentDateTime = dayjs();
-    const [createProgram, { isLoading }] = useCreateProgramMutation();
+    const [createProgram, { error, isLoading }] = useCreateProgramMutation();
 
     const [activeStep, setActiveStep] = useState(0);
     const [formData, setFormData] = useState({
         name: "",
         description: "",
-        recurrence: {
-            startDate: currentDateTime.add(2, "minute"),
-            endDate: currentDateTime.add(1, "hour"),
-            frequency: "none",
-        },
-        integrators: { file: null },
-        coordinators: { file: null },
-        product: { file: null },
-        beneficiaries: { file: null },
+        startDate: currentDateTime.add(2, "minute"),
+        endDate: currentDateTime.add(1, "hour"),
+        recurrence: "none",
+        fileIntegrators: { file: null },
+        fileCoordinators: { file: null },
+        fileProducts: { file: null },
+        fileBeneficiaries: { file: null },
     });
 
     const steps = [
@@ -53,29 +49,93 @@ const CreateProgram = () => {
         "Product & Beneficiaries",
     ];
 
-    const isBasicInfoValid = useCallback(() => {
-        return (
-            formData.name &&
-            formData.description &&
-            dayjs(formData.recurrence.startDate).isAfter(
-                currentDateTime,
-                "minute"
-            ) &&
-            dayjs(formData.recurrence.endDate).isAfter(
-                formData.recurrence.startDate,
-                "hour"
-            )
-        );
-    }, [
-        formData.name,
-        formData.description,
-        formData.recurrence.startDate,
-        formData.recurrence.endDate,
-        currentDateTime,
-    ]);
+    const handleFileChange = useCallback((field, file) => {
+        // Validate file type
+        const allowedTypes = [
+            "text/csv",
+            "application/vnd.ms-excel",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            NotificationManager.notify({
+                message: "Please upload a CSV or Excel file",
+                type: "error",
+            });
+            return;
+        }
+
+        // Validate file size (e.g., 5MB limit)
+        const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+        if (file.size > maxSize) {
+            NotificationManager.notify({
+                message: "File size should be less than 5MB",
+                type: "error",
+            });
+            return;
+        }
+
+        // Update form data based on field type
+        setFormData((prev) => {
+            const fileField = {
+                fileIntegrators:
+                    field === "integratorsFile"
+                        ? { file }
+                        : prev.fileIntegrators,
+                fileCoordinators:
+                    field === "coordinatorsFile"
+                        ? { file }
+                        : prev.fileCoordinators,
+                fileProducts:
+                    field === "productsFile" ? { file } : prev.fileProducts,
+                fileBeneficiaries:
+                    field === "beneficiariesFile"
+                        ? { file }
+                        : prev.fileBeneficiaries,
+            };
+
+            return {
+                ...prev,
+                ...fileField,
+            };
+        });
+    }, []);
+
+    const isStepValid = (step) => {
+        const isStartDateValid =
+            formData.startDate &&
+            dayjs(formData.startDate).isAfter(currentDateTime, "minute");
+
+        const isEndDateValid =
+            formData.endDate &&
+            formData.startDate &&
+            dayjs(formData.endDate).isAfter(formData.startDate, "hour");
+
+        switch (step) {
+            case 0:
+                return (
+                    formData.name &&
+                    formData.description &&
+                    isStartDateValid &&
+                    isEndDateValid
+                );
+            case 1:
+                return (
+                    formData.fileIntegrators.file &&
+                    formData.fileCoordinators.file
+                );
+            case 2:
+                return (
+                    formData.fileProducts.file &&
+                    formData.fileBeneficiaries.file
+                );
+            default:
+                return true;
+        }
+    };
 
     const handleNext = () => {
-        if (activeStep === 0 && !isBasicInfoValid()) {
+        if (activeStep === 0 && !isStepValid()) {
             NotificationManager.notify({
                 message: "Please complete all required basic information",
                 type: "error",
@@ -88,75 +148,6 @@ const CreateProgram = () => {
     const handleBack = () => {
         setActiveStep((prev) => prev - 1);
     };
-
-    const FileUploadSection = ({ field, label, helperText }) => (
-        <Box marginTop="1rem">
-            <Box
-                sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 1 }}
-            >
-                <Typography variant="subtitle2">{label}</Typography>
-                <Tooltip title={helperText}>
-                    <IconButton size="small">
-                        <HelpCircle className="w-4 h-4" />
-                    </IconButton>
-                </Tooltip>
-            </Box>
-
-            <Paper
-                elevation={0}
-                sx={{
-                    p: 3,
-                    mb: 3,
-                    border: "1px dashed #aaa",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    textAlign: "center",
-                    backgroundColor: "#fafafa",
-                    borderRadius: "8px",
-                }}
-            >
-                <Typography variant="body2" color="textSecondary">
-                    Drag & drop a file here, or
-                </Typography>
-                <input
-                    type="file"
-                    accept=".csv,.xlsx"
-                    onChange={(e) => {
-                        const file = e.target.files[0];
-                        if (file) {
-                            setFormData((prev) => ({
-                                ...prev,
-                                [field]: { file },
-                            }));
-                        }
-                    }}
-                    id={`${field}-upload`}
-                    style={{ display: "none" }}
-                />
-                <label htmlFor={`${field}-upload`}>
-                    <Button
-                        variant="outlined"
-                        color="primary"
-                        component="span"
-                        sx={{ mt: 1 }}
-                    >
-                        <Upload style={{ marginRight: 8 }} /> Choose File
-                    </Button>
-                </label>
-                {formData[field].file && (
-                    <Typography
-                        variant="body2"
-                        color="textSecondary"
-                        sx={{ mt: 1 }}
-                    >
-                        Selected file:{" "}
-                        <strong>{formData[field].file.name}</strong>
-                    </Typography>
-                )}
-            </Paper>
-        </Box>
-    );
 
     const getStepContent = (step) => {
         switch (step) {
@@ -200,14 +191,11 @@ const CreateProgram = () => {
                                     <DateTimePicker
                                         label="Start Date"
                                         disablePast
-                                        value={formData.recurrence.startDate}
+                                        value={formData.startDate}
                                         onChange={(newValue) =>
                                             setFormData((prev) => ({
                                                 ...prev,
-                                                recurrence: {
-                                                    ...prev.recurrence,
-                                                    startDate: newValue,
-                                                },
+                                                startDate: newValue,
                                             }))
                                         }
                                         minDateTime={currentDateTime}
@@ -223,19 +211,14 @@ const CreateProgram = () => {
                                     <DateTimePicker
                                         label="End Date"
                                         disablePast
-                                        value={formData.recurrence.endDate}
+                                        value={formData.endDate}
                                         onChange={(newValue) =>
                                             setFormData((prev) => ({
                                                 ...prev,
-                                                recurrence: {
-                                                    ...prev.recurrence,
-                                                    endDate: newValue,
-                                                },
+                                                endDate: newValue,
                                             }))
                                         }
-                                        minDateTime={
-                                            formData.recurrence.startDate
-                                        }
+                                        minDateTime={formData.startDate}
                                         slotProps={{
                                             textField: {
                                                 fullWidth: true,
@@ -249,17 +232,11 @@ const CreateProgram = () => {
                                         <InputLabel>Recurrence</InputLabel>
                                         <Select
                                             label="Recurrence"
-                                            value={
-                                                formData.recurrence.frequency
-                                            }
+                                            value={formData.recurrence}
                                             onChange={(e) =>
                                                 setFormData((prev) => ({
                                                     ...prev,
-                                                    recurrence: {
-                                                        ...prev.recurrence,
-                                                        frequency:
-                                                            e.target.value,
-                                                    },
+                                                    recurrence: e.target.value,
                                                 }))
                                             }
                                         >
@@ -290,15 +267,20 @@ const CreateProgram = () => {
                 return (
                     <Box>
                         <FileUploadSection
-                            field="integrators"
+                            field="integratorsFile"
                             label="Integrators"
                             helperText="Upload a CSV file containing integrator data"
+                            value={formData.fileIntegrators.file}
+                            onChange={handleFileChange}
                         />
                         <Divider />
+
                         <FileUploadSection
-                            field="coordinators"
+                            field="coordinatorsFile"
                             label="Coordinators"
                             helperText="Upload a CSV file containing coordinator data"
+                            value={formData.fileCoordinators.file}
+                            onChange={handleFileChange}
                         />
                     </Box>
                 );
@@ -307,15 +289,20 @@ const CreateProgram = () => {
                 return (
                     <Box>
                         <FileUploadSection
-                            field="product"
-                            label="Product"
+                            field="productsFile"
+                            label="Products"
                             helperText="Upload a CSV file containing product data"
+                            value={formData.fileProducts.file}
+                            onChange={handleFileChange}
                         />
                         <Divider />
+
                         <FileUploadSection
-                            field="beneficiaries"
+                            field="beneficiariesFile"
                             label="Beneficiaries"
                             helperText="Upload a CSV file containing beneficiary data"
+                            value={formData.fileBeneficiaries.file}
+                            onChange={handleFileChange}
                         />
                     </Box>
                 );
@@ -326,7 +313,7 @@ const CreateProgram = () => {
     };
 
     const handleSubmit = async () => {
-        if (!isBasicInfoValid()) {
+        if (!isStepValid(0)) {
             NotificationManager.notify({
                 message: "Basic program information is required",
                 type: "error",
@@ -335,30 +322,51 @@ const CreateProgram = () => {
         }
 
         const formDataToSubmit = new FormData();
+
+        // Append basic data
         formDataToSubmit.append("name", formData.name);
         formDataToSubmit.append("description", formData.description);
-        formDataToSubmit.append("startDate", formData.recurrence.startDate);
-        formDataToSubmit.append("endDate", formData.recurrence.endDate);
-        formDataToSubmit.append("frequency", formData.recurrence.frequency);
+        formDataToSubmit.append("startDate", formData.startDate.toISOString());
+        formDataToSubmit.append("endDate", formData.endDate.toISOString());
+        formDataToSubmit.append("recurrence", formData.recurrence);
 
-        // Append any uploaded files
-        Object.entries({
-            integratorsFile: formData.integrators.file,
-            coordinatorsFile: formData.coordinators.file,
-            productFile: formData.product.file,
-            beneficiariesFile: formData.beneficiaries.file,
-        }).forEach(([key, file]) => {
-            if (file) formDataToSubmit.append(key, file);
-        });
+        // Append files if they exist
+        if (formData.fileIntegrators.file) {
+            formDataToSubmit.append(
+                "fileIntegrators",
+                formData.fileIntegrators.file
+            );
+        }
+        if (formData.fileCoordinators.file) {
+            formDataToSubmit.append(
+                "fileCoordinators",
+                formData.fileCoordinators.file
+            );
+        }
+        if (formData.fileProducts.file) {
+            formDataToSubmit.append("fileProducts", formData.fileProducts.file);
+        }
+        if (formData.fileBeneficiaries.file) {
+            formDataToSubmit.append(
+                "fileBeneficiaries",
+                formData.fileBeneficiaries.file
+            );
+        }
 
         try {
-            await createProgram(formDataToSubmit).unwrap();
+            const result = await createProgram(formDataToSubmit).unwrap();
+
+            if (result.error) {
+                throw new Error(result.error);
+            }
+
             NotificationManager.notify({
-                message: "Program created successfully",
+                message: result.message || "Program created successfully",
                 type: "success",
             });
             router.push("/admin/programs");
         } catch (err) {
+            console.error("Submission error:", err);
             NotificationManager.notify({
                 message: err.data?.message || "Error creating program",
                 type: "error",
@@ -380,7 +388,8 @@ const CreateProgram = () => {
                     startIcon={<Save />}
                     onClick={handleSubmit}
                     variant="outlined"
-                    disabled={!isBasicInfoValid() || isLoading}
+                    disabled={!isStepValid(activeStep) || isLoading}
+                    // disabled={(activeStep === 0 && !isStepValid(0))}
                 >
                     Save & Exit
                 </Button>
@@ -399,9 +408,7 @@ const CreateProgram = () => {
                             ? handleSubmit
                             : handleNext
                     }
-                    disabled={
-                        isLoading || (activeStep === 0 && !isBasicInfoValid())
-                    }
+                    disabled={isLoading || !isStepValid(activeStep)}
                 >
                     {activeStep === steps.length - 1
                         ? "Create Program"
@@ -420,8 +427,6 @@ const CreateProgram = () => {
                     </Step>
                 ))}
             </Stepper>
-            {/* <Divider sx={{py:1}} /> */}
-
             <Paper elevation={0}>
                 {activeStep === steps.length ? (
                     <Box>

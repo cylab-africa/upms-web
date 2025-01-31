@@ -44,43 +44,50 @@ const VerificationSummary = ({ verifications }) => {
 
                 {/* <pre>{JSON.stringify(verifications,null,4)}</pre> */}
             </Box>
-            <Box display="flex" justifyContent="center" alignItems="center">
-                <PieChart
-                    series={[
-                        {
-                            startAngle: -90,
-                            endAngle: 90,
-                            innerRadius: 0,
-                            outerRadius: 90,
-                            data: data1,
-                            cx: 100,
-                            cy: 200,
-                            label: ({ data }) => `${data.label}: ${data.value}`,
-                            //   highlightScope: { fade: 'global', highlight: 'item' },
-                            //   faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
-                        },
-                        {
-                            startAngle: -90,
-                            endAngle: 90,
-                            innerRadius: 100,
-                            outerRadius: 120,
-                            data: data2,
-                            cx: 100,
-                            cy: 200,
-                            //   highlightScope: { fade: 'global', highlight: 'item' },
-                            //   faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
-                        },
-                    ]}
-                    tooltip={{ trigger: "item" }}
-                    width={400}
-                    height={300}
-                    slotProps={{
-                        legend: {
-                            hidden: false,
-                        },
-                    }}
-                />
-            </Box>
+            {totalVerifications > 0 ? (
+                <Box display="flex" justifyContent="center" alignItems="center">
+                    <PieChart
+                        series={[
+                            {
+                                startAngle: -90,
+                                endAngle: 90,
+                                innerRadius: 0,
+                                outerRadius: 90,
+                                data: data1,
+                                cx: 100,
+                                cy: 200,
+                                label: ({ data }) =>
+                                    `${data.label}: ${data.value}`,
+                                //   highlightScope: { fade: 'global', highlight: 'item' },
+                                //   faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
+                            },
+                            {
+                                startAngle: -90,
+                                endAngle: 90,
+                                innerRadius: 100,
+                                outerRadius: 120,
+                                data: data2,
+                                cx: 100,
+                                cy: 200,
+                                //   highlightScope: { fade: 'global', highlight: 'item' },
+                                //   faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
+                            },
+                        ]}
+                        tooltip={{ trigger: "item" }}
+                        width={400}
+                        height={300}
+                        slotProps={{
+                            legend: {
+                                hidden: false,
+                            },
+                        }}
+                    />
+                </Box>
+            ) : (
+                <Typography align="left" px={3} color="text.secondary">
+                    No verifications found
+                </Typography>
+            )}
         </Paper>
     );
 };

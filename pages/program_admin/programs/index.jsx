@@ -1,386 +1,532 @@
+import CloseIcon from "@mui/icons-material/Close";
+import EditIcon from "@mui/icons-material/Edit";
+import SecurityIcon from "@mui/icons-material/Security";
+import UpdateIcon from "@mui/icons-material/Update";
 import {
-  Box,
-  IconButton,
-  Modal,
-  Typography,
-  Divider,
-  Button,
-  LinearProgress,
+    Box,
+    Button,
+    Divider,
+    IconButton,
+    Modal,
+    Stack,
+    Typography,
 } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
-import AddEventForm from "../../../components/AddEventForm/AddEventForm";
+import { useRouter } from "next/router";
+import { useCallback, useEffect, useState } from "react";
+import { IoMdAdd } from "react-icons/io";
+import { useSelector } from "react-redux";
+import UpdateProgramForm from "../../../components/AddEventForm/UpdateProgramForm";
+import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
-import styles from "./Event.module.scss";
-import AuthenticationManager from "../../../lib/AuthenticationManager";
-import { useEffect, useState, useCallback } from "react";
-import { useRouter } from "next/router";
-import { defaultConfig } from "../../../config/default";
-import NotificationManager from "../../../lib/NotificationManager";
-import DataTable from "../../../components/DataTable/DataTable";
-import SecurityIcon from "@mui/icons-material/Security";
-import EditIcon from "@mui/icons-material/Edit";
+import CreateProgram from "../../../components/Program/CreateProgram";
 import { useAppContext } from "../../../context/AppContext";
-import { Close } from "@mui/icons-material";
-import EditEventForm from "../../../components/AddEventForm/EditEventForm";
-import Stack from "@mui/material/Stack";
-import { Close as CloseIcon } from "@mui/icons-material";
-import UpdateIcon from "@mui/icons-material/Update";
-import PendingRoundedIcon from "@mui/icons-material/PendingRounded";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
-import CancelRoundedIcon from "@mui/icons-material/CancelRounded";
-import { IoMdAdd } from "react-icons/io";
+import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
+import {
+    selectAllPrograms,
+    useGetProgramsQuery,
+    useUpdateProgramStatusMutation,
+} from "../../../lib/features/program/programSlice";
+import NotificationManager from "../../../lib/NotificationManager";
 
-export default function Events() {
-  const router = useRouter();
-  const { isLoading, setLoading } = useAppContext();
-  const [eventData, setEventData] = useState([]);
-  const [currentRow, setCurrentRow] = useState({});
-  const [openModal, setOpenModal] = useState(false);
-  const [openStatusModal, setOpenStatusModal] = useState(false);
+import styles from "./Event.module.scss";
 
-  const handleModalClose = () => {
-    setOpenModal(false);
-  };
+export default function ProgramsPage() {
+    const router = useRouter();
+    const { setLoading } = useAppContext();
+    const role = useSelector(selectCurrentRole);
+    const [currentRow, setCurrentRow] = useState({});
+    const [openModal, setOpenModal] = useState(false);
 
-  const EditEvent = useCallback(
-    (row) => () => {
-      setCurrentRow(row);
-      setOpenModal(true);
-    },
-    []
-  );
+    const [openStatusModal, setOpenStatusModal] = useState(false);
 
+    const {
+        error,
+        isError,
+        isLoading: isProgramsLoading,
+    } = useGetProgramsQuery();
 
-  const administerEvent = useCallback(
-    (id) => {
-      router.push(`programs/${id}`);
-    },
-    [router]
-  );
+    const programs = useSelector(selectAllPrograms) || [];
+    const [updateProgramStatus, { isLoading: isStatusUpdating }] =
+        useUpdateProgramStatusMutation();
 
-  const handleStatusModalOpen = () => {
-    setOpenStatusModal(true);
-  };
-
-  const handleStatusModalClose = () => {
-    setOpenStatusModal(false);
-  };
-
-  const updateEventStatus = useCallback(
-    (row) => () => {
-      setCurrentRow(row);
-      handleStatusModalOpen();
-    },
-    []
-  );
-
-  const fetchEvents = () => {
-    fetch(defaultConfig.mainApi + "/programs", {
-      method: "GET",
-      mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "auth-token": AuthenticationManager.getUserToken(),
-      },
-    })
-      .then((res) => res.json())
-      .then((res) => {
-        let events = res.data.map((item) => ({
-          ...item,
-          attendees: item.attendees_number,
-        }));
-
-        setEventData(events);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.log(err);
-        setLoading(false);
-        NotificationManager.notify({
-          message: "Failed to fetch programs from server",
-        });
-      });
-  };
-
-  const handleApproveButtonClick = (row) => {
-    fetch(defaultConfig.mainApi + "/programs/" + row.id + "/updates", {
-      cache: "no-cache",
-      mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "auth-token": AuthenticationManager.getUserToken(),
-      },
-      body: JSON.stringify({
-        status: "APPROVED",
-      }),
-    })
-      .then((res) => res.json())
-      .then((res) => {
-        if (res.success === true) {
-          setLoading(false);
-          NotificationManager.notify({
-            message: "Event status update successful",
-          });
-          handleStatusModalClose();
-          fetchEvents();
-        } else {
-          NotificationManager.notify({
-            message: "Event status update unsuccessful",
-          });
+    useEffect(() => {
+        if (role !== "event_admin") {
+            router.push("/");
+            return;
         }
-      })
-      .catch((err) => {
-        console.log(err);
-        setLoading(false);
-        NotificationManager.notify({
-          message: "Failed to fetch event from server",
-        });
-        fetchEvents();
-      });
-  };
+        setLoading(isProgramsLoading);
 
-  const handleRejectButtonClick = (row) => {
-    fetch(defaultConfig.mainApi + "/programs/" + row.id + "/updates", {
-      cache: "no-cache",
-      mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "auth-token": AuthenticationManager.getUserToken(),
-      },
-      body: JSON.stringify({
-        status: "REJECTED",
-      }),
-    })
-      .then((res) => res.json())
-      .then((res) => {
-        if (res.success === true) {
-          setLoading(false);
-          NotificationManager.notify({
-            message: "Event status update successful",
-          });
-          handleStatusModalClose();
-          fetchEvents();
-        } else {
-          NotificationManager.notify({
-            message: "Event status update unsuccessful",
-          });
+        if (isError) {
+            NotificationManager.notify({
+                message: error?.data?.message || "Failed to fetch programs",
+                type: "error",
+            });
         }
-      })
-      .catch((err) => {
-        console.log(err);
-        setLoading(false);
-        NotificationManager.notify({
-          message: "Failed to fetch event from server",
-        });
-        fetchEvents();
-      });
-  };
+    }, [role, router, isProgramsLoading, isError, error, setLoading]);
 
-  const headCells = [
-    {
-      field: "name",
-      headerName: "Name",
-      width: 230,
-      align: "left",
-      headerAlign: "left",
-    },
-    {
-      field: "createdAt",
-      headerName: "Date Created",
-      width: 220,
-      headerAlign: "center",
-      align: "center",
-    },
-    {
-      field: "set_date",
-      headerName: "Start Date",
-      width: 180,
-      headerAlign: "center",
-      align: "center",
-    },
-    {
-      field: "expiry_date",
-      headerName: "End Date",
-      width: 180,
-      headerAlign: "center",
-      align: "center",
-    },
-
-    {
-      field: "status",
-      headerName: "Status",
-      headerAlign: "center",
-      align: "center",
-      width: 150,
-      // renderCell: (params) => {
-      // 	let icon;
-      // 	switch(params.value) {
-      // 		case 'PENDING':
-      // 			icon = <PendingRoundedIcon color="action" />;
-      // 			// icon = <PendingRoundedIcon />;
-      // 			break;
-      // 		case 'APPROVED':
-      // 			icon = <CheckCircleRoundedIcon color="success" />;
-      // 			// icon = <CheckCircleRoundedIcon />;
-      // 			break;
-      // 		default:
-      // 			icon = <CancelRoundedIcon sx={{ color: "red" }} />;
-      // 			// icon = <CancelRoundedIcon />;
-      // 			break;
-      // 	}
-      // 	return icon;
-      // }
-      renderCell: (params) => <Typography>{params.value}</Typography>,
-    },
-    {
-      headerName: "Actions",
-      field: "actions",
-      type: "actions",
-      headerAlign: "center",
-      align: "center",
-      width: 100,
-      getActions: (params) => [
-        <GridActionsCellItem
-          icon={<SecurityIcon />}
-          label="Administer"
-          onClick={() => administerEvent(params.id)}
-          key={params.id}
-          disabled={
-            params.row.status === "PENDING" || params.row.status === "REJECTED"
-          }
-          showInMenu
-        />,
-        <GridActionsCellItem
-          icon={<EditIcon />}
-          label="Edit"
-          onClick={EditEvent(params.row)}
-          key={params.id}
-          showInMenu
-        />,
-        <GridActionsCellItem
-          icon={<UpdateIcon />}
-          label="Update Status"
-          onClick={updateEventStatus(params.row)}
-          key={params.id}
-          showInMenu
-        />,
-      ],
-    },
-  ];
-
-  useEffect(() => {
-    const user = AuthenticationManager.getLoggedUser();
-    if (!user || user.role !== "event_admin") {
-      AuthenticationManager.deleteSavedUser();
-      router.push("/");
-    }
-
-    setLoading(true);
-    fetchEvents();
-
-    return function cleanup() {
-      setLoading(true);
+    const handleModalClose = () => {
+        setOpenModal(false);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router]);
 
-  return (
-    <Layout user_role="event_admin" title={"Programs"} appBarTitle="Programs">
-      <Box component="section" className={styles.TopSection}>
-        <ModalButton text={"Add Program"} startIcon={<IoMdAdd size={20} />}>
-          <AddEventForm title={"Events"} />
-        </ModalButton>
-      </Box>
+    const administerEvent = useCallback(
+        (id) => {
+            router.push(`programs/${id}`);
+        },
+        [router]
+    );
 
-      <Box component={"section"}>
-        <Divider sx={{ mb: 1 }} />
-        <DataTable
-          title={"Events"}
-          columns={headCells}
-          rows={eventData}
-          pageSize={10}
-        />
-      </Box>
+    const EditEvent = useCallback(
+        (row) => () => {
+            setCurrentRow(row);
+            setOpenModal(true);
+        },
+        []
+    );
 
-      <Modal
-        open={openModal}
-        onClose={handleModalClose}
-        aria-labelledby="modal-modal-title"
-        aria-describedby="modal-modal-description"
-      >
-        <Box className="Modal">
-          <Box className="CloseButton">
-            <IconButton onClick={handleModalClose}>
-              <Close />
-            </IconButton>
-          </Box>
-          <Box className="ContentWrapper">
-            <EditEventForm event={currentRow} />
-          </Box>
-        </Box>
-      </Modal>
+    const handleStatusModalOpen = () => {
+        setOpenStatusModal(true);
+    };
 
-      <Modal
-        open={openStatusModal}
-        onClose={handleStatusModalClose}
-        aria-labelledby="modal-modal-title"
-        aria-describedby="modal-modal-description"
-      >
-        <Box className={styles.Modal}>
-          <Box className={styles.CloseButton}>
-            <IconButton onClick={handleStatusModalClose}>
-              <CloseIcon />
-            </IconButton>
-          </Box>
+    const handleStatusModalClose = () => {
+        setOpenStatusModal(false);
+    };
 
-          <Box className={styles.ContentWrapper}>
-            <Box component="form">
-              <Typography variant="h5">Update Event Status</Typography>
-              <Typography gutterBottom>
-                <Divider style={{ margin: "16px 0" }} />
-                <p>Event Name: {currentRow.name}</p>
-                <p>Number of Attendees: {currentRow.attendees}</p>
-                <p>Coordinator Name: {currentRow.creator_name}</p>
-                <p>Date Created: {currentRow.created_date}</p>
-                <p>Start Date: {currentRow.createdAt}</p>
-                <p>End Date: {currentRow.expiry_date}</p>
-                <p>Event Status: {currentRow.status}</p>
-                <Divider style={{ margin: "16px 0" }} />
-              </Typography>
+    const updateEventStatus = useCallback(
+        (row) => () => {
+            setCurrentRow(row);
+            handleStatusModalOpen();
+        },
+        []
+    );
 
-              <Stack
-                direction="row"
-                spacing={2}
-                sx={{ justifyContent: "center" }}
-              >
-                <Button
-                  variant="contained"
-                  color="success"
-                  disabled={isLoading}
-                  onClick={() => handleApproveButtonClick(currentRow)}
+    const handleApproveButtonClick = async (row) => {
+        try {
+            const result = await updateProgramStatus({
+                programId: row.id,
+                status: "APPROVED",
+            }).unwrap();
+
+            NotificationManager.notify({
+                message: result.message,
+                type: "success",
+            });
+            handleStatusModalClose();
+        } catch (err) {
+            NotificationManager.notify({
+                message: err.data?.message || "Failed to update program status",
+                type: "error",
+            });
+        }
+    };
+
+    const handleRejectButtonClick = async (row) => {
+        try {
+            const result = await updateProgramStatus({
+                programId: row.id,
+                status: "REJECTED",
+            }).unwrap();
+
+            NotificationManager.notify({
+                message: result.message,
+                type: "success",
+            });
+            handleStatusModalClose();
+        } catch (err) {
+            NotificationManager.notify({
+                message: err.data?.message || "Failed to update program status",
+                type: "error",
+            });
+        }
+    };
+
+    const getStatusColor = (status) => {
+        switch (status?.toLowerCase()) {
+            case "approved":
+                return {
+                    bg: "#E8F5E9",
+                    text: "#2E7D32",
+                    border: "#A5D6A7",
+                };
+            case "not-approved":
+                return {
+                    bg: "#FFF3E0",
+                    text: "#E65100",
+                    border: "#FFB74D",
+                };
+            case "pending":
+                return {
+                    bg: "#E3F2FD",
+                    text: "#1565C0",
+                    border: "#90CAF9",
+                };
+            case "rejected":
+                return {
+                    bg: "#FFEBEE",
+                    text: "#C62828",
+                    border: "#EF9A9A",
+                };
+            default:
+                return {
+                    bg: "#F5F5F5",
+                    text: "#616161",
+                    border: "#E0E0E0",
+                };
+        }
+    };
+
+    const headCells = [
+        {
+            field: "name",
+            headerName: "Name",
+            width: 350,
+            headerAlign: "left",
+            align: "left",
+        },
+        {
+            field: "createdAt",
+            headerName: "Date Created",
+            width: 250,
+            headerAlign: "center",
+            align: "center",
+        },
+        {
+            field: "startDate",
+            headerName: "Start Date",
+            width: 200,
+            headerAlign: "center",
+            align: "center",
+        },
+        {
+            field: "endDate",
+            headerName: "End Date",
+            width: 200,
+            headerAlign: "center",
+            align: "center",
+        },
+        {
+            field: "attendeesNumber",
+            headerName: "No. of Attendees",
+            width: 200,
+            headerAlign: "center",
+            align: "center",
+        },
+        {
+            field: "status",
+            headerName: "Status",
+            headerAlign: "center",
+            align: "center",
+            width: 200,
+            renderCell: (params) => (
+                <Box
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        px: 2,
+                        py: 0.3,
+                        borderRadius: "16px",
+                        backgroundColor: getStatusColor(params.row.status).bg,
+                        border: `1px solid ${
+                            getStatusColor(params.row.status).border
+                        }`,
+                        minWidth: "80px",
+                    }}
                 >
-                  Approve
-                </Button>
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            color: getStatusColor(params.row.status).text,
+                            fontWeight: 600,
+                        }}
+                    >
+                        {params.row.status}
+                    </Typography>
+                </Box>
+            ),
+        },
+        {
+            headerName: "Actions",
+            field: "actions",
+            type: "actions",
+            headerAlign: "center",
+            align: "center",
+            width: 100,
+            getActions: (params) => [
+                <GridActionsCellItem
+                    icon={<SecurityIcon />}
+                    label="Administer"
+                    onClick={() => administerEvent(params.id)}
+                    key={params.id}
+                    showInMenu
+                />,
+                <GridActionsCellItem
+                    icon={<EditIcon />}
+                    label="Edit Program"
+                    onClick={EditEvent(params.row)}
+                    key={params.id}
+                    showInMenu
+                />,
+                <GridActionsCellItem
+                    icon={<UpdateIcon />}
+                    label="Update Status"
+                    onClick={updateEventStatus(params.row)}
+                    key={params.id}
+                    showInMenu
+                />,
+            ],
+        },
+    ];
 
-                <Button
-                  variant="contained"
-                  color="error"
-                  disabled={isLoading}
-                  onClick={() => handleRejectButtonClick(currentRow)}
+    console.log("currentRow", currentRow);
+
+    return (
+        <Layout user_role={role} title="Programs" appBarTitle="Programs">
+            <Box component="section" className={styles.TopSection}>
+                <ModalButton
+                    text={"Add Program"}
+                    startIcon={<IoMdAdd size={20} />}
                 >
-                  Reject
-                </Button>
-              </Stack>
+                    <CreateProgram title={"Programs"} />
+                </ModalButton>
             </Box>
-          </Box>
-        </Box>
-      </Modal>
-    </Layout>
-  );
+
+            <Box component={"section"}>
+                <DataTable
+                    title={"Programs"}
+                    columns={headCells}
+                    rows={programs}
+                    checkboxSelection={true}
+                    handleRowClick={administerEvent}
+                    pageSize={10}
+                    disableColumnMenu={false}
+                />
+            </Box>
+
+            <Modal
+                open={openModal}
+                onClose={handleModalClose}
+                aria-labelledby="modal-modal-title"
+                aria-describedby="modal-modal-description"
+            >
+                <Box className="Modal">
+                    <Box className="CloseButton">
+                        <IconButton onClick={handleModalClose}>
+                            <CloseIcon sx={{ color: "white" }} />
+                        </IconButton>
+                    </Box>
+
+                    <Box className="ContentWrapper">
+                        <UpdateProgramForm event={currentRow} />
+                    </Box>
+                </Box>
+            </Modal>
+
+            <UpdateStatusModal
+                open={openStatusModal}
+                onClose={handleStatusModalClose}
+                currentRow={currentRow}
+                isProgramsLoading={isProgramsLoading}
+                onApprove={handleApproveButtonClick}
+                onReject={handleRejectButtonClick}
+            />
+        </Layout>
+    );
+}
+
+import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
+import EventIcon from "@mui/icons-material/Event";
+import GroupIcon from "@mui/icons-material/Group";
+import PersonIcon from "@mui/icons-material/Person";
+
+function UpdateStatusModal({
+    open,
+    onClose,
+    currentRow,
+    isProgramsLoading,
+    onApprove,
+    onReject,
+}) {
+    const isStartDatePassed = new Date(currentRow?.startDate) < new Date();
+
+    const programInfo = [
+        {
+            label: "Program Name",
+            value: currentRow?.name,
+            icon: <EventIcon color="primary" />,
+        },
+        {
+            label: "Number of Attendees",
+            value: currentRow?.attendeesNumber,
+            icon: <GroupIcon color="primary" />,
+        },
+        {
+            label: "Created By",
+            value: currentRow?.creatorName,
+            icon: <PersonIcon color="primary" />,
+        },
+        // {
+        //     label: "Date Created",
+        //     value: new Date(currentRow?.createdAt).toDateString(),
+        //     icon: <CalendarTodayIcon color="primary" />,
+        // },
+        {
+            label: "Start Date",
+            value: new Date(currentRow?.startDate).toDateString(),
+            icon: <CalendarTodayIcon color="primary" />,
+        },
+        {
+            label: "End Date",
+            value: new Date(currentRow?.endDate).toDateString(),
+            icon: <CalendarTodayIcon color="primary" />,
+        },
+        {
+            label: "Program Status",
+            value: currentRow?.status,
+            icon: <UpdateIcon color="primary" />,
+        },
+    ];
+
+    const renderActionButtons = () => {
+        const isDisabled = isProgramsLoading || isStartDatePassed;
+
+        switch (currentRow?.status?.toLowerCase()) {
+            case "pending":
+            case "not-approved":
+                return (
+                    <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
+                        <Button
+                            variant="contained"
+                            color="success"
+                            disabled={isDisabled}
+                            onClick={() => onApprove(currentRow)}
+                            sx={{ minWidth: 120 }}
+                        >
+                            Approve
+                        </Button>
+                        <Button
+                            variant="contained"
+                            color="error"
+                            disabled={isDisabled}
+                            onClick={() => onReject(currentRow)}
+                            sx={{ minWidth: 120 }}
+                        >
+                            Reject
+                        </Button>
+                    </Stack>
+                );
+
+            case "approved":
+                return (
+                    <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
+                        <Button
+                            variant="contained"
+                            color="error"
+                            disabled={isDisabled}
+                            onClick={() => onReject(currentRow)}
+                            sx={{ minWidth: 120 }}
+                        >
+                            Reject
+                        </Button>
+                    </Stack>
+                );
+
+            case "rejected":
+                return (
+                    <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
+                        <Button
+                            variant="contained"
+                            color="success"
+                            disabled={isDisabled}
+                            onClick={() => onApprove(currentRow)}
+                            sx={{ minWidth: 120 }}
+                        >
+                            Approve
+                        </Button>
+                    </Stack>
+                );
+
+            default:
+                return null;
+        }
+    };
+
+    return (
+        <Modal open={open} onClose={onClose}>
+            <Box className="Modal" sx={{ width: "35%", p: 3 }}>
+                <Box
+                    sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        mb: 3,
+                    }}
+                >
+                    <Typography variant="h5" component="h2">
+                        Update Program Status
+                    </Typography>
+                    <Box className="CloseButton">
+                        <IconButton onClick={onClose}>
+                            <CloseIcon sx={{ color: "white" }} />
+                        </IconButton>
+                    </Box>
+                </Box>
+                <Divider />
+
+                <Box
+                    sx={{
+                        px: 2,
+                        // backgroundColor: "grey.100",
+                        borderRadius: 2,
+                    }}
+                >
+                    {programInfo.map((info, index) => (
+                        <Box
+                            key={info.label + index}
+                            sx={{
+                                display: "flex",
+                                gap: 1.5,
+                                px: 1,
+                                py: 1.5,
+                                borderBottom: "1px solid #ddd",
+                                alignItems: "flex-start",
+                            }}
+                        >
+                            {info.icon}
+                            <Box>
+                                <Typography
+                                    sx={{ mt: -0.5 }}
+                                    variant="subtitle1"
+                                    color="text.secondary"
+                                >
+                                    {info.label}
+                                </Typography>
+                                <Typography variant="caption">
+                                    {info.value}
+                                </Typography>
+                            </Box>
+                        </Box>
+                    ))}
+                </Box>
+
+                <Box
+                    sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}
+                >
+                    {renderActionButtons()}
+                </Box>
+
+                {isStartDatePassed &&
+                    (currentRow?.status === "PENDING" ||
+                        currentRow?.status === "NOT-APPROVED") && (
+                        <Typography
+                            color="error"
+                            sx={{ mt: 2, textAlign: "center" }}
+                        >
+                            Cannot modify status: Program start date has passed
+                        </Typography>
+                    )}
+            </Box>
+        </Modal>
+    );
 }

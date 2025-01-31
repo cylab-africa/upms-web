@@ -110,7 +110,7 @@ export default function Coordinators() {
         {
             field: "email",
             headerName: "Email",
-            width: 200,
+            width: 250,
             headerAlign: "center",
             align: "center",
         },

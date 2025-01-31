@@ -1,27 +1,24 @@
 import { History } from "@mui/icons-material";
-import { Box, Divider, Paper, Stack, Typography } from "@mui/material";
+import { Box, Divider, Stack, Typography } from "@mui/material";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import Link from "next/link";
 import React, { useState } from "react";
+import { useSelector } from "react-redux";
+import { selectProgramsByDate } from "../../lib/features/program/programSlice";
 
 const ProgramsByDate = ({ programs = [] }) => {
     const [selectedDate, setSelectedDate] = useState(dayjs());
     const today = dayjs();
 
+    // const filteredPrograms = useSelector((state) =>
+    //     selectProgramsByDate(state, selectedDate)
+    // );
+
     const handleDateChange = (newDate) => {
         setSelectedDate(newDate);
-    };
-
-    const getFilteredPrograms = () => {
-        return programs.filter((program) => {
-            const programDate = dayjs(program.startDate);
-            return (
-                programDate.format("YYYY-MM-DD") === selectedDate.format("YYYY-MM-DD")
-            );
-        });
     };
 
     const isPastEvent = (date) => {
@@ -30,6 +27,16 @@ const ProgramsByDate = ({ programs = [] }) => {
 
     const formatTime = (dateStr) => {
         return dayjs(dateStr).format("hh:mm A");
+    };
+
+    const getFilteredPrograms = () => {
+        return programs.filter((program) => {
+            const programDate = dayjs(program.startDate);
+            return (
+                programDate.format("YYYY-MM-DD") ===
+                selectedDate.format("YYYY-MM-DD")
+            );
+        });
     };
 
     const filteredPrograms = getFilteredPrograms();
@@ -48,9 +55,6 @@ const ProgramsByDate = ({ programs = [] }) => {
                         <History color="primary" />
                         <Typography variant="h6">Programs by Date</Typography>
                     </Stack>
-                    {/* <Typography variant="body2" color="textSecondary">
-            {selectedDate.format("MMM DD, YYYY")}
-          </Typography> */}
                 </Box>
             </Box>
 
@@ -86,10 +90,18 @@ const ProgramsByDate = ({ programs = [] }) => {
                                             py: 2,
                                             transition: "all 0.2s ease-in-out",
                                             // backgroundColor: isPast ? "grey.100" : "white",
-                                            "&:hover": { backgroundColor: "grey.50" },
+                                            "&:hover": {
+                                                backgroundColor: "grey.50",
+                                            },
                                         }}
                                     >
-                                        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                                        <Box
+                                            sx={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                gap: 2,
+                                            }}
+                                        >
                                             <Box
                                                 sx={{
                                                     minWidth: 70,
@@ -103,7 +115,9 @@ const ProgramsByDate = ({ programs = [] }) => {
                                                 }}
                                             >
                                                 <Typography variant="caption">
-                                                    {formatTime(program.startDate)}
+                                                    {formatTime(
+                                                        program.startDate
+                                                    )}
                                                 </Typography>
                                             </Box>
 
@@ -112,8 +126,12 @@ const ProgramsByDate = ({ programs = [] }) => {
                                                     variant="h6"
                                                     fontSize={"1rem"}
                                                     sx={{
-                                                        color: isPast ? "text.secondary" : "primary.main",
-                                                        "&:hover": { color: "primary.dark" },
+                                                        color: isPast
+                                                            ? "text.secondary"
+                                                            : "primary.main",
+                                                        "&:hover": {
+                                                            color: "primary.dark",
+                                                        },
                                                     }}
                                                 >
                                                     {program.name}
@@ -123,7 +141,11 @@ const ProgramsByDate = ({ programs = [] }) => {
                                                     //   variant="body2"
                                                     pt={1}
                                                     fontSize={"14px"}
-                                                    color={isPast ? "text.secondary" : "text.primary"}
+                                                    color={
+                                                        isPast
+                                                            ? "text.secondary"
+                                                            : "text.primary"
+                                                    }
                                                 >
                                                     Status: {program.status}
                                                 </Typography>

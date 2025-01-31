@@ -97,10 +97,12 @@ const ProgramsByStatus = ({ programs }) => {
                                                 sx={{
                                                     minWidth: "70px",
                                                     textAlign: "center",
-                                                    //   backgroundColor: "primary.light",
-                                                    backgroundColor:
-                                                        status === "Closed" ? "grey.500" : "primary.light",
-                                                    color: "white",
+                                                      backgroundColor: "grey.300",
+                                                    // backgroundColor:
+                                                    //     status === "Closed" ? "grey.500" : "primary.light",
+                                                    // color: "white",
+                                                    color: "text.secondary",
+
                                                     borderRadius: 1,
                                                     p: 1,
                                                     display: { xs: "none", lg: "block" },

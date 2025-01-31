@@ -1,22 +1,14 @@
 import {
-    AutorenewOutlined,
-    CalendarMonthOutlined,
     Close as CloseIcon,
-    CloseOutlined,
-    GroupOutlined,
+    FileUpload,
     InfoOutlined,
 } from "@mui/icons-material";
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import {
     Box,
     Button,
     Divider,
-    Drawer,
     IconButton,
     LinearProgress,
-    List,
-    ListItem,
-    ListItemText,
     Modal,
     Skeleton,
     Tooltip,
@@ -34,6 +26,9 @@ import AddAttendeeForm from "../../../components/AddAttendeeForm/AddAttendeeForm
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
+import AttendeeDrawer from "../../../components/Program/AttendeeDrawer";
+import ProgramDetailsModal from "../../../components/Program/ProgramDetailsModal";
+import UploadMissingFilesModal from "../../../components/Program/UploadMissingFilesModal";
 import { defaultConfig } from "../../../config/default";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
@@ -77,6 +72,14 @@ export default function ProgramDetails() {
         manuallyAuthenticateAttendee,
         { isLoading: isAttendeeManuallyAuth },
     ] = useManuallyAuthenticateAttendeeMutation();
+
+    // Check if any files are missing
+    const hasMissingFiles =
+        program &&
+        (!program.integrators?.length ||
+            !program.coordinators?.length ||
+            !program.products?.length ||
+            !program.beneficiaries?.length);
 
     useEffect(() => {
         if (role !== "admin") {
@@ -145,11 +148,11 @@ export default function ProgramDetails() {
         }
     };
 
-    const handleButtonClick = async (user) => {
+    const handleButtonClick = async (user) => {        
         try {
             const result = await manuallyAuthenticateAttendee({
                 programId: programId,
-                userId: user.id,
+                userId: "679b856a29a620888d066e85",
             }).unwrap();
 
             if (result.success) {
@@ -292,8 +295,8 @@ export default function ProgramDetails() {
         <Layout
             user_role={role}
             appBarTitle={
-                (program?.name?.length > 20
-                    ? `${program?.name.slice(0, 30) + "..."}`
+                (program?.name?.length > 40
+                    ? `${program?.name.slice(0, 40) + "..."}`
                     : program?.name) || "Program Details"
             }
             title={program?.name}
@@ -304,31 +307,42 @@ export default function ProgramDetails() {
                 mb={2}
                 justifyContent={"space-between"}
             >
-                <Tooltip title="View Program Details">
-                    <Button
-                        variant="outlined"
-                        startIcon={<InfoOutlined />}
-                        onClick={() => setOpenProgramDetail(true)}
-                    >
-                        View Details
-                    </Button>
-                </Tooltip>
                 <ModalButton
-                    text={"Add Attendee"}
-                    startIcon={<IoMdAdd size={20} />}
+                    variant={"outlined"}
+                    text="View Details"
+                    startIcon={<InfoOutlined size={20} />}
                 >
-                    <AddAttendeeForm title={"Attendee"} programId={programId} />
+                    <ProgramDetailsModal
+                        eventDetails={program}
+                        attendees={programAttendees}
+                    />
                 </ModalButton>
+                <Box display="flex" gap={2}>
+                    {hasMissingFiles && (
+                        <ModalButton
+                            variant={"outlined"}
+                            text="Upload missing files"
+                            startIcon={<FileUpload size={20} />}
+                        >
+                            <UploadMissingFilesModal
+                                title="Upload missing files"
+                                program={program}
+                            />
+                        </ModalButton>
+                    )}
+                    <ModalButton
+                        text="Add Attendee"
+                        startIcon={<IoMdAdd size={20} />}
+                    >
+                        <AddAttendeeForm
+                            title="Attendee"
+                            programId={programId}
+                        />
+                    </ModalButton>
+                </Box>
             </Box>
 
-            {/* <pre>{JSON.stringify(activeUser, null, 4)}</pre> */}
-
-            <EventDetailsModal
-                eventDetails={program}
-                attendees={programAttendees}
-                openProgramDetail={openProgramDetail}
-                setOpenProgramDetail={setOpenProgramDetail}
-            />
+            {/* <pre>{JSON.stringify(program, null, 4)}</pre> */}
 
             <Box>
                 {programAttendees ? (
@@ -349,197 +363,14 @@ export default function ProgramDetails() {
                 )}
             </Box>
 
-            <Drawer
-                open={isDrawerOpen}
-                onClose={handleDrawerClose}
-                anchor="right"
-                variant="temporary"
-            >
-                {selectedRow && (
-                    <Box sx={{ p: 3, width: 400 }}>
-                        {/* Close Button and Header */}
-                        <Box display="flex" alignItems="center" gap={2} mb={2}>
-                            <IconButton onClick={handleDrawerClose}>
-                                <CloseIcon />
-                            </IconButton>
-                            <Typography variant="h6">
-                                Attendee Details
-                            </Typography>
-                        </Box>
-                        <Divider />
-
-                        {/* User Information Section */}
-                        <Box my={2}>
-                            <Typography variant="subtitle1">
-                                User Information
-                            </Typography>
-                            <List>
-                                <ListItem>
-                                    <ListItemText
-                                        primary="Full Name"
-                                        secondary={selectedRow.name}
-                                    />
-                                </ListItem>
-                                <ListItem>
-                                    <ListItemText
-                                        primary="Andrew ID"
-                                        secondary={selectedRow.andrewID}
-                                    />
-                                </ListItem>
-                                <ListItem>
-                                    <ListItemText
-                                        primary="VID"
-                                        secondary={selectedRow.VID}
-                                    />
-                                </ListItem>
-                            </List>
-                        </Box>
-                        <Divider />
-
-                        {/* Event Information Section */}
-                        <Box my={2}>
-                            <Typography variant="subtitle1">
-                                Program Information
-                            </Typography>
-                            <List>
-                                <ListItem>
-                                    <ListItemText
-                                        primary="Program Name"
-                                        secondary={program.name}
-                                    />
-                                </ListItem>
-                                <ListItem>
-                                    <ListItemText
-                                        primary="Description"
-                                        secondary={program.description}
-                                    />
-                                </ListItem>
-                                <ListItem>
-                                    <ListItemText
-                                        primary="Start Date"
-                                        secondary={new Date(
-                                            program.startDate
-                                        ).toDateString()}
-                                    />
-                                </ListItem>
-                                <ListItem>
-                                    <ListItemText
-                                        primary="End Date"
-                                        secondary={new Date(
-                                            program.endDate
-                                        ).toDateString()}
-                                    />
-                                </ListItem>
-                                <ListItem>
-                                    <ListItemText
-                                        primary="Status"
-                                        secondary={program.status}
-                                    />
-                                </ListItem>
-                            </List>
-                        </Box>
-                        <Divider />
-
-                        {/* Subsidy Information Section */}
-                        <Box my={2}>
-                            <Typography variant="subtitle1">
-                                Subsidy Information
-                            </Typography>
-                            {selectedRow.subsidies?.map((subsidy) => (
-                                <Box
-                                    key={subsidy._id}
-                                    sx={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        gap: 1,
-                                        border: "1px solid #ddd",
-                                        borderRadius: 2,
-                                        p: 2,
-                                        mb: 2,
-                                    }}
-                                >
-                                    <Typography variant="subtitle2">
-                                        Item: {subsidy.item.name}
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        sx={{ color: "text.secondary" }}
-                                    >
-                                        Code: {subsidy.item.code}
-                                    </Typography>
-                                    <Box
-                                        display="flex"
-                                        alignItems="center"
-                                        gap={1}
-                                    >
-                                        <Typography variant="body2">
-                                            Percentage:
-                                        </Typography>
-                                        <input
-                                            type="number"
-                                            defaultValue={subsidy.percentage}
-                                            onChange={(e) =>
-                                                handleEditSubsidy(
-                                                    subsidy._id,
-                                                    "percentage",
-                                                    e.target.value
-                                                )
-                                            }
-                                            style={{
-                                                width: "60px",
-                                                padding: "4px",
-                                                border: "1px solid #ccc",
-                                                borderRadius: "4px",
-                                            }}
-                                        />
-                                        %
-                                    </Box>
-                                    <Box
-                                        display="flex"
-                                        alignItems="center"
-                                        gap={1}
-                                    >
-                                        <Typography variant="body2">
-                                            Name:
-                                        </Typography>
-                                        <input
-                                            type="text"
-                                            defaultValue={subsidy.item.name}
-                                            onChange={(e) =>
-                                                handleEditSubsidy(
-                                                    subsidy._id,
-                                                    "itemName",
-                                                    e.target.value
-                                                )
-                                            }
-                                            style={{
-                                                flex: 1,
-                                                padding: "4px",
-                                                border: "1px solid #ccc",
-                                                borderRadius: "4px",
-                                            }}
-                                        />
-                                    </Box>
-                                </Box>
-                            ))}
-                        </Box>
-                        <Divider />
-
-                        {/* Save Button */}
-                        <Box display="flex" justifyContent="flex-end" mt={2}>
-                            <Button
-                                variant="contained"
-                                color="primary"
-                                // onClick={saveSubsidyChanges}
-                                disabled={isLoading}
-                            >
-                                Save Changes
-                            </Button>
-                        </Box>
-                    </Box>
-                )}
-            </Drawer>
-
+            <AttendeeDrawer
+                isDrawerOpen={isDrawerOpen}
+                handleDrawerClose={handleDrawerClose}
+                selectedRow={selectedRow}
+                program={program}
+                // handleEditSubsidy={handleEditSubsidy}
+                isLoading={isLoading}
+            />
             <Modal
                 open={openModal}
                 onClose={handleModalClose}
@@ -564,6 +395,7 @@ export default function ProgramDetails() {
                 </Box>
             </Modal>
 
+            {/* Manual Auth */}
             <Modal
                 open={openManualModal}
                 onClose={handleManualModalClose}
@@ -624,131 +456,3 @@ export default function ProgramDetails() {
         </Layout>
     );
 }
-
-const EventDetailsModal = ({
-    eventDetails,
-    attendees,
-    setOpenProgramDetail,
-    openProgramDetail,
-}) => {
-    return (
-        <div>
-            <Modal
-                open={openProgramDetail}
-                onClose={() => setOpenProgramDetail(false)}
-            >
-                <Box
-                    sx={{
-                        position: "absolute",
-                        top: "50%",
-                        left: "50%",
-                        transform: "translate(-50%, -50%)",
-                        width: { xs: "90%", sm: 500, md: 700 },
-                        bgcolor: "background.paper",
-                        boxShadow: 24,
-                        p: 4,
-                        borderRadius: 2,
-                    }}
-                >
-                    <Box
-                        display={"flex"}
-                        justifyContent={"space-between"}
-                        alignItems={"center"}
-                        mb={1}
-                    >
-                        <Typography variant="h6">
-                            {eventDetails?.name}
-                        </Typography>
-                        <IconButton onClick={() => setOpenProgramDetail(false)}>
-                            <CloseOutlined
-                                color="primary"
-                                sx={{ fontWeight: 600 }}
-                            />
-                        </IconButton>
-                    </Box>
-                    {/* <pre>{JSON.stringify(eventDetails, null, 4)}</pre> */}
-                    <Divider />
-                    <Box my={2}>
-                        {[
-                            {
-                                icon: <CalendarMonthOutlined />,
-                                label: "Start Date",
-                                value:
-                                    eventDetails?.startDate &&
-                                    new Date(
-                                        eventDetails?.startDate
-                                    ).toDateString(),
-                            },
-                            {
-                                icon: <CalendarMonthOutlined />,
-                                label: "End Date",
-                                value:
-                                    eventDetails?.endDate &&
-                                    new Date(
-                                        eventDetails?.endDate
-                                    ).toDateString(),
-                            },
-
-                            {
-                                icon: <CalendarMonthOutlined />,
-                                label: "Date Created",
-                                value:
-                                    eventDetails?.createdAt &&
-                                    new Date(
-                                        eventDetails?.createdAt
-                                    ).toDateString(),
-                            },
-                            {
-                                icon: <AutorenewOutlined />,
-                                label: "Status",
-                                value: eventDetails?.status,
-                            },
-                            {
-                                icon: <GroupOutlined />,
-                                label: "No. of Attendees",
-                                value: attendees?.length || 0,
-                            },
-
-                            {
-                                icon: <DescriptionOutlinedIcon />,
-                                label: "Description",
-                                value: eventDetails?.description,
-                            },
-                        ].map((info, index) => (
-                            <Box
-                                key={info.label + index + "status"}
-                                display={"flex"}
-                                gap={1}
-                                mt={1}
-                                py={1}
-                                px={2}
-                                border={"1px solid #eee"}
-                                borderRadius={1}
-                                backgroundColor={"grey.100"}
-                            >
-                                <Typography mt={0.5}> {info.icon}</Typography>
-                                <Box>
-                                    <Typography fontSize={"1rem"} variant="h6">
-                                        {info.label}
-                                    </Typography>
-                                    <Typography variant="caption">
-                                        {info.value}
-                                    </Typography>
-                                </Box>
-                            </Box>
-                        ))}
-                    </Box>
-                    {/* <Divider />
-                    <Box mt={3} textAlign="right">
-                        <Button
-                            variant="contained"
-                            onClick={() => setOpenProgramDetail(false)}
-                        >
-                            Close
-                        </Button>
-                    </Box> */}
-                </Box>
-            </Modal>
-        </div>
-    );
-};
