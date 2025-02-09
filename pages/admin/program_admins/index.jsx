@@ -1,3 +1,4 @@
+import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
 import {
     Box,
@@ -9,10 +10,7 @@ import {
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
-import { BiReset } from "react-icons/bi";
-import { CiEdit } from "react-icons/ci";
 import { IoMdAdd } from "react-icons/io";
-import { TbReload } from "react-icons/tb";
 import { useSelector } from "react-redux";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
@@ -29,12 +27,12 @@ import {
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Index.module.scss";
 
-export default function EventAdmins() {
+export default function ProgramAdmins() {
     const router = useRouter();
     const role = useSelector(selectCurrentRole);
     const { setLoading } = useAppContext();
     const [openModal, setOpenModal] = useState(false);
-    const [eventAdmin, setEventAdmin] = useState({});
+    const [programAdmin, setProgramAdmin] = useState({});
 
     const { isLoading: isUsersLoading } = useGetUsersQuery();
     const programAdminUsersData = useSelector((state) =>
@@ -64,15 +62,15 @@ export default function EventAdmins() {
         setOpenModal(false);
     };
 
-    const editEventAdmin = useCallback(
+    const editProgramAdmin = useCallback(
         (row) => () => {
-            setEventAdmin(row);
+            setProgramAdmin(row);
             setOpenModal(true);
         },
         []
     );
 
-    const disableEventAdmin = useCallback(
+    const disableProgramAdmin = useCallback(
         (id) => {
             setLoadingUsers((prev) => ({ ...prev, [id]: true }));
 
@@ -80,7 +78,7 @@ export default function EventAdmins() {
                 .unwrap()
                 .then((res) => {
                     NotificationManager.notify({
-                        message: "Program Admin has been disabled",
+                        message: res.message|| "Program Admin has been disabled",
                         type: "warning",
                     });
                 })
@@ -99,7 +97,7 @@ export default function EventAdmins() {
         [updateUserStatus]
     );
 
-    const enableEventAdmin = useCallback(
+    const enableProgramAdmin = useCallback(
         (id) => {
             setLoadingUsers((prev) => ({ ...prev, [id]: true }));
 
@@ -107,7 +105,7 @@ export default function EventAdmins() {
                 .unwrap()
                 .then((res) => {
                     NotificationManager.notify({
-                        message: "Program Admin has been enabled",
+                        message: res.message|| "Program Admin has been enabled",
                         type: "success",
                     });
                 })
@@ -130,7 +128,7 @@ export default function EventAdmins() {
         {
             field: "full_name",
             headerName: "Name",
-            width: 250,
+            width: 300,
             headerAlign: "left",
             align: "left",
         },
@@ -138,22 +136,22 @@ export default function EventAdmins() {
             field: "email",
             headerName: "Email",
             width: 300,
-            headerAlign: "left",
-            align: "left",
+            headerAlign: "center",
+            align: "center",
         },
         {
             field: "createdAt",
             headerName: "Date Created",
-            width: 200,
-            headerAlign: "left",
-            align: "left",
+            width: 300,
+            headerAlign: "center",
+            align: "center",
         },
         {
             field: "active",
             headerName: "Status",
             width: 200,
-            headerAlign: "left",
-            align: "left",
+            headerAlign: "center",
+            align: "center",
             renderCell: (params) => (
                 <Box>
                     {loadingUsers[params.id] ? (
@@ -171,13 +169,13 @@ export default function EventAdmins() {
             field: "actions",
             type: "actions",
             width: 100,
-            headerAlign: "left",
-            align: "left",
+            headerAlign: "center",
+            align: "center",
             getActions: (params) => [
                 <GridActionsCellItem
-                    icon={<CiEdit />}
-                    label="Edit"
-                    onClick={editEventAdmin(params.row)}
+                    icon={<EditOutlined color="primary" />}
+                    label="Update"
+                    onClick={editProgramAdmin(params.row)}
                     key={`edit-${params.id}`}
                     showInMenu
                 />,
@@ -195,10 +193,10 @@ export default function EventAdmins() {
                                 color="inherit"
                                 key={`disable-${params.id}`}
                             >
-                                <BiReset size={16} />
+                                <CachedOutlined color="error" />
                             </Box>
                         }
-                        onClick={() => disableEventAdmin(params.id)}
+                        onClick={() => disableProgramAdmin(params.id)}
                         label="Disable"
                         key={`disable-${params.id}`}
                         showInMenu
@@ -217,11 +215,11 @@ export default function EventAdmins() {
                                 color="inherit"
                                 key={`enable-${params.id}`}
                             >
-                                <TbReload size={16} />
+                                <CachedOutlined color="primary" />
                             </Box>
                         }
                         label="Enable"
-                        onClick={() => enableEventAdmin(params.id)}
+                        onClick={() => enableProgramAdmin(params.id)}
                         key={`enable-${params.id}`}
                         showInMenu
                     />
@@ -241,7 +239,7 @@ export default function EventAdmins() {
                     text={"Add Program Admin"}
                     startIcon={<IoMdAdd size={20} />}
                 >
-                    <AddUserForm role={"event_admin"} label={"Program Admin"} />
+                    <AddUserForm  onClose={handleModalClose} role={"event_admin"} label={"Program Admin"} />
                 </ModalButton>
             </Box>
             <Box component={"section"}>
@@ -271,12 +269,12 @@ export default function EventAdmins() {
                 <Box className="Modal">
                     <Box className="CloseButton">
                         <IconButton onClick={handleModalClose}>
-                            <CloseIcon />
+                            <CloseIcon sx={{color:'#fff'}}/>
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditUserForm
-                            user={eventAdmin}
+                        <EditUserForm  onClose={handleModalClose}
+                            user={programAdmin}
                             label={"Program Admin"}
                         />
                     </Box>

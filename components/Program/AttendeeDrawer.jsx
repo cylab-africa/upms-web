@@ -155,32 +155,20 @@ const AttendeeDrawer = ({
                         }}
                     >
                         {/* User Information */}
-                        <Typography variant="subtitle1" sx={{ mb: 1.5, fontWeight: 600 }}>
+                        <Typography
+                            variant="subtitle1"
+                            sx={{ mb: 1.5, fontWeight: 600 }}
+                        >
                             User Information
                         </Typography>
                         <DetailRow label="Full Name" value={selectedRow.name} />
-                        <DetailRow label="Email" value={selectedRow?.email} />
-                        <DetailRow label="VID" value={selectedRow.VID_end} />
-                        
+                        {/* <DetailRow label="Email" value={selectedRow?.email} /> */}
+                        <DetailRow
+                            label="VID"
+                            value={"********" + selectedRow.VID_end}
+                        />
+
                         <Divider sx={{ my: 2.5 }} />
-
-                        {/* Program Information */}
-                        {/* <Typography variant="subtitle1" sx={{ mb: 1.5, fontWeight: 600 }}>
-                            Program Information
-                        </Typography>
-                        <DetailRow label="Program Name" value={program.name} />
-                        <DetailRow label="Description" value={program.description} />
-                        <DetailRow 
-                            label="Start Date" 
-                            value={new Date(program.startDate).toDateString()} 
-                        />
-                        <DetailRow 
-                            label="End Date" 
-                            value={new Date(program.endDate).toDateString()} 
-                        />
-                        <DetailRow label="Status" value={program.status} />
-
-                        <Divider sx={{ my: 2.5 }} /> */}
 
                         {/* Subsidy Information */}
                         <Typography
@@ -189,7 +177,7 @@ const AttendeeDrawer = ({
                         >
                             Subsidy Information
                         </Typography>
-                        {selectedRow.subsidies ? (
+                        {selectedRow.subsidies.length > 0 ? (
                             <Box>
                                 {selectedRow.subsidies?.map((subsidy) => (
                                     <SubsidyCard

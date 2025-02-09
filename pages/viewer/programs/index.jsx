@@ -9,111 +9,98 @@ import NotificationManager from "../../../lib/NotificationManager";
 import DataTable from "../../../components/DataTable/DataTable";
 import SecurityIcon from "@mui/icons-material/Security";
 import { useAppContext } from "../../../context/AppContext";
+import { useSelector } from "react-redux";
+import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
+import { selectAllPrograms } from "../../../lib/features/program/programSlice";
 
 export default function Programs() {
-  const router = useRouter();
-  const { isLoading, setLoading } = useAppContext();
-  const [eventData, setEventData] = useState([]);
+    const router = useRouter();
+    const { setLoading } = useAppContext();
 
-  
-  const administerEvent = useCallback(
-    (id) => {
-      router.push(`programs/${id}`);
-    },
-    [router]
-  );
+    const role = useSelector(selectCurrentRole);
+    const {
+        error,
+        isError,
+        isLoading: isProgramsLoading,
+    } = useGetProgramsQuery();
 
+    const programs = useSelector(selectAllPrograms) || [];
 
-  const headCells = [
-    { field: "name", headerName: "Name", width: 300 },
-    {
-      field: "createdAt",
-      headerName: "Date Created",
-      width: 200,
-      headerAlign: "center",
-      align: "center",
-    },
-    {
-      field: "set_date",
-      headerName: "Start Date",
-      width: 200,
-      headerAlign: "center",
-      align: "center",
-    },
-    {
-      field: "expiry_date",
-      headerName: "End Date",
-      width: 200,
-      headerAlign: "center",
-      align: "center",
-    },
-    // { field: 'attendees', headerName: 'Max Attendees', width: 200 },
-    {
-      field: "actions",
-      headerAlign: "center",
-      align: "center",
-      headerName: "Actions",
-      type: "actions",
-      width: 120,
-      getActions: (params) => [
-        <GridActionsCellItem
-          icon={<SecurityIcon />}
-          label="Administer"
-          onClick={() => administerEvent(params.id)}
-          key={params.id}
-          showInMenu
-        />,
-      ],
-    },
-  ];
+    useEffect(() => {
+        if (role !== "viewer") {
+            router.push("/");
+            return;
+        }
+        setLoading(isProgramsLoading);
 
-  useEffect(() => {
-    const user = AuthenticationManager.getLoggedUser();
-    if (!user || user.role !== "viewer") {
-      AuthenticationManager.deleteSavedUser();
-      router.push("/");
-    }
-    setLoading(true);
-    fetch(defaultConfig.mainApi + "/programs", {
-      method: "GET",
-      mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "auth-token": AuthenticationManager.getUserToken(),
-      },
-    })
-      .then((res) => res.json())
-      .then((res) => {
-        let events = res.data.map((item) => ({
-          ...item,
-          attendees: item.attendees_number,
-        }));
+        if (isError) {
+            NotificationManager.notify({
+                message: error?.data?.message || "Failed to fetch programs",
+                type: "error",
+            });
+        }
+    }, [role, router, isProgramsLoading, isError, error, setLoading]);
 
-        setEventData(events);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.log(err);
-        setLoading(false);
-        NotificationManager.notify({ message: "Failed to fetch Programs" });
-      });
+    const administerEvent = useCallback(
+        (id) => {
+            router.push(`programs/${id}`);
+        },
+        [router]
+    );
 
-    return function cleanup() {
-      setLoading(true);
-    };
-  }, [router]);
+    const headCells = [
+        { field: "name", headerName: "Name", width: 300 },
+        {
+            field: "createdAt",
+            headerName: "Date Created",
+            width: 200,
+            headerAlign: "center",
+            align: "center",
+        },
+        {
+            field: "set_date",
+            headerName: "Start Date",
+            width: 200,
+            headerAlign: "center",
+            align: "center",
+        },
+        {
+            field: "expiry_date",
+            headerName: "End Date",
+            width: 200,
+            headerAlign: "center",
+            align: "center",
+        },
+        // { field: 'attendees', headerName: 'Max Attendees', width: 200 },
+        {
+            field: "actions",
+            headerAlign: "center",
+            align: "center",
+            headerName: "Actions",
+            type: "actions",
+            width: 120,
+            getActions: (params) => [
+                <GridActionsCellItem
+                    icon={<SecurityIcon />}
+                    label="Administer"
+                    onClick={() => administerEvent(params.id)}
+                    key={params.id}
+                    showInMenu
+                />,
+            ],
+        },
+    ];
 
-  return (
-    <Layout user_role="viewer" title={"Programs"} appBarTitle="Programs">
-      <Box component={"section"} sx={{ my: 1 }}>
-        <DataTable
-          title={"Programs"}
-          columns={headCells}
-          rows={eventData}
-          pageSize={10}
-        />
-      </Box>
-    </Layout>
-  );
+    return (
+        <Layout user_role="viewer" title={"Programs"} appBarTitle="Programs">
+            <Box component={"section"} sx={{ my: 1 }}>
+                <DataTable
+                    title={"Programs"}
+                    columns={headCells}
+                    rows={programs}
+                    pageSize={10}
+                />
+            </Box>
+        </Layout>
+    );
 }

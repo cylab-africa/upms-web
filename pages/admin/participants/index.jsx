@@ -29,6 +29,9 @@ import {
 } from "../../../lib/features/participant/participantSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Index.module.scss";
+import { MdOutlineFileUpload } from "react-icons/md";
+import FileUploadSection from "../../../components/FileUpload/FileUploadSection";
+import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 
 export default function Participants() {
     const router = useRouter();
@@ -36,18 +39,19 @@ export default function Participants() {
     const role = useSelector(selectCurrentRole);
     const [participant, setParticipant] = useState({});
     const [openModal, setOpenModal] = useState(false);
-    const [openVIDModal, setOpenVIDModal] = useState(false);
 
     const {
         isLoading: isParticipantsLoading,
         isError,
         error,
     } = useGetParticipantsQuery();
-    const participantsData = useSelector(selectAllParticipants) || [];
+    const participantsData = useSelector(selectAllParticipants);
 
     const [loadingUsers, setLoadingUsers] = useState({});
 
     const [updateParticipantStatus] = useUpdateParticipantStatusMutation();
+
+    const [files, setFiles] = useState({});
 
     useEffect(() => {
         if (role !== "admin") {
@@ -77,23 +81,10 @@ export default function Participants() {
     const handleModalClose = () => {
         setOpenModal(false);
     };
-
-    const handleVIDModalClose = () => {
-        setOpenVIDModal(false);
-    };
-
     const editParticipant = useCallback(
         (row) => () => {
             setParticipant(row);
             setOpenModal(true);
-        },
-        []
-    );
-
-    const editVIDParticipant = useCallback(
-        (row) => () => {
-            setParticipant(row);
-            setOpenVIDModal(true);
         },
         []
     );
@@ -105,7 +96,7 @@ export default function Participants() {
                 .unwrap()
                 .then((res) => {
                     NotificationManager.notify({
-                        message: "Participant has been disabled",
+                        message: res.message || "Participant has been disabled",
                         type: "success",
                     });
                 })
@@ -131,7 +122,7 @@ export default function Participants() {
                 .unwrap()
                 .then((res) => {
                     NotificationManager.notify({
-                        message: "Participant has been enabled",
+                        message: res.message || "Participant has been enabled",
                         type: "success",
                     });
                 })
@@ -148,6 +139,13 @@ export default function Participants() {
         },
         [updateParticipantStatus]
     );
+
+    const handleFileChange = (field, file) => {
+        setFiles((prev) => ({
+            ...prev,
+            [field]: file,
+        }));
+    };
 
     const headCells = [
         { field: "name", headerName: "Name", width: 200 },
@@ -206,19 +204,19 @@ export default function Participants() {
             align: "center",
             getActions: (params) => [
                 <GridActionsCellItem
-                    icon={<EditIcon />}
-                    label="Edit user"
+                    icon={<EditOutlined color="primary" />}
+                    label="Update"
                     onClick={editParticipant(params.row)}
                     key={params.id}
                     showInMenu
                 />,
-                <GridActionsCellItem
-                    icon={<EditIcon />}
-                    label="Edit VID"
-                    onClick={editVIDParticipant(params.row)}
-                    key={params.id}
-                    showInMenu
-                />,
+                // <GridActionsCellItem
+                //     icon={<EditIcon />}
+                //     label="Edit VID"
+                //     onClick={editVIDParticipant(params.row)}
+                //     key={params.id}
+                //     showInMenu
+                // />,
                 params.row.is_active ? (
                     <GridActionsCellItem
                         icon={
@@ -233,7 +231,7 @@ export default function Participants() {
                                 color="inherit"
                                 key={params.id}
                             >
-                                <BiReset size={16} />
+                                <CachedOutlined color="error" />
                             </Box>
                         }
                         label="Disable"
@@ -255,7 +253,7 @@ export default function Participants() {
                                 color="inherit"
                                 key={params.id}
                             >
-                                <TbReload size={16} />
+                                <CachedOutlined color="primary" />
                             </Box>
                         }
                         label="Enable"
@@ -279,18 +277,27 @@ export default function Participants() {
                 className={styles.TopSection}
                 sx={{ gap: 2 }}
             >
-                {/* <ModalButton
-          text={"Upload Participants"}
-          variant="outlined"
-          startIcon={<MdOutlineFileUpload size={20}/>}
-        >
-          <CSVUploadComponent />
-        </ModalButton> */}
+                <ModalButton
+                    text="Upload Participants"
+                    variant="outlined"
+                    startIcon={<MdOutlineFileUpload size={20} />}
+                >
+                    <FileUploadSection
+                        field="files"
+                        label={"Upload Participants"}
+                        helperText="Upload a CSV file containing participants data"
+                        value={files} hasHeader
+                        onChange={(e) => setFiles(e.target.files[0])}
+                    />
+                </ModalButton>
                 <ModalButton
                     text={"Add participant"}
                     startIcon={<IoMdAdd size={20} />}
                 >
-                    <AddParticipantForm title={"participants"} />
+                    <AddParticipantForm
+                        onClose={handleModalClose}
+                        title={"participants"}
+                    />
                 </ModalButton>
             </Box>
             <Box component={"section"}>
@@ -311,16 +318,19 @@ export default function Participants() {
                 <Box className="Modal">
                     <Box className="CloseButton">
                         <IconButton onClick={handleModalClose}>
-                            <CloseIcon />
+                            <CloseIcon sx={{ color: "#fff" }} />
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditParticipantForm participant={participant} />
+                        <EditParticipantForm
+                            onClose={handleModalClose}
+                            participant={participant}
+                        />
                     </Box>
                 </Box>
             </Modal>
 
-            <Modal
+            {/* <Modal
                 open={openVIDModal}
                 onClose={handleVIDModalClose}
                 aria-labelledby="modal-modal-title"
@@ -329,14 +339,17 @@ export default function Participants() {
                 <Box className="Modal">
                     <Box className="CloseButton">
                         <IconButton onClick={handleVIDModalClose}>
-                            <CloseIcon />
+                            <CloseIcon sx={{ color: "#fff" }} />
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditParticipantVIDForm participant={participant} />
+                        <EditParticipantVIDForm
+                            onClose={handleVIDModalClose}
+                            participant={participant}
+                        />
                     </Box>
                 </Box>
-            </Modal>
+            </Modal> */}
         </Layout>
     );
 }

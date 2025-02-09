@@ -1,26 +1,26 @@
-import { useState } from "react";
-import Box from "@mui/material/Box";
 import {
-    TextField,
+    Divider,
     FormControl,
     FormHelperText,
-    Typography,
     LinearProgress,
-    Divider,
+    TextField,
+    Typography,
 } from "@mui/material";
-import Button from "../Button/Button";
+import Box from "@mui/material/Box";
+import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
-import { useAddUserDataMutation } from "../../lib/features/user/userSlice";
-import { useRouter } from "next/router";
+import {
+    useAddUserDataMutation,
+    useGetUsersQuery,
+} from "../../lib/features/user/userSlice";
+import Button from "../Button/Button";
 
-export default function AddUserForm({ role, label }) {
+export default function AddUserForm({ role, label, onClose }) {
     const [formData, setFormData] = useState({
         full_name: "",
         email: "",
         password: "",
     });
-
-    const router = useRouter();
 
     const [errors, setErrors] = useState({
         full_name: "",
@@ -44,20 +44,27 @@ export default function AddUserForm({ role, label }) {
 
     const handleFormSubmission = async (event) => {
         event.preventDefault();
+
+        // Basic email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(formData.email)) {
+            NotificationManager.notify({
+                message: "Please enter a valid email address",
+                type: "error",
+            });
+            return;
+        }
+
         try {
             const result = await addUserData({
                 formData: formData,
                 userRole: role,
             }).unwrap();
-            console.log("result", result);
-
-            if (result.success) {
-                router.reload();
-                NotificationManager.notify({
-                    message: "User added successfully!",
-                    type: "success",
-                });
-            }
+            NotificationManager.notify({
+                message: result.message || "User added successfully!",
+                type: "success",
+            });
+            if (onClose) onClose();
         } catch (error) {
             NotificationManager.notify({
                 message: error?.data?.message || "Error adding user!",
@@ -78,6 +85,7 @@ export default function AddUserForm({ role, label }) {
                 variant="outlined"
             >
                 <TextField
+                    required
                     disabled={isUserDataAdded}
                     id="name"
                     name="full_name"
@@ -99,6 +107,7 @@ export default function AddUserForm({ role, label }) {
                 variant="outlined"
             >
                 <TextField
+                    required
                     disabled={isUserDataAdded}
                     id="email"
                     name="email"
@@ -121,6 +130,7 @@ export default function AddUserForm({ role, label }) {
                 variant="outlined"
             >
                 <TextField
+                    required
                     disabled={isUserDataAdded}
                     id="password"
                     name="password"
@@ -137,7 +147,7 @@ export default function AddUserForm({ role, label }) {
                     Enter password
                 </FormHelperText>
             </FormControl>
-            <Button disabled={isUserDataAdded} onClick={handleFormSubmission}>
+            <Button disabled={isUserDataAdded} type={"submit"}>
                 Add {label}
             </Button>
             {isUserDataAdded && (

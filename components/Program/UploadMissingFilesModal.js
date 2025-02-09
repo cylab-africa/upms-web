@@ -5,7 +5,7 @@ import { useUploadMissingFilesMutation } from "../../lib/features/program/progra
 import NotificationManager from "../../lib/NotificationManager";
 import FileUploadSection from "../FileUpload/FileUploadSection";
 
-const UploadMissingFilesModal = ({ open, onClose, program }) => {
+const UploadMissingFilesModal = ({ onClose, program }) => {
     const [activeStep, setActiveStep] = useState(0);
     const [missingFilesSteps, setMissingFilesSteps] = useState([]);
     const [files, setFiles] = useState({
@@ -203,10 +203,10 @@ const UploadMissingFilesModal = ({ open, onClose, program }) => {
     }
 
     return (
-        <Box sx={{ p: 4 }}>
+        <Box sx={{ px: 2, pt:2 }}>
             <Stepper activeStep={activeStep} sx={{ mb: 4 }}>
                 {missingFilesSteps.map((step, index) => (
-                    <Step key={index}>
+                    <Step key={step.label}>
                         <StepLabel>{step.label}</StepLabel>
                     </Step>
                 ))}

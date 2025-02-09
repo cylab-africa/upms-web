@@ -12,12 +12,20 @@ const VerificationSummary = ({ verifications }) => {
 
     const data1 = [
         { label: "Verified", value: verified, color: "#4CAF50" },
-        { label: "Unverified", value: unverified, color: "#FFC107" },
+        { value: unverified, color: "#FFC107" },
     ];
 
     const data2 = [
-        { label: "Manual", value: manualVerifications, color: "#8884d8" },
-        { label: "Biometric", value: biometricVerifications, color: "#82ca9d" },
+        {
+            label: "Manual",
+            value: manualVerifications,
+            color: "#8884d8",
+        },
+        {
+            label: "Biometric",
+            value: biometricVerifications,
+            color: "brown",
+        },
         { label: "Unverified", value: unverified, color: "#FFC107" },
     ];
 
@@ -26,7 +34,7 @@ const VerificationSummary = ({ verifications }) => {
             <Box display={"flex"} justifyContent={"space-between"} p={3}>
                 <Box display="flex" alignItems="center" gap={1} mb={3}>
                     <FingerprintOutlined color="primary" />
-                    <Typography variant="h6">Verification Summary</Typography>
+                    <Typography variant="h6">Citizen Verification</Typography>
                     <Typography
                         variant="caption"
                         sx={{

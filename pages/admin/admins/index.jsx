@@ -1,24 +1,24 @@
-import { useEffect, useState, useCallback } from "react";
+import { EditOutlined } from "@mui/icons-material";
+import CloseIcon from "@mui/icons-material/Close";
+import { Box, IconButton, Modal, Typography } from "@mui/material";
+import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
+import { useCallback, useEffect, useState } from "react";
+import { IoMdAdd } from "react-icons/io";
 import { useSelector } from "react-redux";
-import { Box, Modal, IconButton } from "@mui/material";
+import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
-import { GridActionsCellItem } from "@mui/x-data-grid";
-import NotificationManager from "../../../lib/NotificationManager";
-import { CiEdit } from "react-icons/ci";
-import CloseIcon from "@mui/icons-material/Close";
-import DataTable from "../../../components/DataTable/DataTable";
-import styles from "./Admin.module.scss";
-import { useAppContext } from "../../../context/AppContext";
 import AddUserForm from "../../../components/UserForm/AddUserForm";
 import EditUserForm from "../../../components/UserForm/EditUserForm";
-import { IoMdAdd } from "react-icons/io";
+import { useAppContext } from "../../../context/AppContext";
+import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import {
     selectUsersByRole,
     useGetUsersQuery,
 } from "../../../lib/features/user/userSlice";
-import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
+import NotificationManager from "../../../lib/NotificationManager";
+import styles from "./Admin.module.scss";
 
 export default function Admins() {
     const router = useRouter();
@@ -75,39 +75,51 @@ export default function Admins() {
         {
             field: "full_name",
             headerName: "Name",
-            // width: 300,
-            flex: 1,
+            width: 300,
+            // flex: 1,
             align: "left",
             headerAlign: "left",
         },
         {
             field: "email",
             headerName: "Email",
-            // width: 300,
-            flex: 1,
-            align: "left",
-            headerAlign: "left",
+            width: 300,
+            // flex: 1,
+            align: "center",
+            headerAlign: "center",
         },
         {
             field: "createdAt",
             headerName: "Date Created",
-            // width: 300,
-            flex: 1,
-            align: "left",
-            headerAlign: "left",
+            width: 300,
+            // flex: 1,
+            align: "center",
+            headerAlign: "center",
+        },
+        {
+            field: "active",
+            headerName: "Status",
+            width: 200,
+            headerAlign: "center",
+            align: "center",
+            renderCell: (params) => (
+                <Typography>
+                    {params.row.active ? "Active" : "Inactive"}
+                </Typography>
+            ),
         },
         {
             headerName: "Actions",
             type: "actions",
             field: "actions",
-            align: "left",
-            headerAlign: "left",
-            // width: 150,
-            flex: 1,
+            align: "center",
+            headerAlign: "center",
+            width: 150,
+            // flex: 1,
             getActions: (params) => [
                 <GridActionsCellItem
-                    icon={<CiEdit />}
-                    label="Edit"
+                    icon={<EditOutlined color="primary" fontSize="small" />}
+                    label="Update Admin"
                     onClick={editAdmin(params.row)}
                     key={params.id}
                     showInMenu
@@ -123,7 +135,11 @@ export default function Admins() {
                     text={"Add Admin"}
                     startIcon={<IoMdAdd size={20} />}
                 >
-                    <AddUserForm role={"admin"} label={"Admin"} />
+                    <AddUserForm
+                        role={"admin"}
+                        onClose={handleModalClose}
+                        label={"Admin"}
+                    />
                 </ModalButton>
             </Box>
             <Box component={"section"}>
@@ -147,7 +163,11 @@ export default function Admins() {
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditUserForm user={admin} label={"Admin"} />
+                        <EditUserForm
+                            onClose={handleModalClose}
+                            user={admin}
+                            label={"Admin"}
+                        />
                     </Box>
                 </Box>
             </Modal>

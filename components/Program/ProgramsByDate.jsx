@@ -32,10 +32,12 @@ const ProgramsByDate = ({ programs = [] }) => {
     const getFilteredPrograms = () => {
         return programs.filter((program) => {
             const programDate = dayjs(program.startDate);
+            // if (program.status === "APPROVED" || program.status === "PENDING") {
             return (
                 programDate.format("YYYY-MM-DD") ===
                 selectedDate.format("YYYY-MM-DD")
             );
+            // }
         });
     };
 
@@ -147,7 +149,18 @@ const ProgramsByDate = ({ programs = [] }) => {
                                                             : "text.primary"
                                                     }
                                                 >
-                                                    Status: {program.status}
+                                                    {/* Status: {program.status} */}
+                                                    {new Date(
+                                                        program.startDate
+                                                    ).toLocaleDateString(
+                                                        "en-US",
+                                                        {
+                                                            weekday: "short",
+                                                            year: "numeric",
+                                                            month: "long",
+                                                            day: "numeric",
+                                                        }
+                                                    )}
                                                 </Typography>
                                             </Box>
                                         </Box>

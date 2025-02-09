@@ -128,7 +128,16 @@ export default function NavDrawer({ user_role, sx }) {
         setOpen(!isMobile);
     }, [isMobile]);
 
-    const role = user_role === "event_admin" ? "program_admin" : user_role;
+    // const role = user_role === "event_admin" ? "program_admin" : user_role;
+    const role = user_role;
+
+    // Update path construction
+    const getPath = (basePath) => {
+        if (user_role === "event_admin") {
+            return basePath.replace("/program_admin/", "/event_admin/");
+        }
+        return basePath;
+    };
 
     return (
         <Drawer variant="permanent" open={open}>
@@ -168,7 +177,7 @@ export default function NavDrawer({ user_role, sx }) {
                 <NavItem
                     icon={HiViewGrid}
                     label="Dashboard"
-                    path={`/${role}/`}
+                    path={getPath(`/${role}/`)}
                     open={open}
                     color="primary.main"
                 />
@@ -177,7 +186,8 @@ export default function NavDrawer({ user_role, sx }) {
                 <NavItem
                     icon={TbCalendarEvent}
                     label="Programs"
-                    path={`/${role}/programs`}
+                    // path={`/${role}/programs`}
+                    path={getPath(`/${role}/programs`)}
                     open={open}
                     color="primary.main"
                 />

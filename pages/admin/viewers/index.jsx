@@ -29,6 +29,7 @@ import {
     useUpdateUserStatusMutation,
 } from "../../../lib/features/user/userSlice";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
+import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 
 export default function Viewers() {
     const router = useRouter();
@@ -132,27 +133,27 @@ export default function Viewers() {
     );
 
     const headCells = [
-        { field: "full_name", headerName: "Name", flex: 1 },
+        { field: "full_name", headerName: "Name", width: 250 },
         {
             field: "email",
             headerName: "Email",
-            flex: 1,
-            headerAlign: "left",
-            align: "left",
+            width: 250,
+            headerAlign: "center",
+            align: "center",
         },
         {
             field: "createdAt",
             headerName: "Date Created",
-            flex: 1,
-            headerAlign: "left",
-            align: "left",
+            width: 250,
+            headerAlign: "center",
+            align: "center",
         },
         {
             field: "active",
             headerName: "Status",
-            flex: 1,
-            headerAlign: "left",
-            align: "left",
+            width: 150,
+            headerAlign: "center",
+            align: "center",
             renderCell: (params) => (
                 <Box>
                     {loadingUsers[params.id] ? (
@@ -169,13 +170,13 @@ export default function Viewers() {
             headerName: "Actions",
             field: "actions",
             type: "actions",
-            flex: 1,
-            headerAlign: "left",
-            align: "left",
+            width: 250,
+            headerAlign: "center",
+            align: "center",
             getActions: (params) => [
                 <GridActionsCellItem
-                    icon={<CiEdit />}
-                    label="Edit"
+                    icon={<EditOutlined color="primary" />}
+                    label="Update"
                     onClick={editViewer(params.row)}
                     key={params.id}
                     showInMenu
@@ -194,7 +195,7 @@ export default function Viewers() {
                                 color="inherit"
                                 key={params.id}
                             >
-                                <BiReset size={16} />
+                          <CachedOutlined color="error" />       
                             </Box>
                         }
                         onClick={() => disableViewer(params.id)}
@@ -216,7 +217,7 @@ export default function Viewers() {
                                 color="inherit"
                                 key={params.id}
                             >
-                                <TbReload size={16} />
+                                <CachedOutlined color="primary" />
                             </Box>
                         }
                         label="Enable"
@@ -236,7 +237,7 @@ export default function Viewers() {
                     text={"Add viewer"}
                     startIcon={<IoMdAdd size={20} />}
                 >
-                    <AddUserForm role={"viewer"} label={"Viewer"} />
+                    <AddUserForm  onClose={handleModalClose} role={"viewer"} label={"Viewer"} />
                 </ModalButton>
             </Box>
             <Box component={"section"}>
@@ -261,7 +262,7 @@ export default function Viewers() {
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditUserForm user={viewer} label={"Viewer"} />
+                        <EditUserForm  onClose={handleModalClose} user={viewer} label={"Viewer"} />
                     </Box>
                 </Box>
             </Modal>

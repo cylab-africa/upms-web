@@ -21,7 +21,7 @@ import Button from "../Button/Button";
 import { selectCurrentRole } from "../../lib/features/auth/authSlice";
 import { useSelector } from "react-redux";
 
-export default function UpdateProgramForm({ event }) {
+export default function UpdateProgramForm({ event, onClose }) {
     const router = useRouter();
     // const currentDateTime = dayjs();
     // const role = useSelector(selectCurrentRole);
@@ -63,12 +63,13 @@ export default function UpdateProgramForm({ event }) {
                 },
             }).unwrap();
 
+            // if (result.success) {
+            onClose();
             NotificationManager.notify({
                 message: result.message || "Program updated successfully",
                 type: "success",
             });
-            router.reload();
-            // router.push(`/${role}/programs/`);
+            // }
         } catch (err) {
             console.error("Update error:", err);
             NotificationManager.notify({

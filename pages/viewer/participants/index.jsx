@@ -1,96 +1,98 @@
-import { Box, Typography, Divider } from "@mui/material";
-import Layout from "../../../components/Layout/Layout";
-import AuthenticationManager from "../../../lib/AuthenticationManager";
+import { Box } from "@mui/material";
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useSelector } from "react-redux";
 import DataTable from "../../../components/DataTable/DataTable";
-import { defaultConfig } from "../../../config/default";
+import Layout from "../../../components/Layout/Layout";
 import { useAppContext } from "../../../context/AppContext";
 import NotificationManager from "../../../lib/NotificationManager";
+import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
+import {
+  selectAllParticipants,
+  useGetParticipantsQuery,
+} from "../../../lib/features/participant/participantSlice";
 
 export default function Participants() {
-  const router = useRouter();
-  const [participantsData, setParticipantsData] = useState([]);
-  const { isLoading, setLoading } = useAppContext();
+    const router = useRouter();
+    const { isLoading, setLoading } = useAppContext();
+    const role = useSelector(selectCurrentRole);
 
-  const headCells = [
-    { field: "name", headerName: "Name", width: 300 },
-    {
-      field: "andrewID",
-      headerName: "andrewID",
-      width: 270,
-      headerAlign: "center",
-      align: "center",
-    },
-    {
-      field: "VID",
-      headerName: "VID",
-      headerAlign: "center",
-      align: "center",
-      width: 200,
-      renderCell: (params) => {
-        const vidEnd = params.row.VID_end;
-        return `*******${vidEnd}`;
-      },
-    },
-    {
-      field: "createdAt",
-      headerName: "Date Created",
-      width: 270,
-      headerAlign: "center",
-      align: "center",
-    },
-  ];
+    const {
+        isLoading: isParticipantsLoading,
+        isError,
+        error,
+    } = useGetParticipantsQuery();
+    const participantsData = useSelector(selectAllParticipants) || [];
 
-  useEffect(() => {
-    const user = AuthenticationManager.getLoggedUser();
-    if (!user || user.role !== "viewer") {
-      AuthenticationManager.deleteSavedUser();
-      router.push("/");
-    }
-    setLoading(true);
-    fetch(defaultConfig.mainApi + "/links", {
-      cache: "no-cache",
-      mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "auth-token": AuthenticationManager.getUserToken(),
-      },
-    })
-      .then((res) => res.json())
-      .then((res) => {
-        setParticipantsData(res.data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.log(err);
-        setLoading(false);
-        NotificationManager.notify({
-          message: "Failed to fetch programs from server",
-        });
-      });
-    return function cleanup() {
-      setLoading(true);
-    };
-  }, [router]);
+    useEffect(() => {
+        if (role !== "viewer") {
+            router.push("/");
+            return;
+        }
 
-  return (
-    <Layout
-      user_role="viewer"
-      sx={{ mb: 1 }}
-      title={"Participants"}
-      appBarTitle="Participants"
-    >
-      <Box component={"section"}>
-        <DataTable
-          title={"Participants"}
-          columns={headCells}
-          rows={participantsData}
-          pageSize={10}
-        />
-      </Box>
-    </Layout>
-  );
+        if (participantsData) {
+            setLoading(isParticipantsLoading);
+        }
+
+        if (!participantsData || isError) {
+            NotificationManager.notify({
+                message: error?.data?.message || "Failed to fetch citizens!",
+            });
+        }
+    }, [
+        role,
+        router,
+        participantsData,
+        error,
+        isError,
+        setLoading,
+        isParticipantsLoading,
+    ]);
+
+    const headCells = [
+        { field: "name", headerName: "Name", width: 300 },
+        {
+            field: "andrewID",
+            headerName: "andrewID",
+            width: 270,
+            headerAlign: "center",
+            align: "center",
+        },
+        {
+            field: "VID",
+            headerName: "VID",
+            headerAlign: "center",
+            align: "center",
+            width: 200,
+            renderCell: (params) => {
+                const vidEnd = params.row.VID_end;
+                return `*******${vidEnd}`;
+            },
+        },
+        {
+            field: "createdAt",
+            headerName: "Date Created",
+            width: 270,
+            headerAlign: "center",
+            align: "center",
+        },
+    ];
+
+    return (
+        <Layout
+            user_role={role}
+            sx={{ mb: 1 }}
+            title={"Participants"}
+            appBarTitle="Participants"
+        >
+            <Box component={"section"}>
+                <DataTable
+                    title={"Participants"}
+                    columns={headCells}
+                    rows={participantsData}
+                    pageSize={10}
+                />
+            </Box>
+        </Layout>
+    );
 }

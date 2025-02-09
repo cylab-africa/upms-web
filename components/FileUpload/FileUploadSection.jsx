@@ -2,6 +2,7 @@
 import {
     Box,
     Button,
+    Divider,
     IconButton,
     Paper,
     Tooltip,
@@ -16,13 +17,22 @@ const FileUploadSection = ({
     value,
     onChange,
     error,
+    hasHeader,
 }) => (
-    <Box marginTop="1rem">
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 1 }}>
+    <Box>
+        {hasHeader && (
+            <Box>
+                <Typography variant="h5">{label}</Typography>
+                <Box py={2}>
+                    <Divider />
+                </Box>
+            </Box>
+        )}
+        <Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
             <Typography variant="subtitle2">{label}</Typography>
             <Tooltip title={helperText}>
-                <IconButton size="small">
-                    <HelpCircle className="w-4 h-4" />
+                <IconButton>
+                    <HelpCircle size={16}/>
                 </IconButton>
             </Tooltip>
         </Box>
@@ -30,8 +40,8 @@ const FileUploadSection = ({
         <Paper
             elevation={0}
             sx={{
-                p: 3,
-                mb: 3,
+                p: 2,
+                mb: 2,
                 border: "1px dashed #aaa",
                 display: "flex",
                 flexDirection: "column",

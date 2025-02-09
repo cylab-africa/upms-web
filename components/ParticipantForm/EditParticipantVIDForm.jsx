@@ -10,12 +10,12 @@ import AuthenticationManager from '../../lib/AuthenticationManager';
 export default function EditParticipantVIDForm({ participant }) {
 	const router = useRouter();
 	const [isLoading, setIsLoading] = useState(false);
-	const [formData, setformData] = useState({
+	const [formData, setFormData] = useState({
 		VID: participant.VID_end
 	});
 	const [errorMessage, setErrorMessage] = useState("");
 	const handleChange = (evt) => {
-		setformData({
+		setFormData({
 			...formData,
 			[evt.target.name]: evt.target.value
 		});

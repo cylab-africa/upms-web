@@ -3,7 +3,6 @@ import {
     Alert,
     Box,
     Button,
-    Divider,
     FormControl,
     Grid,
     InputLabel,
@@ -19,16 +18,14 @@ import {
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
-import { useRouter } from "next/router";
 import { useCallback, useState } from "react";
 import { useCreateProgramMutation } from "../../lib/features/program/programSlice";
 import NotificationManager from "../../lib/NotificationManager";
 import FileUploadSection from "../FileUpload/FileUploadSection";
 
-export const CreateProgram = () => {
-    const router = useRouter();
+export const CreateProgram = ({ onClose }) => {
     const currentDateTime = dayjs();
-    const [createProgram, { error, isLoading }] = useCreateProgramMutation();
+    const [createProgram, { isLoading }] = useCreateProgramMutation();
 
     const [activeStep, setActiveStep] = useState(0);
     const [formData, setFormData] = useState({
@@ -273,7 +270,7 @@ export const CreateProgram = () => {
                             value={formData.fileIntegrators.file}
                             onChange={handleFileChange}
                         />
-                        <Divider />
+                        {/* <Divider /> */}
 
                         <FileUploadSection
                             field="coordinatorsFile"
@@ -295,7 +292,7 @@ export const CreateProgram = () => {
                             value={formData.fileProducts.file}
                             onChange={handleFileChange}
                         />
-                        <Divider />
+                        {/* <Divider /> */}
 
                         <FileUploadSection
                             field="beneficiariesFile"
@@ -359,12 +356,11 @@ export const CreateProgram = () => {
             if (result.error) {
                 throw new Error(result.error);
             }
-
+            onClose();
             NotificationManager.notify({
                 message: result.message || "Program created successfully",
                 type: "success",
             });
-            router.push("/admin/programs");
         } catch (err) {
             console.error("Submission error:", err);
             NotificationManager.notify({

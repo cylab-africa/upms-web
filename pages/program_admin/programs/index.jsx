@@ -48,8 +48,7 @@ export default function ProgramsPage() {
     } = useGetProgramsQuery();
 
     const programs = useSelector(selectAllPrograms) || [];
-    const [updateProgramStatus, { isLoading: isStatusUpdating }] =
-        useUpdateProgramStatusMutation();
+    const [updateProgramStatus] = useUpdateProgramStatusMutation();
 
     useEffect(() => {
         if (role !== "event_admin") {
@@ -205,13 +204,13 @@ export default function ProgramsPage() {
             headerAlign: "center",
             align: "center",
         },
-        {
-            field: "attendeesNumber",
-            headerName: "No. of Attendees",
-            width: 200,
-            headerAlign: "center",
-            align: "center",
-        },
+        // {
+        //     field: "attendeesNumber",
+        //     headerName: "No. of Attendees",
+        //     width: 200,
+        //     headerAlign: "center",
+        //     align: "center",
+        // },
         {
             field: "status",
             headerName: "Status",
@@ -224,8 +223,8 @@ export default function ProgramsPage() {
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        px: 2,
-                        py: 0.3,
+                        px: 1.5,
+                        py: 0.2,
                         borderRadius: "16px",
                         backgroundColor: getStatusColor(params.row.status).bg,
                         border: `1px solid ${
@@ -241,7 +240,7 @@ export default function ProgramsPage() {
                             fontWeight: 600,
                         }}
                     >
-                        {params.row.status}
+                        {params.row.status.toLowerCase()}
                     </Typography>
                 </Box>
             ),
@@ -279,8 +278,6 @@ export default function ProgramsPage() {
         },
     ];
 
-    console.log("currentRow", currentRow);
-
     return (
         <Layout user_role={role} title="Programs" appBarTitle="Programs">
             <Box component="section" className={styles.TopSection}>
@@ -288,9 +285,13 @@ export default function ProgramsPage() {
                     text={"Add Program"}
                     startIcon={<IoMdAdd size={20} />}
                 >
-                    <CreateProgram title={"Programs"} />
+                    <CreateProgram
+                        onClose={handleModalClose}
+                        title={"Programs"}
+                    />
                 </ModalButton>
             </Box>
+            <pre>{role}</pre>
 
             <Box component={"section"}>
                 <DataTable
@@ -318,7 +319,10 @@ export default function ProgramsPage() {
                     </Box>
 
                     <Box className="ContentWrapper">
-                        <UpdateProgramForm event={currentRow} />
+                        <UpdateProgramForm
+                            onClose={handleModalClose}
+                            event={currentRow}
+                        />
                     </Box>
                 </Box>
             </Modal>
@@ -366,11 +370,7 @@ function UpdateStatusModal({
             value: currentRow?.creatorName,
             icon: <PersonIcon color="primary" />,
         },
-        // {
-        //     label: "Date Created",
-        //     value: new Date(currentRow?.createdAt).toDateString(),
-        //     icon: <CalendarTodayIcon color="primary" />,
-        // },
+
         {
             label: "Start Date",
             value: new Date(currentRow?.startDate).toDateString(),
@@ -393,7 +393,6 @@ function UpdateStatusModal({
 
         switch (currentRow?.status?.toLowerCase()) {
             case "pending":
-            case "not-approved":
                 return (
                     <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
                         <Button
@@ -451,10 +450,9 @@ function UpdateStatusModal({
                 return null;
         }
     };
-
     return (
         <Modal open={open} onClose={onClose}>
-            <Box className="Modal" sx={{ width: "35%", p: 3 }}>
+            <Box className="Modal" sx={{ p: 3, overflowY: "auto" }}>
                 <Box
                     sx={{
                         display: "flex",
@@ -474,38 +472,28 @@ function UpdateStatusModal({
                 </Box>
                 <Divider />
 
-                <Box
-                    sx={{
-                        px: 2,
-                        // backgroundColor: "grey.100",
-                        borderRadius: 2,
-                    }}
-                >
+                <Box>
                     {programInfo.map((info, index) => (
                         <Box
                             key={info.label + index}
                             sx={{
                                 display: "flex",
-                                gap: 1.5,
-                                px: 1,
+                                gap: 1,
                                 py: 1.5,
-                                borderBottom: "1px solid #ddd",
-                                alignItems: "flex-start",
+                                alignItems: "center",
+                                borderBottom: "0.5px solid #eef",
                             }}
                         >
                             {info.icon}
-                            <Box>
-                                <Typography
-                                    sx={{ mt: -0.5 }}
-                                    variant="subtitle1"
-                                    color="text.secondary"
-                                >
-                                    {info.label}
-                                </Typography>
-                                <Typography variant="caption">
-                                    {info.value}
-                                </Typography>
-                            </Box>
+                            <Typography
+                                variant="subtitle1"
+                                color="text.secondary"
+                            >
+                                {info.label}:
+                            </Typography>
+                            <Typography variant="body2">
+                                {info.value}
+                            </Typography>
                         </Box>
                     ))}
                 </Box>
@@ -516,16 +504,14 @@ function UpdateStatusModal({
                     {renderActionButtons()}
                 </Box>
 
-                {isStartDatePassed &&
-                    (currentRow?.status === "PENDING" ||
-                        currentRow?.status === "NOT-APPROVED") && (
-                        <Typography
-                            color="error"
-                            sx={{ mt: 2, textAlign: "center" }}
-                        >
-                            Cannot modify status: Program start date has passed
-                        </Typography>
-                    )}
+                {isStartDatePassed && (
+                    <Typography
+                        color="error"
+                        sx={{ mt: 1, textAlign: "right" }}
+                    >
+                        Cannot modify status: Program start date has passed
+                    </Typography>
+                )}
             </Box>
         </Modal>
     );

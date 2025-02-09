@@ -19,6 +19,7 @@ import {
 } from "../../../lib/features/program/programSlice";
 import styles from "./Event.module.scss";
 import { useSelector } from "react-redux";
+import CreateProgram from "../../../components/Program/CreateProgram";
 
 export default function Events() {
     const router = useRouter();
@@ -70,6 +71,41 @@ export default function Events() {
         }
     }, [role, router, isProgramsLoading, isError, error, setLoading]);
 
+    const getStatusColor = (status) => {
+        switch (status?.toLowerCase()) {
+            case "approved":
+                return {
+                    bg: "#E8F5E9",
+                    text: "#2E7D32",
+                    border: "#A5D6A7",
+                };
+            case "not-approved":
+                return {
+                    bg: "#FFF3E0",
+                    text: "#E65100",
+                    border: "#FFB74D",
+                };
+            case "pending":
+                return {
+                    bg: "#E3F2FD",
+                    text: "#1565C0",
+                    border: "#90CAF9",
+                };
+            case "rejected":
+                return {
+                    bg: "#FFEBEE",
+                    text: "#C62828",
+                    border: "#EF9A9A",
+                };
+            default:
+                return {
+                    bg: "#F5F5F5",
+                    text: "#616161",
+                    border: "#E0E0E0",
+                };
+        }
+    };
+
     const headCells = [
         { field: "name", headerName: "Name", width: 250 },
         // { field: 'attendees_number', headerName: 'Max Attendees', width: 150 },
@@ -102,11 +138,31 @@ export default function Events() {
             align: "center",
             width: 200,
             renderCell: (params) => (
-                <Typography>{params.value}</Typography>
-                // <Chip
-                // 	label={params.value}
-                // 	color={params.value === 'PENDING' ? 'default' : params.value === 'APPROVED' ? 'success' : 'secondary'}
-                // />
+                <Box
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        px: 1.5,
+                        py: 0.2,
+                        borderRadius: "16px",
+                        backgroundColor: getStatusColor(params.row.status).bg,
+                        border: `1px solid ${
+                            getStatusColor(params.row.status).border
+                        }`,
+                        minWidth: "80px",
+                    }}
+                >
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            color: getStatusColor(params.row.status).text,
+                            fontWeight: 600,
+                        }}
+                    >
+                        {params.row.status.toLowerCase()}
+                    </Typography>
+                </Box>
             ),
         },
         {
@@ -122,10 +178,10 @@ export default function Events() {
                     label="Administer"
                     onClick={() => administerEvent(params.id)}
                     key={params.id}
-                    disabled={
-                        params.row.status === "PENDING" ||
-                        params.row.status === "REJECTED"
-                    }
+                    // disabled={
+                    //     params.row.status === "PENDING" ||
+                    //     params.row.status === "REJECTED"
+                    // }
                     showInMenu
                 />,
                 <GridActionsCellItem
@@ -146,9 +202,13 @@ export default function Events() {
                     text={"Add Program"}
                     startIcon={<IoMdAdd size={20} />}
                 >
-                    <AddEventForm title={"Events"} />
+                    <CreateProgram
+                        onClose={handleModalClose}
+                        title={"Program"}
+                    />
                 </ModalButton>
             </Box>
+            {/* <pre>{JSON.stringify(programs)}</pre> */}
             <Box component={"section"} sx={{ mb: 1 }}>
                 <DataTable
                     title={"Events"}
@@ -167,11 +227,14 @@ export default function Events() {
                 <Box className="Modal">
                     <Box className="CloseButton">
                         <IconButton onClick={handleModalClose}>
-                            <Close />
+                            <Close sx={{ color: "white" }} />
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <UpdateProgramForm event={currentRow} />
+                        <UpdateProgramForm
+                            onClose={handleModalClose}
+                            event={currentRow}
+                        />
                     </Box>
                 </Box>
             </Modal>

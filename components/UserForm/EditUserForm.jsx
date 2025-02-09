@@ -1,19 +1,18 @@
-import { useState } from "react";
-import Box from "@mui/material/Box";
 import {
-    TextField,
+    Divider,
     FormControl,
     FormHelperText,
-    Typography,
     LinearProgress,
-    Divider,
+    TextField,
+    Typography,
 } from "@mui/material";
-import Button from "../Button/Button";
+import Box from "@mui/material/Box";
+import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
 import { useUpdateUserDataMutation } from "../../lib/features/user/userSlice";
-import { useAppContext } from "../../context/AppContext";
+import Button from "../Button/Button";
 
-export default function EditUserForm({ user, label }) {
+export default function EditUserForm({ onClose, user, label }) {
     const [formData, setFormData] = useState({
         full_name: user.full_name,
         email: user.email,
@@ -31,36 +30,43 @@ export default function EditUserForm({ user, label }) {
     const [updateUserData, { isLoading: isUserDataUpdated }] =
         useUpdateUserDataMutation();
 
-    const handleFormSubmission = async () => {
+    const handleFormSubmission = async (event) => {
+        event.preventDefault();
+
+        // Basic email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(formData.email)) {
+            setErrorMessage("Please enter a valid email address");
+            return;
+        }
+
         try {
             const result = await updateUserData({
                 userId: user._id,
-                formData: formData,
+                formData,
                 userRole: user.role,
             }).unwrap();
-
-            if (result.success) {
-                NotificationManager.notify({
-                    message: "User updated successfully!",
-                    type: "success",
-                });
-            }
+            NotificationManager.notify({
+                message: result.message || "User updated successfully!",
+                type: "success",
+            });
+            if (onClose) onClose();
         } catch (error) {
-            setErrorMessage(error?.data?.message);
+            console.error("Update error:", error);
+            setErrorMessage(error?.data?.message || "Error updating user!");
             NotificationManager.notify({
                 message: error?.data?.message || "Error updating user!",
                 type: "error",
             });
         }
     };
-
     return (
-        <Box component="form">
+        <Box component="form" onSubmit={handleFormSubmission}>
             <Typography variant="h5">Edit {label}</Typography>
             {errorMessage !== "" && (
                 <Typography
                     variant="subtitle2"
-                    sx={{ color: "#C00" }}
+                    sx={{ color: "#f00" }}
                     component="div"
                 >
                     {errorMessage}
@@ -77,6 +83,7 @@ export default function EditUserForm({ user, label }) {
                 variant="outlined"
             >
                 <TextField
+                    required
                     disabled={isUserDataUpdated}
                     id="name"
                     name="full_name"
@@ -97,6 +104,7 @@ export default function EditUserForm({ user, label }) {
                 variant="outlined"
             >
                 <TextField
+                    required
                     disabled={isUserDataUpdated}
                     id="email"
                     name="email"
@@ -112,7 +120,7 @@ export default function EditUserForm({ user, label }) {
                     Enter email
                 </FormHelperText>
             </FormControl>
-            <Button disabled={isUserDataUpdated} onClick={handleFormSubmission}>
+            <Button type={"submit"} disabled={isUserDataUpdated}>
                 Update {label}
             </Button>
             {isUserDataUpdated && (

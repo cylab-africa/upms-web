@@ -28,6 +28,7 @@ import {
 } from "../../../lib/features/auditLog/auditLogSlice";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import NotificationManager from "../../../lib/NotificationManager";
+import formatDate from "../../../components/DateFormatter";
 
 function AuditLogPage() {
     const router = useRouter();
@@ -148,8 +149,7 @@ function AuditLogPage() {
             flex: 1,
             headerAlign: "center",
             align: "center",
-            valueGetter: (params) =>
-                new Date(params.row.createdAt).toDateString(),
+            valueGetter: (params) => formatDate(params.row.createdAt, true),
         },
         {
             headerName: "Actions",

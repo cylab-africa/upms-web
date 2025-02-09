@@ -1,28 +1,23 @@
 import {
     AutorenewOutlined,
     CalendarMonthOutlined,
-    CloseOutlined,
     DescriptionOutlined,
     GroupOutlined,
     Groups,
     Inventory,
-    PersonOutline,
+    PersonOutline
 } from "@mui/icons-material";
 import {
     Avatar,
     Box,
     Chip,
     Divider,
-    IconButton,
-    Modal,
     Paper,
     Tab,
     Tabs,
-    Typography,
+    Typography
 } from "@mui/material";
 import React, { useState } from "react";
-import ModalButton from "../ModalButton/ModalButton";
-import { Divide } from "lucide-react";
 
 const TabPanel = ({ children, value, index }) => (
     <div hidden={value !== index} style={{ paddingTop: "16px" }}>
@@ -63,9 +58,11 @@ const PersonCard = ({ person }) => (
             mb: 1,
         }}
     >
-        <Avatar>{person?.full_name?.[0]}</Avatar>
+        <Avatar>{person?.name?.[0]}</Avatar>
         <Box>
-            <Typography variant="subtitle2">{person?.full_name}</Typography>
+            <Typography variant="subtitle2">
+                {person?.name || person?.full_name}
+            </Typography>
             <Typography variant="caption" color="text.secondary">
                 {person?.email}
             </Typography>
@@ -152,7 +149,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
         <Box>
             <Typography variant="h6">{eventDetails?.name}</Typography>
             <Divider sx={{ py: 1 }} />
-            <Box sx={{ height: "65vh", overflowY: "auto" }}>
+            <Box sx={{ height: "65vh", overflowY: "auto", pr:3, pb:3 }}>
                 <Tabs
                     value={tabValue}
                     onChange={handleTabChange}
@@ -174,11 +171,11 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                         label="Integrators"
                         iconPosition="start"
                     />
-                    {/* <Tab
+                    <Tab
                             icon={<Inventory />}
                             label="Products"
                             iconPosition="start"
-                        /> */}
+                        />
                 </Tabs>
 
                 <TabPanel value={tabValue} index={0}>
@@ -267,8 +264,8 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                     )}
                 </TabPanel>
 
-                {/* <TabPanel value={tabValue} index={3}>
-                        <Grid container spacing={2}>
+                <TabPanel value={tabValue} index={3}>
+                        {/* <Grid container spacing={2}>
                             {eventDetails?.products?.map((product, index) => (
                                 <Grid
                                     item
@@ -279,8 +276,30 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                                     <ProductCard product={product} />
                                 </Grid>
                             ))}
-                        </Grid>
-                    </TabPanel> */}
+                        </Grid> */}
+
+                        {eventDetails?.products?.length > 0 ? (
+                        <>
+                            {eventDetails?.products?.map(
+                                (product, index) => (
+                                    <PersonCard
+                                        key={product.id || index}
+                                        person={product}
+                                    />
+                                )
+                            )}
+                        </>
+                    ) : (
+                        <Typography
+                            align="center"
+                            sx={{ mt: 2 }}
+                            variant="body2"
+                            color="text.secondary"
+                        >
+                            No products found
+                        </Typography>
+                    )}
+                    </TabPanel>
             </Box>
         </Box>
     );

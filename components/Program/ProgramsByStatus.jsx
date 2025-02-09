@@ -5,33 +5,36 @@ import Link from "next/link";
 const ProgramsByStatus = ({ programs }) => {
     const today = new Date();
 
-    // Filter for only upcoming events
-    // const filteredPrograms = programs
-    //   .filter((event) => new Date(event.startDate) >= today)
-    //   .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
-    //   .slice(0, 5);
-
     const ongoingPrograms = programs
         .filter((program) => {
-            const startDate = new Date(program.startDate);
-            const endDate = new Date(program.endDate);
+            if (program.status === "APPROVED") {
+                const startDate = new Date(program.startDate);
+                const endDate = new Date(program.endDate);
 
-            // Ongoing if not closed and current date is within start and end dates
-            return !program.isClosed && startDate <= today && endDate >= today;
+                // Ongoing if not closed and current date is within start and end dates
+                return (
+                    !program.isClosed && startDate <= today && endDate >= today
+                );
+            }
         })
         .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
 
     const closedPrograms = programs
         .filter((program) => {
-            const endDate = new Date(program.endDate);
+            if (program.status === "APPROVED") {
+                const endDate = new Date(program.endDate);
 
-            // Closed if marked as closed or end date is before today
-            return program.isClosed || endDate < today;
+                // Closed if marked as closed or end date is before today
+                return program.isClosed || endDate < today;
+            }
         })
-        .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+        .sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
 
     // Combine and slice if you need only a few
-    const combinedPrograms = [...ongoingPrograms, ...closedPrograms].slice(0, 5);
+    const combinedPrograms = [...ongoingPrograms, ...closedPrograms].slice(
+        0,
+        10
+    );
 
     const formatTime = (dateStr) => {
         return new Date(dateStr).toLocaleTimeString("en-US", {
@@ -79,25 +82,33 @@ const ProgramsByStatus = ({ programs }) => {
                                 <Link
                                     href={`/admin/programs/${program._id}`}
                                     passHref
-                                    style={{ textDecoration: "none", color: "inherit" }}
+                                    style={{
+                                        textDecoration: "none",
+                                        color: "inherit",
+                                    }}
                                 >
                                     <Box
                                         sx={{
                                             cursor: "pointer",
                                             transition: "all 0.2s ease-in-out",
                                             "&:hover": {
-                                                backgroundColor: "rgba(0, 0, 0, 0.04)",
+                                                backgroundColor:
+                                                    "rgba(0, 0, 0, 0.04)",
                                                 borderRadius: 1,
                                             },
                                             pt: 2,
                                         }}
                                     >
-                                        <Box display="flex" alignItems="center" gap={2}>
+                                        <Box
+                                            display="flex"
+                                            alignItems="center"
+                                            gap={2}
+                                        >
                                             <Box
                                                 sx={{
                                                     minWidth: "70px",
                                                     textAlign: "center",
-                                                      backgroundColor: "grey.300",
+                                                    backgroundColor: "grey.300",
                                                     // backgroundColor:
                                                     //     status === "Closed" ? "grey.500" : "primary.light",
                                                     // color: "white",
@@ -105,11 +116,16 @@ const ProgramsByStatus = ({ programs }) => {
 
                                                     borderRadius: 1,
                                                     p: 1,
-                                                    display: { xs: "none", lg: "block" },
+                                                    display: {
+                                                        xs: "none",
+                                                        lg: "block",
+                                                    },
                                                 }}
                                             >
                                                 <Typography variant="caption">
-                                                    {formatTime(program.startDate)}
+                                                    {formatTime(
+                                                        program.startDate
+                                                    )}
                                                 </Typography>
                                             </Box>
                                             <Box flex={1}>
@@ -118,7 +134,8 @@ const ProgramsByStatus = ({ programs }) => {
                                                     fontWeight={500}
                                                     sx={{
                                                         color: "text.secondary",
-                                                        transition: "color 0.2s ease-in-out",
+                                                        transition:
+                                                            "color 0.2s ease-in-out",
                                                         "&:hover": {
                                                             color: "primary.main",
                                                         },
@@ -126,16 +143,23 @@ const ProgramsByStatus = ({ programs }) => {
                                                 >
                                                     {program.name}
                                                 </Typography>
-                                                <Box display={"flex"} alignItems={"center"} gap={1}>
+                                                <Box
+                                                    display={"flex"}
+                                                    alignItems={"center"}
+                                                    gap={1}
+                                                >
                                                     <Typography
                                                         variant="caption"
                                                         py={1}
                                                         color="text.secondary"
                                                     >
-                                                        {new Date(program.startDate).toLocaleDateString(
+                                                        {new Date(
+                                                            program.startDate
+                                                        ).toLocaleDateString(
                                                             "en-US",
                                                             {
-                                                                weekday: "long",
+                                                                weekday:
+                                                                    "short",
                                                                 year: "numeric",
                                                                 month: "long",
                                                                 day: "numeric",
@@ -145,21 +169,48 @@ const ProgramsByStatus = ({ programs }) => {
                                                     <Typography
                                                         variant="caption"
                                                         sx={{
-                                                            display: "inline-block",
+                                                            display:
+                                                                "inline-block",
                                                             padding: "2px 10px",
                                                             backgroundColor:
-                                                                status === "Closed"
+                                                                status ===
+                                                                "Closed"
                                                                     ? "grey.300"
                                                                     : "primary.light",
                                                             color:
-                                                                status === "Closed"
+                                                                status ===
+                                                                "Closed"
                                                                     ? "text.secondary"
                                                                     : "white",
-                                                            borderRadius: "20px",
+                                                            borderRadius:
+                                                                "20px",
                                                         }}
                                                     >
                                                         {status}
                                                     </Typography>
+                                                    {(program.startDate ===
+                                                        today ||
+                                                        program.endDate ===
+                                                            today) && (
+                                                        <Typography
+                                                            variant="caption"
+                                                            sx={{
+                                                                display:
+                                                                    "inline-block",
+                                                                padding:
+                                                                    "2px 10px",
+                                                                backgroundColor:
+                                                                    "yellow.300",
+                                                                borderRadius:
+                                                                    "20px",
+                                                            }}
+                                                        >
+                                                            {program.startDate ===
+                                                            today
+                                                                ? "Starts today"
+                                                                : "Ends today"}
+                                                        </Typography>
+                                                    )}
                                                 </Box>
                                             </Box>
                                         </Box>

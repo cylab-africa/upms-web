@@ -1,9 +1,7 @@
 export const defaultConfig = {
-	mainApi: "https://example.com",
-	// mainApi: "http://localhost:3000",
-	mainApiLocal: "http://localhost:3000",
-	mainApiLive: "https://example.com",
-	mosipCallbackUrl: "https://example.com/programs/mosip/callback",
-	middlewareUrl: "https://example.com/"
-	
-}
+    mainApi: process.env.NEXT_PUBLIC_MAIN_API,
+    mainApiLocal: process.env.NEXT_PUBLIC_MAIN_API_LOCAL,
+    mainApiLive: process.env.NEXT_PUBLIC_MAIN_API_LIVE,
+    mosipCallbackUrl: process.env.NEXT_PUBLIC_MOSIP_CALLBACK_URL,
+    middlewareUrl: process.env.NEXT_PUBLIC_MIDDLEWARE_URL,
+};

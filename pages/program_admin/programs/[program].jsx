@@ -45,6 +45,7 @@ export default function ProgramDetails() {
     const router = useRouter();
     const { isLoading, setLoading } = useAppContext();
     const role = useSelector(selectCurrentRole);
+
     const programId = router.query.program;
     const [mosip_secrets, setMosipSecrets] = useState([]);
     const [openModal, setOpenModal] = useState(false);
@@ -60,8 +61,6 @@ export default function ProgramDetails() {
 
     const {
         data: programAttendeesData,
-        isError,
-        error,
         isLoading: isProgramAttendeesDataLoading,
     } = useGetProgramAttendeesQuery({ id: programId });
     const programAttendees = programAttendeesData?.entities
@@ -81,34 +80,16 @@ export default function ProgramDetails() {
             !program.products?.length ||
             !program.beneficiaries?.length);
 
+    console.log("role", role);
+
     useEffect(() => {
-        if (role !== "event_admin") {
-            router.push("/");
-            return;
-        }
+        if (!role) return;
+        if (role !== "event_admin") router.push("/");
+    }, [role, router]);
 
-        setOpenModal(false);
-        setOpenManualModal(false);
-
-        if (programId && !program?.length) {
-            setLoading(isProgramLoading);
-        }
-        if (isError) {
-            NotificationManager.notify({
-                message: error?.data?.message || "Failed to fetch Attendees!",
-                type: "error",
-            });
-        }
-    }, [
-        role,
-        router,
-        program,
-        isError,
-        error,
-        programId,
-        setLoading,
-        isProgramLoading,
-    ]);
+    useEffect(() => {
+        if (programId && !program?.length) setLoading(isProgramLoading);
+    }, [programId, program, isProgramLoading, setLoading]);
 
     const handleDrawerClose = () => {
         setSelectedRow(null);
@@ -152,15 +133,13 @@ export default function ProgramDetails() {
         try {
             const result = await manuallyAuthenticateAttendee({
                 programId: programId,
-                userId: user.id,
+                userId: user._id,
             }).unwrap();
 
-            if (result.success) {
-                NotificationManager.notify({
-                    message: "Authentication successful!",
-                    type: "success",
-                });
-            }
+            NotificationManager.notify({
+                message: result.message || "Authentication successful!",
+                type: "success",
+            });
         } catch (error) {
             NotificationManager.notify({
                 message: error?.data?.message || "Error authenticating user!",
@@ -369,7 +348,7 @@ export default function ProgramDetails() {
                 selectedRow={selectedRow}
                 program={program}
                 // handleEditSubsidy={handleEditSubsidy}
-                isLoading={isLoading}
+                isLoading={isProgramAttendeesDataLoading}
             />
             <Modal
                 open={openModal}
@@ -399,8 +378,8 @@ export default function ProgramDetails() {
             <Modal
                 open={openManualModal}
                 onClose={handleManualModalClose}
-                aria-labelledby="modal-modal-title"
-                aria-describedby="modal-modal-description"
+                aria-labelledby="manual-auth-modal"
+                aria-describedby="manual-auth-description"
                 sx={{
                     display: "flex",
                     alignItems: "center",
@@ -408,47 +387,91 @@ export default function ProgramDetails() {
                 }}
             >
                 <Box className={styles.Modal}>
+                    {/* Header Section */}
                     <Box className={styles.CloseButton}>
                         <IconButton onClick={handleManualModalClose}>
                             <CloseIcon sx={{ color: "#fff" }} />
                         </IconButton>
                     </Box>
-                    <Box
-                        className={styles.ContentWrapper}
-                        sx={{
-                            margin: "10px",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            flexDirection: "column",
-                        }}
-                    >
-                        <Typography variant="h6" gutterBottom>
-                            <p>
-                                Would you like to authenticate{" "}
-                                {activeUser.user?.name} manually?
-                            </p>
-                            <Divider style={{ margin: "16px 0" }} />
+
+                    <Box p={3}>
+                        <Box
+                            display="flex"
+                            gap={1}
+                            alignItems={"center"}
+                            mb={2}
+                        >
+                            <SiAuthelia size={24} color="#009647" />
+                            <Typography
+                                variant="h6"
+                                component="div"
+                                gutterBottom
+                                sx={{ fontWeight: 500 }}
+                            >
+                                Manual Authentication
+                            </Typography>
+                        </Box>
+
+                        <Typography
+                            variant="body1"
+                            color="text.secondary"
+                            sx={{ mb: 3 }}
+                        >
+                            Would you like to authenticate{" "}
+                            <Typography
+                                component="span"
+                                color="text.primary"
+                                fontWeight="500"
+                            >
+                                {activeUser?.name}
+                            </Typography>{" "}
+                            manually?
                         </Typography>
 
-                        <Button
-                            variant="contained"
-                            disabled={isLoading}
-                            onClick={() => handleButtonClick(activeUser)}
+                        <Divider sx={{ my: 2 }} />
+
+                        <Box
                             sx={{
-                                backgroundColor: "primary.main",
-                                "&:hover": {
-                                    backgroundColor: "primary.main",
-                                    boxShadow: "none",
-                                },
+                                display: "flex",
+                                gap: 2,
+                                justifyContent: "flex-end",
+                                mt: 3,
                             }}
                         >
-                            AUTHENTICATE
-                        </Button>
+                            <Button
+                                variant="outlined"
+                                onClick={handleManualModalClose}
+                                sx={{ minWidth: 100 }}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                variant="contained"
+                                disabled={isAttendeeManuallyAuth}
+                                onClick={() => handleButtonClick(activeUser)}
+                                sx={{
+                                    minWidth: 100,
+                                    bgcolor: "success.main",
+                                    "&:hover": {
+                                        bgcolor: "success.dark",
+                                    },
+                                }}
+                            >
+                                Authenticate
+                            </Button>
+                        </Box>
+
+                        {/* Loading Progress */}
                         {isLoading && (
-                            <LinearProgress
-                                sx={{ width: "178px", height: "5px" }}
-                            />
+                            <Box sx={{ mt: 2 }}>
+                                <LinearProgress
+                                    sx={{
+                                        width: "100%",
+                                        height: "4px",
+                                        borderRadius: "2px",
+                                    }}
+                                />
+                            </Box>
                         )}
                     </Box>
                 </Box>
