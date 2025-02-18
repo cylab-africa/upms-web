@@ -378,7 +378,6 @@ const UploadParticipants = ({ onClose }) => {
                     Cancel
                 </Button>
                 <Button
-                    color="primary"
                     variant="contained"
                     onClick={handleUpload}
                     disabled={isLoading}

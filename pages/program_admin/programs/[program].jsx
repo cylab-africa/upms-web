@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";inde
+import { useEffect, useState } from "react";
 import { BsEye } from "react-icons/bs";
 import { FaFingerprint } from "react-icons/fa";
 import { IoMdAdd } from "react-icons/io";
@@ -53,7 +53,6 @@ export default function ProgramDetails() {
     const [activeUser, setActiveUser] = useState({});
 
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-    const [openProgramDetail, setOpenProgramDetail] = useState(false);
     const [selectedRow, setSelectedRow] = useState();
 
     const { isLoading: isProgramLoading } = useGetProgramsQuery();
