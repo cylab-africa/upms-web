@@ -1,7 +1,8 @@
+import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
-import EditIcon from "@mui/icons-material/Edit";
 import {
     Box,
+    Button,
     CircularProgress,
     Divider,
     IconButton,
@@ -11,16 +12,15 @@ import {
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
-import { BiReset } from "react-icons/bi";
 import { IoMdAdd } from "react-icons/io";
-import { TbReload } from "react-icons/tb";
+import { MdOutlineFileUpload } from "react-icons/md";
 import { useSelector } from "react-redux";
 import DataTable from "../../../components/DataTable/DataTable";
+import FileUploadSection from "../../../components/FileUpload/FileUploadSection";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
 import AddParticipantForm from "../../../components/ParticipantForm/AddParticipantForm";
 import EditParticipantForm from "../../../components/ParticipantForm/EditParticipantForm";
-import EditParticipantVIDForm from "../../../components/ParticipantForm/EditParticipantVIDForm";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import {
@@ -31,10 +31,6 @@ import {
 } from "../../../lib/features/participant/participantSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Index.module.scss";
-import { MdOutlineFileUpload } from "react-icons/md";
-import FileUploadSection from "../../../components/FileUpload/FileUploadSection";
-import { CachedOutlined, EditOutlined } from "@mui/icons-material";
-import Button from "../../../components/Button/Button";
 
 export default function Participants() {
     const router = useRouter();
@@ -53,8 +49,6 @@ export default function Participants() {
     const [loadingUsers, setLoadingUsers] = useState({});
 
     const [updateParticipantStatus] = useUpdateParticipantStatusMutation();
-
-    const [files, setFiles] = useState({});
 
     useEffect(() => {
         if (role !== "admin") {
@@ -337,13 +331,13 @@ const UploadParticipants = ({ onClose }) => {
     };
 
     const handleUpload = async () => {
-        if (!files.citizens) {
+        if (!files.fileCitizens) {
             setUploadError("Please select a file to upload");
             return;
         }
 
         const formData = new FormData();
-        formData.append("citizens", files.citizens);
+        formData.append("fileCitizens", files.fileCitizens);
 
         try {
             const response = await uploadParticipants(formData).unwrap();
@@ -367,16 +361,15 @@ const UploadParticipants = ({ onClose }) => {
     return (
         <Box>
             <FileUploadSection
-                field="citizens"
+                field="fileCitizens"
                 label="Upload Participants"
                 helperText="Upload a CSV file containing participants data"
-                value={files.citizens}
+                value={files.fileCitizens}
                 hasHeader
                 onChange={handleFileChange}
                 error={uploadError}
             />
-            <Divider />
-            <Box display="flex" justifyContent="flex-end" mt={2} gap={2}>
+            <Box display="flex" justifyContent="flex-end" mt={5} gap={2}>
                 <Button
                     variant="secondary"
                     onClick={onClose}
@@ -385,7 +378,8 @@ const UploadParticipants = ({ onClose }) => {
                     Cancel
                 </Button>
                 <Button
-                    variant="primary"
+                    color="primary"
+                    variant="contained"
                     onClick={handleUpload}
                     disabled={isLoading}
                 >
