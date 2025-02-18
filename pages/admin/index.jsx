@@ -76,8 +76,6 @@ export default function Dashboard() {
                             </Paper>
                         </Grid>
 
-                        {/* <pre>{JSON.stringify(dashboardData, null, 4)}</pre> */}
-
                         {/* Charts Section */}
                         <Grid
                             item
@@ -128,11 +126,12 @@ export default function Dashboard() {
                                                 </Typography>
                                             </Box>
                                         </Box>
+                                        {/* <pre>{JSON.stringify(dashboardData.programs, null, 4)}</pre> */}
                                         {dashboardData.programs
                                             .numberOfPrograms > 0 ? (
                                             <ProgramStatusChart
                                                 programs={
-                                                    dashboardData.programs.list
+                                                    dashboardData.programs
                                                 }
                                             />
                                         ) : (

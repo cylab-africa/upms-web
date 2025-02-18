@@ -3,6 +3,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import {
     Box,
     CircularProgress,
+    Divider,
     IconButton,
     Modal,
     Typography,
@@ -26,12 +27,14 @@ import {
     selectAllParticipants,
     useGetParticipantsQuery,
     useUpdateParticipantStatusMutation,
+    useUploadParticipantsMutation,
 } from "../../../lib/features/participant/participantSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Index.module.scss";
 import { MdOutlineFileUpload } from "react-icons/md";
 import FileUploadSection from "../../../components/FileUpload/FileUploadSection";
 import { CachedOutlined, EditOutlined } from "@mui/icons-material";
+import Button from "../../../components/Button/Button";
 
 export default function Participants() {
     const router = useRouter();
@@ -139,13 +142,6 @@ export default function Participants() {
         },
         [updateParticipantStatus]
     );
-
-    const handleFileChange = (field, file) => {
-        setFiles((prev) => ({
-            ...prev,
-            [field]: file,
-        }));
-    };
 
     const headCells = [
         { field: "name", headerName: "Name", width: 200 },
@@ -282,13 +278,7 @@ export default function Participants() {
                     variant="outlined"
                     startIcon={<MdOutlineFileUpload size={20} />}
                 >
-                    <FileUploadSection
-                        field="files"
-                        label={"Upload Participants"}
-                        helperText="Upload a CSV file containing participants data"
-                        value={files} hasHeader
-                        onChange={(e) => setFiles(e.target.files[0])}
-                    />
+                    <UploadParticipants onClose={handleModalClose} />
                 </ModalButton>
                 <ModalButton
                     text={"Add participant"}
@@ -329,27 +319,79 @@ export default function Participants() {
                     </Box>
                 </Box>
             </Modal>
-
-            {/* <Modal
-                open={openVIDModal}
-                onClose={handleVIDModalClose}
-                aria-labelledby="modal-modal-title"
-                aria-describedby="modal-modal-description"
-            >
-                <Box className="Modal">
-                    <Box className="CloseButton">
-                        <IconButton onClick={handleVIDModalClose}>
-                            <CloseIcon sx={{ color: "#fff" }} />
-                        </IconButton>
-                    </Box>
-                    <Box className="ContentWrapper">
-                        <EditParticipantVIDForm
-                            onClose={handleVIDModalClose}
-                            participant={participant}
-                        />
-                    </Box>
-                </Box>
-            </Modal> */}
         </Layout>
     );
 }
+
+const UploadParticipants = ({ onClose }) => {
+    const [files, setFiles] = useState({});
+    const [uploadError, setUploadError] = useState("");
+    const [uploadParticipants, { isLoading }] = useUploadParticipantsMutation();
+
+    const handleFileChange = (field, file) => {
+        setUploadError("");
+        setFiles((prev) => ({
+            ...prev,
+            [field]: file,
+        }));
+    };
+
+    const handleUpload = async () => {
+        if (!files.citizens) {
+            setUploadError("Please select a file to upload");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("citizens", files.citizens);
+
+        try {
+            const response = await uploadParticipants(formData).unwrap();
+            NotificationManager.notify({
+                message:
+                    response.message || "Participants uploaded successfully",
+                type: "success",
+            });
+            onClose();
+        } catch (error) {
+            setUploadError(
+                error.data?.message || "Failed to upload participants"
+            );
+            NotificationManager.notify({
+                message: error.data?.message || "Failed to upload participants",
+                type: "error",
+            });
+        }
+    };
+
+    return (
+        <Box>
+            <FileUploadSection
+                field="citizens"
+                label="Upload Participants"
+                helperText="Upload a CSV file containing participants data"
+                value={files.citizens}
+                hasHeader
+                onChange={handleFileChange}
+                error={uploadError}
+            />
+            <Divider />
+            <Box display="flex" justifyContent="flex-end" mt={2} gap={2}>
+                <Button
+                    variant="secondary"
+                    onClick={onClose}
+                    disabled={isLoading}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    variant="primary"
+                    onClick={handleUpload}
+                    disabled={isLoading}
+                >
+                    {isLoading ? "Uploading..." : "Upload"}
+                </Button>
+            </Box>
+        </Box>
+    );
+};
