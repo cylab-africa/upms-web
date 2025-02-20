@@ -3,6 +3,9 @@ FROM node:18.20.3-alpine3.19
 # Create app directory
 WORKDIR /usr/src/app
 
+ENV NEXT_PUBLIC_MAIN_API=https://example.com
+
+
 # Install app dependencies
 # A wildcard is used to ensure both package.json AND package-lock.json are copied
 # where available (npm@5+)
