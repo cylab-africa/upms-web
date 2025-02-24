@@ -22,7 +22,7 @@ import { FaFingerprint } from "react-icons/fa";
 import { IoMdAdd } from "react-icons/io";
 import { SiAuthelia } from "react-icons/si";
 import { useSelector } from "react-redux";
-import AddAttendeeForm from "../../../components/AddAttendeeForm/AddAttendeeForm";
+import AddAttendeeForm from "../../../components/AddBeneficiaryForm/AddBeneficiaryForm";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
@@ -154,21 +154,22 @@ export default function ProgramDetails() {
             width: 300,
             headerAlign: "left",
             align: "left",
+            renderCell: (params) => params.row.metadata?.beneficiaryName,
         },
         {
-            field: "andrewID",
-            headerName: "Andrew ID",
+            field: "vid",
+            headerName: "VID",
             width: 300,
             headerAlign: "center",
             align: "center",
         },
         {
-            field: "VID_end",
-            headerName: "VID",
+            field: "uin_end",
+            headerName: "UIN",
             width: 250,
             align: "center",
             headerAlign: "center",
-            valueGetter: (params) => "********" + params.row.VID_end,
+            valueGetter: (params) => "********" + params.row.uin_end,
         },
         {
             field: "biometric_auth",
@@ -288,6 +289,7 @@ export default function ProgramDetails() {
                 <ModalButton
                     variant={"outlined"}
                     text="View Details"
+                    width={"720px"}
                     startIcon={<InfoOutlined size={20} />}
                 >
                     <ProgramDetailsModal
@@ -309,11 +311,11 @@ export default function ProgramDetails() {
                         </ModalButton>
                     )}
                     <ModalButton
-                        text="Add Attendee"
+                        text="Add Beneficiary"
                         startIcon={<IoMdAdd size={20} />}
                     >
                         <AddAttendeeForm
-                            title="Attendee"
+                            title="Beneficiary"
                             programId={programId}
                         />
                     </ModalButton>

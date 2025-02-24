@@ -178,10 +178,10 @@ export default function Events() {
                     label="Administer"
                     onClick={() => administerEvent(params.id)}
                     key={params.id}
-                    // disabled={
-                    //     params.row.status === "PENDING" ||
-                    //     params.row.status === "REJECTED"
-                    // }
+                    disabled={
+                        params.row.status === "PENDING" ||
+                        params.row.status === "REJECTED"
+                    }
                     showInMenu
                 />,
                 <GridActionsCellItem
@@ -200,6 +200,7 @@ export default function Events() {
             <Box component="section" className={styles.TopSection}>
                 <ModalButton
                     text={"Add Program"}
+                    width={"650px"}
                     startIcon={<IoMdAdd size={20} />}
                 >
                     <CreateProgram

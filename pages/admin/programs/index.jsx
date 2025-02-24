@@ -283,6 +283,7 @@ export default function ProgramsPage() {
             <Box component="section" className={styles.TopSection}>
                 <ModalButton
                     text={"Add Program"}
+                    width={"650px"}
                     startIcon={<IoMdAdd size={20} />}
                 >
                     <CreateProgram

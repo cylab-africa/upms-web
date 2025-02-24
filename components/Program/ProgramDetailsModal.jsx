@@ -5,7 +5,7 @@ import {
     GroupOutlined,
     Groups,
     Inventory,
-    PersonOutline
+    PersonOutline,
 } from "@mui/icons-material";
 import {
     Avatar,
@@ -15,7 +15,7 @@ import {
     Paper,
     Tab,
     Tabs,
-    Typography
+    Typography,
 } from "@mui/material";
 import React, { useState } from "react";
 
@@ -149,7 +149,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
         <Box>
             <Typography variant="h6">{eventDetails?.name}</Typography>
             <Divider sx={{ py: 1 }} />
-            <Box sx={{ height: "65vh", overflowY: "auto", pr:3, pb:3 }}>
+            <Box sx={{ minHeight: "65vh", overflowY: "auto", pr: 3, pb: 3 }}>
                 <Tabs
                     value={tabValue}
                     onChange={handleTabChange}
@@ -172,10 +172,10 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                         iconPosition="start"
                     />
                     <Tab
-                            icon={<Inventory />}
-                            label="Products"
-                            iconPosition="start"
-                        />
+                        icon={<Inventory />}
+                        label="Products"
+                        iconPosition="start"
+                    />
                 </Tabs>
 
                 <TabPanel value={tabValue} index={0}>
@@ -265,7 +265,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                 </TabPanel>
 
                 <TabPanel value={tabValue} index={3}>
-                        {/* <Grid container spacing={2}>
+                    {/* <Grid container spacing={2}>
                             {eventDetails?.products?.map((product, index) => (
                                 <Grid
                                     item
@@ -278,16 +278,14 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                             ))}
                         </Grid> */}
 
-                        {eventDetails?.products?.length > 0 ? (
+                    {eventDetails?.products?.length > 0 ? (
                         <>
-                            {eventDetails?.products?.map(
-                                (product, index) => (
-                                    <PersonCard
-                                        key={product.id || index}
-                                        person={product}
-                                    />
-                                )
-                            )}
+                            {eventDetails?.products?.map((product, index) => (
+                                <PersonCard
+                                    key={product.id || index}
+                                    person={product}
+                                />
+                            ))}
                         </>
                     ) : (
                         <Typography
@@ -299,7 +297,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                             No products found
                         </Typography>
                     )}
-                    </TabPanel>
+                </TabPanel>
             </Box>
         </Box>
     );

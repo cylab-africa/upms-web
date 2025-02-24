@@ -5,32 +5,25 @@ import Link from "next/link";
 const ProgramsByStatus = ({ programs }) => {
     const today = new Date();
 
-    const ongoingPrograms = programs
-        .filter((program) => {
-            if (program.status === "APPROVED") {
-                const startDate = new Date(program.startDate);
-                const endDate = new Date(program.endDate);
+    const ongoingPrograms = programs.filter((program) => {
+        if (program.status === "APPROVED") {
+            const startDate = new Date(program.startDate);
+            const endDate = new Date(program.endDate);
 
-                // Ongoing if not closed and current date is within start and end dates
-                return (
-                    !program.isClosed && startDate <= today && endDate >= today
-                );
-            }
-        })
-        .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+            // Ongoing if not closed and current date is within start and end dates
+            return !program.isClosed && startDate <= today && endDate >= today;
+        }
+    });
 
-    const closedPrograms = programs
-        .filter((program) => {
-            if (program.status === "APPROVED") {
-                const endDate = new Date(program.endDate);
+    const closedPrograms = programs.filter((program) => {
+        if (program.status === "APPROVED") {
+            const endDate = new Date(program.endDate);
 
-                // Closed if marked as closed or end date is before today
-                return program.isClosed || endDate < today;
-            }
-        })
-        .sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+            // Closed if marked as closed or end date is before today
+            return program.isClosed && endDate < today;
+        }
+    });
 
-    // Combine and slice if you need only a few
     const combinedPrograms = [...ongoingPrograms, ...closedPrograms].slice(
         0,
         10
@@ -50,7 +43,6 @@ const ProgramsByStatus = ({ programs }) => {
                 <FeedOutlined color="primary" />
                 <Typography variant="h6">Administered Programs</Typography>
             </Box>
-            {/* <pre>{JSON.stringify(combinedPrograms,null,4)}</pre> */}
 
             <Box
                 sx={{
@@ -174,14 +166,15 @@ const ProgramsByStatus = ({ programs }) => {
                                                             padding: "2px 10px",
                                                             backgroundColor:
                                                                 status ===
-                                                                "Closed"
-                                                                    ? "grey.300"
-                                                                    : "primary.light",
+                                                                "Ongoing"
+                                                                    ? "primary.light"
+                                                                    : "grey.300",
+
                                                             color:
                                                                 status ===
-                                                                "Closed"
-                                                                    ? "text.secondary"
-                                                                    : "white",
+                                                                "Ongoing"
+                                                                    ? "white"
+                                                                    : "text.secondary",
                                                             borderRadius:
                                                                 "20px",
                                                         }}

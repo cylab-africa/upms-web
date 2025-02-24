@@ -19,36 +19,36 @@ import DataTable from "../../../components/DataTable/DataTable";
 import FileUploadSection from "../../../components/FileUpload/FileUploadSection";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
-import AddParticipantForm from "../../../components/ParticipantForm/AddParticipantForm";
-import EditParticipantForm from "../../../components/ParticipantForm/EditParticipantForm";
+import AddCitizenForm from "../../../components/citizenForm/AddCitizenForm";
+import EditCitizenForm from "../../../components/citizenForm/EditCitizenForm";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import {
-    selectAllParticipants,
-    useGetParticipantsQuery,
-    useUpdateParticipantStatusMutation,
-    useUploadParticipantsMutation,
-} from "../../../lib/features/participant/participantSlice";
+    selectAllCitizens,
+    useGetCitizensQuery,
+    useUpdateCitizenStatusMutation,
+    useUploadCitizensMutation,
+} from "../../../lib/features/citizen/citizenSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Index.module.scss";
 
-export default function Participants() {
+export default function Citizens() {
     const router = useRouter();
     const { setLoading } = useAppContext();
     const role = useSelector(selectCurrentRole);
-    const [participant, setParticipant] = useState({});
+    const [citizen, setCitizen] = useState({});
     const [openModal, setOpenModal] = useState(false);
 
     const {
-        isLoading: isParticipantsLoading,
+        isLoading: isCitizensLoading,
         isError,
         error,
-    } = useGetParticipantsQuery();
-    const participantsData = useSelector(selectAllParticipants);
+    } = useGetCitizensQuery();
+    const citizensData = useSelector(selectAllCitizens);
 
     const [loadingUsers, setLoadingUsers] = useState({});
 
-    const [updateParticipantStatus] = useUpdateParticipantStatusMutation();
+    const [updateCitizenStatus] = useUpdateCitizenStatusMutation();
 
     useEffect(() => {
         if (role !== "admin") {
@@ -56,11 +56,11 @@ export default function Participants() {
             return;
         }
 
-        if (participantsData) {
-            setLoading(isParticipantsLoading);
+        if (citizensData) {
+            setLoading(isCitizensLoading);
         }
 
-        if (!participantsData || isError) {
+        if (!citizensData || isError) {
             NotificationManager.notify({
                 message: error?.data?.message || "Failed to fetch citizens!",
             });
@@ -68,40 +68,39 @@ export default function Participants() {
     }, [
         role,
         router,
-        participantsData,
+        citizensData,
         error,
         isError,
         setLoading,
-        isParticipantsLoading,
+        isCitizensLoading,
     ]);
 
     const handleModalClose = () => {
         setOpenModal(false);
     };
-    const editParticipant = useCallback(
+    const editCitizen = useCallback(
         (row) => () => {
-            setParticipant(row);
+            setCitizen(row);
             setOpenModal(true);
         },
         []
     );
 
-    const disableParticipant = useCallback(
+    const disableCitizen = useCallback(
         (id) => {
             setLoadingUsers((prev) => ({ ...prev, [id]: true }));
-            updateParticipantStatus({ participantId: id, status: false })
+            updateCitizenStatus({ citizenId: id, status: false })
                 .unwrap()
                 .then((res) => {
                     NotificationManager.notify({
-                        message: res.message || "Participant has been disabled",
+                        message: res.message || "Citizen has been disabled",
                         type: "success",
                     });
                 })
                 .catch((err) => {
                     NotificationManager.notify({
                         message:
-                            err.data?.message ||
-                            "Failed to disable Participant",
+                            err.data?.message || "Failed to disable Citizen",
                         type: "error",
                     });
                 })
@@ -109,24 +108,24 @@ export default function Participants() {
                     setLoadingUsers((prev) => ({ ...prev, [id]: false }));
                 });
         },
-        [updateParticipantStatus]
+        [updateCitizenStatus]
     );
 
-    const enableParticipant = useCallback(
+    const enableCitizen = useCallback(
         (id) => {
             setLoadingUsers((prev) => ({ ...prev, [id]: true }));
-            updateParticipantStatus({ participantId: id, status: true })
+            updateCitizenStatus({ citizenId: id, status: true })
                 .unwrap()
                 .then((res) => {
                     NotificationManager.notify({
-                        message: res.message || "Participant has been enabled",
+                        message: res.message || "Citizen has been enabled",
                         type: "success",
                     });
                 })
                 .catch((err) => {
                     NotificationManager.notify({
                         message:
-                            err.data?.message || "Failed to enable Participant",
+                            err.data?.message || "Failed to enable Citizen",
                         type: "error",
                     });
                 })
@@ -134,35 +133,39 @@ export default function Participants() {
                     setLoadingUsers((prev) => ({ ...prev, [id]: false }));
                 });
         },
-        [updateParticipantStatus]
+        [updateCitizenStatus]
     );
 
     const headCells = [
-        { field: "name", headerName: "Name", width: 200 },
+        // { field: "name", headerName: "Name", width: 200 },
         {
-            field: "andrewID",
-            headerName: "andrewID",
+            field: "vid",
+            headerName: "VID",
             width: 200,
             headerAlign: "center",
             align: "center",
         },
         {
-            field: "VID",
-            headerName: "VID",
+            field: "uin",
+            headerName: "UIN",
             headerAlign: "center",
             align: "center",
             width: 200,
             renderCell: (params) => {
-                const vidEnd = params.row.VID_end;
+                const vidEnd = params.row.uin_end;
                 return `*******${vidEnd}`;
             },
         },
         {
-            field: "createdAt",
-            headerName: "Date Created",
+            field: "previous_auth_time",
+            headerName: "Previous Auth Time",
             width: 200,
             headerAlign: "center",
             align: "center",
+            renderCell: (params) =>
+                params.row.previous_auth_time
+                    ? params.row.previous_auth_time
+                    : "-",
         },
         {
             field: "is_active",
@@ -171,9 +174,6 @@ export default function Participants() {
             headerAlign: "center",
             align: "center",
             renderCell: (params) => (
-                // <Typography>
-                //     {params.row.is_active ? "Active" : "Inactive"}
-                // </Typography>
                 <Box>
                     {loadingUsers[params.id] ? (
                         <CircularProgress size={20} />
@@ -196,14 +196,14 @@ export default function Participants() {
                 <GridActionsCellItem
                     icon={<EditOutlined color="primary" />}
                     label="Update"
-                    onClick={editParticipant(params.row)}
+                    onClick={editCitizen(params.row)}
                     key={params.id}
                     showInMenu
                 />,
                 // <GridActionsCellItem
                 //     icon={<EditIcon />}
                 //     label="Edit VID"
-                //     onClick={editVIDParticipant(params.row)}
+                //     onClick={editVIDCitizen(params.row)}
                 //     key={params.id}
                 //     showInMenu
                 // />,
@@ -225,7 +225,7 @@ export default function Participants() {
                             </Box>
                         }
                         label="Disable"
-                        onClick={() => disableParticipant(params.id)}
+                        onClick={() => disableCitizen(params.id)}
                         key={params.id}
                         showInMenu
                     />
@@ -247,7 +247,7 @@ export default function Participants() {
                             </Box>
                         }
                         label="Enable"
-                        onClick={() => enableParticipant(params.id)}
+                        onClick={() => enableCitizen(params.id)}
                         key={params.id}
                         showInMenu
                     />
@@ -257,40 +257,37 @@ export default function Participants() {
     ];
 
     return (
-        <Layout
-            user_role={role}
-            title={"Participants"}
-            appBarTitle="Participants"
-        >
+        <Layout user_role={role} title={"Citizens"} appBarTitle="Citizens">
             <Box
                 component="section"
                 className={styles.TopSection}
                 sx={{ gap: 2 }}
             >
                 <ModalButton
-                    text="Upload Participants"
+                    text="Upload Citizens"
                     variant="outlined"
                     startIcon={<MdOutlineFileUpload size={20} />}
                 >
-                    <UploadParticipants onClose={handleModalClose} />
+                    <UploadCitizens onClose={handleModalClose} />
                 </ModalButton>
                 <ModalButton
-                    text={"Add participant"}
+                    text={"Add Citizen"}
                     startIcon={<IoMdAdd size={20} />}
                 >
-                    <AddParticipantForm
+                    <AddCitizenForm
                         onClose={handleModalClose}
-                        title={"participants"}
+                        title={"Citizen"}
                     />
                 </ModalButton>
             </Box>
+            {/* <pre>{JSON.stringify(citizensData, null, 4)}</pre> */}
             <Box component={"section"}>
                 <DataTable
-                    title={"Participants"}
+                    title={"Citizens"}
                     columns={headCells}
-                    rows={participantsData}
+                    rows={citizensData}
                     pageSize={10}
-                    allowRowSelection
+                    // allowRowSelection
                 />
             </Box>
             <Modal
@@ -306,9 +303,9 @@ export default function Participants() {
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditParticipantForm
+                        <EditCitizenForm
                             onClose={handleModalClose}
-                            participant={participant}
+                            citizen={citizen}
                         />
                     </Box>
                 </Box>
@@ -317,10 +314,10 @@ export default function Participants() {
     );
 }
 
-const UploadParticipants = ({ onClose }) => {
+const UploadCitizens = ({ onClose }) => {
     const [files, setFiles] = useState({});
     const [uploadError, setUploadError] = useState("");
-    const [uploadParticipants, { isLoading }] = useUploadParticipantsMutation();
+    const [uploadCitizens, { isLoading }] = useUploadCitizensMutation();
 
     const handleFileChange = (field, file) => {
         setUploadError("");
@@ -340,19 +337,16 @@ const UploadParticipants = ({ onClose }) => {
         formData.append("fileCitizens", files.fileCitizens);
 
         try {
-            const response = await uploadParticipants(formData).unwrap();
+            const response = await uploadCitizens(formData).unwrap();
             NotificationManager.notify({
-                message:
-                    response.message || "Participants uploaded successfully",
+                message: response.message || "Citizens uploaded successfully",
                 type: "success",
             });
             onClose();
         } catch (error) {
-            setUploadError(
-                error.data?.message || "Failed to upload participants"
-            );
+            setUploadError(error.data?.message || "Failed to upload citizens");
             NotificationManager.notify({
-                message: error.data?.message || "Failed to upload participants",
+                message: error.data?.message || "Failed to upload citizens",
                 type: "error",
             });
         }
@@ -360,12 +354,15 @@ const UploadParticipants = ({ onClose }) => {
 
     return (
         <Box>
+            <Typography variant="h6" gutterBottom>
+                Upload Citizens
+            </Typography>
+            <Divider sx={{ mb: 2 }} />
             <FileUploadSection
                 field="fileCitizens"
-                label="Upload Participants"
-                helperText="Upload a CSV file containing participants data"
+                label="Upload Citizens"
+                helperText="Upload a CSV file containing citizens data"
                 value={files.fileCitizens}
-                hasHeader
                 onChange={handleFileChange}
                 error={uploadError}
             />

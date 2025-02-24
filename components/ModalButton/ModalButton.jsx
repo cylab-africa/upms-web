@@ -7,7 +7,7 @@ import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import styles from "./Index.module.scss";
 
-export default function ModalButton({ children, variant, text, startIcon }) {
+export default function ModalButton({ children, variant, text, startIcon , width}) {
     const [isOpen, setIsOpen] = React.useState(false);
 
     const handleOpen = () => setIsOpen(true);
@@ -33,7 +33,7 @@ export default function ModalButton({ children, variant, text, startIcon }) {
                 aria-labelledby="modal-modal-title"
                 aria-describedby="modal-modal-description"
             >
-                <Box className={styles.Modal}>
+                <Box className={styles.Modal} sx={{ width: width }}>
                     <Box className={styles.CloseButton}>
                         <IconButton onClick={handleClose}>
                             <CloseIcon sx={{ color: "#fff" }} />

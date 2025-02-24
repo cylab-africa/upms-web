@@ -238,8 +238,8 @@ export default function NavDrawer({ user_role, sx }) {
 
                         <NavItem
                             icon={PiUsersFourBold}
-                            label="Participants"
-                            path="/admin/participants"
+                            label="Citizens"
+                            path="/admin/citizens"
                             open={open}
                             color="primary.main"
                         />
@@ -337,7 +337,7 @@ export default function NavDrawer({ user_role, sx }) {
                         <NavItem
                             icon={PiUsersFourBold}
                             label="Participants"
-                            path="/viewer/participants"
+                            path="/viewer/citizens"
                             open={open}
                             color="primary.main"
                         />

@@ -8,20 +8,18 @@ import {
     LinearProgress,
     Divider,
 } from "@mui/material";
-import { useRouter } from "next/router";
 import Button from "../Button/Button";
 import NotificationManager from "../../lib/NotificationManager";
-import { useAddParticipantMutation } from "../../lib/features/participant/participantSlice";
+import { useAddCitizenMutation } from "../../lib/features/citizen/citizenSlice";
 
-export default function AddParticipantForm({ onClose }) {
-    const router = useRouter();
+export default function AddCitizenForm({ onClose }) {
     const [formData, setFormData] = useState({
         name: "",
-        UIN: "",
-        andrewID: "",
+        uin: "",
+        vid: "",
     });
 
-    const [addParticipant, { isLoading, error }] = useAddParticipantMutation();
+    const [addCitizen, { isLoading, error }] = useAddCitizenMutation();
 
     const handleChange = (evt) => {
         setFormData((prev) => ({
@@ -32,17 +30,17 @@ export default function AddParticipantForm({ onClose }) {
 
     const handleFormSubmission = async () => {
         try {
-            const result = await addParticipant(formData).unwrap();
+            const result = await addCitizen(formData).unwrap();
 
             NotificationManager.notify({
-                message: result.message || "Participant added successfully",
+                message: result.message || "Citizen added successfully",
                 type: "success",
             });
 
             if (onClose) onClose();
         } catch (err) {
             NotificationManager.notify({
-                message: err.data?.message || "Failed to add participant",
+                message: err.data?.message || "Failed to add citizen",
                 type: "error",
             });
         }
@@ -56,7 +54,7 @@ export default function AddParticipantForm({ onClose }) {
                 handleFormSubmission();
             }}
         >
-            <Typography variant="h5">Add Participant</Typography>
+            <Typography variant="h5">Add Citizen</Typography>
 
             {error && (
                 <Typography variant="subtitle2" sx={{ color: "#C00" }} mt={1}>
@@ -97,19 +95,18 @@ export default function AddParticipantForm({ onClose }) {
             >
                 <TextField
                     disabled={isLoading}
-                    id="andrewID"
-                    name="andrewID"
+                    id="vid"
+                    name="vid"
                     type="text"
                     size="medium"
-                    value={formData.andrewID}
+                    value={formData.vid}
                     onChange={handleChange}
                     fullWidth
-                    label="Andrew ID"
+                    label="VID"
                     variant="outlined"
-                    required
                 />
-                <FormHelperText margin="dense" id="andrewIDLabel">
-                    Enter andrewID
+                <FormHelperText margin="dense" id="vidLabel">
+                    Enter VID
                 </FormHelperText>
             </FormControl>
 
@@ -120,11 +117,11 @@ export default function AddParticipantForm({ onClose }) {
             >
                 <TextField
                     disabled={isLoading}
-                    id="UIN"
-                    name="UIN"
+                    id="uin"
+                    name="uin"
                     type="text"
                     size="medium"
-                    value={formData.UIN}
+                    value={formData.uin}
                     onChange={handleChange}
                     fullWidth
                     label="UIN"
@@ -138,10 +135,10 @@ export default function AddParticipantForm({ onClose }) {
 
             <Button
                 disabled={isLoading}
-                onClick={handleFormSubmission}
+                // onClick={handleFormSubmission}
                 type="submit"
             >
-                Add Participant
+                Add Citizen
             </Button>
 
             {isLoading && (

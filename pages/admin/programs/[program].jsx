@@ -22,7 +22,7 @@ import { FaFingerprint } from "react-icons/fa";
 import { IoMdAdd } from "react-icons/io";
 import { SiAuthelia } from "react-icons/si";
 import { useSelector } from "react-redux";
-import AddAttendeeForm from "../../../components/AddAttendeeForm/AddAttendeeForm";
+import AddAttendeeForm from "../../../components/AddBeneficiaryForm/AddBeneficiaryForm";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
@@ -53,7 +53,6 @@ export default function ProgramDetails() {
     const [activeUser, setActiveUser] = useState({});
 
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-    const [openProgramDetail, setOpenProgramDetail] = useState(false);
     const [selectedRow, setSelectedRow] = useState();
 
     const { isLoading: isProgramLoading } = useGetProgramsQuery();
@@ -180,22 +179,24 @@ export default function ProgramDetails() {
             headerName: "Name",
             width: 300,
             headerAlign: "left",
-            align: "left",
+            align: "left", 
+            renderCell: (params) => params.row.metadata?.beneficiaryName,
         },
         {
-            field: "andrewID",
-            headerName: "Andrew ID",
-            width: 300,
+            field: "vid",
+            headerName: "VID",
+            width: 200,
             headerAlign: "center",
             align: "center",
+            renderCell: (params) => (params.row.vid ? params.row.vid : "-"),
         },
         {
-            field: "VID_end",
-            headerName: "VID",
+            field: "uin_end",
+            headerName: "UIN",
             width: 250,
             align: "center",
             headerAlign: "center",
-            valueGetter: (params) => "********" + params.row.VID_end,
+            valueGetter: (params) => "********" + params.row.uin.slice(-3),
         },
         {
             field: "biometric_auth",
@@ -314,6 +315,7 @@ export default function ProgramDetails() {
                 <ModalButton
                     variant={"outlined"}
                     text="View Details"
+                    width={"720px"}
                     startIcon={<InfoOutlined size={20} />}
                 >
                     <ProgramDetailsModal
@@ -335,11 +337,11 @@ export default function ProgramDetails() {
                         </ModalButton>
                     )}
                     <ModalButton
-                        text="Add Attendee"
+                        text="Add Beneficiary"
                         startIcon={<IoMdAdd size={20} />}
                     >
                         <AddAttendeeForm
-                            title="Attendee"
+                            title="Beneficiary"
                             programId={programId}
                         />
                     </ModalButton>
@@ -449,7 +451,7 @@ export default function ProgramDetails() {
                                 color="text.primary"
                                 fontWeight="500"
                             >
-                                {activeUser?.name}
+                                {activeUser?.metadata?.beneficiaryName}
                             </Typography>{" "}
                             manually?
                         </Typography>

@@ -8,21 +8,17 @@ import { useAppContext } from "../../../context/AppContext";
 import NotificationManager from "../../../lib/NotificationManager";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import {
-  selectAllParticipants,
-  useGetParticipantsQuery,
-} from "../../../lib/features/participant/participantSlice";
+    selectAllCitizens,
+    useGetCitizensQuery,
+} from "../../../lib/features/citizen/citizenSlice";
 
-export default function Participants() {
+export default function Citizens() {
     const router = useRouter();
-    const { isLoading, setLoading } = useAppContext();
+    const { setLoading } = useAppContext();
     const role = useSelector(selectCurrentRole);
 
-    const {
-        isLoading: isParticipantsLoading,
-        isError,
-        error,
-    } = useGetParticipantsQuery();
-    const participantsData = useSelector(selectAllParticipants) || [];
+    const { isLoading, isError, error } = useGetCitizensQuery();
+    const data = useSelector(selectAllCitizens) || [];
 
     useEffect(() => {
         if (role !== "viewer") {
@@ -30,49 +26,41 @@ export default function Participants() {
             return;
         }
 
-        if (participantsData) {
-            setLoading(isParticipantsLoading);
+        if (data) {
+            setLoading(isLoading);
         }
 
-        if (!participantsData || isError) {
+        if (!data || isError) {
             NotificationManager.notify({
                 message: error?.data?.message || "Failed to fetch citizens!",
             });
         }
-    }, [
-        role,
-        router,
-        participantsData,
-        error,
-        isError,
-        setLoading,
-        isParticipantsLoading,
-    ]);
+    }, [role, router, data, error, isError, setLoading, isLoading]);
 
     const headCells = [
-        { field: "name", headerName: "Name", width: 300 },
+        // { field: "name", headerName: "Name", width: 300 },
         {
-            field: "andrewID",
-            headerName: "andrewID",
+            field: "vid",
+            headerName: "VID",
             width: 270,
             headerAlign: "center",
             align: "center",
         },
         {
-            field: "VID",
-            headerName: "VID",
+            field: "uin",
+            headerName: "UIN",
             headerAlign: "center",
             align: "center",
             width: 200,
             renderCell: (params) => {
-                const vidEnd = params.row.VID_end;
-                return `*******${vidEnd}`;
+                const uinEnd = params.row.uin_end;
+                return `*******${uinEnd}`;
             },
         },
         {
-            field: "createdAt",
-            headerName: "Date Created",
-            width: 270,
+            field: "previous_auth_time",
+            headerName: "Previous Auth Time",
+            width: 200,
             headerAlign: "center",
             align: "center",
         },
@@ -82,14 +70,14 @@ export default function Participants() {
         <Layout
             user_role={role}
             sx={{ mb: 1 }}
-            title={"Participants"}
-            appBarTitle="Participants"
+            title={"Citizens"}
+            appBarTitle="Citizens"
         >
             <Box component={"section"}>
                 <DataTable
-                    title={"Participants"}
+                    title={"Citizens"}
                     columns={headCells}
-                    rows={participantsData}
+                    rows={data}
                     pageSize={10}
                 />
             </Box>

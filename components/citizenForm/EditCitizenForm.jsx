@@ -12,29 +12,28 @@ import {
 import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
 import {
-    useUpdateParticipantMutation,
-    useUpdateParticipantVIDMutation,
-} from "../../lib/features/participant/participantSlice";
+    useUpdateCitizenMutation,
+    useUpdateCitizenUINMutation,
+} from "../../lib/features/citizen/citizenSlice";
 import Button from "../Button/Button";
 
 const TabPanel = ({ children, value, index }) => {
     return value === index && children;
 };
 
-export default function EditParticipantForm({ participant, onClose }) {
+export default function EditCitizenForm({ citizen, onClose }) {
     const [activeTab, setActiveTab] = useState(0);
 
     const [formData, setFormData] = useState({
-        name: participant.name,
-        andrewID: participant.andrewID,
-        VID: participant.VID_end
-        // VID: participant.VID,
+        name: citizen.name,
+        vid: citizen.vid,
+        uin: citizen.uin,
     });
 
-    const [updateParticipant, { isLoading: isUpdatingParticipant }] =
-        useUpdateParticipantMutation();
-    const [updateParticipantVID, { isLoading: isUpdatingVID }] =
-        useUpdateParticipantVIDMutation();
+    const [updateCitizen, { isLoading: isUpdatingCitizen }] =
+        useUpdateCitizenMutation();
+    const [updateCitizenUIN, { isLoading: isUpdatingUIN }] =
+        useUpdateCitizenUINMutation();
 
     const handleChange = (evt) => {
         setFormData((prev) => ({
@@ -46,56 +45,56 @@ export default function EditParticipantForm({ participant, onClose }) {
     const handleBasicInfoSubmit = async (e) => {
         e.preventDefault();
         try {
-            const result = await updateParticipant({
-                participantId: participant._id,
+            const result = await updateCitizen({
+                citizenId: citizen._id,
                 data: {
                     name: formData.name,
-                    andrewID: formData.andrewID,
-                    VID: formData.VID,
+                    vid: formData.vid,
+                    uin: formData.uin,
                 },
             }).unwrap();
 
             NotificationManager.notify({
-                message: result.message || "Participant updated successfully",
+                message: result.message || "Citizen updated successfully",
                 type: "success",
             });
             if (onClose) onClose();
         } catch (err) {
             NotificationManager.notify({
-                message: err.data?.message || "Failed to update participant",
+                message: err.data?.message || "Failed to update citizen",
                 type: "error",
             });
         }
     };
 
-    const handleVIDSubmit = async (e) => {
+    const handleUINSubmit = async (e) => {
         e.preventDefault();
         try {
-            const result = await updateParticipantVID({
-                participantId: participant._id,
+            const result = await updateCitizenUIN({
+                citizenId: citizen._id,
                 data: {
-                    VID: formData.VID,
+                    UIN: formData.uin,
                 },
             }).unwrap();
 
             NotificationManager.notify({
-                message: result.message || "VID updated successfully",
+                message: result.message || "UIN updated successfully",
                 type: "success",
             });
             if (onClose) onClose();
         } catch (err) {
             NotificationManager.notify({
-                message: err.data?.message || "Failed to update VID",
+                message: err.data?.message || "Failed to update UIN",
                 type: "error",
             });
         }
     };
 
-    const isLoading = isUpdatingParticipant || isUpdatingVID;
+    const isLoading = isUpdatingCitizen || isUpdatingUIN;
 
     return (
         <Box>
-            <Typography variant="h5">Edit Participant</Typography>
+            <Typography variant="h5">Edit Citizen</Typography>
             <Box sx={{ pt: 2 }}>
                 <Divider />
             </Box>
@@ -106,13 +105,13 @@ export default function EditParticipantForm({ participant, onClose }) {
                     onChange={(_, newValue) => setActiveTab(newValue)}
                 >
                     <Tab label="Basic Info" />
-                    <Tab label="VID" />
+                    <Tab label="UIN" />
                 </Tabs>
             </Box>
 
             <TabPanel value={activeTab} index={0}>
                 <Box component="form" onSubmit={handleBasicInfoSubmit}>
-                    <FormControl sx={{ mt: 1, mb: 3 }} fullWidth>
+                    {/* <FormControl sx={{ mt: 1, mb: 3 }} fullWidth>
                         <TextField
                             id="name"
                             name="name"
@@ -125,61 +124,60 @@ export default function EditParticipantForm({ participant, onClose }) {
                             required
                         />
                         <FormHelperText>Enter name</FormHelperText>
-                    </FormControl>
+                    </FormControl> */}
 
                     <FormControl sx={{ mb: 3 }} fullWidth>
                         <TextField
-                            id="andrewID"
-                            name="andrewID"
+                            id="vid"
+                            name="vid"
                             type="text"
                             size="medium"
-                            value={formData.andrewID}
+                            value={formData.vid}
                             onChange={handleChange}
                             fullWidth
-                            label="Andrew ID"
+                            label="VID"
                             variant="outlined"
-                            required
                         />
                         <FormHelperText>Enter Andrew ID</FormHelperText>
                     </FormControl>
 
-                    <Button disabled={isUpdatingParticipant} type={"submit"}>
+                    <Button disabled={isUpdatingCitizen} type={"submit"}>
                         Update Basic Info
                     </Button>
                 </Box>
             </TabPanel>
 
             <TabPanel value={activeTab} index={1}>
-                <Box component="form" onSubmit={handleVIDSubmit}>
+                <Box component="form" onSubmit={handleUINSubmit}>
                     <FormControl sx={{ mt: 1, mb: 2 }} fullWidth>
                         <TextField
                             disabled
-                            id="andrewID-vid"
-                            value={participant.andrewID}
+                            id="vid-vid"
+                            value={citizen.vid}
                             fullWidth
-                            label="Andrew ID"
+                            label="VID"
                             variant="outlined"
                         />
                     </FormControl>
 
                     <FormControl sx={{ mb: 3 }} fullWidth>
                         <TextField
-                            id="VID"
-                            name="VID"
+                            id="uin"
+                            name="uin"
                             type="text"
                             size="medium"
-                            value={formData.VID}
+                            value={formData.uin}
                             onChange={handleChange}
                             fullWidth
-                            label="VID"
+                            label="UIN"
                             variant="outlined"
                             required
                         />
-                        <FormHelperText>Enter VID</FormHelperText>
+                        <FormHelperText>Enter UIN</FormHelperText>
                     </FormControl>
 
-                    <Button disabled={isUpdatingVID} type={"submit"}>
-                        Update VID
+                    <Button disabled={isUpdatingUIN} type={"submit"}>
+                        Update UIN
                     </Button>
                 </Box>
             </TabPanel>

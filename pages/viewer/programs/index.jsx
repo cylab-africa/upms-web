@@ -1,17 +1,15 @@
-import { useEffect, useState, useCallback } from "react";
+import SecurityIcon from "@mui/icons-material/Security";
 import { Box } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
-import Layout from "../../../components/Layout/Layout";
-import AuthenticationManager from "../../../lib/AuthenticationManager";
 import { useRouter } from "next/router";
-import { defaultConfig } from "../../../config/default";
-import NotificationManager from "../../../lib/NotificationManager";
-import DataTable from "../../../components/DataTable/DataTable";
-import SecurityIcon from "@mui/icons-material/Security";
-import { useAppContext } from "../../../context/AppContext";
+import { useCallback, useEffect } from "react";
 import { useSelector } from "react-redux";
+import DataTable from "../../../components/DataTable/DataTable";
+import Layout from "../../../components/Layout/Layout";
+import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import { selectAllPrograms } from "../../../lib/features/program/programSlice";
+import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Programs() {
     const router = useRouter();
@@ -81,6 +79,7 @@ export default function Programs() {
             width: 120,
             getActions: (params) => [
                 <GridActionsCellItem
+                    disabled
                     icon={<SecurityIcon />}
                     label="Administer"
                     onClick={() => administerEvent(params.id)}

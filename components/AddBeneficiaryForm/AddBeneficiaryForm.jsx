@@ -59,7 +59,7 @@ export default function AddAttendeeForm({ programId, onClose }) {
 
     return (
         <Box component="form">
-            <Typography variant="h5">Add Attendee</Typography>
+            <Typography variant="h5">Add Beneficiary</Typography>
 
             <Box sx={{ py: 2 }}>
                 <Divider />
@@ -73,14 +73,14 @@ export default function AddAttendeeForm({ programId, onClose }) {
                 <TextField
                     required
                     disabled={isAttendeeAdded}
-                    id="andrewID"
-                    name="andrewID"
+                    id="vid"
+                    name="vid"
                     size="small"
                     onChange={handleChange}
                     fullWidth
-                    label="Andrew ID"
+                    label="VID"
                     variant="outlined"
-                    helperText={"Enter Andrew ID"}
+                    helperText={"Enter VID"}
                 />
             </FormControl>
             <Button
@@ -88,7 +88,7 @@ export default function AddAttendeeForm({ programId, onClose }) {
                 disabled={isAttendeeAdded}
                 onClick={handleFormSubmission}
             >
-                Add Attendee
+                Add Beneficiary
             </Button>
             {isAttendeeAdded && (
                 <LinearProgress sx={{ width: "145px", height: "5px" }} />

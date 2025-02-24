@@ -103,7 +103,7 @@ export default function Participants() {
       AuthenticationManager.deleteSavedUser();
       router.push("/");
     }
-    fetch(defaultConfig.mainApi + "/links", {
+    fetch(defaultConfig.mainApi + "/citizens", {
       cache: "no-cache",
       method: "GET",
       mode: process.NODE_ENV === "production" ? "no-cors" : "cors",

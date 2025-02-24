@@ -7,6 +7,8 @@ import {
     Divider,
     Button,
     CircularProgress,
+    Input,
+    TextField,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
@@ -38,10 +40,12 @@ const DetailRow = ({ label, value }) => (
 const SubsidyCard = ({ subsidy, handleEditSubsidy }) => (
     <Box
         sx={{
-            backgroundColor: "grey.50",
+            // backgroundColor: "grey.50",
             borderRadius: 1,
-            p: 2,
-            mb: 1.5,
+            px: 2,
+            py: 3,
+            borderBottom: "1px solid",
+            borderColor: "divider",
         }}
     >
         <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1.5 }}>
@@ -49,16 +53,16 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy }) => (
                 {subsidy.item.name}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-                Code: {subsidy.item.code}
+                Product Code: {subsidy.item.code}
             </Typography>
         </Box>
 
-        <Box sx={{ display: "flex", gap: 2 }}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+        <Box sx={{ display: "flexk", gap: 2 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                 <Typography variant="body2" color="text.secondary">
-                    Percentage
+                    Discount
                 </Typography>
-                <input
+                <Input
                     type="number"
                     defaultValue={subsidy.percentage}
                     onChange={(e) =>
@@ -68,12 +72,8 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy }) => (
                             e.target.value
                         )
                     }
-                    style={{
-                        width: "60px",
-                        padding: "4px 8px",
-                        border: "1px solid #e0e0e0",
-                        borderRadius: "4px",
-                        fontSize: "14px",
+                    sx={{
+                        width: "50px",
                     }}
                 />
                 <Typography variant="body2" color="text.secondary">
@@ -82,12 +82,17 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy }) => (
             </Box>
 
             <Box
-                sx={{ display: "flex", alignItems: "center", gap: 1, flex: 1 }}
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1.5,
+                    flex: 1,
+                }}
             >
                 <Typography variant="body2" color="text.secondary">
                     Name
                 </Typography>
-                <input
+                <Input
                     type="text"
                     defaultValue={subsidy.item.name}
                     onChange={(e) =>
@@ -97,13 +102,6 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy }) => (
                             e.target.value
                         )
                     }
-                    style={{
-                        flex: 1,
-                        padding: "4px 8px",
-                        border: "1px solid #e0e0e0",
-                        borderRadius: "4px",
-                        fontSize: "14px",
-                    }}
                 />
             </Box>
         </Box>
@@ -124,6 +122,7 @@ const AttendeeDrawer = ({
             onClose={handleDrawerClose}
             anchor="right"
             variant="temporary"
+            height="100%"
         >
             {selectedRow && (
                 <Box sx={{ width: 400 }}>
@@ -144,7 +143,9 @@ const AttendeeDrawer = ({
                         >
                             <CloseIcon />
                         </IconButton>
-                        <Typography variant="h6">Attendee Details</Typography>
+                        <Typography variant="h6">
+                            Beneficiary Details
+                        </Typography>
                     </Box>
 
                     <Box
@@ -161,11 +162,11 @@ const AttendeeDrawer = ({
                         >
                             User Information
                         </Typography>
-                        <DetailRow label="Full Name" value={selectedRow.name} />
+                        {/* <DetailRow label="Full Name" value={selectedRow.metadata?.beneficiaryName} /> */}
                         {/* <DetailRow label="Email" value={selectedRow?.email} /> */}
                         <DetailRow
-                            label="VID"
-                            value={"********" + selectedRow.VID_end}
+                            label="UIN"
+                            value={"********" + selectedRow.uin.slice(-3)}
                         />
 
                         <Divider sx={{ my: 2.5 }} />
@@ -190,12 +191,11 @@ const AttendeeDrawer = ({
                                 {/* Save Button */}
                                 <Box
                                     sx={{
-                                        position: "sticky",
-                                        bottom: 0,
+                                        // position: "sticky",
+                                        // bottom: 0,
                                         pt: 2,
-                                        pb: 1,
-                                        backgroundColor: "background.paper",
-                                        borderTop: "1px solid",
+                                        // pb: 1,
+                                        // borderTop: "1px solid",
                                         borderColor: "divider",
                                         display: "flex",
                                         justifyContent: "flex-end",
