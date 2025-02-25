@@ -34,9 +34,9 @@ import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import {
     selectProgramById,
-    useGetProgramAttendeesQuery,
+    useGetProgramBeneficiariesQuery,
     useGetProgramsQuery,
-    useManuallyAuthenticateAttendeeMutation,
+    useManuallyAuthenticateBeneficiaryMutation,
 } from "../../../lib/features/program/programSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
@@ -45,8 +45,8 @@ export default function ProgramDetails() {
     const router = useRouter();
     const { isLoading, setLoading } = useAppContext();
     const role = useSelector(selectCurrentRole);
-    // const programId = router.query.program;
-    const [programId, setProgramId] = useState(router.query?.program);
+    const programId = router.query.program;
+    // const [programId, setProgramId] = useState(router.query?.program);
     const [mosip_secrets, setMosipSecrets] = useState([]);
     const [openModal, setOpenModal] = useState(false);
     const [openManualModal, setOpenManualModal] = useState(false);
@@ -58,26 +58,20 @@ export default function ProgramDetails() {
     const { isLoading: isProgramLoading } = useGetProgramsQuery();
     const program = useSelector((state) => selectProgramById(state, programId));
 
-    useEffect(() => {
-        if (router.isReady) {
-            setProgramId(router.query?.program);
-        }
-    }, [router]);
-
     const {
         data: programAttendeesData,
         isError,
         error,
         isLoading: isProgramAttendeesDataLoading,
-    } = useGetProgramAttendeesQuery({ id: programId });
+    } = useGetProgramBeneficiariesQuery({ id: programId });
     const programAttendees = programAttendeesData?.entities
         ? Object.values(programAttendeesData.entities)
         : [];
 
     const [
-        manuallyAuthenticateAttendee,
+        manuallyAuthenticateBeneficiary,
         { isLoading: isAttendeeManuallyAuth },
-    ] = useManuallyAuthenticateAttendeeMutation();
+    ] = useManuallyAuthenticateBeneficiaryMutation();
 
     // Check if any files are missing
     const hasMissingFiles =
@@ -156,7 +150,7 @@ export default function ProgramDetails() {
 
     const handleButtonClick = async (user) => {
         try {
-            const result = await manuallyAuthenticateAttendee({
+            const result = await manuallyAuthenticateBeneficiary({
                 programId: programId,
                 userId: user._id,
             }).unwrap();
@@ -179,7 +173,7 @@ export default function ProgramDetails() {
             headerName: "Name",
             width: 300,
             headerAlign: "left",
-            align: "left", 
+            align: "left",
             renderCell: (params) => params.row.metadata?.beneficiaryName,
         },
         {
@@ -343,12 +337,13 @@ export default function ProgramDetails() {
                         <AddAttendeeForm
                             title="Beneficiary"
                             programId={programId}
+                            program={program}
                         />
                     </ModalButton>
                 </Box>
             </Box>
 
-            {/* <pre>{JSON.stringify(activeUser, null, 4)}</pre> */}
+            {/* <pre>{JSON.stringify(program.products, null, 4)}</pre> */}
 
             <Box>
                 {programAttendees ? (

@@ -160,7 +160,7 @@ const AttendeeDrawer = ({
                             variant="subtitle1"
                             sx={{ mb: 1.5, fontWeight: 600 }}
                         >
-                            User Information
+                            Basic Information
                         </Typography>
                         {/* <DetailRow label="Full Name" value={selectedRow.metadata?.beneficiaryName} /> */}
                         {/* <DetailRow label="Email" value={selectedRow?.email} /> */}

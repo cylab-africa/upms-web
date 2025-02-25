@@ -34,9 +34,9 @@ import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import {
     selectProgramById,
-    useGetProgramAttendeesQuery,
+    useGetProgramBeneficiariesQuery,
     useGetProgramsQuery,
-    useManuallyAuthenticateAttendeeMutation,
+    useManuallyAuthenticateBeneficiaryMutation,
 } from "../../../lib/features/program/programSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
@@ -45,7 +45,6 @@ export default function ProgramDetails() {
     const router = useRouter();
     const { isLoading, setLoading } = useAppContext();
     const role = useSelector(selectCurrentRole);
-
     const programId = router.query.program;
     const [mosip_secrets, setMosipSecrets] = useState([]);
     const [openModal, setOpenModal] = useState(false);
@@ -60,16 +59,18 @@ export default function ProgramDetails() {
 
     const {
         data: programAttendeesData,
+        isError,
+        error,
         isLoading: isProgramAttendeesDataLoading,
-    } = useGetProgramAttendeesQuery({ id: programId });
+    } = useGetProgramBeneficiariesQuery({ id: programId });
     const programAttendees = programAttendeesData?.entities
         ? Object.values(programAttendeesData.entities)
         : [];
 
     const [
-        manuallyAuthenticateAttendee,
+        manuallyAuthenticateBeneficiary,
         { isLoading: isAttendeeManuallyAuth },
-    ] = useManuallyAuthenticateAttendeeMutation();
+    ] = useManuallyAuthenticateBeneficiaryMutation();
 
     // Check if any files are missing
     const hasMissingFiles =
@@ -79,16 +80,34 @@ export default function ProgramDetails() {
             !program.products?.length ||
             !program.beneficiaries?.length);
 
-    console.log("role", role);
-
     useEffect(() => {
-        if (!role) return;
-        if (role !== "event_admin") router.push("/");
-    }, [role, router]);
+        if (role !== "event_admin") {
+            router.push("/");
+            return;
+        }
 
-    useEffect(() => {
-        if (programId && !program?.length) setLoading(isProgramLoading);
-    }, [programId, program, isProgramLoading, setLoading]);
+        setOpenModal(false);
+        setOpenManualModal(false);
+
+        if (programId && !program?.length) {
+            setLoading(isProgramLoading);
+        }
+        if (isError) {
+            NotificationManager.notify({
+                message: error?.data?.message || "Failed to fetch Attendees!",
+                type: "error",
+            });
+        }
+    }, [
+        role,
+        router,
+        program,
+        isError,
+        error,
+        programId,
+        setLoading,
+        isProgramLoading,
+    ]);
 
     const handleDrawerClose = () => {
         setSelectedRow(null);
@@ -130,7 +149,7 @@ export default function ProgramDetails() {
 
     const handleButtonClick = async (user) => {
         try {
-            const result = await manuallyAuthenticateAttendee({
+            const result = await manuallyAuthenticateBeneficiary({
                 programId: programId,
                 userId: user._id,
             }).unwrap();
@@ -159,9 +178,10 @@ export default function ProgramDetails() {
         {
             field: "vid",
             headerName: "VID",
-            width: 300,
+            width: 200,
             headerAlign: "center",
             align: "center",
+            renderCell: (params) => (params.row.vid ? params.row.vid : "-"),
         },
         {
             field: "uin_end",
@@ -169,7 +189,7 @@ export default function ProgramDetails() {
             width: 250,
             align: "center",
             headerAlign: "center",
-            valueGetter: (params) => "********" + params.row.uin_end,
+            valueGetter: (params) => "********" + params.row.uin.slice(-3),
         },
         {
             field: "biometric_auth",
@@ -260,7 +280,6 @@ export default function ProgramDetails() {
                     icon={<BsEye />}
                     label="View More"
                     onClick={() => {
-                        console.log("params", params);
                         handleViewClick(params.row);
                     }}
                     key={params.id}
@@ -317,12 +336,13 @@ export default function ProgramDetails() {
                         <AddAttendeeForm
                             title="Beneficiary"
                             programId={programId}
+                            program={program}
                         />
                     </ModalButton>
                 </Box>
             </Box>
 
-            {/* <pre>{JSON.stringify(program, null, 4)}</pre> */}
+            {/* <pre>{JSON.stringify(program.products, null, 4)}</pre> */}
 
             <Box>
                 {programAttendees ? (
@@ -398,11 +418,12 @@ export default function ProgramDetails() {
                     <Box p={3}>
                         <Box
                             display="flex"
-                            gap={1}
+                            gap={2}
+                            // justifyContent=" center"
                             alignItems={"center"}
                             mb={2}
                         >
-                            <SiAuthelia size={24} color="#009647" />
+                            <SiAuthelia size={40} color="#009647" />
                             <Typography
                                 variant="h6"
                                 component="div"
@@ -424,7 +445,7 @@ export default function ProgramDetails() {
                                 color="text.primary"
                                 fontWeight="500"
                             >
-                                {activeUser?.name}
+                                {activeUser?.metadata?.beneficiaryName}
                             </Typography>{" "}
                             manually?
                         </Typography>

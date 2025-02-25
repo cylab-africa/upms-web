@@ -292,7 +292,6 @@ export default function ProgramsPage() {
                     />
                 </ModalButton>
             </Box>
-            <pre>{role}</pre>
 
             <Box component={"section"}>
                 <DataTable

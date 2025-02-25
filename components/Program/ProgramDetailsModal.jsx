@@ -1,6 +1,7 @@
 import {
     AutorenewOutlined,
     CalendarMonthOutlined,
+    CategoryOutlined,
     DescriptionOutlined,
     GroupOutlined,
     Groups,
@@ -10,7 +11,6 @@ import {
 import {
     Avatar,
     Box,
-    Chip,
     Divider,
     Paper,
     Tab,
@@ -53,7 +53,7 @@ const PersonCard = ({ person }) => (
             alignItems: "center",
             gap: 2,
             p: 1.5,
-            backgroundColor: "grey.100",
+            backgroundColor: "grey.50",
             borderRadius: 1,
             mb: 1,
         }}
@@ -76,26 +76,20 @@ const ProductCard = ({ product }) => (
         sx={{
             p: 2,
             mb: 1.5,
-            backgroundColor: "grey.100",
+            backgroundColor: "grey.50",
             border: "1px solid",
             borderColor: "divider",
         }}
     >
-        <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
-            <Typography variant="subtitle2">{product?.name}</Typography>
-            <Chip
-                size="small"
-                label={`$${product?.code}`}
-                color="primary"
-                variant="outlined"
-            />
+        <Box sx={{ display: "flex", gap: 1 }}>
+            <CategoryOutlined color="primary" />
+            <Box>
+                <Typography variant="subtitle2">{product?.name}</Typography>
+                <Typography variant="caption" color="text.secondary">
+                    {`Product code: ${product?.code}`}
+                </Typography>
+            </Box>
         </Box>
-        <Typography variant="body2" color="text.secondary">
-            {product?.code}
-        </Typography>
-        {product?.code && (
-            <Chip size="small" label={product.code} sx={{ mt: 1 }} />
-        )}
     </Paper>
 );
 
@@ -108,38 +102,38 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
 
     const basicInfo = [
         {
-            icon: <CalendarMonthOutlined />,
+            icon: <CalendarMonthOutlined color="primary" />,
             label: "Start Date",
             value:
                 eventDetails?.startDate &&
                 new Date(eventDetails?.startDate).toDateString(),
         },
         {
-            icon: <CalendarMonthOutlined />,
+            icon: <CalendarMonthOutlined color="primary" />,
             label: "End Date",
             value:
                 eventDetails?.endDate &&
                 new Date(eventDetails?.endDate).toDateString(),
         },
         {
-            icon: <CalendarMonthOutlined />,
+            icon: <CalendarMonthOutlined color="primary" />,
             label: "Date Created",
             value:
                 eventDetails?.createdAt &&
                 new Date(eventDetails?.createdAt).toDateString(),
         },
         {
-            icon: <AutorenewOutlined />,
+            icon: <AutorenewOutlined color="primary" />,
             label: "Status",
             value: eventDetails?.status,
         },
         {
-            icon: <GroupOutlined />,
+            icon: <GroupOutlined color="primary" />,
             label: "No. of Attendees",
             value: attendees?.length || 0,
         },
         {
-            icon: <DescriptionOutlined />,
+            icon: <DescriptionOutlined color="primary" />,
             label: "Description",
             value: eventDetails?.description,
         },
@@ -149,7 +143,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
         <Box>
             <Typography variant="h6">{eventDetails?.name}</Typography>
             <Divider sx={{ py: 1 }} />
-            <Box sx={{ minHeight: "65vh", overflowY: "auto", pr: 3, pb: 3 }}>
+            <Box sx={{ minHeight: "55vh", overflowY: "auto", pr: 3, pb: 3 }}>
                 <Tabs
                     value={tabValue}
                     onChange={handleTabChange}
@@ -193,19 +187,19 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                                     display: "flex",
                                     gap: 1,
                                     p: 2,
-                                    backgroundColor: "grey.100",
+                                    backgroundColor: "grey.50",
                                     borderRadius: 1,
                                     // alignItems: "center",
                                 }}
                             >
                                 {info.icon}
-                                <Box>
+                                <Box sx={{ display: "flex", gap: 1 }}>
                                     <Typography
                                         variant="subtitle1"
                                         sx={{ mt: -0.5 }}
                                         color="text.secondary"
                                     >
-                                        {info.label}
+                                        {info.label}:
                                     </Typography>
                                     <Typography variant="body2">
                                         {info.value}
@@ -265,27 +259,37 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                 </TabPanel>
 
                 <TabPanel value={tabValue} index={3}>
-                    {/* <Grid container spacing={2}>
-                            {eventDetails?.products?.map((product, index) => (
-                                <Grid
-                                    item
-                                    xs={12}
-                                    md={6}
-                                    key={product.id || index}
-                                >
-                                    <ProductCard product={product} />
-                                </Grid>
-                            ))}
-                        </Grid> */}
-
                     {eventDetails?.products?.length > 0 ? (
                         <>
                             {eventDetails?.products?.map((product, index) => (
-                                <PersonCard
+                                <ProductCard
                                     key={product.id || index}
-                                    person={product}
+                                    product={product}
                                 />
                             ))}
+                            {/* <Box sx={{ mt: 5 }}>
+                                <Divider sx={{ my: 2 }} />
+                                <FileUploadSection
+                                    field="productsFile"
+                                    label="Upload Products"
+                                    // value={files.productsFile}
+                                    // onChange={handleFileChange}
+                                    // error={uploadError}
+                                />
+                                <Button
+                                    sx={{
+                                        display: "flex",
+                                        justifyContent: "flex-end",
+                                        alignItems: "center",
+                                        mt: 2,
+                                    }}
+                                    variant="contained"
+                                    // onClick={handleUpload}
+                                    // disabled={isLoading}
+                                >
+                                    Upload
+                                </Button>
+                            </Box> */}
                         </>
                     ) : (
                         <Typography

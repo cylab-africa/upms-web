@@ -203,7 +203,7 @@ const UploadMissingFilesModal = ({ onClose, program }) => {
     }
 
     return (
-        <Box sx={{ px: 2, pt:2 }}>
+        <Box sx={{ px: 2, pt:4 }}>
             <Stepper activeStep={activeStep} sx={{ mb: 4 }}>
                 {missingFilesSteps.map((step, index) => (
                     <Step key={step.label}>
