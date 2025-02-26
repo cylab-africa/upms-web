@@ -22,7 +22,7 @@ import { FaFingerprint } from "react-icons/fa";
 import { IoMdAdd } from "react-icons/io";
 import { SiAuthelia } from "react-icons/si";
 import { useSelector } from "react-redux";
-import AddAttendeeForm from "../../../components/AddBeneficiaryForm/AddBeneficiaryForm";
+import AddBeneficiaryForm from "../../../components/AddBeneficiaryForm/AddBeneficiaryForm";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
@@ -168,14 +168,14 @@ export default function ProgramDetails() {
     };
 
     const headCells = [
-        {
-            field: "name",
-            headerName: "Name",
-            width: 300,
-            headerAlign: "left",
-            align: "left",
-            renderCell: (params) => params.row.metadata?.beneficiaryName,
-        },
+        // {
+        //     field: "name",
+        //     headerName: "Name",
+        //     width: 300,
+        //     headerAlign: "left",
+        //     align: "left",
+        //     renderCell: (params) => params.row.metadata?.beneficiaryName,
+        // },
         {
             field: "vid",
             headerName: "VID",
@@ -333,8 +333,9 @@ export default function ProgramDetails() {
                     <ModalButton
                         text="Add Beneficiary"
                         startIcon={<IoMdAdd size={20} />}
+                        width={"550px"}
                     >
-                        <AddAttendeeForm
+                        <AddBeneficiaryForm
                             title="Beneficiary"
                             programId={programId}
                             program={program}

@@ -179,28 +179,32 @@ export default function ProgramsPage() {
         {
             field: "name",
             headerName: "Name",
-            width: 350,
+            // width: 350,
+            flex: 1,
             headerAlign: "left",
             align: "left",
         },
         {
             field: "createdAt",
             headerName: "Date Created",
-            width: 250,
+            // width: 250,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
         {
             field: "startDate",
             headerName: "Start Date",
-            width: 200,
+            // width: 200,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
         {
             field: "endDate",
             headerName: "End Date",
-            width: 200,
+            // width: 200,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
@@ -216,7 +220,8 @@ export default function ProgramsPage() {
             headerName: "Status",
             headerAlign: "center",
             align: "center",
-            width: 200,
+            // width: 200,
+            flex: 1,
             renderCell: (params) => (
                 <Box
                     sx={{
@@ -240,7 +245,11 @@ export default function ProgramsPage() {
                             fontWeight: 600,
                         }}
                     >
-                        {params.row.status.toLowerCase()}
+                       
+                        {params.row.status === "NOT-APPROVED"
+                            ? "Elapsed"
+                            : params.row.status.charAt(0) +
+                              params.row.status.slice(1).toLowerCase()}
                     </Typography>
                 </Box>
             ),

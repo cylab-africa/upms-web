@@ -17,7 +17,6 @@ export default function DataTable({
     height = "80vh",
     handleRowClick = () => {},
     handleMenuClick = () => {},
-    allowRowSelection,
 }) {
     let tableRows;
     if (rows?.length > 0) {
@@ -61,7 +60,6 @@ export default function DataTable({
                 MoreActionsIcon={<MoreVertIcon />}
                 pageSize={pageSize}
                 rowsPerPageOptions={[10, 25, 50, 100]}
-                checkboxSelection={allowRowSelection ? true : false}
                 onRowClick={handleClickedRow}
                 columns={alignedColumns}
                 components={{

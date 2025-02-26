@@ -42,7 +42,8 @@ export default function Citizens() {
         {
             field: "vid",
             headerName: "VID",
-            width: 270,
+            // width: 270,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
@@ -51,7 +52,8 @@ export default function Citizens() {
             headerName: "UIN",
             headerAlign: "center",
             align: "center",
-            width: 200,
+            // width: 200,
+            flex: 1,
             renderCell: (params) => {
                 const uinEnd = params.row.uin_end;
                 return `*******${uinEnd}`;
@@ -60,7 +62,8 @@ export default function Citizens() {
         {
             field: "previous_auth_time",
             headerName: "Previous Auth Time",
-            width: 200,
+            // width: 200,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },

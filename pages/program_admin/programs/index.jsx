@@ -240,7 +240,10 @@ export default function ProgramsPage() {
                             fontWeight: 600,
                         }}
                     >
-                        {params.row.status.toLowerCase()}
+                        {params.row.status === "NOT-APPROVED"
+                            ? "Elapsed"
+                            : params.row.status.charAt(0) +
+                              params.row.status.slice(1).toLowerCase()}
                     </Typography>
                 </Box>
             ),

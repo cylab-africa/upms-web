@@ -30,7 +30,6 @@ import {
     useUploadCitizensMutation,
 } from "../../../lib/features/citizen/citizenSlice";
 import NotificationManager from "../../../lib/NotificationManager";
-import styles from "./Index.module.scss";
 
 export default function Citizens() {
     const router = useRouter();
@@ -141,7 +140,8 @@ export default function Citizens() {
         {
             field: "vid",
             headerName: "VID",
-            width: 200,
+            // width: 200
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
@@ -150,7 +150,8 @@ export default function Citizens() {
             headerName: "UIN",
             headerAlign: "center",
             align: "center",
-            width: 200,
+            // width: 200
+            flex: 1,
             renderCell: (params) => {
                 const vidEnd = params.row.uin_end;
                 return `*******${vidEnd}`;
@@ -159,7 +160,8 @@ export default function Citizens() {
         {
             field: "previous_auth_time",
             headerName: "Previous Auth Time",
-            width: 200,
+            // width: 200
+            flex: 1,
             headerAlign: "center",
             align: "center",
             renderCell: (params) =>
@@ -170,7 +172,8 @@ export default function Citizens() {
         {
             field: "is_active",
             headerName: "Status",
-            width: 200,
+            // width: 200
+            flex: 1,
             headerAlign: "center",
             align: "center",
             renderCell: (params) => (
@@ -190,6 +193,7 @@ export default function Citizens() {
             field: "actions",
             type: "actions",
             width: 80,
+            // flex: 1,
             headerAlign: "center",
             align: "center",
             getActions: (params) => [
@@ -258,7 +262,7 @@ export default function Citizens() {
 
     return (
         <Layout user_role={role} title={"Citizens"} appBarTitle="Citizens">
-            <Box
+            {/* <Box
                 component="section"
                 className={styles.TopSection}
                 sx={{ gap: 2 }}
@@ -279,7 +283,7 @@ export default function Citizens() {
                         title={"Citizen"}
                     />
                 </ModalButton>
-            </Box>
+            </Box> */}
             {/* <pre>{JSON.stringify(citizensData, null, 4)}</pre> */}
             <Box component={"section"}>
                 <DataTable

@@ -147,7 +147,7 @@ export default function EditCitizenForm({ citizen, onClose }) {
                 </Box>
             </TabPanel>
 
-            <TabPanel value={activeTab} index={1}>
+            {/* <TabPanel value={activeTab} index={1}>
                 <Box component="form" onSubmit={handleUINSubmit}>
                     <FormControl sx={{ mt: 1, mb: 2 }} fullWidth>
                         <TextField
@@ -180,7 +180,7 @@ export default function EditCitizenForm({ citizen, onClose }) {
                         Update UIN
                     </Button>
                 </Box>
-            </TabPanel>
+            </TabPanel> */}
 
             {isLoading && (
                 <LinearProgress

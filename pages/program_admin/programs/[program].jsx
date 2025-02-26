@@ -291,7 +291,7 @@ export default function ProgramDetails() {
 
     return (
         <Layout
-            user_role={role}
+            user_role={"event_admin"}
             appBarTitle={
                 (program?.name?.length > 40
                     ? `${program?.name.slice(0, 40) + "..."}`

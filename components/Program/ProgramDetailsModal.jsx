@@ -1,8 +1,8 @@
 import {
     AutorenewOutlined,
     CalendarMonthOutlined,
-    CategoryOutlined,
     DescriptionOutlined,
+    FeaturedPlayListOutlined,
     GroupOutlined,
     Groups,
     Inventory,
@@ -24,27 +24,6 @@ const TabPanel = ({ children, value, index }) => (
         {value === index && children}
     </div>
 );
-
-const eventDetails = {
-    name: "Event Name",
-    startDate: "2024-01-27",
-    endDate: "2024-01-28",
-    status: "Active",
-    description: "Event description...",
-    coordinators: [
-        { name: "John Doe", email: "john@example.com" },
-        { name: "Jane Smith", email: "jane@example.com" },
-    ],
-    integrators: [{ name: "Upanzi Network", email: "drew@cmu.edu.com" }],
-    products: [
-        {
-            name: "Product 1",
-            code: 9.99,
-            // description: "Product description...",
-            // category: "Category A"
-        },
-    ],
-};
 
 const PersonCard = ({ person }) => (
     <Box
@@ -82,7 +61,7 @@ const ProductCard = ({ product }) => (
         }}
     >
         <Box sx={{ display: "flex", gap: 1 }}>
-            <CategoryOutlined color="primary" />
+            <FeaturedPlayListOutlined color="primary" />
             <Box>
                 <Typography variant="subtitle2">{product?.name}</Typography>
                 <Typography variant="caption" color="text.secondary">
