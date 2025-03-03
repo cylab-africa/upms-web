@@ -2,11 +2,11 @@ import {
     AutorenewOutlined,
     CalendarMonthOutlined,
     DescriptionOutlined,
-    FeaturedPlayListOutlined,
     GroupOutlined,
     Groups,
     Inventory,
-    PersonOutline,
+    ListAltOutlined,
+    PersonOutline
 } from "@mui/icons-material";
 import {
     Avatar,
@@ -15,9 +15,12 @@ import {
     Paper,
     Tab,
     Tabs,
-    Typography,
+    Typography
 } from "@mui/material";
 import React, { useState } from "react";
+import AddCoordinator from "./AddCoordinator";
+import AddIntegrator from "./AddIntegrators";
+import AddProduct from "./AddProducts";
 
 const TabPanel = ({ children, value, index }) => (
     <div hidden={value !== index} style={{ paddingTop: "16px" }}>
@@ -56,12 +59,10 @@ const ProductCard = ({ product }) => (
             p: 2,
             mb: 1.5,
             backgroundColor: "grey.50",
-            border: "1px solid",
-            borderColor: "divider",
         }}
     >
         <Box sx={{ display: "flex", gap: 1 }}>
-            <FeaturedPlayListOutlined color="primary" />
+            <ListAltOutlined color="primary" />
             <Box>
                 <Typography variant="subtitle2">{product?.name}</Typography>
                 <Typography variant="caption" color="text.secondary">
@@ -104,7 +105,9 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
         {
             icon: <AutorenewOutlined color="primary" />,
             label: "Status",
-            value: eventDetails?.status,
+            value:
+                eventDetails?.status.charAt(0) +
+                eventDetails?.status.toLowerCase().slice(1),
         },
         {
             icon: <GroupOutlined color="primary" />,
@@ -122,6 +125,8 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
         <Box>
             <Typography variant="h6">{eventDetails?.name}</Typography>
             <Divider sx={{ py: 1 }} />
+
+            {/* <pre>{JSON.stringify(eventDetails, null, 4)}</pre> */}
             <Box sx={{ minHeight: "55vh", overflowY: "auto", pr: 3, pb: 3 }}>
                 <Tabs
                     value={tabValue}
@@ -211,6 +216,12 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                             No coordinators found
                         </Typography>
                     )}
+                    <Box sx={{ mt: 5 }}>
+                        <AddCoordinator
+                            programId={eventDetails?._id}
+                            eventDetails={eventDetails}
+                        />
+                    </Box>
                 </TabPanel>
 
                 <TabPanel value={tabValue} index={2}>
@@ -235,6 +246,12 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                             No integrators found
                         </Typography>
                     )}
+                    <Box sx={{ mt: 5 }}>
+                        <AddIntegrator
+                            programId={eventDetails?._id}
+                            eventDetails={eventDetails}
+                        />
+                    </Box>
                 </TabPanel>
 
                 <TabPanel value={tabValue} index={3}>
@@ -246,29 +263,6 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                                     product={product}
                                 />
                             ))}
-                            {/* <Box sx={{ mt: 5 }}>
-                                <Divider sx={{ my: 2 }} />
-                                <FileUploadSection
-                                    field="productsFile"
-                                    label="Upload Products"
-                                    // value={files.productsFile}
-                                    // onChange={handleFileChange}
-                                    // error={uploadError}
-                                />
-                                <Button
-                                    sx={{
-                                        display: "flex",
-                                        justifyContent: "flex-end",
-                                        alignItems: "center",
-                                        mt: 2,
-                                    }}
-                                    variant="contained"
-                                    // onClick={handleUpload}
-                                    // disabled={isLoading}
-                                >
-                                    Upload
-                                </Button>
-                            </Box> */}
                         </>
                     ) : (
                         <Typography
@@ -280,6 +274,12 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                             No products found
                         </Typography>
                     )}
+                    <Box sx={{ mt: 5 }}>
+                        <AddProduct
+                            programId={eventDetails?._id}
+                            eventDetails={eventDetails}
+                        />
+                    </Box>
                 </TabPanel>
             </Box>
         </Box>

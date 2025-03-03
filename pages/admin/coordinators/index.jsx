@@ -238,7 +238,7 @@ export default function Coordinators() {
                     />
                 </ModalButton>
             </Box>
-            {/* <pre>{JSON.stringify(data, null, 4)}</pre> */}
+            {/* <pre>{JSON.stringify(coordinatorUsersData, null, 4)}</pre> */}
             <Box component={"section"}>
                 <DataTable
                     title={"Coordinators"}

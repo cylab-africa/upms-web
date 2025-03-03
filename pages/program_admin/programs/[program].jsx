@@ -184,12 +184,11 @@ export default function ProgramDetails() {
             renderCell: (params) => (params.row.vid ? params.row.vid : "-"),
         },
         {
-            field: "uin_end",
+            field: "uin",
             headerName: "UIN",
             width: 250,
             align: "center",
             headerAlign: "center",
-            valueGetter: (params) => "********" + params.row.uin.slice(-3),
         },
         {
             field: "biometric_auth",

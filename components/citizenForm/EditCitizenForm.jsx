@@ -48,9 +48,9 @@ export default function EditCitizenForm({ citizen, onClose }) {
             const result = await updateCitizen({
                 citizenId: citizen._id,
                 data: {
-                    name: formData.name,
+                    // name: formData.name,
                     vid: formData.vid,
-                    uin: formData.uin,
+                    // uin: formData.uin,
                 },
             }).unwrap();
 
@@ -99,7 +99,7 @@ export default function EditCitizenForm({ citizen, onClose }) {
                 <Divider />
             </Box>
 
-            <Box pb={3}>
+            {/* <Box pb={3}>
                 <Tabs
                     value={activeTab}
                     onChange={(_, newValue) => setActiveTab(newValue)}
@@ -107,11 +107,10 @@ export default function EditCitizenForm({ citizen, onClose }) {
                     <Tab label="Basic Info" />
                     <Tab label="UIN" />
                 </Tabs>
-            </Box>
+            </Box> */}
 
-            <TabPanel value={activeTab} index={0}>
-                <Box component="form" onSubmit={handleBasicInfoSubmit}>
-                    {/* <FormControl sx={{ mt: 1, mb: 3 }} fullWidth>
+            <Box component="form" onSubmit={handleBasicInfoSubmit}>
+                {/* <FormControl sx={{ mt: 1, mb: 3 }} fullWidth>
                         <TextField
                             id="name"
                             name="name"
@@ -125,6 +124,43 @@ export default function EditCitizenForm({ citizen, onClose }) {
                         />
                         <FormHelperText>Enter name</FormHelperText>
                     </FormControl> */}
+
+                <FormControl sx={{ mb: 3 }} fullWidth>
+                    <TextField
+                        id="vid"
+                        name="vid"
+                        type="text"
+                        size="medium"
+                        value={formData.vid}
+                        onChange={handleChange}
+                        fullWidth
+                        label="VID"
+                        variant="outlined"
+                    />
+                    <FormHelperText>Enter Andrew ID</FormHelperText>
+                </FormControl>
+
+                <Button disabled={isUpdatingCitizen} type={"submit"}>
+                    Update Basic Info
+                </Button>
+            </Box>
+
+            {/* <TabPanel value={activeTab} index={0}>
+                <Box component="form" onSubmit={handleBasicInfoSubmit}>
+                    <FormControl sx={{ mt: 1, mb: 3 }} fullWidth>
+                        <TextField
+                            id="name"
+                            name="name"
+                            size="medium"
+                            value={formData.name}
+                            onChange={handleChange}
+                            fullWidth
+                            label="Name"
+                            variant="outlined"
+                            required
+                        />
+                        <FormHelperText>Enter name</FormHelperText>
+                    </FormControl>
 
                     <FormControl sx={{ mb: 3 }} fullWidth>
                         <TextField
@@ -145,7 +181,7 @@ export default function EditCitizenForm({ citizen, onClose }) {
                         Update Basic Info
                     </Button>
                 </Box>
-            </TabPanel>
+            </TabPanel> */}
 
             {/* <TabPanel value={activeTab} index={1}>
                 <Box component="form" onSubmit={handleUINSubmit}>

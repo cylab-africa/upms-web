@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
     Drawer,
     Box,
@@ -9,8 +9,15 @@ import {
     CircularProgress,
     Input,
     TextField,
+    FormControl,
+    Select,
+    MenuItem,
+    Tooltip,
+    InputAdornment,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import AddIcon from "@mui/icons-material/Add";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 const DetailRow = ({ label, value }) => (
     <Box
@@ -21,15 +28,8 @@ const DetailRow = ({ label, value }) => (
             gap: 2,
         }}
     >
-        <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{
-                minWidth: "120px",
-                flexShrink: 0,
-            }}
-        >
-            {label}
+        <Typography variant="body2" color="text.secondary">
+            {label}:
         </Typography>
         <Typography variant="body2" sx={{ flex: 1 }}>
             {value}
@@ -37,10 +37,9 @@ const DetailRow = ({ label, value }) => (
     </Box>
 );
 
-const SubsidyCard = ({ subsidy, handleEditSubsidy }) => (
+const SubsidyCard = ({ subsidy, handleEditSubsidy, handleRemoveSubsidy }) => (
     <Box
         sx={{
-            // backgroundColor: "grey.50",
             borderRadius: 1,
             px: 2,
             py: 3,
@@ -55,12 +54,19 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy }) => (
             <Typography variant="caption" color="text.secondary">
                 Product Code: {subsidy.item.code}
             </Typography>
+            <IconButton
+                onClick={() => handleRemoveSubsidy(subsidy._id)}
+                color="error"
+                size="small"
+            >
+                <DeleteIcon />
+            </IconButton>
         </Box>
 
-        <Box sx={{ display: "flexk", gap: 2 }}>
+        <Box sx={{ display: "flex", gap: 2 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                 <Typography variant="body2" color="text.secondary">
-                    Discount
+                    Discount:
                 </Typography>
                 <Input
                     type="number"
@@ -75,6 +81,7 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy }) => (
                     sx={{
                         width: "50px",
                     }}
+                    inputProps={{ min: 0, max: 100 }}
                 />
                 <Typography variant="body2" color="text.secondary">
                     %
@@ -90,7 +97,7 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy }) => (
                 }}
             >
                 <Typography variant="body2" color="text.secondary">
-                    Name
+                    Name:
                 </Typography>
                 <Input
                     type="text"
@@ -108,25 +115,151 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy }) => (
     </Box>
 );
 
+const AddProductForm = ({
+    availableProducts,
+    onAddProduct,
+    selectedProductCodes,
+}) => {
+    const [newProductCode, setNewProductCode] = useState("");
+    const [newDiscount, setNewDiscount] = useState(0);
+
+    // Filter out products that are already selected
+    const unselectedProducts = availableProducts.filter(
+        (product) => !selectedProductCodes.includes(product.code)
+    );
+
+    // Set default product when component mounts
+    useEffect(() => {
+        if (unselectedProducts.length > 0) {
+            setNewProductCode(unselectedProducts[0].code);
+        }
+    }, []);
+
+    const handleAddProduct = () => {
+        if (newProductCode) {
+            onAddProduct({
+                productCode: newProductCode,
+                discount: newDiscount,
+            });
+
+            // Reset form
+            setNewDiscount(0);
+            // Select the next available product if any
+            const remainingProducts = unselectedProducts.filter(
+                (p) => p.code !== newProductCode
+            );
+            if (remainingProducts.length > 0) {
+                setNewProductCode(remainingProducts[0].code);
+            } else {
+                setNewProductCode("");
+            }
+        }
+    };
+
+    const allProductsAdded = unselectedProducts.length === 0;
+
+    return (
+        <Box sx={{ mt: 2, mb: 3 }}>
+            <Typography variant="subtitle2" sx={{ mb: 2 }}>
+                Add Product
+            </Typography>
+
+            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                <FormControl
+                    variant="outlined"
+                    required
+                    sx={{ flex: 3 }}
+                    size="small"
+                >
+                    <Select
+                        value={newProductCode}
+                        onChange={(e) => setNewProductCode(e.target.value)}
+                        displayEmpty
+                        disabled={allProductsAdded}
+                    >
+                        <MenuItem disabled value="">
+                            Select a product
+                        </MenuItem>
+                        {unselectedProducts.map((product) => (
+                            <MenuItem key={product.code} value={product.code}>
+                                {product.name}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+
+                <FormControl variant="outlined" sx={{ flex: 1 }}>
+                    <TextField
+                        size="small"
+                        fullWidth
+                        type="number"
+                        label="Discount"
+                        value={newDiscount}
+                        onChange={(e) => setNewDiscount(e.target.value)}
+                        InputProps={{
+                            endAdornment: (
+                                <InputAdornment position="end">
+                                    %
+                                </InputAdornment>
+                            ),
+                            inputProps: { min: 0, max: 100 },
+                        }}
+                        disabled={allProductsAdded}
+                    />
+                </FormControl>
+
+                <Tooltip
+                    title={
+                        allProductsAdded
+                            ? "All available products have been added"
+                            : "Add product"
+                    }
+                >
+                    <span>
+                        <Button
+                            type="button"
+                            variant="outlined"
+                            color="primary"
+                            disabled={allProductsAdded || !newProductCode}
+                            onClick={handleAddProduct}
+                            startIcon={<AddIcon />}
+                        >
+                            Add
+                        </Button>
+                    </span>
+                </Tooltip>
+            </Box>
+        </Box>
+    );
+};
+
 const AttendeeDrawer = ({
     isDrawerOpen,
     handleDrawerClose,
     selectedRow,
     program,
     handleEditSubsidy,
+    handleAddSubsidy,
+    handleRemoveSubsidy,
+    handleSaveChanges,
     isLoading,
 }) => {
+    // Get all selected product codes from current subsidies
+    const selectedProductCodes =
+        selectedRow?.subsidies?.map((subsidy) => subsidy.item.code) || [];
+
     return (
         <Drawer
             open={isDrawerOpen}
             onClose={handleDrawerClose}
             anchor="right"
             variant="temporary"
-            height="100%"
+            PaperProps={{
+                sx: { width: "25%" },
+            }}
         >
             {selectedRow && (
-                <Box sx={{ width: 400 }}>
-                    {/* Header */}
+                <Box>
                     <Box
                         sx={{
                             p: 2,
@@ -162,12 +295,8 @@ const AttendeeDrawer = ({
                         >
                             Basic Information
                         </Typography>
-                        {/* <DetailRow label="Full Name" value={selectedRow.metadata?.beneficiaryName} /> */}
-                        {/* <DetailRow label="Email" value={selectedRow?.email} /> */}
-                        <DetailRow
-                            label="UIN"
-                            value={"********" + selectedRow.uin.slice(-3)}
-                        />
+                        <DetailRow label="UIN" value={selectedRow.uin} />
+                        <DetailRow label="VID" value={selectedRow.vid} />
 
                         <Divider sx={{ my: 2.5 }} />
 
@@ -178,6 +307,8 @@ const AttendeeDrawer = ({
                         >
                             Subsidy Information
                         </Typography>
+
+                        {/* Current Subsidies */}
                         {selectedRow.subsidies.length > 0 ? (
                             <Box>
                                 {selectedRow.subsidies?.map((subsidy) => (
@@ -185,43 +316,59 @@ const AttendeeDrawer = ({
                                         key={subsidy._id}
                                         subsidy={subsidy}
                                         handleEditSubsidy={handleEditSubsidy}
+                                        handleRemoveSubsidy={
+                                            handleRemoveSubsidy
+                                        }
                                     />
                                 ))}
-
-                                {/* Save Button */}
-                                <Box
-                                    sx={{
-                                        // position: "sticky",
-                                        // bottom: 0,
-                                        pt: 2,
-                                        // pb: 1,
-                                        // borderTop: "1px solid",
-                                        borderColor: "divider",
-                                        display: "flex",
-                                        justifyContent: "flex-end",
-                                    }}
-                                >
-                                    <Button
-                                        variant="contained"
-                                        disabled={isLoading}
-                                        sx={{ px: 4 }}
-                                    >
-                                        {isLoading ? (
-                                            <CircularProgress
-                                                size={24}
-                                                color="inherit"
-                                            />
-                                        ) : (
-                                            "Save Changes"
-                                        )}
-                                    </Button>
-                                </Box>
                             </Box>
                         ) : (
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                sx={{ mb: 2 }}
+                            >
                                 No subsidies found
                             </Typography>
                         )}
+
+                        {/* Add New Product Form */}
+                        {program?.products && program.products.length > 0 && (
+                            <AddProductForm
+                                availableProducts={program.products}
+                                selectedProductCodes={selectedProductCodes}
+                                onAddProduct={handleAddSubsidy}
+                            />
+                        )}
+
+                        {/* Save Button */}
+                        <Box
+                            sx={{
+                                pt: 2,
+                                borderColor: "divider",
+                                display: "flex",
+                                justifyContent: "flex-end",
+                            }}
+                        >
+                            <Button
+                                variant="contained"
+                                disabled={
+                                    isLoading ||
+                                    selectedRow.subsidies.length < 1
+                                }
+                                sx={{ px: 4 }}
+                                onClick={handleSaveChanges}
+                            >
+                                {isLoading ? (
+                                    <CircularProgress
+                                        size={24}
+                                        color="inherit"
+                                    />
+                                ) : (
+                                    "Save Changes"
+                                )}
+                            </Button>
+                        </Box>
                     </Box>
                 </Box>
             )}

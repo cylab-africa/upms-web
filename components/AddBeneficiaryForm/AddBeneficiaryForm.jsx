@@ -14,8 +14,9 @@ import {
     Typography,
     Tooltip,
     Button,
+    Grid,
 } from "@mui/material";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAppContext } from "../../context/AppContext";
 import NotificationManager from "../../lib/NotificationManager";
 import {
@@ -26,15 +27,19 @@ import {
 export default function AddBeneficiaryForm({ programId, program, onClose }) {
     const { setLoading } = useAppContext();
 
+    // Initialize with empty product subsidies if no products are available
     const [formData, setFormData] = useState({
         uin: "",
         vid: "",
-        productSubsidies: [
-            {
-                productCode: program?.products?.[0]?.code || "",
-                discount: 0,
-            },
-        ],
+        productSubsidies:
+            program?.products?.length > 0
+                ? [
+                      {
+                          productCode: program?.products?.[0]?.code || "",
+                          discount: 0,
+                      },
+                  ]
+                : [], // Empty array if no products available
     });
 
     // Get all available products
@@ -71,9 +76,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
     };
 
     const addProductSubsidy = () => {
-        // Only add if we haven't reached the product limit
         if (!allProductsAdded && unselectedProducts.length > 0) {
-            // Default to the first unselected product
             const defaultProductCode = unselectedProducts[0]?.code || "";
 
             setFormData({
@@ -103,19 +106,77 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
 
     const { refetch } = useGetProgramBeneficiariesQuery(programId);
 
+    // const handleFormSubmission = async (event) => {
+    //     event.preventDefault();
+    //     try {
+    //         const submissionData = {
+    //             programId,
+    //             formData: {
+    //                 ...formData,
+    //                 productSubsidies: formData.productSubsidies.filter(
+    //                     (subsidy) => subsidy.productCode !== ""
+    //                 ),
+    //             },
+    //         };
+
+    //         console.log("submissionData", submissionData);
+
+    //         const result = await addBeneficiaryToProgram(
+    //             submissionData
+    //         ).unwrap();
+
+    //         NotificationManager.notify({
+    //             message: result.message || "Beneficiary added successfully!",
+    //             type: "success",
+    //         });
+    //         onClose();
+    //         refetch();
+    //     } catch (error) {
+    //         NotificationManager.notify({
+    //             message: error?.data?.message || "Error adding beneficiary!",
+    //             type: "error",
+    //         });
+    //         setLoading(false);
+    //     }
+    // };
+
+    // Get available products for a specific dropdown index
+
     const handleFormSubmission = async (event) => {
         event.preventDefault();
         try {
-            const result = await addBeneficiaryToProgram({
-                formData,
-                programId,
-            }).unwrap();
+            const subsidies = formData.productSubsidies
+                .filter((subsidy) => subsidy.productCode !== "")
+                .map((subsidy) => {
+                    // Find the corresponding product to get the correct name
+                    const productDetails = program?.products?.find(
+                        (p) => p.code === subsidy.productCode
+                    );
+
+                    return {
+                        item: {
+                            code: subsidy.productCode,
+                            name: productDetails?.name || subsidy.productCode, // Use product name or code as fallback
+                        },
+                        percentage: Number(subsidy.discount),
+                    };
+                });
+
+            // Prepare the exact payload structure expected by the API
+            const payload = {
+                programId: programId,
+                uin: formData.uin,
+                vid: formData.vid || "",
+                subsidies: subsidies,
+            };
+
+            const result = await addBeneficiaryToProgram(payload).unwrap();
 
             NotificationManager.notify({
                 message: result.message || "Beneficiary added successfully!",
                 type: "success",
             });
-            onClose();
+            onClose && onClose();
             refetch();
         } catch (error) {
             NotificationManager.notify({
@@ -126,7 +187,6 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
         }
     };
 
-    // Get available products for a specific dropdown index
     const getAvailableProductsForIndex = (index) => {
         // Get current product code for this row
         const currentProductCode =
@@ -140,6 +200,8 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                 product.code === ""
         );
     };
+
+    console.log("availableProducts", availableProducts);
 
     return (
         <Box component="form">
@@ -157,8 +219,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
             >
                 <TextField
                     required
-                    type="number"
-                    disabled={isBeneficiaryLoading}
+                    type="text"
                     id="uin"
                     name="uin"
                     size="small"
@@ -168,6 +229,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                     variant="outlined"
                     helperText={"Enter UIN"}
                     value={formData.uin}
+                    inputProps={{ maxLength: 10, minLength: 10 }}
                 />
             </FormControl>
 
@@ -177,7 +239,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                 variant="outlined"
             >
                 <TextField
-                    disabled={isBeneficiaryLoading}
+                    required
                     id="vid"
                     name="vid"
                     size="small"
@@ -185,16 +247,12 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                     fullWidth
                     label="VID"
                     variant="outlined"
-                    helperText={"Enter VID if available"}
+                    helperText={"Enter VID "}
                     value={formData.vid}
                 />
             </FormControl>
             {availableProducts.length > 0 && (
                 <Box>
-                    {/* <Typography variant="subtitle1" sx={{ mb: 1 }}>
-                        Product Subsidies
-                    </Typography> */}
-
                     {formData.productSubsidies.map(
                         (productSubsidy, index, arr) => (
                             <Box
@@ -206,111 +264,131 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                                     mb: 3,
                                 }}
                             >
-                                <FormControl
-                                    variant="outlined"
-                                    required
-                                    sx={{ flex: 3 }}
-                                    size="small"
+                                <Grid
+                                    container
+                                    spacing={2}
+                                    key={index}
+                                    // sx={{ mb: 2 }}
                                 >
-                                    <Select
-                                        disabled={isBeneficiaryLoading}
-                                        id={`product-${index}`}
-                                        value={productSubsidy.productCode}
-                                        onChange={(e) =>
-                                            handleProductChange(
-                                                index,
-                                                "productCode",
-                                                e.target.value
-                                            )
-                                        }
-                                        displayEmpty
-                                    >
-                                        <MenuItem disabled value="">
-                                            Select a product
-                                        </MenuItem>
-                                        {getAvailableProductsForIndex(
-                                            index
-                                        ).map((product) => (
-                                            <MenuItem
-                                                key={product.code}
-                                                value={product.code}
-                                            >
-                                                {product.name}
-                                            </MenuItem>
-                                        ))}
-                                    </Select>
-                                </FormControl>
-
-                                <FormControl
-                                    variant="outlined"
-                                    sx={{ flex: 1 }}
-                                >
-                                    <TextField
-                                        size="small"
-                                        fullWidth
-                                        type="number"
-                                        disabled={isBeneficiaryLoading}
-                                        label="Discount"
-                                        value={productSubsidy.discount}
-                                        onChange={(e) =>
-                                            handleProductChange(
-                                                index,
-                                                "discount",
-                                                e.target.value
-                                            )
-                                        }
-                                        InputProps={{
-                                            endAdornment: (
-                                                <InputAdornment position="end">
-                                                    %
-                                                </InputAdornment>
-                                            ),
-                                            inputProps: { min: 0, max: 100 },
-                                        }}
-                                    />
-                                </FormControl>
-
-                                {index > 0 && (
-                                    <IconButton
-                                        disabled={isBeneficiaryLoading}
-                                        onClick={() =>
-                                            removeProductSubsidy(index)
-                                        }
-                                        color="error"
-                                        size="small"
-                                    >
-                                        <DeleteIcon />
-                                    </IconButton>
-                                )}
-
-                                {index === arr.length - 1 && (
-                                    <Tooltip
-                                        title={
-                                            allProductsAdded
-                                                ? "All available products have been added"
-                                                : "Add another product"
-                                        }
-                                    >
-                                        <span>
-                                            <Button
-                                                type="button"
-                                                variant="outlined"
-                                                color="primary"
-                                                disabled={
-                                                    isBeneficiaryLoading ||
-                                                    allProductsAdded ||
-                                                    unselectedProducts.length ===
-                                                        0
+                                    <Grid item xs={6}>
+                                        <FormControl
+                                            fullWidth
+                                            variant="outlined"
+                                            required
+                                            sx={{ flex: 3 }}
+                                            size="small"
+                                        >
+                                            <Select
+                                                id={`product-${index}`}
+                                                value={
+                                                    productSubsidy.productCode
                                                 }
-                                                onClick={addProductSubsidy}
-                                                startIcon={<AddIcon />}
-                                                // size="small"
+                                                onChange={(e) =>
+                                                    handleProductChange(
+                                                        index,
+                                                        "productCode",
+                                                        e.target.value
+                                                    )
+                                                }
+                                                displayEmpty
                                             >
-                                                Add
-                                            </Button>
-                                        </span>
-                                    </Tooltip>
-                                )}
+                                                <MenuItem disabled value="">
+                                                    Select product
+                                                </MenuItem>
+                                                {getAvailableProductsForIndex(
+                                                    index
+                                                ).map((product) => (
+                                                    <MenuItem
+                                                        key={product.code}
+                                                        value={product.code}
+                                                    >
+                                                        {product.name}
+                                                    </MenuItem>
+                                                ))}
+                                            </Select>
+                                        </FormControl>
+                                    </Grid>
+                                    <Grid item xs={3}>
+                                        <FormControl
+                                            variant="outlined"
+                                            sx={{ flex: 1 }}
+                                        >
+                                            <TextField
+                                                size="small"
+                                                fullWidth
+                                                type="number"
+                                                label="Discount"
+                                                value={productSubsidy.discount}
+                                                onChange={(e) =>
+                                                    handleProductChange(
+                                                        index,
+                                                        "discount",
+                                                        e.target.value
+                                                    )
+                                                }
+                                                InputProps={{
+                                                    endAdornment: (
+                                                        <InputAdornment position="end">
+                                                            %
+                                                        </InputAdornment>
+                                                    ),
+                                                    inputProps: {
+                                                        min: 0,
+                                                        max: 100,
+                                                    },
+                                                }}
+                                            />
+                                        </FormControl>
+                                    </Grid>
+                                    <Grid item xs={1}>
+                                        {index > 0 && (
+                                            <IconButton
+                                                disabled={isBeneficiaryLoading}
+                                                onClick={() =>
+                                                    removeProductSubsidy(index)
+                                                }
+                                                color="error"
+                                                size="small"
+                                            >
+                                                <DeleteIcon />
+                                            </IconButton>
+                                        )}
+                                    </Grid>
+
+                                    <Grid item xs={2}>
+                                        {index === arr.length - 1 && (
+                                            <Tooltip
+                                                title={
+                                                    allProductsAdded
+                                                        ? "All available products have been added"
+                                                        : "Add another product"
+                                                }
+                                            >
+                                                <span>
+                                                    <Button
+                                                        size="large"
+                                                        type="button"
+                                                        sx={{ px: 1, py: 0.5 }}
+                                                        variant="outlined"
+                                                        color="primary"
+                                                        disabled={
+                                                            isBeneficiaryLoading ||
+                                                            allProductsAdded ||
+                                                            unselectedProducts.length ===
+                                                                0
+                                                        }
+                                                        onClick={
+                                                            addProductSubsidy
+                                                        }
+                                                        startIcon={<AddIcon />}
+                                                    >
+                                                        Add
+                                                    </Button>
+                                                </span>
+                                            </Tooltip>
+                                        )}
+                                    </Grid>
+                                </Grid>
                             </Box>
                         )
                     )}

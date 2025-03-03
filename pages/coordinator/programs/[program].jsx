@@ -162,12 +162,11 @@ export default function ProgramDetails() {
             align: "center",
         },
         {
-            field: "uin_end",
+            field: "uin",
             headerName: "UIN",
             width: 250,
             align: "center",
             headerAlign: "center",
-            valueGetter: (params) => "********" + params.row.uin_end,
         },
         {
             field: "biometric_auth",

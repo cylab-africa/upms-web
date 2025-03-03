@@ -1,0 +1,195 @@
+import { Add } from "@mui/icons-material";
+import {
+    Box,
+    Button,
+    Grid,
+    LinearProgress,
+    TextField,
+    Typography,
+} from "@mui/material";
+import React, { useState } from "react";
+import { useUpdateProgramProductsMutation } from "../../lib/features/program/programSlice";
+import NotificationManager from "../../lib/NotificationManager";
+
+const AddProduct = ({ programId, eventDetails }) => {
+    const [products, setProducts] = useState([{ code: "", name: "" }]);
+
+    // RTK Query mutation hook
+    const [updateProgramProducts, { isLoading: isSubmitting }] =
+        useUpdateProgramProductsMutation();
+
+    const handleProductChange = (index, field, value) => {
+        const updatedProducts = [...products];
+        updatedProducts[index][field] = value;
+        setProducts(updatedProducts);
+    };
+
+    const addProductField = () => {
+        setProducts([...products, { code: "", name: "" }]);
+    };
+
+    const removeProductField = (index) => {
+        if (products.length === 1) return;
+        const updatedProducts = [...products];
+        updatedProducts.splice(index, 1);
+        setProducts(updatedProducts);
+    };
+
+    const handleFormSubmission = async (event) => {
+        event.preventDefault();
+
+        // Validate products have both code and name
+        const validProducts = products.filter(
+            (p) => p.code.trim() && p.name.trim()
+        );
+
+        if (validProducts.length === 0) {
+            NotificationManager.notify({
+                message:
+                    "Please add at least one valid product with name and code",
+                type: "error",
+            });
+            return;
+        }
+
+        try {
+            // Get existing products from eventDetails
+            const existingProducts = eventDetails?.products || [];
+
+            // Combine existing products with new products
+            const combinedProducts = [...existingProducts, ...validProducts];
+
+            // Remove any duplicates based on product code
+            const uniqueProducts = combinedProducts.reduce(
+                (unique, product) => {
+                    // If this is a duplicate, keep the later entry (the new one)
+                    const existingIndex = unique.findIndex(
+                        (p) => p.code === product.code
+                    );
+                    if (existingIndex >= 0) {
+                        unique[existingIndex] = product;
+                    } else {
+                        unique.push(product);
+                    }
+                    return unique;
+                },
+                []
+            );
+
+            // Call the RTK mutation with all products combined
+            const result = await updateProgramProducts({
+                id: programId,
+                items: uniqueProducts,
+            }).unwrap();
+
+            // Reset form
+            setProducts([{ code: "", name: "" }]);
+
+            NotificationManager.notify({
+                message: result.message || "Products added successfully",
+                type: "success",
+            });
+        } catch (error) {
+            NotificationManager.notify({
+                message: error?.data?.message || "Error adding products",
+                type: "error",
+            });
+            console.error("Error adding products:", error);
+        }
+    };
+
+    return (
+        <Box component="form" onSubmit={handleFormSubmission}>
+            <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                Add Products
+            </Typography>
+
+            {products.map((product, index) => (
+                <Grid container spacing={2} key={index} sx={{ mb: 2 }}>
+                    <Grid item xs={5}>
+                        <TextField
+                            fullWidth
+                            size="small"
+                            label="Product Name"
+                            value={product.name}
+                            onChange={(e) =>
+                                handleProductChange(
+                                    index,
+                                    "name",
+                                    e.target.value
+                                )
+                            }
+                            disabled={isSubmitting}
+                            required
+                        />
+                    </Grid>
+                    <Grid item xs={3}>
+                        <TextField
+                            fullWidth
+                            size="small"
+                            label="Code"
+                            value={product.code}
+                            onChange={(e) =>
+                                handleProductChange(
+                                    index,
+                                    "code",
+                                    e.target.value
+                                )
+                            }
+                            disabled={isSubmitting}
+                            required
+                        />
+                    </Grid>
+
+                    <Grid
+                        item
+                        xs={2}
+                        sx={{ display: "flex", alignItems: "center" }}
+                    >
+                        {products.length > 1 && (
+                            <Button
+                                size="small"
+                                color="error"
+                                onClick={() => removeProductField(index)}
+                                disabled={isSubmitting}
+                            >
+                                Remove
+                            </Button>
+                        )}
+                    </Grid>
+
+                    <Grid item xs={2}>
+                        {index === products.length - 1 && (
+                            <Button variant="outlined"
+                                // size="small"
+                                onClick={addProductField}
+                                disabled={isSubmitting}
+                            >
+                                + Add
+                            </Button>
+                        )}
+                    </Grid>
+                </Grid>
+            ))}
+
+            <Box sx={{ display: "flex", gap: 2, mt: 1 }}>
+                <Button
+                    variant="contained"
+                    type="submit"
+                    disabled={
+                        isSubmitting || products.some((p) => !p.code || !p.name)
+                    }
+                    startIcon={<Add />}
+                >
+                    Add Products
+                </Button>
+            </Box>
+
+            {isSubmitting && (
+                <LinearProgress sx={{ width: "100%", height: "5px", mt: 1 }} />
+            )}
+        </Box>
+    );
+};
+
+export default AddProduct;

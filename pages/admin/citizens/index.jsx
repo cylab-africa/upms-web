@@ -192,8 +192,8 @@ export default function Citizens() {
             headerName: "Actions",
             field: "actions",
             type: "actions",
-            width: 80,
-            // flex: 1,
+            // width: 80,
+            flex: 1,
             headerAlign: "center",
             align: "center",
             getActions: (params) => [
