@@ -6,7 +6,7 @@ import {
     Groups,
     Inventory,
     ListAltOutlined,
-    PersonOutline
+    PersonOutline,
 } from "@mui/icons-material";
 import {
     Avatar,
@@ -15,7 +15,7 @@ import {
     Paper,
     Tab,
     Tabs,
-    Typography
+    Typography,
 } from "@mui/material";
 import React, { useState } from "react";
 import AddCoordinator from "./AddCoordinator";
@@ -122,7 +122,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
     ];
 
     return (
-        <Box>
+        <Box sx={{ height: "65vh", overflowY: "auto" }}>
             <Typography variant="h6">{eventDetails?.name}</Typography>
             <Divider sx={{ py: 1 }} />
 
@@ -216,12 +216,12 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                             No coordinators found
                         </Typography>
                     )}
-                    <Box sx={{ mt: 5 }}>
+                    {/* <Box sx={{ mt: 5 }}>
                         <AddCoordinator
                             programId={eventDetails?._id}
                             eventDetails={eventDetails}
                         />
-                    </Box>
+                    </Box> */}
                 </TabPanel>
 
                 <TabPanel value={tabValue} index={2}>

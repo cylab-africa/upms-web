@@ -167,7 +167,8 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                 programId: programId,
                 uin: formData.uin,
                 vid: formData.vid || "",
-                subsidies: subsidies,
+                // subsidies: subsidies,
+                subsidies: [],
             };
 
             const result = await addBeneficiaryToProgram(payload).unwrap();
@@ -251,7 +252,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                     value={formData.vid}
                 />
             </FormControl>
-            {availableProducts.length > 0 && (
+            {/* {availableProducts.length > 0 && (
                 <Box>
                     {formData.productSubsidies.map(
                         (productSubsidy, index, arr) => (
@@ -393,7 +394,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                         )
                     )}
                 </Box>
-            )}
+            )} */}
 
             <Button
                 sx={{ mt: 3 }}

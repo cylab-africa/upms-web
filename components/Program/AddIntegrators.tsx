@@ -2,8 +2,12 @@ import { Add } from "@mui/icons-material";
 import {
     Box,
     Button,
+    Fab,
+    Fade,
     Grid,
+    IconButton,
     LinearProgress,
+    Paper,
     TextField,
     Typography,
 } from "@mui/material";
@@ -18,6 +22,9 @@ const AddIntegrator = ({ programId, eventDetails }) => {
         email: "",
     });
 
+    // State to track whether to show the form
+    const [showIntegratorForm, setShowIntegratorForm] = useState(false);
+
     // RTK Query mutation hook
     const [updateProgramIntegrators, { isLoading: isSubmitting }] =
         useUpdateProgramIntegratorsMutation();
@@ -27,6 +34,10 @@ const AddIntegrator = ({ programId, eventDetails }) => {
             ...integrator,
             [field]: value,
         });
+    };
+
+    const toggleIntegratorForm = () => {
+        setShowIntegratorForm(!showIntegratorForm);
     };
 
     const handleFormSubmission = async (event) => {
@@ -86,6 +97,8 @@ const AddIntegrator = ({ programId, eventDetails }) => {
 
             // Reset form
             setIntegrator({ name: "", email: "" });
+            // Hide the form after successful submission
+            setShowIntegratorForm(false);
 
             NotificationManager.notify({
                 message: result.message || "Integrator added successfully",
@@ -101,52 +114,93 @@ const AddIntegrator = ({ programId, eventDetails }) => {
     };
 
     return (
-        <Box component="form" onSubmit={handleFormSubmission}>
-            <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                Add New Integrator
-            </Typography>
-
-            <Grid container spacing={2} sx={{ mb: 2 }}>
-                <Grid item xs={6}>
-                    <TextField
-                        fullWidth
-                        size="small"
-                        label="Name"
-                        value={integrator.name}
-                        onChange={(e) =>
-                            handleInputChange("name", e.target.value)
-                        }
-                        disabled={isSubmitting}
-                        required
-                        placeholder="Enter integrator name"
-                    />
-                </Grid>
-                <Grid item xs={6}>
-                    <TextField
-                        fullWidth
-                        size="small"
-                        label="Email"
-                        type="email"
-                        value={integrator.email}
-                        onChange={(e) =>
-                            handleInputChange("email", e.target.value)
-                        }
-                        disabled={isSubmitting}
-                        required
-                        placeholder="example@company.com"
-                    />
-                </Grid>
-            </Grid>
-
-            <Button
-                sx={{ mt: 1 }}
-                variant="contained"
-                type="submit"
-                disabled={isSubmitting || !integrator.name || !integrator.email}
-                startIcon={<Add />}
+        <Box>
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    mb: 2,
+                }}
             >
-                Add Integrator
-            </Button>
+                <Typography variant="subtitle2">Add New Integrator</Typography>
+                <Fab
+                    size="small"
+                    color="primary"
+                    aria-label="add integrator"
+                    onClick={toggleIntegratorForm}
+                    disabled={isSubmitting}
+                >
+                    <Add />
+                </Fab>
+            </Box>
+
+            {showIntegratorForm && (
+                <Fade in={showIntegratorForm}>
+                    <Paper elevation={1} sx={{ p: 2, mb: 2 }}>
+                        <Box component="form" onSubmit={handleFormSubmission}>
+                            <Grid container spacing={2} sx={{ mb: 2 }}>
+                                <Grid item xs={6}>
+                                    <TextField
+                                        fullWidth
+                                        size="small"
+                                        label="Name"
+                                        value={integrator.name}
+                                        onChange={(e) =>
+                                            handleInputChange(
+                                                "name",
+                                                e.target.value
+                                            )
+                                        }
+                                        disabled={isSubmitting}
+                                        required
+                                        placeholder="Enter integrator name"
+                                    />
+                                </Grid>
+                                <Grid item xs={6}>
+                                    <TextField
+                                        fullWidth
+                                        size="small"
+                                        label="Email"
+                                        type="email"
+                                        value={integrator.email}
+                                        onChange={(e) =>
+                                            handleInputChange(
+                                                "email",
+                                                e.target.value
+                                            )
+                                        }
+                                        disabled={isSubmitting}
+                                        required
+                                        placeholder="example@company.com"
+                                    />
+                                </Grid>
+                            </Grid>
+
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    justifyContent: "flex-end",
+                                }}
+                            >
+                                <Button
+                                    variant="contained"
+                                    type="submit"
+                                    disabled={
+                                        isSubmitting ||
+                                        !integrator.name ||
+                                        !integrator.email
+                                    }
+                                    startIcon={<Add />}
+                                >
+                                    Add Integrator
+                                </Button>
+                            </Box>
+                        </Box>
+                    </Paper>
+                </Fade>
+            )}
+
             {isSubmitting && (
                 <LinearProgress sx={{ width: "100%", height: "5px", mt: 1 }} />
             )}

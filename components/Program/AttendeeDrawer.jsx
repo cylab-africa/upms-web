@@ -1,23 +1,27 @@
-import React, { useState, useEffect } from "react";
+import { Add } from "@mui/icons-material";
+import AddIcon from "@mui/icons-material/Add";
+import CloseIcon from "@mui/icons-material/Close";
+import DeleteIcon from "@mui/icons-material/Delete";
 import {
-    Drawer,
     Box,
-    Typography,
-    IconButton,
-    Divider,
     Button,
     CircularProgress,
-    Input,
-    TextField,
+    Divider,
+    Drawer,
+    Fab,
+    Fade,
     FormControl,
-    Select,
-    MenuItem,
-    Tooltip,
+    IconButton,
+    Input,
     InputAdornment,
+    LinearProgress,
+    MenuItem,
+    Paper,
+    Select,
+    TextField,
+    Typography,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import AddIcon from "@mui/icons-material/Add";
-import DeleteIcon from "@mui/icons-material/Delete";
+import React, { useEffect, useState } from "react";
 
 const DetailRow = ({ label, value }) => (
     <Box
@@ -41,30 +45,46 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy, handleRemoveSubsidy }) => (
     <Box
         sx={{
             borderRadius: 1,
-            px: 2,
-            py: 3,
+            py: 2,
             borderBottom: "1px solid",
             borderColor: "divider",
         }}
     >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1.5 }}>
-            <Typography variant="subtitle2" sx={{ flex: 1 }}>
-                {subsidy.item.name}
-            </Typography>
+        <Box
+            sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                mb: 1.5,
+            }}
+        >
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                <Typography variant="body2" color="text.secondary">
+                    Name:
+                </Typography>
+                <Typography variant="subtitle2" sx={{ flex: 1 }}>
+                    {subsidy.item.name}
+                </Typography>
+            </Box>
             <Typography variant="caption" color="text.secondary">
                 Product Code: {subsidy.item.code}
             </Typography>
-            <IconButton
-                onClick={() => handleRemoveSubsidy(subsidy._id)}
-                color="error"
-                size="small"
-            >
-                <DeleteIcon />
-            </IconButton>
         </Box>
 
-        <Box sx={{ display: "flex", gap: 2 }}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+        <Box
+            sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+            }}
+        >
+            <Box
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1.5,
+                }}
+            >
                 <Typography variant="body2" color="text.secondary">
                     Discount:
                 </Typography>
@@ -87,8 +107,17 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy, handleRemoveSubsidy }) => (
                     %
                 </Typography>
             </Box>
+            <Box>
+                <IconButton
+                    onClick={() => handleRemoveSubsidy(subsidy._id)}
+                    color="error"
+                    size="small"
+                >
+                    <DeleteIcon />
+                </IconButton>
+            </Box>
 
-            <Box
+            {/* <Box
                 sx={{
                     display: "flex",
                     alignItems: "center",
@@ -110,7 +139,7 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy, handleRemoveSubsidy }) => (
                         )
                     }
                 />
-            </Box>
+            </Box> */}
         </Box>
     </Box>
 );
@@ -122,20 +151,27 @@ const AddProductForm = ({
 }) => {
     const [newProductCode, setNewProductCode] = useState("");
     const [newDiscount, setNewDiscount] = useState(0);
+    // State to track whether to show the form
+    const [showProductForm, setShowProductForm] = useState(false);
 
     // Filter out products that are already selected
     const unselectedProducts = availableProducts.filter(
         (product) => !selectedProductCodes.includes(product.code)
     );
 
-    // Set default product when component mounts
+    // Set default product when component mounts or when unselected products change
     useEffect(() => {
-        if (unselectedProducts.length > 0) {
+        if (unselectedProducts.length > 0 && showProductForm) {
             setNewProductCode(unselectedProducts[0].code);
         }
-    }, []);
+    }, [unselectedProducts, showProductForm]);
+
+    const addProductField = () => {
+        setShowProductForm(true);
+    };
 
     const handleAddProduct = () => {
+        // setShowProductForm(true);
         if (newProductCode) {
             onAddProduct({
                 productCode: newProductCode,
@@ -152,6 +188,8 @@ const AddProductForm = ({
                 setNewProductCode(remainingProducts[0].code);
             } else {
                 setNewProductCode("");
+                // Hide the form if no more products to add
+                setShowProductForm(false);
             }
         }
     };
@@ -159,76 +197,102 @@ const AddProductForm = ({
     const allProductsAdded = unselectedProducts.length === 0;
 
     return (
-        <Box sx={{ mt: 2, mb: 3 }}>
-            <Typography variant="subtitle2" sx={{ mb: 2 }}>
-                Add Product
-            </Typography>
-
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                <FormControl
-                    variant="outlined"
-                    required
-                    sx={{ flex: 3 }}
+        <Box>
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    mb: 2,
+                    py: 2,
+                }}
+            >
+                <Typography variant="subtitle2">Add Product</Typography>
+                <Fab
                     size="small"
+                    color="primary"
+                    aria-label="add product"
+                    // disabled={allProductsAdded || !newProductCode}
+                    onClick={addProductField}
+                    // onClick={handleAddProduct}
+                    disabled={allProductsAdded}
                 >
-                    <Select
-                        value={newProductCode}
-                        onChange={(e) => setNewProductCode(e.target.value)}
-                        displayEmpty
-                        disabled={allProductsAdded}
-                    >
-                        <MenuItem disabled value="">
-                            Select a product
-                        </MenuItem>
-                        {unselectedProducts.map((product) => (
-                            <MenuItem key={product.code} value={product.code}>
-                                {product.name}
-                            </MenuItem>
-                        ))}
-                    </Select>
-                </FormControl>
+                    <Add />
+                </Fab>
+            </Box>
 
-                <FormControl variant="outlined" sx={{ flex: 1 }}>
-                    <TextField
-                        size="small"
-                        fullWidth
-                        type="number"
-                        label="Discount"
-                        value={newDiscount}
-                        onChange={(e) => setNewDiscount(e.target.value)}
-                        InputProps={{
-                            endAdornment: (
-                                <InputAdornment position="end">
-                                    %
-                                </InputAdornment>
-                            ),
-                            inputProps: { min: 0, max: 100 },
+            {showProductForm && (
+                <Fade in={showProductForm}>
+                    <Box
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 2,
                         }}
-                        disabled={allProductsAdded}
-                    />
-                </FormControl>
-
-                <Tooltip
-                    title={
-                        allProductsAdded
-                            ? "All available products have been added"
-                            : "Add product"
-                    }
-                >
-                    <span>
-                        <Button
-                            type="button"
+                    >
+                        <FormControl
                             variant="outlined"
+                            required
+                            sx={{ flex: 3 }}
+                            size="small"
+                        >
+                            <Select
+                                value={newProductCode}
+                                onChange={(e) =>
+                                    setNewProductCode(e.target.value)
+                                }
+                                displayEmpty
+                                disabled={allProductsAdded}
+                            >
+                                <MenuItem disabled value="">
+                                    Select a product
+                                </MenuItem>
+                                {unselectedProducts.map((product) => (
+                                    <MenuItem
+                                        key={product.code}
+                                        value={product.code}
+                                    >
+                                        {product.name}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+
+                        <FormControl variant="outlined" sx={{ flex: 1 }}>
+                            <TextField
+                                size="small"
+                                fullWidth
+                                type="number"
+                                label="Discount"
+                                value={newDiscount}
+                                onChange={(e) =>
+                                    setNewDiscount(Number(e.target.value))
+                                }
+                                InputProps={{
+                                    endAdornment: (
+                                        <InputAdornment position="end">
+                                            %
+                                        </InputAdornment>
+                                    ),
+                                    inputProps: { min: 0, max: 100 },
+                                }}
+                                disabled={allProductsAdded}
+                            />
+                        </FormControl>
+
+                        <IconButton
+                            type="button"
+                            variant="contained"
                             color="primary"
                             disabled={allProductsAdded || !newProductCode}
                             onClick={handleAddProduct}
-                            startIcon={<AddIcon />}
+                            // startIcon={<Add />}
                         >
-                            Add
-                        </Button>
-                    </span>
-                </Tooltip>
-            </Box>
+                            <Add/>
+                        </IconButton>
+                    </Box>
+                </Fade>
+            )}
         </Box>
     );
 };

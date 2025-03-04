@@ -1,11 +1,15 @@
-import { Add } from "@mui/icons-material";
+import { Add, Delete } from "@mui/icons-material";
 import {
     Box,
     Button,
     Grid,
+    IconButton,
     LinearProgress,
     TextField,
     Typography,
+    Paper,
+    Fade,
+    Fab,
 } from "@mui/material";
 import React, { useState } from "react";
 import { useUpdateProgramProductsMutation } from "../../lib/features/program/programSlice";
@@ -13,6 +17,7 @@ import NotificationManager from "../../lib/NotificationManager";
 
 const AddProduct = ({ programId, eventDetails }) => {
     const [products, setProducts] = useState([{ code: "", name: "" }]);
+    const [showProductForm, setShowProductForm] = useState(false);
 
     // RTK Query mutation hook
     const [updateProgramProducts, { isLoading: isSubmitting }] =
@@ -25,11 +30,19 @@ const AddProduct = ({ programId, eventDetails }) => {
     };
 
     const addProductField = () => {
-        setProducts([...products, { code: "", name: "" }]);
+        if (!showProductForm) {
+            setShowProductForm(true);
+        } else {
+            setProducts([...products, { code: "", name: "" }]);
+        }
     };
 
     const removeProductField = (index) => {
-        if (products.length === 1) return;
+        if (products.length === 1) {
+            // If it's the last product, just hide the form instead of removing it
+            setShowProductForm(false);
+            return;
+        }
         const updatedProducts = [...products];
         updatedProducts.splice(index, 1);
         setProducts(updatedProducts);
@@ -84,6 +97,7 @@ const AddProduct = ({ programId, eventDetails }) => {
 
             // Reset form
             setProducts([{ code: "", name: "" }]);
+            setShowProductForm(false);
 
             NotificationManager.notify({
                 message: result.message || "Products added successfully",
@@ -100,90 +114,125 @@ const AddProduct = ({ programId, eventDetails }) => {
 
     return (
         <Box component="form" onSubmit={handleFormSubmission}>
-            <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                Add Products
-            </Typography>
-
-            {products.map((product, index) => (
-                <Grid container spacing={2} key={index} sx={{ mb: 2 }}>
-                    <Grid item xs={5}>
-                        <TextField
-                            fullWidth
-                            size="small"
-                            label="Product Name"
-                            value={product.name}
-                            onChange={(e) =>
-                                handleProductChange(
-                                    index,
-                                    "name",
-                                    e.target.value
-                                )
-                            }
-                            disabled={isSubmitting}
-                            required
-                        />
-                    </Grid>
-                    <Grid item xs={3}>
-                        <TextField
-                            fullWidth
-                            size="small"
-                            label="Code"
-                            value={product.code}
-                            onChange={(e) =>
-                                handleProductChange(
-                                    index,
-                                    "code",
-                                    e.target.value
-                                )
-                            }
-                            disabled={isSubmitting}
-                            required
-                        />
-                    </Grid>
-
-                    <Grid
-                        item
-                        xs={2}
-                        sx={{ display: "flex", alignItems: "center" }}
-                    >
-                        {products.length > 1 && (
-                            <Button
-                                size="small"
-                                color="error"
-                                onClick={() => removeProductField(index)}
-                                disabled={isSubmitting}
-                            >
-                                Remove
-                            </Button>
-                        )}
-                    </Grid>
-
-                    <Grid item xs={2}>
-                        {index === products.length - 1 && (
-                            <Button variant="outlined"
-                                // size="small"
-                                onClick={addProductField}
-                                disabled={isSubmitting}
-                            >
-                                + Add
-                            </Button>
-                        )}
-                    </Grid>
-                </Grid>
-            ))}
-
-            <Box sx={{ display: "flex", gap: 2, mt: 1 }}>
-                <Button
-                    variant="contained"
-                    type="submit"
-                    disabled={
-                        isSubmitting || products.some((p) => !p.code || !p.name)
-                    }
-                    startIcon={<Add />}
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    mb: 2,
+                }}
+            >
+                <Typography variant="subtitle2">Add Products</Typography>
+                <Fab
+                    size="small"
+                    color="primary"
+                    aria-label="add product"
+                    onClick={addProductField}
+                    disabled={isSubmitting}
                 >
-                    Add Products
-                </Button>
+                    <Add />
+                </Fab>
             </Box>
+
+            {showProductForm && (
+                <Fade in={showProductForm}>
+                    <Paper elevation={1} sx={{ p: 2, mb: 2 }}>
+                        {products.map((product, index) => (
+                            <Grid
+                                container
+                                spacing={2}
+                                key={index}
+                                sx={{ mb: index < products.length - 1 ? 2 : 0 }}
+                            >
+                                <Grid item xs={5}>
+                                    <TextField
+                                        fullWidth
+                                        size="small"
+                                        label="Product Name"
+                                        value={product.name}
+                                        onChange={(e) =>
+                                            handleProductChange(
+                                                index,
+                                                "name",
+                                                e.target.value
+                                            )
+                                        }
+                                        disabled={isSubmitting}
+                                        required
+                                    />
+                                </Grid>
+                                <Grid item xs={5}>
+                                    <TextField
+                                        fullWidth
+                                        size="small"
+                                        label="Code"
+                                        value={product.code}
+                                        onChange={(e) =>
+                                            handleProductChange(
+                                                index,
+                                                "code",
+                                                e.target.value
+                                            )
+                                        }
+                                        disabled={isSubmitting}
+                                        required
+                                    />
+                                </Grid>
+                                <Grid
+                                    item
+                                    xs={2}
+                                    sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                    }}
+                                >
+                                    <IconButton
+                                        size="small"
+                                        color="error"
+                                        onClick={() =>
+                                            removeProductField(index)
+                                        }
+                                        disabled={isSubmitting}
+                                    >
+                                        <Delete />
+                                    </IconButton>
+                                    {/* {index === products.length - 1 && (
+                                        <IconButton
+                                            color="primary"
+                                            aria-label="add another product"
+                                            onClick={addProductField}
+                                            disabled={isSubmitting}
+                                            sx={{ ml: 1 }}
+                                        >
+                                            <Add />
+                                        </IconButton>
+                                    )} */}
+                                </Grid>
+                            </Grid>
+                        ))}
+
+                        <Box
+                            sx={{
+                                display: "flex",
+                                justifyContent: "flex-end",
+                                mt: 2,
+                            }}
+                        >
+                            <Button
+                                variant="contained"
+                                type="submit"
+                                disabled={
+                                    isSubmitting ||
+                                    products.some((p) => !p.code || !p.name)
+                                }
+                                startIcon={<Add />}
+                            >
+                                Update Products
+                            </Button>
+                        </Box>
+                    </Paper>
+                </Fade>
+            )}
 
             {isSubmitting && (
                 <LinearProgress sx={{ width: "100%", height: "5px", mt: 1 }} />
