@@ -348,6 +348,7 @@ const AttendeeDrawer = ({
                                         alignItems: "center",
                                         gap: 2,
                                         mb: 2,
+                                        mt: 3,
                                     }}
                                 >
                                     <FormControl
