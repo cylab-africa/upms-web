@@ -117,12 +117,12 @@ const AddProduct = ({ programId, eventDetails }) => {
             <Box
                 sx={{
                     display: "flex",
-                    justifyContent: "space-between",
+                    justifyContent: "flex-end",
                     alignItems: "center",
                     mb: 2,
                 }}
             >
-                <Typography variant="subtitle2">Add Products</Typography>
+                {/* <Typography variant="subtitle2">Add Products</Typography> */}
                 <Fab
                     size="small"
                     color="primary"
@@ -136,7 +136,7 @@ const AddProduct = ({ programId, eventDetails }) => {
 
             {showProductForm && (
                 <Fade in={showProductForm}>
-                    <Paper elevation={1} sx={{ p: 2, mb: 2 }}>
+                    <Paper elevation={0} sx={{ p: 2, mb: 2 }}>
                         {products.map((product, index) => (
                             <Grid
                                 container
@@ -214,7 +214,7 @@ const AddProduct = ({ programId, eventDetails }) => {
                         <Box
                             sx={{
                                 display: "flex",
-                                justifyContent: "flex-end",
+                                justifyContent: "flex-start",
                                 mt: 2,
                             }}
                         >

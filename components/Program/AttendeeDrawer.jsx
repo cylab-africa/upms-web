@@ -1,5 +1,4 @@
 import { Add } from "@mui/icons-material";
-import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import DeleteIcon from "@mui/icons-material/Delete";
 import {
@@ -14,14 +13,14 @@ import {
     IconButton,
     Input,
     InputAdornment,
-    LinearProgress,
     MenuItem,
-    Paper,
     Select,
     TextField,
     Typography,
 } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
+import { useUpdateBeneficiarySubsidyMutation } from "../../lib/features/program/programSlice";
+import NotificationManager from "../../lib/NotificationManager";
 
 const DetailRow = ({ label, value }) => (
     <Box
@@ -67,7 +66,7 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy, handleRemoveSubsidy }) => (
                 </Typography>
             </Box>
             <Typography variant="caption" color="text.secondary">
-                Product Code: {subsidy.item.code}
+                {/* Product Code: {subsidy.item.code} */}
             </Typography>
         </Box>
 
@@ -116,186 +115,9 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy, handleRemoveSubsidy }) => (
                     <DeleteIcon />
                 </IconButton>
             </Box>
-
-            {/* <Box
-                sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 1.5,
-                    flex: 1,
-                }}
-            >
-                <Typography variant="body2" color="text.secondary">
-                    Name:
-                </Typography>
-                <Input
-                    type="text"
-                    defaultValue={subsidy.item.name}
-                    onChange={(e) =>
-                        handleEditSubsidy(
-                            subsidy._id,
-                            "itemName",
-                            e.target.value
-                        )
-                    }
-                />
-            </Box> */}
         </Box>
     </Box>
 );
-
-const AddProductForm = ({
-    availableProducts,
-    onAddProduct,
-    selectedProductCodes,
-}) => {
-    const [newProductCode, setNewProductCode] = useState("");
-    const [newDiscount, setNewDiscount] = useState(0);
-    // State to track whether to show the form
-    const [showProductForm, setShowProductForm] = useState(false);
-
-    // Filter out products that are already selected
-    const unselectedProducts = availableProducts.filter(
-        (product) => !selectedProductCodes.includes(product.code)
-    );
-
-    // Set default product when component mounts or when unselected products change
-    useEffect(() => {
-        if (unselectedProducts.length > 0 && showProductForm) {
-            setNewProductCode(unselectedProducts[0].code);
-        }
-    }, [unselectedProducts, showProductForm]);
-
-    const addProductField = () => {
-        setShowProductForm(true);
-    };
-
-    const handleAddProduct = () => {
-        // setShowProductForm(true);
-        if (newProductCode) {
-            onAddProduct({
-                productCode: newProductCode,
-                discount: newDiscount,
-            });
-
-            // Reset form
-            setNewDiscount(0);
-            // Select the next available product if any
-            const remainingProducts = unselectedProducts.filter(
-                (p) => p.code !== newProductCode
-            );
-            if (remainingProducts.length > 0) {
-                setNewProductCode(remainingProducts[0].code);
-            } else {
-                setNewProductCode("");
-                // Hide the form if no more products to add
-                setShowProductForm(false);
-            }
-        }
-    };
-
-    const allProductsAdded = unselectedProducts.length === 0;
-
-    return (
-        <Box>
-            <Box
-                sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    mb: 2,
-                    py: 2,
-                }}
-            >
-                <Typography variant="subtitle2">Add Product</Typography>
-                <Fab
-                    size="small"
-                    color="primary"
-                    aria-label="add product"
-                    // disabled={allProductsAdded || !newProductCode}
-                    onClick={addProductField}
-                    // onClick={handleAddProduct}
-                    disabled={allProductsAdded}
-                >
-                    <Add />
-                </Fab>
-            </Box>
-
-            {showProductForm && (
-                <Fade in={showProductForm}>
-                    <Box
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 2,
-                        }}
-                    >
-                        <FormControl
-                            variant="outlined"
-                            required
-                            sx={{ flex: 3 }}
-                            size="small"
-                        >
-                            <Select
-                                value={newProductCode}
-                                onChange={(e) =>
-                                    setNewProductCode(e.target.value)
-                                }
-                                displayEmpty
-                                disabled={allProductsAdded}
-                            >
-                                <MenuItem disabled value="">
-                                    Select a product
-                                </MenuItem>
-                                {unselectedProducts.map((product) => (
-                                    <MenuItem
-                                        key={product.code}
-                                        value={product.code}
-                                    >
-                                        {product.name}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-
-                        <FormControl variant="outlined" sx={{ flex: 1 }}>
-                            <TextField
-                                size="small"
-                                fullWidth
-                                type="number"
-                                label="Discount"
-                                value={newDiscount}
-                                onChange={(e) =>
-                                    setNewDiscount(Number(e.target.value))
-                                }
-                                InputProps={{
-                                    endAdornment: (
-                                        <InputAdornment position="end">
-                                            %
-                                        </InputAdornment>
-                                    ),
-                                    inputProps: { min: 0, max: 100 },
-                                }}
-                                disabled={allProductsAdded}
-                            />
-                        </FormControl>
-
-                        <IconButton
-                            type="button"
-                            variant="contained"
-                            color="primary"
-                            disabled={allProductsAdded || !newProductCode}
-                            onClick={handleAddProduct}
-                            // startIcon={<Add />}
-                        >
-                            <Add/>
-                        </IconButton>
-                    </Box>
-                </Fade>
-            )}
-        </Box>
-    );
-};
 
 const AttendeeDrawer = ({
     isDrawerOpen,
@@ -303,19 +125,140 @@ const AttendeeDrawer = ({
     selectedRow,
     program,
     handleEditSubsidy,
-    handleAddSubsidy,
     handleRemoveSubsidy,
-    handleSaveChanges,
     isLoading,
 }) => {
-    // Get all selected product codes from current subsidies
+    // Track new products that are being added
+    const [newProducts, setNewProducts] = useState([]);
+
+    // Use the RTK mutation hook directly
+    const [updateBeneficiarySubsidy, { isLoading: isUpdating }] =
+        useUpdateBeneficiarySubsidyMutation();
+
+    // Get codes of products that already have subsidies
     const selectedProductCodes =
         selectedRow?.subsidies?.map((subsidy) => subsidy.item.code) || [];
+
+    // Handle updating newProducts state
+    const handleNewProductChange = (index, field, value) => {
+        const updatedProducts = [...newProducts];
+        updatedProducts[index][field] = value;
+        setNewProducts(updatedProducts);
+    };
+
+    // Handle adding a new product field
+    const handleAddNewProductField = () => {
+        // Filter out products already in subsidies or in newProducts
+        const availableProductCodes = [
+            ...selectedProductCodes,
+            ...newProducts.map((p) => p.productCode),
+        ];
+        const availableProducts =
+            program?.products?.filter(
+                (p) => !availableProductCodes.includes(p.code)
+            ) || [];
+
+        if (availableProducts.length > 0) {
+            setNewProducts([...newProducts, { productCode: "", discount: 0 }]);
+        }
+    };
+
+    // Handle removing a product field
+    const handleRemoveNewProductField = (index) => {
+        const updatedProducts = [...newProducts];
+        updatedProducts.splice(index, 1);
+        setNewProducts(updatedProducts);
+    };
+
+    // Improved version of handleSaveWithNewProducts
+    const handleSaveWithNewProducts = async () => {
+        try {
+            // Get valid products (with product code selected)
+            const validProducts = newProducts.filter(
+                (product) => product.productCode && product.discount >= 0
+            );
+
+            // Create a complete array of subsidies to send to the API
+            let allSubsidiesToSend = [...selectedRow.subsidies];
+
+            // Add new subsidies directly to the array
+            for (const product of validProducts) {
+                const productDetails = program.products.find(
+                    (p) => p.code === product.productCode
+                );
+
+                if (productDetails) {
+                    // Create a subsidy object
+                    allSubsidiesToSend.push({
+                        item: {
+                            code: productDetails.code,
+                            name: productDetails.name,
+                        },
+                        percentage: Number(product.discount),
+                    });
+                }
+            }
+
+            // Format for API request
+            const formattedSubsidies = allSubsidiesToSend.map((subsidy) => ({
+                item: {
+                    code: subsidy.item.code,
+                    name: subsidy.item.name,
+                },
+                percentage: subsidy.percentage,
+            }));
+
+            // Log the request for debugging
+            console.log("Request payload:", {
+                programId: program._id,
+                uin: selectedRow.uin,
+                vid: selectedRow.vid || "",
+                subsidies: formattedSubsidies,
+            });
+
+            // Call the API directly using the RTK mutation
+            const result = await updateBeneficiarySubsidy({
+                id: program._id,
+                body: {
+                    programId: program._id,
+                    uin: selectedRow.uin,
+                    vid: selectedRow.vid || "",
+                    subsidies: formattedSubsidies,
+                },
+            }).unwrap();
+
+            // Success notification
+            NotificationManager.notify({
+                message:
+                    result.message ||
+                    "Beneficiary subsidies updated successfully!",
+                type: "success",
+            });
+
+            // Reset state and close drawer
+            setNewProducts([]);
+            handleDrawerClose();
+        } catch (error) {
+            console.error("Error updating subsidies:", error);
+            NotificationManager.notify({
+                message:
+                    error?.data?.message ||
+                    "Error updating beneficiary subsidies!",
+                type: "error",
+            });
+        }
+    };
+
+    // Close drawer handler that also resets the new products state
+    const handleClose = () => {
+        setNewProducts([]);
+        handleDrawerClose();
+    };
 
     return (
         <Drawer
             open={isDrawerOpen}
-            onClose={handleDrawerClose}
+            onClose={handleClose}
             anchor="right"
             variant="temporary"
             PaperProps={{
@@ -335,7 +278,7 @@ const AttendeeDrawer = ({
                         }}
                     >
                         <IconButton
-                            onClick={handleDrawerClose}
+                            onClick={handleClose}
                             sx={{ color: "inherit" }}
                         >
                             <CloseIcon />
@@ -357,7 +300,7 @@ const AttendeeDrawer = ({
                             variant="subtitle1"
                             sx={{ mb: 1.5, fontWeight: 600 }}
                         >
-                            Basic Information
+                            Personal Information
                         </Typography>
                         <DetailRow label="UIN" value={selectedRow.uin} />
                         <DetailRow label="VID" value={selectedRow.vid} />
@@ -396,14 +339,149 @@ const AttendeeDrawer = ({
                             </Typography>
                         )}
 
-                        {/* Add New Product Form */}
-                        {program?.products && program.products.length > 0 && (
-                            <AddProductForm
-                                availableProducts={program.products}
-                                selectedProductCodes={selectedProductCodes}
-                                onAddProduct={handleAddSubsidy}
-                            />
-                        )}
+                        {/* New Products Form Fields */}
+                        {newProducts.map((product, index) => (
+                            <Fade in={true} key={index}>
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 2,
+                                        mb: 2,
+                                    }}
+                                >
+                                    <FormControl
+                                        variant="outlined"
+                                        required
+                                        sx={{ flex: 3 }}
+                                        size="small"
+                                    >
+                                        <Select
+                                            value={product.productCode}
+                                            onChange={(e) =>
+                                                handleNewProductChange(
+                                                    index,
+                                                    "productCode",
+                                                    e.target.value
+                                                )
+                                            }
+                                            displayEmpty
+                                        >
+                                            <MenuItem disabled value="">
+                                                Select a product
+                                            </MenuItem>
+                                            {program?.products
+                                                ?.filter(
+                                                    (availableProduct) =>
+                                                        // Not already in subsidies
+                                                        !selectedProductCodes.includes(
+                                                            availableProduct.code
+                                                        ) &&
+                                                        // Not in other new product rows (except this one)
+                                                        !newProducts
+                                                            .filter(
+                                                                (p, i) =>
+                                                                    i !==
+                                                                        index &&
+                                                                    p.productCode
+                                                            )
+                                                            .map(
+                                                                (p) =>
+                                                                    p.productCode
+                                                            )
+                                                            .includes(
+                                                                availableProduct.code
+                                                            )
+                                                )
+                                                .map((availableProduct) => (
+                                                    <MenuItem
+                                                        key={
+                                                            availableProduct.code
+                                                        }
+                                                        value={
+                                                            availableProduct.code
+                                                        }
+                                                    >
+                                                        {availableProduct.name}
+                                                    </MenuItem>
+                                                ))}
+                                        </Select>
+                                    </FormControl>
+
+                                    <FormControl
+                                        variant="outlined"
+                                        sx={{ flex: 1 }}
+                                    >
+                                        <TextField
+                                            size="small"
+                                            fullWidth
+                                            label="Discount"
+                                            value={product.discount}
+                                            onChange={(e) =>
+                                                handleNewProductChange(
+                                                    index,
+                                                    "discount",
+                                                    Number(e.target.value)
+                                                )
+                                            }
+                                            InputProps={{
+                                                endAdornment: (
+                                                    <InputAdornment position="end">
+                                                        %
+                                                    </InputAdornment>
+                                                ),
+                                                inputProps: {
+                                                    min: 0,
+                                                    max: 100,
+                                                },
+                                            }}
+                                        />
+                                    </FormControl>
+
+                                    <IconButton
+                                        color="error"
+                                        size="small"
+                                        onClick={() =>
+                                            handleRemoveNewProductField(index)
+                                        }
+                                    >
+                                        <DeleteIcon />
+                                    </IconButton>
+                                </Box>
+                            </Fade>
+                        ))}
+
+                        {/* Add Product FAB button */}
+                        <Box
+                            sx={{
+                                display: "flex",
+                                justifyContent: "flex-end",
+                                alignItems: "center",
+                                mb: 2,
+                                py: 2,
+                            }}
+                        >
+                            <Fab
+                                size="small"
+                                color="primary"
+                                aria-label="add product"
+                                onClick={handleAddNewProductField}
+                                disabled={
+                                    // Disable if no more products available to add
+                                    program?.products?.filter(
+                                        (p) =>
+                                            !selectedProductCodes.includes(
+                                                p.code
+                                            ) &&
+                                            !newProducts
+                                                .map((np) => np.productCode)
+                                                .includes(p.code)
+                                    )?.length === 0
+                                }
+                            >
+                                <Add />
+                            </Fab>
+                        </Box>
 
                         {/* Save Button */}
                         <Box
@@ -418,12 +496,15 @@ const AttendeeDrawer = ({
                                 variant="contained"
                                 disabled={
                                     isLoading ||
-                                    selectedRow.subsidies.length < 1
+                                    isUpdating ||
+                                    (selectedRow.subsidies.length === 0 &&
+                                        newProducts.filter((p) => p.productCode)
+                                            .length === 0)
                                 }
                                 sx={{ px: 4 }}
-                                onClick={handleSaveChanges}
+                                onClick={handleSaveWithNewProducts}
                             >
-                                {isLoading ? (
+                                {isLoading || isUpdating ? (
                                     <CircularProgress
                                         size={24}
                                         color="inherit"

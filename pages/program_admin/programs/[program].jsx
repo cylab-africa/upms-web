@@ -22,7 +22,7 @@ import { FaFingerprint } from "react-icons/fa";
 import { IoMdAdd } from "react-icons/io";
 import { SiAuthelia } from "react-icons/si";
 import { useSelector } from "react-redux";
-import AddAttendeeForm from "../../../components/AddBeneficiaryForm/AddBeneficiaryForm";
+import AddBeneficiaryForm from "../../../components/AddBeneficiaryForm/AddBeneficiaryForm";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
@@ -37,33 +37,42 @@ import {
     useGetProgramBeneficiariesQuery,
     useGetProgramsQuery,
     useManuallyAuthenticateBeneficiaryMutation,
+    useUpdateBeneficiarySubsidyMutation,
 } from "../../../lib/features/program/programSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
+import { useGetMosipSecretsQuery } from "../../../lib/features/mosip/mosipSlice";
 
 export default function ProgramDetails() {
     const router = useRouter();
     const { isLoading, setLoading } = useAppContext();
     const role = useSelector(selectCurrentRole);
     const programId = router.query.program;
-    const [mosip_secrets, setMosipSecrets] = useState([]);
+
     const [openModal, setOpenModal] = useState(false);
     const [openManualModal, setOpenManualModal] = useState(false);
     const [activeUser, setActiveUser] = useState({});
 
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [selectedRow, setSelectedRow] = useState();
+    const [modifiedSubsidies, setModifiedSubsidies] = useState([]);
 
     const { isLoading: isProgramLoading } = useGetProgramsQuery();
+    const { data: mosipSecret } = useGetMosipSecretsQuery();
+
     const program = useSelector((state) => selectProgramById(state, programId));
+    const [updateBeneficiarySubsidy, { isLoading: isBeneficiaryUpdating }] =
+        useUpdateBeneficiarySubsidyMutation();
 
     const {
         data: programAttendeesData,
         isError,
         error,
-        isLoading: isProgramAttendeesDataLoading,
-    } = useGetProgramBeneficiariesQuery({ id: programId });
-    const programAttendees = programAttendeesData?.entities
+    } = useGetProgramBeneficiariesQuery(
+        { id: programId },
+        { skip: !programId }
+    );
+    const beneficiaries = programAttendeesData?.entities
         ? Object.values(programAttendeesData.entities)
         : [];
 
@@ -112,11 +121,102 @@ export default function ProgramDetails() {
     const handleDrawerClose = () => {
         setSelectedRow(null);
         setIsDrawerOpen(false);
+
+        setSelectedRow(null);
+        setModifiedSubsidies([]);
     };
 
     const handleViewClick = (row) => {
         setSelectedRow(row);
         setIsDrawerOpen(true);
+        setModifiedSubsidies([...row.subsidies]);
+    };
+
+    const handleEditSubsidy = (subsidyId, field, value) => {
+        const updatedSubsidies = modifiedSubsidies.map((subsidy) => {
+            if (subsidy._id === subsidyId) {
+                if (field === "percentage") {
+                    return { ...subsidy, percentage: Number(value) };
+                } else if (field === "itemName") {
+                    return {
+                        ...subsidy,
+                        item: { ...subsidy.item, name: value },
+                    };
+                }
+            }
+            return subsidy;
+        });
+
+        setModifiedSubsidies(updatedSubsidies);
+    };
+
+    const handleAddSubsidy = (newProduct) => {
+        // Find the product details from program.products
+        const productDetails = program.products.find(
+            (product) => product.code === newProduct.productCode
+        );
+
+        if (!productDetails) return;
+
+        // Create a new subsidy object
+        const newSubsidy = {
+            _id: `temp_${Date.now()}`, // Temporary ID until saved to backend
+            percentage: Number(newProduct.discount),
+            item: {
+                code: productDetails.code,
+                name: productDetails.name,
+            },
+        };
+
+        setModifiedSubsidies([...modifiedSubsidies, newSubsidy]);
+    };
+
+    const handleRemoveSubsidy = (subsidyId) => {
+        const updatedSubsidies = modifiedSubsidies.filter(
+            (subsidy) => subsidy._id !== subsidyId
+        );
+        setModifiedSubsidies(updatedSubsidies);
+    };
+
+    const handleSaveChanges = async () => {
+        try {
+            const formattedSubsidies = modifiedSubsidies.map((subsidy) => ({
+                item: {
+                    code: subsidy.item.code,
+                    name: subsidy.item.name,
+                },
+                percentage: subsidy.percentage,
+            }));
+
+            const requestBody = {
+                programId: programId,
+                uin: selectedRow.uin,
+                vid: selectedRow.vid || "",
+                subsidies: formattedSubsidies,
+            };
+
+            const result = await updateBeneficiarySubsidy({
+                id: programId,
+                body: requestBody,
+            }).unwrap();
+
+            NotificationManager.notify({
+                message:
+                    result.message ||
+                    "Beneficiary subsidies updated successfully!",
+                type: "success",
+            });
+
+            handleDrawerClose();
+            // Refetch beneficiaries data if needed
+        } catch (error) {
+            NotificationManager.notify({
+                message:
+                    error?.data?.message ||
+                    "Error updating beneficiary subsidies!",
+                type: "error",
+            });
+        }
     };
 
     const authenticateUser = (params) => {
@@ -151,8 +251,9 @@ export default function ProgramDetails() {
         try {
             const result = await manuallyAuthenticateBeneficiary({
                 programId: programId,
-                userId: user._id,
+                uin: user.uin,
             }).unwrap();
+            handleManualModalClose();
 
             NotificationManager.notify({
                 message: result.message || "Authentication successful!",
@@ -167,18 +268,19 @@ export default function ProgramDetails() {
     };
 
     const headCells = [
-        {
-            field: "name",
-            headerName: "Name",
-            width: 300,
-            headerAlign: "left",
-            align: "left",
-            renderCell: (params) => params.row.metadata?.beneficiaryName,
-        },
+        // {
+        //     field: "name",
+        //     headerName: "Name",
+        //     width: 300,
+        //     headerAlign: "left",
+        //     align: "left",
+        //     renderCell: (params) => params.row.metadata?.beneficiaryName,
+        // },
         {
             field: "vid",
             headerName: "VID",
-            width: 200,
+            // width: 200,
+            flex: 1,
             headerAlign: "center",
             align: "center",
             renderCell: (params) => (params.row.vid ? params.row.vid : "-"),
@@ -186,13 +288,15 @@ export default function ProgramDetails() {
         {
             field: "uin",
             headerName: "UIN",
-            width: 250,
+            // width: 250,
+            flex: 1,
             align: "center",
             headerAlign: "center",
         },
         {
             field: "biometric_auth",
-            width: 250,
+            // width: 250,
+            flex: 1,
             type: "actions",
             headerName: "Biometric Auth",
             headerAlign: "center",
@@ -234,7 +338,8 @@ export default function ProgramDetails() {
         },
         {
             field: "manual_auth",
-            width: 250,
+            // width: 250,
+            flex: 1,
             type: "actions",
             headerName: "Manual Auth",
             headerAlign: "center",
@@ -273,7 +378,8 @@ export default function ProgramDetails() {
             type: "actions",
             headerAlign: "center",
             align: "center",
-            width: 100,
+            // width: 100,
+            flex: 1,
             getActions: (params) => [
                 <GridActionsCellItem
                     icon={<BsEye />}
@@ -290,7 +396,7 @@ export default function ProgramDetails() {
 
     return (
         <Layout
-            user_role={"event_admin"}
+            user_role={role}
             appBarTitle={
                 (program?.name?.length > 40
                     ? `${program?.name.slice(0, 40) + "..."}`
@@ -312,7 +418,7 @@ export default function ProgramDetails() {
                 >
                     <ProgramDetailsModal
                         eventDetails={program}
-                        attendees={programAttendees}
+                        attendees={beneficiaries}
                     />
                 </ModalButton>
                 <Box display="flex" gap={2}>
@@ -331,8 +437,9 @@ export default function ProgramDetails() {
                     <ModalButton
                         text="Add Beneficiary"
                         startIcon={<IoMdAdd size={20} />}
+                        width={"550px"}
                     >
-                        <AddAttendeeForm
+                        <AddBeneficiaryForm
                             title="Beneficiary"
                             programId={programId}
                             program={program}
@@ -340,15 +447,12 @@ export default function ProgramDetails() {
                     </ModalButton>
                 </Box>
             </Box>
-
-            {/* <pre>{JSON.stringify(program.products, null, 4)}</pre> */}
-
             <Box>
-                {programAttendees ? (
+                {beneficiaries ? (
                     <DataTable
                         title={"Program Attendees"}
                         columns={headCells}
-                        rows={programAttendees || []}
+                        rows={beneficiaries || []}
                         pageSize={10}
                         height={"70vh"}
                     />
@@ -361,14 +465,24 @@ export default function ProgramDetails() {
                     />
                 )}
             </Box>
-
             <AttendeeDrawer
                 isDrawerOpen={isDrawerOpen}
                 handleDrawerClose={handleDrawerClose}
-                selectedRow={selectedRow}
+                // selectedRow={selectedRow}
+                selectedRow={
+                    selectedRow
+                        ? {
+                              ...selectedRow,
+                              subsidies: modifiedSubsidies,
+                          }
+                        : null
+                }
                 program={program}
-                // handleEditSubsidy={handleEditSubsidy}
-                isLoading={isProgramAttendeesDataLoading}
+                handleEditSubsidy={handleEditSubsidy}
+                handleAddSubsidy={handleAddSubsidy}
+                handleRemoveSubsidy={handleRemoveSubsidy}
+                handleSaveChanges={handleSaveChanges}
+                isLoading={isBeneficiaryUpdating}
             />
             <Modal
                 open={openModal}
@@ -387,7 +501,11 @@ export default function ProgramDetails() {
                         <iframe
                             width="600px"
                             height="500px"
-                            src={`${defaultConfig.middlewareUrl}${activeUser.VID}/${mosip_secrets}?callback=${defaultConfig.mosipCallbackUrl}&userId=${activeUser?._id}&eventId=${programId}`}
+                            src={`${defaultConfig.middlewareUrl}${
+                                activeUser.uin
+                            }/${mosipSecret}?callback=${encodeURIComponent(
+                                defaultConfig.mosipCallbackUrl
+                            )}&userId=${activeUser?._id}&eventId=${programId}`}
                             title="MOSIP Middleware"
                         ></iframe>
                     </Box>

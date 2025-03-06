@@ -41,13 +41,14 @@ import {
 } from "../../../lib/features/program/programSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
+import { useGetMosipSecretsQuery } from "../../../lib/features/mosip/mosipSlice";
 
 export default function ProgramDetails() {
     const router = useRouter();
     const { isLoading, setLoading } = useAppContext();
     const role = useSelector(selectCurrentRole);
     const programId = router.query.program;
-    const [mosip_secrets, setMosipSecrets] = useState([]);
+
     const [openModal, setOpenModal] = useState(false);
     const [openManualModal, setOpenManualModal] = useState(false);
     const [activeUser, setActiveUser] = useState({});
@@ -57,9 +58,12 @@ export default function ProgramDetails() {
     const [modifiedSubsidies, setModifiedSubsidies] = useState([]);
 
     const { isLoading: isProgramLoading } = useGetProgramsQuery();
+    const { data: mosipSecret } = useGetMosipSecretsQuery();
+
     const program = useSelector((state) => selectProgramById(state, programId));
     const [updateBeneficiarySubsidy, { isLoading: isBeneficiaryUpdating }] =
         useUpdateBeneficiarySubsidyMutation();
+
     const {
         data: programAttendeesData,
         isError,
@@ -461,7 +465,6 @@ export default function ProgramDetails() {
                     />
                 )}
             </Box>
-
             <AttendeeDrawer
                 isDrawerOpen={isDrawerOpen}
                 handleDrawerClose={handleDrawerClose}
@@ -498,7 +501,11 @@ export default function ProgramDetails() {
                         <iframe
                             width="600px"
                             height="500px"
-                            src={`${defaultConfig.middlewareUrl}${activeUser.VID}/${mosip_secrets}?callback=${defaultConfig.mosipCallbackUrl}&userId=${activeUser?._id}&eventId=${programId}`}
+                            src={`${defaultConfig.middlewareUrl}${
+                                activeUser.uin
+                            }/${mosipSecret}?callback=${encodeURIComponent(
+                                defaultConfig.mosipCallbackUrl
+                            )}&userId=${activeUser?._id}&eventId=${programId}`}
                             title="MOSIP Middleware"
                         ></iframe>
                     </Box>

@@ -118,12 +118,12 @@ const AddIntegrator = ({ programId, eventDetails }) => {
             <Box
                 sx={{
                     display: "flex",
-                    justifyContent: "space-between",
+                    justifyContent: "flex-end",
                     alignItems: "center",
                     mb: 2,
                 }}
             >
-                <Typography variant="subtitle2">Add New Integrator</Typography>
+                {/* <Typography variant="subtitle2">Add New Integrator</Typography> */}
                 <Fab
                     size="small"
                     color="primary"
@@ -137,7 +137,7 @@ const AddIntegrator = ({ programId, eventDetails }) => {
 
             {showIntegratorForm && (
                 <Fade in={showIntegratorForm}>
-                    <Paper elevation={1} sx={{ p: 2, mb: 2 }}>
+                    <Paper elevation={0} sx={{ p: 2, mb: 2 }}>
                         <Box component="form" onSubmit={handleFormSubmission}>
                             <Grid container spacing={2} sx={{ mb: 2 }}>
                                 <Grid item xs={6}>
