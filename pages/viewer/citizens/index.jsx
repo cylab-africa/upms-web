@@ -54,10 +54,6 @@ export default function Citizens() {
             align: "center",
             // width: 200,
             flex: 1,
-            renderCell: (params) => {
-                const uinEnd = params.row.uin_end;
-                return `*******${uinEnd}`;
-            },
         },
         {
             field: "previous_auth_time",

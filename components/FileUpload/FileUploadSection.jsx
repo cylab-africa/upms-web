@@ -30,7 +30,7 @@ const sampleFiles = {
             "https://example.com/sample-sheet",
     },
     beneficiariesFile: {
-        previewImage: "/sample-files/beneficiaries.png",
+        previewImage: "/sample-files/beneficiaries-sample.png",
         sampleUrl:
             "https://example.com/sample-sheet",
     },
