@@ -7,7 +7,13 @@ import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import styles from "./Index.module.scss";
 
-export default function ModalButton({ children, variant, text, startIcon , width}) {
+export default function ModalButton({
+    children,
+    variant,
+    text,
+    startIcon,
+    width,
+}) {
     const [isOpen, setIsOpen] = React.useState(false);
 
     const handleOpen = () => setIsOpen(true);

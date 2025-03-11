@@ -5,37 +5,65 @@ import { useUploadMissingFilesMutation } from "../../lib/features/program/progra
 import NotificationManager from "../../lib/NotificationManager";
 import FileUploadSection from "../FileUpload/FileUploadSection";
 
-const UploadMissingFilesModal = ({ onClose, program }) => {
+const UploadMissingFilesModal = ({
+    onClose,
+    program,
+    beneficiariesData = [],
+}) => {
     const [activeStep, setActiveStep] = useState(0);
     const [missingFilesSteps, setMissingFilesSteps] = useState([]);
     const [files, setFiles] = useState({
-        integratorsFile: null,
-        coordinatorsFile: null,
-        productsFile: null,
-        beneficiariesFile: null,
+        fileIntegrators: null,
+        fileCoordinators: null,
+        fileProducts: null,
+        fileBeneficiaries: null,
     });
 
     const [uploadMissingFiles, { isLoading }] = useUploadMissingFilesMutation();
 
     useEffect(() => {
         const steps = [];
-        if (!program?.integrators?.length || !program?.coordinators?.length) {
+        const hasBeneficiaries = beneficiariesData.length > 0;
+        const missingIntegrators = !program?.integrators?.length;
+        const missingCoordinators = !program?.coordinators?.length;
+        const missingProducts = !program?.products?.length;
+        const missingBeneficiaries = !hasBeneficiaries;
+
+        // Create steps dynamically based on missing files
+        if (missingIntegrators || missingCoordinators) {
             steps.push({
-                label: "Integrators & Coordinators",
-                showIntegrators: !program?.integrators?.length,
-                showCoordinators: !program?.coordinators?.length,
+                label:
+                    missingIntegrators && missingCoordinators
+                        ? "Integrators & Coordinators"
+                        : missingIntegrators
+                        ? "Integrators"
+                        : "Coordinators",
+                showIntegrators: missingIntegrators,
+                showCoordinators: missingCoordinators,
             });
         }
-        if (!program?.products?.length || !program?.beneficiaries?.length) {
+
+        if (missingProducts || missingBeneficiaries) {
             steps.push({
-                label: "Products & Beneficiaries",
-                showProducts: !program?.products?.length,
-                showBeneficiaries: !program?.beneficiaries?.length,
+                label:
+                    missingProducts && missingBeneficiaries
+                        ? "Products & Beneficiaries"
+                        : missingProducts
+                        ? "Products"
+                        : "Beneficiaries",
+                showProducts: missingProducts,
+                showBeneficiaries: missingBeneficiaries,
             });
         }
+
+        // Ensure there are only a maximum of 2 steps
+        if (steps.length > 2) {
+            steps.splice(2); // Remove any steps beyond the first two
+        }
+
         setMissingFilesSteps(steps);
         setActiveStep(steps.length > 0 ? 0 : -1);
-    }, [program]);
+    }, [program, beneficiariesData]);
 
     const handleFileChange = (field, file) => {
         setFiles((prev) => ({
@@ -49,13 +77,13 @@ const UploadMissingFilesModal = ({ onClose, program }) => {
         const stepFiles = {};
 
         if (currentStep.showIntegrators)
-            stepFiles.integratorsFile = files.integratorsFile;
+            stepFiles.fileIntegrators = files.fileIntegrators;
         if (currentStep.showCoordinators)
-            stepFiles.coordinatorsFile = files.coordinatorsFile;
+            stepFiles.fileCoordinators = files.fileCoordinators;
         if (currentStep.showProducts)
-            stepFiles.productsFile = files.productsFile;
+            stepFiles.fileProducts = files.fileProducts;
         if (currentStep.showBeneficiaries)
-            stepFiles.beneficiariesFile = files.beneficiariesFile;
+            stepFiles.fileBeneficiaries = files.fileBeneficiaries;
 
         return stepFiles;
     };
@@ -117,37 +145,37 @@ const UploadMissingFilesModal = ({ onClose, program }) => {
             <Box>
                 {currentStep.showIntegrators && (
                     <FileUploadSection
-                        field="integratorsFile"
+                        field="fileIntegrators"
                         label="Integrators"
                         helperText="Upload a CSV file containing integrator data"
-                        value={files.integratorsFile}
+                        value={files.fileIntegrators}
                         onChange={handleFileChange}
                     />
                 )}
                 {currentStep.showCoordinators && (
                     <FileUploadSection
-                        field="coordinatorsFile"
+                        field="fileCoordinators"
                         label="Coordinators"
                         helperText="Upload a CSV file containing coordinator data"
-                        value={files.coordinatorsFile}
+                        value={files.fileCoordinators}
                         onChange={handleFileChange}
                     />
                 )}
                 {currentStep.showProducts && (
                     <FileUploadSection
-                        field="productsFile"
+                        field="fileProducts"
                         label="Products"
                         helperText="Upload a CSV file containing product data"
-                        value={files.productsFile}
+                        value={files.fileProducts}
                         onChange={handleFileChange}
                     />
                 )}
                 {currentStep.showBeneficiaries && (
                     <FileUploadSection
-                        field="beneficiariesFile"
+                        field="fileBeneficiaries"
                         label="Beneficiaries"
                         helperText="Upload a CSV file containing beneficiary data"
-                        value={files.beneficiariesFile}
+                        value={files.fileBeneficiaries}
                         onChange={handleFileChange}
                     />
                 )}
@@ -203,7 +231,7 @@ const UploadMissingFilesModal = ({ onClose, program }) => {
     }
 
     return (
-        <Box sx={{ px: 2, pt:4 }}>
+        <Box sx={{ px: 2, pt: 4 }}>
             <Stepper activeStep={activeStep} sx={{ mb: 4 }}>
                 {missingFilesSteps.map((step, index) => (
                     <Step key={step.label}>

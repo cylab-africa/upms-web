@@ -77,3 +77,4 @@ yarn-error.log*
 
 update_routes.sh
 patterns.txt
+.qodo

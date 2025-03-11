@@ -14,22 +14,22 @@ import Image from "next/image";
 import React, { useState } from "react";
 
 const sampleFiles = {
-    integratorsFile: {
+    fileIntegrators: {
         previewImage: "/sample-files/integrators.png",
         sampleUrl:
             "https://example.com/sample-sheet",
     },
-    coordinatorsFile: {
+    fileCoordinators: {
         previewImage: "/sample-files/coordinators.png",
         sampleUrl:
             "https://example.com/sample-sheet",
     },
-    productsFile: {
+    fileProducts: {
         previewImage: "/sample-files/products.png",
         sampleUrl:
             "https://example.com/sample-sheet",
     },
-    beneficiariesFile: {
+    fileBeneficiaries: {
         previewImage: "/sample-files/beneficiaries-sample.png",
         sampleUrl:
             "https://example.com/sample-sheet",

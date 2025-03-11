@@ -65,15 +65,15 @@ export default function ProgramDetails() {
         useUpdateBeneficiarySubsidyMutation();
 
     const {
-        data: programAttendeesData,
+        data: beneficiariesData,
         isError,
         error,
     } = useGetProgramBeneficiariesQuery(
         { id: programId },
         { skip: !programId }
     );
-    const beneficiaries = programAttendeesData?.entities
-        ? Object.values(programAttendeesData.entities)
+    const beneficiaries = beneficiariesData?.entities
+        ? Object.values(beneficiariesData.entities)
         : [];
 
     const [
@@ -87,7 +87,7 @@ export default function ProgramDetails() {
         (!program.integrators?.length ||
             !program.coordinators?.length ||
             !program.products?.length ||
-            !program.beneficiaries?.length);
+            beneficiaries.length === 0);
 
     useEffect(() => {
         if (role !== "admin") {
@@ -424,6 +424,7 @@ export default function ProgramDetails() {
                 <Box display="flex" gap={2}>
                     {hasMissingFiles && (
                         <ModalButton
+                            width={600}
                             variant={"outlined"}
                             text="Upload missing files"
                             startIcon={<FileUpload size={20} />}
@@ -431,13 +432,13 @@ export default function ProgramDetails() {
                             <UploadMissingFilesModal
                                 title="Upload missing files"
                                 program={program}
+                                beneficiariesData={beneficiaries}
                             />
                         </ModalButton>
                     )}
                     <ModalButton
                         text="Add Beneficiary"
                         startIcon={<IoMdAdd size={20} />}
-                        width={"550px"}
                     >
                         <AddBeneficiaryForm
                             title="Beneficiary"

@@ -34,10 +34,10 @@ export const CreateProgram = ({ onClose }) => {
         startDate: currentDateTime.add(2, "minute"),
         endDate: currentDateTime.add(1, "hour"),
         recurrence: "none",
-        fileIntegrators: { file: null },
-        fileCoordinators: { file: null },
-        fileProducts: { file: null },
-        fileBeneficiaries: { file: null },
+        fileIntegrators: null,
+        fileCoordinators: null,
+        fileProducts: null,
+        fileBeneficiaries: null,
     });
 
     const steps = [
@@ -72,30 +72,10 @@ export const CreateProgram = ({ onClose }) => {
             return;
         }
 
-        // Update form data based on field type
-        setFormData((prev) => {
-            const fileField = {
-                fileIntegrators:
-                    field === "integratorsFile"
-                        ? { file }
-                        : prev.fileIntegrators,
-                fileCoordinators:
-                    field === "coordinatorsFile"
-                        ? { file }
-                        : prev.fileCoordinators,
-                fileProducts:
-                    field === "productsFile" ? { file } : prev.fileProducts,
-                fileBeneficiaries:
-                    field === "beneficiariesFile"
-                        ? { file }
-                        : prev.fileBeneficiaries,
-            };
-
-            return {
-                ...prev,
-                ...fileField,
-            };
-        });
+        setFormData((prev) => ({
+            ...prev,
+            [field]: file,
+        }));
     }, []);
 
     const isStepValid = (step) => {
@@ -117,15 +97,9 @@ export const CreateProgram = ({ onClose }) => {
                     isEndDateValid
                 );
             case 1:
-                return (
-                    formData.fileIntegrators.file &&
-                    formData.fileCoordinators.file
-                );
+                return formData.fileIntegrators && formData.fileCoordinators;
             case 2:
-                return (
-                    formData.fileProducts.file &&
-                    formData.fileBeneficiaries.file
-                );
+                return formData.fileProducts && formData.fileBeneficiaries;
             default:
                 return true;
         }
@@ -264,19 +238,19 @@ export const CreateProgram = ({ onClose }) => {
                 return (
                     <Box>
                         <FileUploadSection
-                            field="integratorsFile"
+                            field="fileIntegrators"
                             label="Integrators"
                             helperText="Upload a CSV file containing integrator data"
-                            value={formData.fileIntegrators.file}
+                            value={formData.fileIntegrators}
                             onChange={handleFileChange}
                         />
                         {/* <Divider /> */}
 
                         <FileUploadSection
-                            field="coordinatorsFile"
+                            field="fileCoordinators"
                             label="Coordinators"
                             helperText="Upload a CSV file containing coordinator data"
-                            value={formData.fileCoordinators.file}
+                            value={formData.fileCoordinators}
                             onChange={handleFileChange}
                         />
                     </Box>
@@ -286,19 +260,19 @@ export const CreateProgram = ({ onClose }) => {
                 return (
                     <Box>
                         <FileUploadSection
-                            field="productsFile"
+                            field="fileProducts"
                             label="Products"
                             helperText="Upload a CSV file containing product data"
-                            value={formData.fileProducts.file}
+                            value={formData.fileProducts}
                             onChange={handleFileChange}
                         />
                         {/* <Divider /> */}
 
                         <FileUploadSection
-                            field="beneficiariesFile"
+                            field="fileBeneficiaries"
                             label="Beneficiaries"
                             helperText="Upload a CSV file containing beneficiary data"
-                            value={formData.fileBeneficiaries.file}
+                            value={formData.fileBeneficiaries}
                             onChange={handleFileChange}
                         />
                     </Box>
@@ -328,25 +302,25 @@ export const CreateProgram = ({ onClose }) => {
         formDataToSubmit.append("recurrence", formData.recurrence);
 
         // Append files if they exist
-        if (formData.fileIntegrators.file) {
+        if (formData.fileIntegrators) {
             formDataToSubmit.append(
                 "fileIntegrators",
-                formData.fileIntegrators.file
+                formData.fileIntegrators
             );
         }
-        if (formData.fileCoordinators.file) {
+        if (formData.fileCoordinators) {
             formDataToSubmit.append(
                 "fileCoordinators",
-                formData.fileCoordinators.file
+                formData.fileCoordinators
             );
         }
-        if (formData.fileProducts.file) {
-            formDataToSubmit.append("fileProducts", formData.fileProducts.file);
+        if (formData.fileProducts) {
+            formDataToSubmit.append("fileProducts", formData.fileProducts);
         }
-        if (formData.fileBeneficiaries.file) {
+        if (formData.fileBeneficiaries) {
             formDataToSubmit.append(
                 "fileBeneficiaries",
-                formData.fileBeneficiaries.file
+                formData.fileBeneficiaries
             );
         }
 
@@ -415,7 +389,12 @@ export const CreateProgram = ({ onClose }) => {
     );
 
     return (
-        <Box sx={{ mt: "1rem" }}>
+        <Box
+            sx={{
+                height: "55vh",
+                overflowY: "auto",
+            }}
+        >
             <Stepper activeStep={activeStep} sx={{ p: "1rem 0" }}>
                 {steps.map((label) => (
                     <Step key={label}>
@@ -440,10 +419,10 @@ export const CreateProgram = ({ onClose }) => {
                         </Button>
                     </Box>
                 ) : (
-                    <>
+                    <Box>
                         {getStepContent(activeStep)}
                         <StepperButtons />
-                    </>
+                    </Box>
                 )}
             </Paper>
         </Box>
