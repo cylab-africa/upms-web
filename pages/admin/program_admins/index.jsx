@@ -78,7 +78,8 @@ export default function ProgramAdmins() {
                 .unwrap()
                 .then((res) => {
                     NotificationManager.notify({
-                        message: res.message|| "Program Admin has been disabled",
+                        message:
+                            res.message || "Program Admin has been disabled",
                         type: "warning",
                     });
                 })
@@ -105,7 +106,8 @@ export default function ProgramAdmins() {
                 .unwrap()
                 .then((res) => {
                     NotificationManager.notify({
-                        message: res.message|| "Program Admin has been enabled",
+                        message:
+                            res.message || "Program Admin has been enabled",
                         type: "success",
                     });
                 })
@@ -128,28 +130,32 @@ export default function ProgramAdmins() {
         {
             field: "full_name",
             headerName: "Name",
-            width: 300,
+            // width: 300,
+            flex: 1,
             headerAlign: "left",
             align: "left",
         },
         {
             field: "email",
             headerName: "Email",
-            width: 300,
+            // width: 300,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
         {
             field: "createdAt",
             headerName: "Date Created",
-            width: 300,
+            // width: 300,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
         {
             field: "active",
             headerName: "Status",
-            width: 200,
+            // width: 200,
+            flex: 1,
             headerAlign: "center",
             align: "center",
             renderCell: (params) => (
@@ -168,7 +174,8 @@ export default function ProgramAdmins() {
             headerName: "Actions",
             field: "actions",
             type: "actions",
-            width: 100,
+            // width: 100,
+            flex: 1,
             headerAlign: "center",
             align: "center",
             getActions: (params) => [
@@ -239,7 +246,11 @@ export default function ProgramAdmins() {
                     text={"Add Program Admin"}
                     startIcon={<IoMdAdd size={20} />}
                 >
-                    <AddUserForm  onClose={handleModalClose} role={"event_admin"} label={"Program Admin"} />
+                    <AddUserForm
+                        onClose={handleModalClose}
+                        role={"event_admin"}
+                        label={"Program Admin"}
+                    />
                 </ModalButton>
             </Box>
             <Box component={"section"}>
@@ -269,11 +280,12 @@ export default function ProgramAdmins() {
                 <Box className="Modal">
                     <Box className="CloseButton">
                         <IconButton onClick={handleModalClose}>
-                            <CloseIcon sx={{color:'#fff'}}/>
+                            <CloseIcon sx={{ color: "#fff" }} />
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditUserForm  onClose={handleModalClose}
+                        <EditUserForm
+                            onClose={handleModalClose}
                             user={programAdmin}
                             label={"Program Admin"}
                         />

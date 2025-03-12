@@ -245,7 +245,6 @@ export default function ProgramsPage() {
                             fontWeight: 600,
                         }}
                     >
-                       
                         {params.row.status === "NOT-APPROVED"
                             ? "Elapsed"
                             : params.row.status.charAt(0) +
@@ -260,7 +259,8 @@ export default function ProgramsPage() {
             type: "actions",
             headerAlign: "center",
             align: "center",
-            width: 100,
+            // width: 100,
+            flex: 1,
             getActions: (params) => [
                 <GridActionsCellItem
                     icon={<SecurityIcon />}

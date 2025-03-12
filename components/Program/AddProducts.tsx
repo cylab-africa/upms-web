@@ -6,7 +6,6 @@ import {
     IconButton,
     LinearProgress,
     TextField,
-    Typography,
     Paper,
     Fade,
     Fab,
@@ -113,27 +112,12 @@ const AddProduct = ({ programId, eventDetails }) => {
     };
 
     return (
-        <Box component="form" onSubmit={handleFormSubmission}>
-            <Box
-                sx={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    alignItems: "center",
-                    mb: 2,
-                }}
-            >
-                {/* <Typography variant="subtitle2">Add Products</Typography> */}
-                <Fab
-                    size="small"
-                    color="primary"
-                    aria-label="add product"
-                    onClick={addProductField}
-                    disabled={isSubmitting}
-                >
-                    <Add />
-                </Fab>
-            </Box>
-
+        <Box
+            component="form"
+            onSubmit={handleFormSubmission}
+            sx={{ position: "relative", pb: 8 }}
+        >
+            {/* Form content */}
             {showProductForm && (
                 <Fade in={showProductForm}>
                     <Paper elevation={0} sx={{ p: 2, mb: 2 }}>
@@ -165,7 +149,7 @@ const AddProduct = ({ programId, eventDetails }) => {
                                     <TextField
                                         fullWidth
                                         size="small"
-                                        label="Code"
+                                        label="Product Code"
                                         value={product.code}
                                         onChange={(e) =>
                                             handleProductChange(
@@ -196,17 +180,6 @@ const AddProduct = ({ programId, eventDetails }) => {
                                     >
                                         <Delete />
                                     </IconButton>
-                                    {/* {index === products.length - 1 && (
-                                        <IconButton
-                                            color="primary"
-                                            aria-label="add another product"
-                                            onClick={addProductField}
-                                            disabled={isSubmitting}
-                                            sx={{ ml: 1 }}
-                                        >
-                                            <Add />
-                                        </IconButton>
-                                    )} */}
                                 </Grid>
                             </Grid>
                         ))}
@@ -219,7 +192,7 @@ const AddProduct = ({ programId, eventDetails }) => {
                             }}
                         >
                             <Button
-                                variant="contained"
+                                variant="outlined"
                                 type="submit"
                                 disabled={
                                     isSubmitting ||
@@ -227,7 +200,7 @@ const AddProduct = ({ programId, eventDetails }) => {
                                 }
                                 startIcon={<Add />}
                             >
-                                Update Products
+                                Add Products
                             </Button>
                         </Box>
                     </Paper>
@@ -237,6 +210,26 @@ const AddProduct = ({ programId, eventDetails }) => {
             {isSubmitting && (
                 <LinearProgress sx={{ width: "100%", height: "5px", mt: 1 }} />
             )}
+
+            {/* Floating FAB button */}
+            <Box
+                sx={{
+                    position: "fixed",
+                    bottom: 24,
+                    right: 24,
+                    zIndex: 1000,
+                }}
+            >
+                <Fab
+                    size="medium"
+                    color="primary"
+                    aria-label="add product"
+                    onClick={addProductField}
+                    disabled={isSubmitting}
+                >
+                    <Add />
+                </Fab>
+            </Box>
         </Box>
     );
 };

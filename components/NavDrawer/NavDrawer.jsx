@@ -256,7 +256,7 @@ export default function NavDrawer({ user_role, sx }) {
 
                         <Divider />
 
-                        <NavItem
+                        {/* <NavItem
                             icon={HiDocumentReport}
                             label="Reports"
                             path="/admin/reports"
@@ -264,7 +264,7 @@ export default function NavDrawer({ user_role, sx }) {
                             color="primary.main"
                         />
 
-                        <Divider />
+                        <Divider /> */}
                     </>
                 )}
 
@@ -290,7 +290,7 @@ export default function NavDrawer({ user_role, sx }) {
 
                         <Divider />
 
-                        <NavItem
+                        {/* <NavItem
                             icon={HiDocumentReport}
                             label="Reports"
                             path="/program_admin/reports"
@@ -298,7 +298,7 @@ export default function NavDrawer({ user_role, sx }) {
                             color="primary.main"
                         />
 
-                        <Divider />
+                        <Divider /> */}
                     </>
                 )}
 

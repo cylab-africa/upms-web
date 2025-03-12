@@ -75,31 +75,32 @@ export default function Admins() {
         {
             field: "full_name",
             headerName: "Name",
-            width: 300,
-            // flex: 1,
+            // width: 300,
+            flex: 1,
             align: "left",
             headerAlign: "left",
         },
         {
             field: "email",
             headerName: "Email",
-            width: 300,
-            // flex: 1,
+            // width: 300,
+            flex: 1,
             align: "center",
             headerAlign: "center",
         },
         {
             field: "createdAt",
             headerName: "Date Created",
-            width: 300,
-            // flex: 1,
+            // width: 300,
+            flex: 1,
             align: "center",
             headerAlign: "center",
         },
         {
             field: "active",
             headerName: "Status",
-            width: 200,
+            // width: 200,
+            flex: 1,
             headerAlign: "center",
             align: "center",
             renderCell: (params) => (
@@ -114,8 +115,8 @@ export default function Admins() {
             field: "actions",
             align: "center",
             headerAlign: "center",
-            width: 150,
-            // flex: 1,
+            // width: 150,
+            flex: 1,
             getActions: (params) => [
                 <GridActionsCellItem
                     icon={<EditOutlined color="primary" fontSize="small" />}

@@ -133,25 +133,33 @@ export default function Viewers() {
     );
 
     const headCells = [
-        { field: "full_name", headerName: "Name", width: 250 },
+        {
+            field: "full_name",
+            headerName: "Name",
+            // width: 250,
+            flex: 1,
+        },
         {
             field: "email",
             headerName: "Email",
-            width: 250,
+            // width: 250,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
         {
             field: "createdAt",
             headerName: "Date Created",
-            width: 250,
+            // width: 250,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
         {
             field: "active",
             headerName: "Status",
-            width: 150,
+            // width: 150,
+            flex: 1,
             headerAlign: "center",
             align: "center",
             renderCell: (params) => (
@@ -170,7 +178,8 @@ export default function Viewers() {
             headerName: "Actions",
             field: "actions",
             type: "actions",
-            width: 250,
+            // width: 250,
+            flex: 1,
             headerAlign: "center",
             align: "center",
             getActions: (params) => [
@@ -195,7 +204,7 @@ export default function Viewers() {
                                 color="inherit"
                                 key={params.id}
                             >
-                          <CachedOutlined color="error" />       
+                                <CachedOutlined color="error" />
                             </Box>
                         }
                         onClick={() => disableViewer(params.id)}
@@ -237,7 +246,11 @@ export default function Viewers() {
                     text={"Add viewer"}
                     startIcon={<IoMdAdd size={20} />}
                 >
-                    <AddUserForm  onClose={handleModalClose} role={"viewer"} label={"Viewer"} />
+                    <AddUserForm
+                        onClose={handleModalClose}
+                        role={"viewer"}
+                        label={"Viewer"}
+                    />
                 </ModalButton>
             </Box>
             <Box component={"section"}>
@@ -262,7 +275,11 @@ export default function Viewers() {
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditUserForm  onClose={handleModalClose} user={viewer} label={"Viewer"} />
+                        <EditUserForm
+                            onClose={handleModalClose}
+                            user={viewer}
+                            label={"Viewer"}
+                        />
                     </Box>
                 </Box>
             </Modal>

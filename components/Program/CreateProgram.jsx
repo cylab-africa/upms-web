@@ -158,7 +158,7 @@ export const CreateProgram = ({ onClose }) => {
 
                         <LocalizationProvider dateAdapter={AdapterDayjs}>
                             <Grid container spacing={2} mt={2}>
-                                <Grid item xs={12} md={4}>
+                                <Grid item xs={12} md={6}>
                                     <DateTimePicker
                                         label="Start Date"
                                         disablePast
@@ -178,7 +178,7 @@ export const CreateProgram = ({ onClose }) => {
                                         }}
                                     />
                                 </Grid>
-                                <Grid item xs={12} md={4}>
+                                <Grid item xs={12} md={6}>
                                     <DateTimePicker
                                         label="End Date"
                                         disablePast
@@ -198,7 +198,7 @@ export const CreateProgram = ({ onClose }) => {
                                         }}
                                     />
                                 </Grid>
-                                <Grid item xs={12} md={4}>
+                                {/* <Grid item xs={12} md={4}>
                                     <FormControl fullWidth>
                                         <InputLabel>Recurrence</InputLabel>
                                         <Select
@@ -228,7 +228,7 @@ export const CreateProgram = ({ onClose }) => {
                                             </MenuItem>
                                         </Select>
                                     </FormControl>
-                                </Grid>
+                                </Grid> */}
                             </Grid>
                         </LocalizationProvider>
                     </Box>

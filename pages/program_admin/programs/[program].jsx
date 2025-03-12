@@ -65,15 +65,15 @@ export default function ProgramDetails() {
         useUpdateBeneficiarySubsidyMutation();
 
     const {
-        data: programAttendeesData,
+        data: beneficiariesData,
         isError,
         error,
     } = useGetProgramBeneficiariesQuery(
         { id: programId },
         { skip: !programId }
     );
-    const beneficiaries = programAttendeesData?.entities
-        ? Object.values(programAttendeesData.entities)
+    const beneficiaries = beneficiariesData?.entities
+        ? Object.values(beneficiariesData.entities)
         : [];
 
     const [
@@ -87,7 +87,7 @@ export default function ProgramDetails() {
         (!program.integrators?.length ||
             !program.coordinators?.length ||
             !program.products?.length ||
-            !program.beneficiaries?.length);
+            beneficiaries.length === 0);
 
     useEffect(() => {
         if (role !== "event_admin") {
@@ -132,22 +132,55 @@ export default function ProgramDetails() {
         setModifiedSubsidies([...row.subsidies]);
     };
 
-    const handleEditSubsidy = (subsidyId, field, value) => {
-        const updatedSubsidies = modifiedSubsidies.map((subsidy) => {
-            if (subsidy._id === subsidyId) {
-                if (field === "percentage") {
-                    return { ...subsidy, percentage: Number(value) };
-                } else if (field === "itemName") {
-                    return {
-                        ...subsidy,
-                        item: { ...subsidy.item, name: value },
-                    };
+    const handleEditSubsidy = async (subsidyId, field, value) => {
+        try {
+            // Create the updated subsidies array
+            const updatedSubsidies = selectedRow.subsidies.map((subsidy) => {
+                if (subsidy._id === subsidyId) {
+                    return { ...subsidy, [field]: value };
                 }
-            }
-            return subsidy;
-        });
+                return subsidy;
+            });
 
-        setModifiedSubsidies(updatedSubsidies);
+            // Call the API endpoint directly
+            const result = await updateBeneficiarySubsidy({
+                id: program._id,
+                body: {
+                    programId: program._id,
+                    uin: selectedRow.uin,
+                    vid: selectedRow.vid || "",
+                    subsidies: updatedSubsidies.map((subsidy) => ({
+                        item: {
+                            code: subsidy.item.code,
+                            name: subsidy.item.name,
+                        },
+                        percentage: subsidy.percentage,
+                    })),
+                },
+            }).unwrap();
+
+            // Update the selectedRow state with the new subsidies
+            setSelectedRow((prev) => ({
+                ...prev,
+                subsidies: updatedSubsidies,
+            }));
+
+            // Show success notification
+            NotificationManager.notify({
+                message:
+                    result.message ||
+                    "Beneficiary subsidies updated successfully!",
+                type: "success",
+            });
+        } catch (error) {
+            // Show error notification
+            NotificationManager.notify({
+                message:
+                    error?.data?.message ||
+                    "Error updating beneficiary subsidies!",
+                type: "error",
+            });
+        }
     };
 
     const handleAddSubsidy = (newProduct) => {
@@ -171,11 +204,52 @@ export default function ProgramDetails() {
         setModifiedSubsidies([...modifiedSubsidies, newSubsidy]);
     };
 
-    const handleRemoveSubsidy = (subsidyId) => {
-        const updatedSubsidies = modifiedSubsidies.filter(
-            (subsidy) => subsidy._id !== subsidyId
-        );
-        setModifiedSubsidies(updatedSubsidies);
+    const handleRemoveSubsidy = async (subsidyId) => {
+        try {
+            // Remove the subsidy from the selectedRow state
+            const updatedSubsidies = selectedRow.subsidies.filter(
+                (subsidy) => subsidy._id !== subsidyId
+            );
+
+            // Call the API endpoint to persist the change
+            const result = await updateBeneficiarySubsidy({
+                id: program._id,
+                body: {
+                    programId: program._id,
+                    uin: selectedRow.uin,
+                    vid: selectedRow.vid || "",
+                    subsidies: updatedSubsidies.map((subsidy) => ({
+                        item: {
+                            code: subsidy.item.code,
+                            name: subsidy.item.name,
+                        },
+                        percentage: subsidy.percentage,
+                    })),
+                },
+            }).unwrap();
+
+            // Update the selectedRow state with the new subsidies
+            setSelectedRow((prev) => ({
+                ...prev,
+                subsidies: updatedSubsidies,
+            }));
+
+            // Show success notification
+            NotificationManager.notify({
+                message:
+                    result.message ||
+                    "Beneficiary subsidy removed successfully!",
+                type: "success",
+            });
+        } catch (error) {
+            // Show error notification
+            NotificationManager.notify({
+                message:
+                    error?.data?.message ||
+                    "Error removing beneficiary subsidy!",
+                type: "error",
+            });
+        }
     };
 
     const handleSaveChanges = async () => {
@@ -185,7 +259,7 @@ export default function ProgramDetails() {
                     code: subsidy.item.code,
                     name: subsidy.item.name,
                 },
-                percentage: subsidy.percentage,
+                percentage: subsidy.percentage, // Ensure this is the updated value
             }));
 
             const requestBody = {
@@ -208,7 +282,6 @@ export default function ProgramDetails() {
             });
 
             handleDrawerClose();
-            // Refetch beneficiaries data if needed
         } catch (error) {
             NotificationManager.notify({
                 message:
@@ -218,7 +291,6 @@ export default function ProgramDetails() {
             });
         }
     };
-
     const authenticateUser = (params) => {
         return () => {
             setActiveUser(params.row);
@@ -281,8 +353,8 @@ export default function ProgramDetails() {
             headerName: "VID",
             // width: 200,
             flex: 1,
-            headerAlign: "center",
-            align: "center",
+            headerAlign: "left",
+            align: "left",
             renderCell: (params) => (params.row.vid ? params.row.vid : "-"),
         },
         {
@@ -424,6 +496,7 @@ export default function ProgramDetails() {
                 <Box display="flex" gap={2}>
                     {hasMissingFiles && (
                         <ModalButton
+                            width={600}
                             variant={"outlined"}
                             text="Upload missing files"
                             startIcon={<FileUpload size={20} />}
@@ -431,13 +504,13 @@ export default function ProgramDetails() {
                             <UploadMissingFilesModal
                                 title="Upload missing files"
                                 program={program}
+                                beneficiariesData={beneficiaries}
                             />
                         </ModalButton>
                     )}
                     <ModalButton
                         text="Add Beneficiary"
                         startIcon={<IoMdAdd size={20} />}
-                        width={"550px"}
                     >
                         <AddBeneficiaryForm
                             title="Beneficiary"
@@ -468,15 +541,7 @@ export default function ProgramDetails() {
             <AttendeeDrawer
                 isDrawerOpen={isDrawerOpen}
                 handleDrawerClose={handleDrawerClose}
-                // selectedRow={selectedRow}
-                selectedRow={
-                    selectedRow
-                        ? {
-                              ...selectedRow,
-                              subsidies: modifiedSubsidies,
-                          }
-                        : null
-                }
+                selectedRow={selectedRow}
                 program={program}
                 handleEditSubsidy={handleEditSubsidy}
                 handleAddSubsidy={handleAddSubsidy}

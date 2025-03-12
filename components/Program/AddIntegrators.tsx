@@ -5,13 +5,11 @@ import {
     Fab,
     Fade,
     Grid,
-    IconButton,
     LinearProgress,
     Paper,
     TextField,
-    Typography,
 } from "@mui/material";
-import { useState } from "react";
+import React, { useState } from "react";
 import { useUpdateProgramIntegratorsMutation } from "../../lib/features/program/programSlice";
 import NotificationManager from "../../lib/NotificationManager";
 
@@ -114,27 +112,8 @@ const AddIntegrator = ({ programId, eventDetails }) => {
     };
 
     return (
-        <Box>
-            <Box
-                sx={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    alignItems: "center",
-                    mb: 2,
-                }}
-            >
-                {/* <Typography variant="subtitle2">Add New Integrator</Typography> */}
-                <Fab
-                    size="small"
-                    color="primary"
-                    aria-label="add integrator"
-                    onClick={toggleIntegratorForm}
-                    disabled={isSubmitting}
-                >
-                    <Add />
-                </Fab>
-            </Box>
-
+        <Box sx={{ position: "relative", pb: 8 }}>
+            {/* Main content area with form */}
             {showIntegratorForm && (
                 <Fade in={showIntegratorForm}>
                     <Paper elevation={0} sx={{ p: 2, mb: 2 }}>
@@ -154,7 +133,7 @@ const AddIntegrator = ({ programId, eventDetails }) => {
                                         }
                                         disabled={isSubmitting}
                                         required
-                                        placeholder="Enter integrator name"
+                                        placeholder="Enter name"
                                     />
                                 </Grid>
                                 <Grid item xs={6}>
@@ -172,7 +151,7 @@ const AddIntegrator = ({ programId, eventDetails }) => {
                                         }
                                         disabled={isSubmitting}
                                         required
-                                        placeholder="example@company.com"
+                                        placeholder="Enter email"
                                     />
                                 </Grid>
                             </Grid>
@@ -180,11 +159,11 @@ const AddIntegrator = ({ programId, eventDetails }) => {
                             <Box
                                 sx={{
                                     display: "flex",
-                                    justifyContent: "flex-end",
+                                    // justifyContent: "flex-end",
                                 }}
                             >
                                 <Button
-                                    variant="contained"
+                                    variant="outlined"
                                     type="submit"
                                     disabled={
                                         isSubmitting ||
@@ -204,6 +183,26 @@ const AddIntegrator = ({ programId, eventDetails }) => {
             {isSubmitting && (
                 <LinearProgress sx={{ width: "100%", height: "5px", mt: 1 }} />
             )}
+
+            {/* Floating FAB button */}
+            <Box
+                sx={{
+                    position: "fixed",
+                    bottom: 24,
+                    right: 24,
+                    zIndex: 1000,
+                }}
+            >
+                <Fab
+                    size="medium"
+                    color="primary"
+                    aria-label="add integrator"
+                    onClick={toggleIntegratorForm}
+                    disabled={isSubmitting}
+                >
+                    <Add />
+                </Fab>
+            </Box>
         </Box>
     );
 };
