@@ -31,7 +31,11 @@ import ProgramDetailsModal from "../../../components/Program/ProgramDetailsModal
 import UploadMissingFilesModal from "../../../components/Program/UploadMissingFilesModal";
 import { defaultConfig } from "../../../config/default";
 import { useAppContext } from "../../../context/AppContext";
-import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
+import {
+    selectCurrentAccessToken,
+    selectCurrentRole,
+} from "../../../lib/features/auth/authSlice";
+import { useGetMosipSecretsQuery } from "../../../lib/features/mosip/mosipSlice";
 import {
     selectProgramById,
     useGetProgramBeneficiariesQuery,
@@ -41,12 +45,13 @@ import {
 } from "../../../lib/features/program/programSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
-import { useGetMosipSecretsQuery } from "../../../lib/features/mosip/mosipSlice";
 
 export default function ProgramDetails() {
     const router = useRouter();
     const { isLoading, setLoading } = useAppContext();
     const role = useSelector(selectCurrentRole);
+    const accessToken = useSelector(selectCurrentAccessToken);
+
     const programId = router.query.program;
 
     const [openModal, setOpenModal] = useState(false);
@@ -64,13 +69,15 @@ export default function ProgramDetails() {
     const [updateBeneficiarySubsidy, { isLoading: isBeneficiaryUpdating }] =
         useUpdateBeneficiarySubsidyMutation();
 
+    const skipCondition = !programId || !accessToken;
+
     const {
         data: beneficiariesData,
         isError,
         error,
     } = useGetProgramBeneficiariesQuery(
         { id: programId },
-        { skip: !programId }
+        { skip: skipCondition }
     );
     const beneficiaries = beneficiariesData?.entities
         ? Object.values(beneficiariesData.entities)
@@ -90,11 +97,6 @@ export default function ProgramDetails() {
             beneficiaries.length === 0);
 
     useEffect(() => {
-        if (role !== "event_admin") {
-            router.push("/");
-            return;
-        }
-
         setOpenModal(false);
         setOpenManualModal(false);
 
@@ -103,20 +105,22 @@ export default function ProgramDetails() {
         }
         if (isError) {
             NotificationManager.notify({
-                message: error?.data?.message || "Failed to fetch Attendees!",
+                message:
+                    error?.data?.message || "Failed to fetch Beneficiaries!",
                 type: "error",
             });
         }
-    }, [
-        role,
-        router,
-        program,
-        isError,
-        error,
-        programId,
-        setLoading,
-        isProgramLoading,
-    ]);
+    }, [program, isError, error, programId, setLoading, isProgramLoading]);
+
+    useEffect(() => {
+        if (role !== "event_admin") {
+            router.push("/");
+            return;
+        }
+    }, [role, router]);
+
+    const entireAuthState = useSelector((state) => state.auth);
+    console.log("Entire auth state:", entireAuthState);
 
     const handleDrawerClose = () => {
         setSelectedRow(null);
@@ -466,9 +470,13 @@ export default function ProgramDetails() {
         },
     ];
 
+    const currentRole = role || "event_admin";
+
+    console.log("ROLE", currentRole);
+
     return (
         <Layout
-            user_role={role}
+            user_role={currentRole}
             appBarTitle={
                 (program?.name?.length > 40
                     ? `${program?.name.slice(0, 40) + "..."}`
@@ -520,6 +528,7 @@ export default function ProgramDetails() {
                     </ModalButton>
                 </Box>
             </Box>
+
             <Box>
                 {beneficiaries ? (
                     <DataTable

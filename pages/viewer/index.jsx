@@ -220,7 +220,7 @@ export default function Dashboard() {
                             number={userCounts.Participants}
                             text="Citizens"
                             Icon={<MdGroups />}
-                            link={"/viewer/participants"}
+                            link={"/viewer/citizens"}
                         />
                     </Grid>
                     <Grid item xs={6} sm={4} md={4} lg={2}>

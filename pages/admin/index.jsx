@@ -225,7 +225,7 @@ export default function Dashboard() {
                                                 count={userCounts.Viewers}
                                             />
                                             <UserLink
-                                                href="admin/participants"
+                                                href="admin/citizens"
                                                 icon={
                                                     <PiUsersFourBold
                                                         size={22}

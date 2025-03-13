@@ -125,47 +125,29 @@
 // }
 
 import {
-    Close as CloseIcon,
-    FileUpload,
-    InfoOutlined,
+    InfoOutlined
 } from "@mui/icons-material";
 import {
     Box,
-    Button,
-    Divider,
-    IconButton,
-    LinearProgress,
-    Modal,
-    Skeleton,
-    Tooltip,
-    Typography,
+    Skeleton
 } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { BsEye } from "react-icons/bs";
-import { FaFingerprint } from "react-icons/fa";
-import { IoMdAdd } from "react-icons/io";
-import { SiAuthelia } from "react-icons/si";
 import { useSelector } from "react-redux";
-import AddAttendeeForm from "../../../components/AddBeneficiaryForm/AddBeneficiaryForm";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
 import AttendeeDrawer from "../../../components/Program/AttendeeDrawer";
 import ProgramDetailsModal from "../../../components/Program/ProgramDetailsModal";
-import UploadMissingFilesModal from "../../../components/Program/UploadMissingFilesModal";
-import { defaultConfig } from "../../../config/default";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import {
     selectProgramById,
     useGetProgramAttendeesQuery,
-    useGetProgramsQuery,
-    useManuallyAuthenticateAttendeeMutation,
+    useGetProgramsQuery
 } from "../../../lib/features/program/programSlice";
-import NotificationManager from "../../../lib/NotificationManager";
-import styles from "./Event.module.scss";
 
 export default function ProgramDetails() {
     const router = useRouter();
