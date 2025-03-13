@@ -107,26 +107,33 @@ export default function Events() {
     };
 
     const headCells = [
-        { field: "name", headerName: "Name", width: 250 },
-        // { field: 'attendees_number', headerName: 'Max Attendees', width: 150 },
+        {
+            field: "name",
+            headerName: "Name",
+            // width: 250,
+            flex: 1,
+        },
         {
             field: "createdAt",
             headerName: "Date Created",
-            width: 250,
+            // width: 250,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
         {
             field: "startDate",
             headerName: "Start Date",
-            width: 250,
+            // width: 250,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
         {
             field: "endDate",
             headerName: "End Date",
-            width: 250,
+            // width: 250,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
@@ -136,7 +143,8 @@ export default function Events() {
             headerName: "Status",
             headerAlign: "center",
             align: "center",
-            width: 200,
+            // width: 200,
+            flex: 1,
             renderCell: (params) => (
                 <Box
                     sx={{
@@ -174,7 +182,8 @@ export default function Events() {
             align: "center",
             headerName: "Actions",
             type: "actions",
-            width: 120,
+            // width: 120,
+            flex: 1,
             getActions: (params) => [
                 <GridActionsCellItem
                     icon={<SecurityIcon />}

@@ -112,25 +112,34 @@ export default function Coordinators() {
     );
 
     const headCells = [
-        { field: "full_name", headerName: "Name", width: 250 },
+        {
+            field: "full_name",
+            headerName: "Name",
+
+            // width: 250
+            flex: 1,
+        },
         {
             field: "email",
             headerName: "Email",
-            width: 250,
+            // width: 250,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
         {
             field: "createdAt",
             headerName: "Date Created",
-            width: 200,
+            // width: 200,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
         {
             field: "is_active",
             headerName: "Status",
-            width: 200,
+            // width: 200,
+            flex: 1,
             headerAlign: "center",
             align: "center",
             renderCell: (params) => (
@@ -143,7 +152,8 @@ export default function Coordinators() {
             headerName: "Actions",
             field: "actions",
             type: "actions",
-            width: 150,
+            // width: 150,
+            flex: 1,
             headerAlign: "center",
             align: "center",
             getActions: (params) => [

@@ -146,31 +146,34 @@ export default function ProgramDetails() {
     };
 
     const headCells = [
-        {
-            field: "name",
-            headerName: "Name",
-            width: 250,
-            headerAlign: "left",
-            align: "left",
-            renderCell: (params) => params.row.metadata?.beneficiaryName,
-        },
+        // {
+        //     field: "name",
+        //     headerName: "Name",
+        //  width: 250,
+        //     headerAlign: "left",
+        //     align: "left",
+        //     renderCell: (params) => params.row.metadata?.beneficiaryName,
+        // },
         {
             field: "vid",
             headerName: "VID",
-            width: 300,
+            // width: 300,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
         {
             field: "uin",
             headerName: "UIN",
-            width: 250,
+            // width: 250,
+            flex: 1,
             align: "center",
             headerAlign: "center",
         },
         {
             field: "biometric_auth",
-            width: 250,
+            // width: 250,
+            flex: 1,
             type: "actions",
             headerName: "Biometric Auth",
             headerAlign: "center",
@@ -212,7 +215,8 @@ export default function ProgramDetails() {
         },
         {
             field: "manual_auth",
-            width: 250,
+            // width: 250,
+            flex: 1,
             type: "actions",
             headerName: "Manual Auth",
             headerAlign: "center",
@@ -251,7 +255,8 @@ export default function ProgramDetails() {
             type: "actions",
             headerAlign: "center",
             align: "center",
-            width: 100,
+            // width: 100,
+            flex: 1,
             getActions: (params) => [
                 <GridActionsCellItem
                     icon={<BsEye />}
@@ -464,7 +469,8 @@ export default function ProgramDetails() {
                             <Box sx={{ mt: 2 }}>
                                 <LinearProgress
                                     sx={{
-                                        width: "100%",
+                                        // width: "100
+                                        // flex:1,%",
                                         height: "4px",
                                         borderRadius: "2px",
                                     }}

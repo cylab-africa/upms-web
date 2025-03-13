@@ -9,8 +9,8 @@ import Layout from "../../components/Layout/Layout";
 import { useAppContext } from "../../context/AppContext";
 import { selectCurrentRole } from "../../lib/features/auth/authSlice";
 import {
-  selectAllPrograms,
-  useGetProgramsQuery,
+    selectAllPrograms,
+    useGetProgramsQuery,
 } from "../../lib/features/program/programSlice";
 import NotificationManager from "../../lib/NotificationManager";
 import styles from "./styles/Index.module.scss";
@@ -46,28 +46,32 @@ export default function Dashboard() {
         {
             field: "name",
             headerName: "Name",
-            width: 300,
+            // width: 300,
+            flex: 1,
             headerAlign: "left",
             align: "left",
         },
         {
             field: "createdAt",
             headerName: "Date Created",
-            width: 300,
+            // width: 300,
+            flex: 1,
             align: "center",
             headerAlign: "center",
         },
         {
             field: "startDate",
             headerName: "Start date",
-            width: 300,
+            // width: 300,
+            flex: 1,
             align: "center",
             headerAlign: "center",
         },
         {
             field: "endDate",
             headerName: "End date",
-            width: 200,
+            // width: 200,
+            flex: 1,
             headerAlign: "center",
             align: "center",
         },
@@ -75,11 +79,7 @@ export default function Dashboard() {
     ];
 
     return (
-        <Layout
-            user_role={role}
-            title={"Coordinator"}
-            appBarTitle="Dashboard"
-        >
+        <Layout user_role={role} title={"Coordinator"} appBarTitle="Dashboard">
             <Box component="section" className={styles.CardContainer}>
                 <Grid container>
                     <Grid item xs={6} sm={4} md={2.4} lg={1.5}>
