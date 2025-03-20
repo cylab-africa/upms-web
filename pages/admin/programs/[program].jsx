@@ -568,9 +568,13 @@ export default function ProgramDetails() {
                             height="500px"
                             src={`${defaultConfig.middlewareUrl}${
                                 activeUser.uin
-                            }/${mosipSecret}?callback=${encodeURIComponent(
-                                defaultConfig.mosipCallbackUrl
-                            )}&userId=${activeUser?._id}&eventId=${programId}`}
+                            }/${mosipSecret}?metadata=${encodeURIComponent(
+                                JSON.stringify({
+                                    callback: defaultConfig.mosipCallbackUrl,
+                                    userId: activeUser?._id,
+                                    programId: programId,
+                                })
+                            )}`}
                             title="MOSIP Middleware"
                         ></iframe>
                     </Box>
