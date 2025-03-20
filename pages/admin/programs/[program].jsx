@@ -31,7 +31,11 @@ import ProgramDetailsModal from "../../../components/Program/ProgramDetailsModal
 import UploadMissingFilesModal from "../../../components/Program/UploadMissingFilesModal";
 import { defaultConfig } from "../../../config/default";
 import { useAppContext } from "../../../context/AppContext";
-import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
+import {
+    selectCurrentId,
+    selectCurrentRole
+} from "../../../lib/features/auth/authSlice";
+import { useGetMosipSecretsQuery } from "../../../lib/features/mosip/mosipSlice";
 import {
     selectProgramById,
     useGetProgramBeneficiariesQuery,
@@ -41,12 +45,13 @@ import {
 } from "../../../lib/features/program/programSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
-import { useGetMosipSecretsQuery } from "../../../lib/features/mosip/mosipSlice";
 
 export default function ProgramDetails() {
     const router = useRouter();
     const { isLoading, setLoading } = useAppContext();
     const role = useSelector(selectCurrentRole);
+    const currentUserID = useSelector(selectCurrentId);
+
     const programId = router.query.program;
 
     const [openModal, setOpenModal] = useState(false);
@@ -63,6 +68,7 @@ export default function ProgramDetails() {
     const program = useSelector((state) => selectProgramById(state, programId));
     const [updateBeneficiarySubsidy, { isLoading: isBeneficiaryUpdating }] =
         useUpdateBeneficiarySubsidyMutation();
+
 
     const {
         data: beneficiariesData,
@@ -573,6 +579,7 @@ export default function ProgramDetails() {
                                     callback: defaultConfig.mosipCallbackUrl,
                                     userId: activeUser?._id,
                                     programId: programId,
+                                    authenticator: currentUserID,
                                 })
                             )}`}
                             title="MOSIP Middleware"
