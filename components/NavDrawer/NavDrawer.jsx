@@ -20,7 +20,7 @@ import Link from "next/link";
 import { PiUsersFourBold } from "react-icons/pi";
 import { TbCalendarEvent } from "react-icons/tb";
 import { HiViewGrid, HiDocumentReport } from "react-icons/hi";
-import { MdGroups } from "react-icons/md";
+import { MdGroups, MdOutlineExtension } from "react-icons/md";
 import { TiThList } from "react-icons/ti";
 
 const drawerWidth = 240;
@@ -74,23 +74,16 @@ const Drawer = styled(MuiDrawer, {
 const NavItem = ({ icon: Icon, label, path, open, color }) => {
     const router = useRouter();
     const theme = useTheme();
-    const isActive =
-        router.pathname === path || router.pathname === path.slice(0, -1);
+    const isActive = router.pathname === path || router.pathname === path.slice(0, -1);
 
     return (
-        <ListItem
-            disablePadding
-            sx={{ display: "block" }}
-            onClick={() => router.push(path)}
-        >
+        <ListItem disablePadding sx={{ display: "block" }} onClick={() => router.push(path)}>
             <ListItemButton
                 sx={{
                     minHeight: 48,
                     justifyContent: open ? "initial" : "center",
                     px: 2.5,
-                    backgroundColor: isActive
-                        ? theme.palette.action.selected
-                        : "inherit",
+                    backgroundColor: isActive ? theme.palette.action.selected : "inherit",
                 }}
             >
                 <ListItemIcon
@@ -142,18 +135,11 @@ export default function NavDrawer({ user_role, sx }) {
     return (
         <Drawer variant="permanent" open={open}>
             <DrawerHeader>
-                <IconButton
-                    onClick={handleDrawerSwitch}
-                    title={open ? "Click to Collapse" : "Click to Expand"}
-                >
+                <IconButton onClick={handleDrawerSwitch} title={open ? "Click to Collapse" : "Click to Expand"}>
                     <MenuIcon />
                 </IconButton>
 
-                <Link
-                    style={{ opacity: open ? 1 : 0 }}
-                    className={styles.HeaderLink}
-                    href="/admin"
-                >
+                <Link style={{ opacity: open ? 1 : 0 }} className={styles.HeaderLink} href="/admin">
                     <Image
                         src="/img/Upanzi Network transparent logo.png"
                         alt="CMU Programs"
@@ -162,10 +148,7 @@ export default function NavDrawer({ user_role, sx }) {
                         height={open ? 35 : 30}
                     />
 
-                    <Typography
-                        variant="h6"
-                        sx={{ marginLeft: 1, color: "primary.main" }}
-                    >
+                    <Typography variant="h6" sx={{ marginLeft: 1, color: "primary.main" }}>
                         UPMS
                     </Typography>
                 </Link>
@@ -174,13 +157,7 @@ export default function NavDrawer({ user_role, sx }) {
             <Divider />
 
             <List sx={{ pt: 0 }}>
-                <NavItem
-                    icon={HiViewGrid}
-                    label="Dashboard"
-                    path={`/${role}`}
-                    open={open}
-                    color="primary.main"
-                />
+                <NavItem icon={HiViewGrid} label="Dashboard" path={`/${role}`} open={open} color="primary.main" />
                 <Divider />
 
                 <NavItem
@@ -237,7 +214,7 @@ export default function NavDrawer({ user_role, sx }) {
                         <Divider />
 
                         <NavItem
-                            icon={PiUsersFourBold}
+                            icon={MdOutlineExtension}
                             label="Integrators"
                             path="/admin/integrators"
                             open={open}
@@ -288,6 +265,15 @@ export default function NavDrawer({ user_role, sx }) {
                             color="primary.main"
                         />
 
+                        <Divider />
+
+                        <NavItem
+                            icon={MdOutlineExtension}
+                            label="Integrators"
+                            path="/program_admin/integrators"
+                            open={open}
+                            color="primary.main"
+                        />
                         <Divider />
 
                         <NavItem

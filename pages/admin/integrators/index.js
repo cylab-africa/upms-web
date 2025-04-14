@@ -1,13 +1,6 @@
-import {
-    CachedOutlined,
-    EditOutlined,
-    KeyOutlined,
-    ContentCopyOutlined,
-    VisibilityOutlined,
-    VisibilityOffOutlined,
-} from "@mui/icons-material";
+import { CachedOutlined, EditOutlined, KeyOutlined } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
-import { Box, Button, CircularProgress, Divider, IconButton, Modal, Typography, Tooltip, Chip } from "@mui/material";
+import { Box, CircularProgress, Chip, IconButton, Modal, Typography, Tooltip } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
@@ -34,7 +27,6 @@ export default function Integrators() {
     const role = useSelector(selectCurrentRole);
     const [integrator, setIntegrator] = useState({});
     const [openModal, setOpenModal] = useState(false);
-    const [visibleKeys, setVisibleKeys] = useState({});
     const [newKeys, setNewKeys] = useState({});
     const [loadingIntegrators, setLoadingIntegrators] = useState({});
 
@@ -74,21 +66,6 @@ export default function Integrators() {
         []
     );
 
-    const toggleKeyVisibility = useCallback((id, keyType) => {
-        setVisibleKeys((prev) => ({
-            ...prev,
-            [id + keyType]: !prev[id + keyType],
-        }));
-    }, []);
-
-    const copyToClipboard = useCallback((text) => {
-        navigator.clipboard.writeText(text);
-        NotificationManager.notify({
-            message: "Copied to clipboard!",
-            type: "success",
-        });
-    }, []);
-
     const handleRegenerateKey = useCallback(
         (id) => {
             setLoadingIntegrators((prev) => ({ ...prev, [id + "key"]: true }));
@@ -102,10 +79,6 @@ export default function Integrators() {
                     setNewKeys((prev) => ({
                         ...prev,
                         [id]: res.data?.apiKey,
-                    }));
-                    setVisibleKeys((prev) => ({
-                        ...prev,
-                        [id + "apiKey"]: true,
                     }));
                 })
                 .catch((err) => {
@@ -181,12 +154,25 @@ export default function Integrators() {
         }).format(date);
     };
 
+    // Function to mask sensitive keys
+    const maskKey = (key) => {
+        if (!key) return "*****************";
+        if (key.length <= 8) return key; // Return full key if it's too short
+
+        const firstPart = key.substring(0, 4);
+        const lastPart = key.substring(key.length - 4);
+        const middlePart = "*".repeat(Math.max(0, key.length - 8));
+
+        return firstPart + middlePart + lastPart;
+    };
+
     const renderSecretKey = useCallback(
         (params, keyType) => {
-            const keyValue = newKeys[params.id] && keyType === "apiKey" ? newKeys[params.id] : params.row[keyType];
+            const keyValue = params.row[keyType];
 
-            const isVisible = visibleKeys[params.id + keyType];
+            // Check if this is a newly generated API key
             const isNewKey = newKeys[params.id] && keyType === "apiKey";
+            const displayValue = isNewKey ? newKeys[params.id] : maskKey(keyValue);
 
             return (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -197,23 +183,9 @@ export default function Integrators() {
                             fontWeight: isNewKey ? "bold" : "normal",
                         }}
                     >
-                        {isVisible ? keyValue : "•••••••••••••••••••••••"}
+                        {displayValue}
                     </Typography>
-                    <Tooltip title={isVisible ? "Hide" : "Show"}>
-                        <IconButton size="small" onClick={() => toggleKeyVisibility(params.id, keyType)}>
-                            {isVisible ? (
-                                <VisibilityOffOutlined fontSize="small" />
-                            ) : (
-                                <VisibilityOutlined fontSize="small" />
-                            )}
-                        </IconButton>
-                    </Tooltip>
-                    <Tooltip title="Copy to clipboard">
-                        <IconButton size="small" onClick={() => copyToClipboard(keyValue)}>
-                            <ContentCopyOutlined fontSize="small" />
-                        </IconButton>
-                    </Tooltip>
-                    {keyType === "apiKey" && (
+                    {/* {keyType === "apiKey" && (
                         <Tooltip title="Regenerate API Key">
                             <IconButton
                                 size="small"
@@ -227,11 +199,11 @@ export default function Integrators() {
                                 )}
                             </IconButton>
                         </Tooltip>
-                    )}
+                    )} */}
                 </Box>
             );
         },
-        [visibleKeys, toggleKeyVisibility, copyToClipboard, handleRegenerateKey, loadingIntegrators, newKeys]
+        [maskKey, loadingIntegrators, newKeys]
     );
 
     const headCells = [
@@ -253,18 +225,18 @@ export default function Integrators() {
             field: "apiKey",
             headerName: "API Key",
             flex: 2,
-            headerAlign: "left",
-            align: "left",
+            headerAlign: "center",
+            align: "center",
             renderCell: (params) => renderSecretKey(params, "apiKey"),
         },
-        {
-            field: "accessKey",
-            headerName: "Access Key",
-            flex: 2,
-            headerAlign: "left",
-            align: "left",
-            renderCell: (params) => renderSecretKey(params, "accessKey"),
-        },
+        // {
+        //     field: "accessKey",
+        //     headerName: "Access Key",
+        //     flex: 2,
+        //     headerAlign: "left",
+        //     align: "left",
+        //     renderCell: (params) => renderSecretKey(params, "accessKey"),
+        // },
         {
             field: "createdAt",
             headerName: "Created At",

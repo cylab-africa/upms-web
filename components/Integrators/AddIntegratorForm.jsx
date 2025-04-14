@@ -1,32 +1,32 @@
-import { useState } from "react";
+import { BusinessCenterOutlined, ContentCopyOutlined } from "@mui/icons-material";
 import {
-    Box,
-    TextField,
-    FormControl,
-    FormHelperText,
-    Typography,
-    LinearProgress,
-    Divider,
     Alert,
     AlertTitle,
-    InputAdornment,
-    Tooltip,
+    Box,
+    Divider,
+    Fade,
+    FormControl,
     IconButton,
+    InputAdornment,
+    LinearProgress,
+    Paper,
+    TextField,
+    Typography,
 } from "@mui/material";
-import Button from "../Button/Button";
-import NotificationManager from "../../lib/NotificationManager";
-import { ContentCopyOutlined, InfoOutlined } from "@mui/icons-material";
+import { useState } from "react";
+import { IoIosLink } from "react-icons/io";
 import { useAddIntegratorMutation } from "../../lib/features/integrators/integratorsSlice";
+import NotificationManager from "../../lib/NotificationManager";
+import Button from "../Button/Button";
 
 export default function AddIntegratorForm({ onClose }) {
     const [formData, setFormData] = useState({
         name: "",
-        code: "",
+        webhookUrl: "",
     });
 
     const [addIntegrator, { isLoading, error }] = useAddIntegratorMutation();
     const [createdIntegrator, setCreatedIntegrator] = useState(null);
-    const [showKeys, setShowKeys] = useState(false);
 
     const handleChange = (evt) => {
         setFormData((prev) => ({
@@ -46,7 +46,6 @@ export default function AddIntegratorForm({ onClose }) {
     const handleFormSubmission = async () => {
         try {
             const result = await addIntegrator(formData).unwrap();
-
             setCreatedIntegrator(result.data);
 
             NotificationManager.notify({
@@ -67,198 +66,281 @@ export default function AddIntegratorForm({ onClose }) {
 
     if (createdIntegrator) {
         return (
-            <Box sx={{ width: "100%", maxWidth: 500 }}>
-                <Typography variant="h5" gutterBottom>
-                    Integrator Created Successfully
-                </Typography>
-
-                <Alert severity="success" sx={{ mb: 3 }}>
-                    <AlertTitle>Important - Save these keys!</AlertTitle>
-                    The API key is only shown once. Please save it now as you won&apos;t be able to retrieve it later.
-                </Alert>
-
-                <Box sx={{ mb: 3 }}>
-                    <Typography variant="subtitle1" sx={{ fontWeight: "bold", mb: 1 }}>
-                        Integrator Details
+            <Fade in={true}>
+                <Paper elevation={0} sx={{ p: 3, borderRadius: 2, width: "100%", maxWidth: 500 }}>
+                    <Typography variant="h5" fontWeight="500" gutterBottom>
+                        Integrator Created
                     </Typography>
-                    <Box
+
+                    <Alert
+                        severity="success"
+                        variant="outlined"
                         sx={{
-                            border: "1px solid #e0e0e0",
-                            borderRadius: 1,
-                            p: 2,
-                            bgcolor: "#f9f9f9",
+                            mb: 3,
+                            mt: 2,
+                            borderRadius: 1.5,
+                            "& .MuiAlert-icon": { alignItems: "center" },
                         }}
                     >
-                        <Typography variant="body2" sx={{ mb: 1 }}>
-                            <strong>Name:</strong> {createdIntegrator.name}
-                        </Typography>
-                        <Typography variant="body2" sx={{ mb: 1 }}>
-                            <strong>Code:</strong> {createdIntegrator.code}
-                        </Typography>
+                        <AlertTitle sx={{ fontWeight: 500 }}>Save your keys now</AlertTitle>
+                        API key is only shown once and cannot be retrieved later
+                    </Alert>
 
+                    <Box sx={{ mb: 4 }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 500, mb: 1.5 }}>
+                            Integrator Details
+                        </Typography>
                         <Box
                             sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                                mb: 1,
+                                p: 2,
+                                bgcolor: "background.paper",
+                                borderRadius: 1.5,
+                                boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.05)",
                             }}
                         >
-                            <Typography variant="body2" sx={{ fontWeight: "bold" }}>
-                                API Key:
-                            </Typography>
-                            <IconButton
-                                size="small"
-                                onClick={() => copyToClipboard(createdIntegrator.apiKey)}
-                                sx={{ ml: 1 }}
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 5,
+                                }}
                             >
-                                <ContentCopyOutlined fontSize="small" />
-                            </IconButton>
+                                <Typography variant="body2" sx={{ mb: 2, display: "flex", alignItems: "center" }}>
+                                    <strong>Name:</strong>
+                                    <Box component="span" sx={{ ml: 1 }}>
+                                        {createdIntegrator.name}
+                                    </Box>
+                                </Typography>
+                                <Typography
+                                    variant="body2"
+                                    sx={{ mb: 2, display: "flex", alignItems: "center", wordBreak: "break-all" }}
+                                >
+                                    <strong>Webhook URL:</strong>
+                                    <Box component="span" sx={{ ml: 1 }}>
+                                        {createdIntegrator.webhookUrl}
+                                    </Box>
+                                </Typography>
+                            </Box>
+
+                            <Divider sx={{ my: 2 }} />
+
+                            <Box sx={{ mb: 3 }}>
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "space-between",
+                                        mb: 1,
+                                    }}
+                                >
+                                    <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                                        API Key
+                                    </Typography>
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => copyToClipboard(createdIntegrator.apiKey)}
+                                        sx={{ color: "primary.main" }}
+                                    >
+                                        <ContentCopyOutlined fontSize="small" />
+                                    </IconButton>
+                                </Box>
+
+                                <TextField
+                                    fullWidth
+                                    variant="outlined"
+                                    size="small"
+                                    value={createdIntegrator.apiKey}
+                                    multiline
+                                    rows={2}
+                                    InputProps={{
+                                        readOnly: true,
+                                        sx: {
+                                            fontFamily: "monospace",
+                                            fontSize: "0.9rem",
+                                            bgcolor: "#f5f5f5",
+                                            borderRadius: 1,
+                                            "& .MuiOutlinedInput-input": {
+                                                overflow: "visible",
+                                                textOverflow: "clip",
+                                                whiteSpace: "normal",
+                                                wordBreak: "break-all",
+                                            },
+                                        },
+                                    }}
+                                />
+                            </Box>
+
+                            <Box>
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "space-between",
+                                        mb: 1,
+                                    }}
+                                >
+                                    <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                                        Access Key
+                                    </Typography>
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => copyToClipboard(createdIntegrator.accessKey)}
+                                        sx={{ color: "primary.main" }}
+                                    >
+                                        <ContentCopyOutlined fontSize="small" />
+                                    </IconButton>
+                                </Box>
+
+                                <TextField
+                                    fullWidth
+                                    variant="outlined"
+                                    size="small"
+                                    value={createdIntegrator.accessKey}
+                                    multiline
+                                    rows={2}
+                                    InputProps={{
+                                        readOnly: true,
+                                        sx: {
+                                            fontFamily: "monospace",
+                                            fontSize: "0.9rem",
+                                            bgcolor: "#f5f5f5",
+                                            borderRadius: 1,
+                                            "& .MuiOutlinedInput-input": {
+                                                overflow: "visible",
+                                                textOverflow: "clip",
+                                                whiteSpace: "normal",
+                                                wordBreak: "break-all",
+                                            },
+                                        },
+                                    }}
+                                />
+                            </Box>
                         </Box>
-
-                        <TextField
-                            fullWidth
-                            variant="outlined"
-                            size="small"
-                            value={createdIntegrator.apiKey}
-                            InputProps={{
-                                readOnly: true,
-                                sx: { fontFamily: "monospace" },
-                            }}
-                            sx={{ mb: 2 }}
-                        />
-
-                        <Box
-                            sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                                mb: 1,
-                            }}
-                        >
-                            <Typography variant="body2" sx={{ fontWeight: "bold" }}>
-                                Access Key:
-                            </Typography>
-                            <IconButton
-                                size="small"
-                                onClick={() => copyToClipboard(createdIntegrator.accessKey)}
-                                sx={{ ml: 1 }}
-                            >
-                                <ContentCopyOutlined fontSize="small" />
-                            </IconButton>
-                        </Box>
-
-                        <TextField
-                            fullWidth
-                            variant="outlined"
-                            size="small"
-                            value={createdIntegrator.accessKey}
-                            InputProps={{
-                                readOnly: true,
-                                sx: { fontFamily: "monospace" },
-                            }}
-                        />
                     </Box>
-                </Box>
 
-                <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 3 }}>
-                    <Button onClick={handleClose}>Close</Button>
-                </Box>
-            </Box>
+                    <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+                        <Button onClick={handleClose} variant="outlined" sx={{ px: 3 }}>
+                            Close
+                        </Button>
+                    </Box>
+                </Paper>
+            </Fade>
         );
     }
 
     return (
-        <Box
-            component="form"
-            onSubmit={(e) => {
-                e.preventDefault();
-                handleFormSubmission();
-            }}
-            sx={{ width: "100%", maxWidth: 500 }}
-        >
-            <Typography variant="h5">Add Integrator</Typography>
-
-            {error && (
-                <Typography variant="subtitle2" sx={{ color: "#C00" }} mt={1}>
-                    {error.data?.message}
-                </Typography>
-            )}
-
-            <Box py={2}>
-                <Divider />
-            </Box>
-
-            <FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant="outlined">
-                <TextField
-                    disabled={isLoading}
-                    id="name"
-                    name="name"
-                    size="medium"
-                    value={formData.name}
-                    onChange={handleChange}
-                    fullWidth
-                    label="Name"
-                    variant="outlined"
-                    required
-                    InputProps={{
-                        endAdornment: (
-                            <InputAdornment position="end">
-                                <Tooltip title="Enter the integrator's name">
-                                    <InfoOutlined color="action" fontSize="small" />
-                                </Tooltip>
-                            </InputAdornment>
-                        ),
+        <Fade in={true}>
+            <Paper elevation={0} sx={{ p: 3, borderRadius: 2, width: "100%", maxWidth: 500 }}>
+                <Box
+                    component="form"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        handleFormSubmission();
                     }}
-                />
-                <FormHelperText margin="dense" id="nameLabel">
-                    Enter integrator name
-                </FormHelperText>
-            </FormControl>
+                    sx={{ width: "100%" }}
+                >
+                    <Typography variant="h5" fontWeight="500">
+                        Add Integrator
+                    </Typography>
 
-            <FormControl sx={{ marginTop: "0.5em", marginBottom: "1.5em" }} fullWidth variant="outlined">
-                <TextField
-                    disabled={isLoading}
-                    id="code"
-                    name="code"
-                    type="text"
-                    size="medium"
-                    value={formData.code}
-                    onChange={handleChange}
-                    fullWidth
-                    label="Code (Optional)"
-                    variant="outlined"
-                    InputProps={{
-                        endAdornment: (
-                            <InputAdornment position="end">
-                                <Tooltip title="Optional: Specify a custom code, or leave blank for auto-generation">
-                                    <InfoOutlined color="action" fontSize="small" />
-                                </Tooltip>
-                            </InputAdornment>
-                        ),
-                    }}
-                />
-                <FormHelperText margin="dense" id="codeLabel">
-                    Enter custom code (leave empty to auto-generate)
-                </FormHelperText>
-            </FormControl>
+                    {error && (
+                        <Alert severity="error" sx={{ mt: 2, borderRadius: 1 }}>
+                            {error.data?.message}
+                        </Alert>
+                    )}
 
-            <Box sx={{ mt: 2 }}>
-                <Alert severity="info" sx={{ mb: 2 }}>
-                    API and Access keys will be generated automatically and shown only once after creation.
-                </Alert>
-            </Box>
+                    <Box py={2}>
+                        <Divider />
+                    </Box>
 
-            <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2, mt: 3 }}>
-                <Button variant="outlined" color="secondary" onClick={handleClose} disabled={isLoading}>
-                    Cancel
-                </Button>
-                <Button type="submit" disabled={isLoading}>
-                    {isLoading ? "Creating..." : "Add Integrator"}
-                </Button>
-            </Box>
+                    <FormControl sx={{ mt: 1, mb: 3 }} fullWidth variant="outlined">
+                        <TextField
+                            disabled={isLoading}
+                            id="name"
+                            name="name"
+                            size="medium"
+                            value={formData.name}
+                            onChange={handleChange}
+                            fullWidth
+                            label="Integrator Name"
+                            variant="outlined"
+                            required
+                            placeholder="Enter a name for this integrator"
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <BusinessCenterOutlined color="action" fontSize="small" />
+                                    </InputAdornment>
+                                ),
+                                sx: { borderRadius: 1 },
+                            }}
+                        />
+                    </FormControl>
 
-            {isLoading && <LinearProgress sx={{ width: "100%", height: "5px", mt: 2 }} />}
-        </Box>
+                    <FormControl sx={{ mb: 3 }} fullWidth variant="outlined">
+                        <TextField
+                            disabled={isLoading}
+                            id="webhookUrl"
+                            name="webhookUrl"
+                            size="medium"
+                            value={formData.webhookUrl}
+                            onChange={handleChange}
+                            fullWidth
+                            label="Webhook URL"
+                            variant="outlined"
+                            required
+                            placeholder="https://example.com/webhook"
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <IoIosLink color="action" fontSize="small" />
+                                    </InputAdornment>
+                                ),
+                                sx: { borderRadius: 1 },
+                            }}
+                        />
+                    </FormControl>
+
+                    <Box sx={{ mt: 3 }}>
+                        <Alert
+                            severity="info"
+                            variant="outlined"
+                            sx={{
+                                borderRadius: 1.5,
+                                "& .MuiAlert-icon": { alignItems: "center" },
+                            }}
+                        >
+                            API and Access keys will be generated automatically and shown only once after creation.
+                        </Alert>
+                    </Box>
+
+                    <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2, mt: 4 }}>
+                        <Button
+                            variant="outlined"
+                            color="inherit"
+                            onClick={handleClose}
+                            disabled={isLoading}
+                            sx={{ px: 3 }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={isLoading} sx={{ px: 3 }}>
+                            {isLoading ? "Creating..." : "Add Integrator"}
+                        </Button>
+                    </Box>
+
+                    {isLoading && (
+                        <LinearProgress
+                            sx={{
+                                width: "100%",
+                                height: "4px",
+                                mt: 3,
+                                borderRadius: 2,
+                            }}
+                        />
+                    )}
+                </Box>
+            </Paper>
+        </Fade>
     );
 }

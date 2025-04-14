@@ -1,23 +1,21 @@
-import { useState, useEffect } from "react";
 import {
-    Box,
-    TextField,
-    FormControl,
-    FormHelperText,
-    Typography,
-    LinearProgress,
-    Divider,
     Alert,
     AlertTitle,
-    InputAdornment,
-    Tooltip,
+    Box,
+    FormControl,
     IconButton,
-    Chip,
+    LinearProgress,
+    Paper,
+    Stack,
+    TextField,
+    Typography,
+    alpha,
 } from "@mui/material";
-import Button from "../Button/Button";
+import { useEffect, useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
+import Button from "../Button/Button";
 
-import { ContentCopyOutlined, InfoOutlined, KeyOutlined } from "@mui/icons-material";
+import { ContentCopyOutlined, KeyOutlined, SaveOutlined } from "@mui/icons-material";
 import {
     useRegenerateApiKeyMutation,
     useUpdateIntegratorMutation,
@@ -26,7 +24,7 @@ import {
 export default function EditIntegratorForm({ onClose, integrator }) {
     const [formData, setFormData] = useState({
         name: "",
-        code: "",
+        webhookUrl: "",
     });
 
     const [updateIntegrator, { isLoading: isUpdating, error: updateError }] = useUpdateIntegratorMutation();
@@ -37,7 +35,7 @@ export default function EditIntegratorForm({ onClose, integrator }) {
         if (integrator) {
             setFormData({
                 name: integrator.name || "",
-                code: integrator.code || "",
+                webhookUrl: integrator.webhookUrl || "",
             });
         }
     }, [integrator]);
@@ -96,27 +94,73 @@ export default function EditIntegratorForm({ onClose, integrator }) {
         }
     };
 
+    const loading = isUpdating || isRegenerating;
+
     return (
-        <Box sx={{ width: "100%", maxWidth: 500 }}>
-            <Typography variant="h5">Edit Integrator</Typography>
+        <Box sx={{ width: "100%", maxWidth: 550 }}>
+            <Box sx={{ mb: 3, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <Typography variant="h5" sx={{ fontWeight: 600, color: "primary.main" }}>
+                    Edit Integrator
+                </Typography>
+            </Box>
 
             {updateError && (
-                <Typography variant="subtitle2" sx={{ color: "#C00" }} mt={1}>
+                <Alert severity="error" sx={{ mt: 1, mb: 2, borderRadius: "8px" }}>
                     {updateError.data?.message}
-                </Typography>
+                </Alert>
             )}
 
+            {/* Info section */}
+            <Paper
+                elevation={0}
+                sx={{
+                    p: 2,
+                    mb: 3,
+                    borderRadius: "10px",
+                    bgcolor: (theme) => alpha(theme.palette.background.paper, 0.7),
+                    border: "1px solid",
+                    borderColor: "divider",
+                }}
+            >
+                <Stack spacing={1}>
+                    <Typography variant="body2" sx={{ display: "flex", alignItems: "center" }}>
+                        <Box component="span" sx={{ fontWeight: 600, minWidth: 110 }}>
+                            Created:
+                        </Box>
+                        {new Date(integrator.createdAt).toLocaleString()}
+                    </Typography>
+
+                    {integrator.updatedAt && (
+                        <Typography variant="body2" sx={{ display: "flex", alignItems: "center" }}>
+                            <Box component="span" sx={{ fontWeight: 600, minWidth: 110 }}>
+                                Last Updated:
+                            </Box>
+                            {new Date(integrator.updatedAt).toLocaleString()}
+                        </Typography>
+                    )}
+                </Stack>
+            </Paper>
+
             {newApiKey && (
-                <Alert severity="warning" sx={{ mt: 2, mb: 3 }}>
-                    <AlertTitle>New API Key Generated</AlertTitle>
-                    <Typography variant="body2" sx={{ mb: 1 }}>
+                <Alert
+                    severity="warning"
+                    variant="filled"
+                    sx={{
+                        mt: 2,
+                        mb: 3,
+                        borderRadius: "10px",
+                    }}
+                >
+                    <AlertTitle sx={{ fontWeight: 600 }}>New API Key Generated</AlertTitle>
+                    <Typography variant="body2" sx={{ mb: 1.5 }}>
                         This key will only be shown once. Save it now!
                     </Typography>
                     <Box
                         sx={{
                             display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
+                            width: "100%", alignItems:'center',
+                            justifyContent:'space-between',
+                            gap: 2,
                         }}
                     >
                         <TextField
@@ -126,38 +170,41 @@ export default function EditIntegratorForm({ onClose, integrator }) {
                             value={newApiKey}
                             InputProps={{
                                 readOnly: true,
-                                sx: { fontFamily: "monospace", bgcolor: "#fff" },
+                                sx: {
+                                    fontFamily: "monospace",
+                                    fontSize: "0.85rem",
+                                    bgcolor: "#fff",
+                                    borderRadius: "6px",
+                                    py: 0.5,
+                                    minWidth:"320px",
+                                    "& .MuiOutlinedInput-notchedOutline": {
+                                        borderColor: "rgba(0, 0, 0, 0.12)",
+                                    },
+                                    "& .MuiOutlinedInput-input": {
+                                        overflow: "visible",
+                                        textOverflow: "clip",
+                                        whiteSpace: "normal",
+                                        wordBreak: "break-all",
+                                    },
+                                },
                             }}
                         />
-                        <IconButton size="small" onClick={() => copyToClipboard(newApiKey)} sx={{ ml: 1 }}>
-                            <ContentCopyOutlined fontSize="small" />
-                        </IconButton>
+                        <Box sx={{ alignSelf: "flex-end", mt: 1 }}>
+                            <IconButton
+                                onClick={() => copyToClipboard(newApiKey)}
+                                sx={{
+                                    bgcolor: "background.paper",
+                                    "&:hover": {
+                                        bgcolor: "background.default",
+                                    },
+                                }}
+                            >
+                                <ContentCopyOutlined />
+                            </IconButton>
+                        </Box>
                     </Box>
                 </Alert>
             )}
-
-            <Box py={2}>
-                <Divider />
-            </Box>
-
-            <Box mb={2}>
-                <Chip
-                    label={integrator.active ? "Active" : "Inactive"}
-                    color={integrator.active ? "success" : "error"}
-                    size="small"
-                    sx={{ mb: 2 }}
-                />
-
-                <Typography variant="body2" sx={{ mb: 1 }}>
-                    <strong>Created At:</strong> {new Date(integrator.createdAt).toLocaleString()}
-                </Typography>
-
-                {integrator.updatedAt && (
-                    <Typography variant="body2" sx={{ mb: 1 }}>
-                        <strong>Last Updated:</strong> {new Date(integrator.updatedAt).toLocaleString()}
-                    </Typography>
-                )}
-            </Box>
 
             <form
                 onSubmit={(e) => {
@@ -165,70 +212,105 @@ export default function EditIntegratorForm({ onClose, integrator }) {
                     handleFormSubmission();
                 }}
             >
-                <FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant="outlined">
-                    <TextField
-                        disabled={isUpdating}
-                        id="name"
-                        name="name"
-                        size="medium"
-                        value={formData.name}
-                        onChange={handleChange}
-                        fullWidth
-                        label="Name"
-                        variant="outlined"
-                        required
-                    />
-                    <FormHelperText margin="dense" id="nameLabel">
-                        Enter integrator name
-                    </FormHelperText>
-                </FormControl>
+                <Paper
+                    elevation={0}
+                    sx={{
+                        p: 3,
+                        mb: 3,
+                        borderRadius: "10px",
+                        boxShadow: "0 2px 12px rgba(0, 0, 0, 0.08)",
+                    }}
+                >
+                    <FormControl sx={{ mb: 2.5 }} fullWidth variant="outlined">
+                        <Typography variant="body2" sx={{ mb: 0.5, fontWeight: 500 }}>
+                            Name
+                        </Typography>
+                        <TextField
+                            disabled={loading}
+                            id="name"
+                            name="name"
+                            size="medium"
+                            value={formData.name}
+                            onChange={handleChange}
+                            fullWidth
+                            placeholder="Enter integrator name"
+                            variant="outlined"
+                            required
+                            sx={{
+                                "& .MuiOutlinedInput-root": {
+                                    borderRadius: "8px",
+                                },
+                            }}
+                        />
+                    </FormControl>
 
-                <FormControl sx={{ marginTop: "0.5em", marginBottom: "1.5em" }} fullWidth variant="outlined">
-                    <TextField
-                        disabled={isUpdating}
-                        id="code"
-                        name="code"
-                        type="text"
-                        size="medium"
-                        value={formData.code}
-                        onChange={handleChange}
-                        fullWidth
-                        label="Code"
-                        variant="outlined"
-                        required
-                    />
-                    <FormHelperText margin="dense" id="codeLabel">
-                        Integrator code
-                    </FormHelperText>
-                </FormControl>
+                    <FormControl sx={{ mb: 1 }} fullWidth variant="outlined">
+                        <Typography
+                            variant="body2"
+                            sx={{ mb: 0.5, fontWeight: 500, display: "flex", alignItems: "center" }}
+                        >
+                            Webhook URL
+                        </Typography>
+                        <TextField
+                            disabled={loading}
+                            id="webhookUrl"
+                            name="webhookUrl"
+                            type="url"
+                            size="medium"
+                            value={formData.webhookUrl}
+                            onChange={handleChange}
+                            fullWidth
+                            placeholder="https://example.com/webhook"
+                            variant="outlined"
+                            required
+                            sx={{
+                                "& .MuiOutlinedInput-root": {
+                                    borderRadius: "8px",
+                                },
+                            }}
+                        />
+                    </FormControl>
+                </Paper>
 
-                <Box sx={{ mt: 3, display: "flex", justifyContent: "space-between" }}>
+                <Box sx={{ mt: 4, display: "flex", justifyContent: "space-between" }}>
                     <Button
                         variant="outlined"
                         color="primary"
                         startIcon={<KeyOutlined />}
                         onClick={handleRegenerateApiKey}
-                        disabled={isRegenerating || isUpdating}
+                        disabled={loading}
+                        sx={{
+                            borderRadius: "8px",
+                            textTransform: "none",
+                            fontWeight: 500,
+                            px: 2,
+                        }}
                     >
                         {isRegenerating ? "Regenerating..." : "Regenerate API Key"}
                     </Button>
 
                     <Box sx={{ display: "flex", gap: 2 }}>
                         <Button
-                            variant="outlined"
-                            color="secondary"
-                            onClick={onClose}
-                            disabled={isUpdating || isRegenerating}
+                            type="submit"
+                            disabled={loading}
+                            startIcon={<SaveOutlined />}
+                            sx={{
+                                borderRadius: "8px",
+                                textTransform: "none",
+                                fontWeight: 500,
+                                boxShadow: 2,
+                            }}
                         >
-                            Cancel
-                        </Button>
-                        <Button type="submit" disabled={isUpdating || isRegenerating}>
                             {isUpdating ? "Saving..." : "Save Changes"}
                         </Button>
                     </Box>
                 </Box>
 
-                {(isUpdating || isRegenerating) && <LinearProgress sx={{ width: "100%", height: "5px", mt: 2 }} />}
+                {loading && (
+                    <Box sx={{ mt: 3, borderRadius: "4px", overflow: "hidden" }}>
+                        <LinearProgress sx={{ height: "4px" }} />
+                    </Box>
+                )}
             </form>
         </Box>
     );
