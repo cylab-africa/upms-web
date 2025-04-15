@@ -1,19 +1,5 @@
-import {
-    Close as CloseIcon,
-    FileUpload,
-    InfoOutlined,
-} from "@mui/icons-material";
-import {
-    Box,
-    Button,
-    Divider,
-    IconButton,
-    LinearProgress,
-    Modal,
-    Skeleton,
-    Tooltip,
-    Typography,
-} from "@mui/material";
+import { Close as CloseIcon, FileUpload, InfoOutlined } from "@mui/icons-material";
+import { Box, Button, Divider, IconButton, LinearProgress, Modal, Skeleton, Tooltip, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -34,9 +20,9 @@ import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import {
     selectProgramById,
-    useGetProgramAttendeesQuery,
+    useGetProgramBeneficiariesQuery,
     useGetProgramsQuery,
-    useManuallyAuthenticateAttendeeMutation,
+    useManuallyAuthenticateBeneficiaryMutation,
 } from "../../../lib/features/program/programSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
@@ -58,18 +44,13 @@ export default function ProgramDetails() {
     const { isLoading: isProgramLoading } = useGetProgramsQuery();
     const program = useSelector((state) => selectProgramById(state, programId));
 
-    const {
-        data: programAttendeesData,
-        isLoading: isProgramAttendeesDataLoading,
-    } = useGetProgramAttendeesQuery({ id: programId });
-    const programAttendees = programAttendeesData?.entities
-        ? Object.values(programAttendeesData.entities)
-        : [];
+    const { data: programAttendeesData, isLoading: isProgramAttendeesDataLoading } = useGetProgramBeneficiariesQuery({
+        id: programId,
+    });
+    const programAttendees = programAttendeesData?.entities ? Object.values(programAttendeesData.entities) : [];
 
-    const [
-        manuallyAuthenticateAttendee,
-        { isLoading: isAttendeeManuallyAuth },
-    ] = useManuallyAuthenticateAttendeeMutation();
+    const [manuallyAuthenticateAttendee, { isLoading: isAttendeeManuallyAuth }] =
+        useManuallyAuthenticateBeneficiaryMutation();
 
     // Check if any files are missing
     const hasMissingFiles =
@@ -179,15 +160,11 @@ export default function ProgramDetails() {
             headerAlign: "center",
             align: "center",
             getActions: (params) => {
-                const isBiometricallyAuthenticated =
-                    params.row.is_authenticated;
+                const isBiometricallyAuthenticated = params.row.is_authenticated;
 
                 if (isBiometricallyAuthenticated) {
                     return [
-                        <Tooltip
-                            title="Authentication with MOSIP"
-                            key={params.id}
-                        >
+                        <Tooltip title="Authentication with MOSIP" key={params.id}>
                             <GridActionsCellItem
                                 icon={<FaFingerprint size={24} />}
                                 label="Authenticate"
@@ -198,10 +175,7 @@ export default function ProgramDetails() {
                     ];
                 } else {
                     return [
-                        <Tooltip
-                            title="Authentication with MOSIP"
-                            key={params.id}
-                        >
+                        <Tooltip title="Authentication with MOSIP" key={params.id}>
                             <GridActionsCellItem
                                 icon={<FaFingerprint size={24} color="#555" />}
                                 label="Authenticate"
@@ -275,28 +249,19 @@ export default function ProgramDetails() {
         <Layout
             user_role={role}
             appBarTitle={
-                (program?.name?.length > 40
-                    ? `${program?.name.slice(0, 40) + "..."}`
-                    : program?.name) || "Program Details"
+                (program?.name?.length > 40 ? `${program?.name.slice(0, 40) + "..."}` : program?.name) ||
+                "Program Details"
             }
             title={program?.name}
         >
-            <Box
-                display={"flex"}
-                alignItems={"center"}
-                mb={2}
-                justifyContent={"space-between"}
-            >
+            <Box display={"flex"} alignItems={"center"} mb={2} justifyContent={"space-between"}>
                 <ModalButton
                     variant={"outlined"}
                     text="View Details"
                     width={"720px"}
                     startIcon={<InfoOutlined size={20} />}
                 >
-                    <ProgramDetailsModal
-                        eventDetails={program}
-                        attendees={programAttendees}
-                    />
+                    <ProgramDetailsModal eventDetails={program} attendees={programAttendees} />
                 </ModalButton>
                 <Box display="flex" gap={2}>
                     {hasMissingFiles && (
@@ -305,21 +270,11 @@ export default function ProgramDetails() {
                             text="Upload missing files"
                             startIcon={<FileUpload size={20} />}
                         >
-                            <UploadMissingFilesModal
-                                title="Upload missing files"
-                                program={program}
-                            />
+                            <UploadMissingFilesModal title="Upload missing files" program={program} />
                         </ModalButton>
                     )}
-                    <ModalButton
-                        text="Add Beneficiary"
-                        startIcon={<IoMdAdd size={20} />}
-                    >
-                        <AddAttendeeForm
-                            title="Beneficiary"
-                            onClose={handleManualModalClose}
-                            programId={programId}
-                        />
+                    <ModalButton text="Add Beneficiary" startIcon={<IoMdAdd size={20} />}>
+                        <AddAttendeeForm title="Beneficiary" onClose={handleManualModalClose} programId={programId} />
                     </ModalButton>
                 </Box>
             </Box>
@@ -336,12 +291,7 @@ export default function ProgramDetails() {
                         height={"70vh"}
                     />
                 ) : (
-                    <Skeleton
-                        animation="pulse"
-                        variant="rectangular"
-                        width={"100%"}
-                        height={"40vh"}
-                    />
+                    <Skeleton animation="pulse" variant="rectangular" width={"100%"} height={"40vh"} />
                 )}
             </Box>
 
@@ -398,34 +348,16 @@ export default function ProgramDetails() {
                     </Box>
 
                     <Box p={3}>
-                        <Box
-                            display="flex"
-                            gap={1}
-                            alignItems={"center"}
-                            mb={2}
-                        >
+                        <Box display="flex" gap={1} alignItems={"center"} mb={2}>
                             <SiAuthelia size={24} color="#009647" />
-                            <Typography
-                                variant="h6"
-                                component="div"
-                                gutterBottom
-                                sx={{ fontWeight: 500 }}
-                            >
+                            <Typography variant="h6" component="div" gutterBottom sx={{ fontWeight: 500 }}>
                                 Manual Authentication
                             </Typography>
                         </Box>
 
-                        <Typography
-                            variant="body1"
-                            color="text.secondary"
-                            sx={{ mb: 3 }}
-                        >
+                        <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
                             Would you like to authenticate{" "}
-                            <Typography
-                                component="span"
-                                color="text.primary"
-                                fontWeight="500"
-                            >
+                            <Typography component="span" color="text.primary" fontWeight="500">
                                 {activeUser?.name}
                             </Typography>{" "}
                             manually?
@@ -441,11 +373,7 @@ export default function ProgramDetails() {
                                 mt: 5,
                             }}
                         >
-                            <Button
-                                variant="outlined"
-                                onClick={handleManualModalClose}
-                                sx={{ minWidth: 100 }}
-                            >
+                            <Button variant="outlined" onClick={handleManualModalClose} sx={{ minWidth: 100 }}>
                                 Cancel
                             </Button>
                             <Button

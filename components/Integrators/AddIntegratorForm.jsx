@@ -9,23 +9,31 @@ import {
     IconButton,
     InputAdornment,
     LinearProgress,
+    MenuItem,
     Paper,
+    Select,
     TextField,
     Typography,
 } from "@mui/material";
 import { useState } from "react";
-import { IoIosLink } from "react-icons/io";
+import { useSelector } from "react-redux";
+import { selectCurrentId } from "../../lib/features/auth/authSlice";
 import { useAddIntegratorMutation } from "../../lib/features/integrators/integratorsSlice";
 import NotificationManager from "../../lib/NotificationManager";
 import Button from "../Button/Button";
 
-export default function AddIntegratorForm({ onClose }) {
+export default function AddIntegratorForm({ onClose, webhookTypes }) {
+    const currentUserId = useSelector(selectCurrentId);
+
     const [formData, setFormData] = useState({
         name: "",
         webhookUrl: "",
+        webhookUrlType: "",
+        createdBy: currentUserId,
     });
 
     const [addIntegrator, { isLoading, error }] = useAddIntegratorMutation();
+
     const [createdIntegrator, setCreatedIntegrator] = useState(null);
 
     const handleChange = (evt) => {
@@ -121,6 +129,15 @@ export default function AddIntegratorForm({ onClose }) {
                                     </Box>
                                 </Typography>
                             </Box>
+
+                            {createdIntegrator.webhookUrlType && (
+                                <Typography variant="body2" sx={{ mb: 2, display: "flex", alignItems: "center" }}>
+                                    <strong>Method:</strong>
+                                    <Box component="span" sx={{ ml: 1 }}>
+                                        {createdIntegrator.webhookUrlType}
+                                    </Box>
+                                </Typography>
+                            )}
 
                             <Divider sx={{ my: 2 }} />
 
@@ -277,29 +294,65 @@ export default function AddIntegratorForm({ onClose }) {
                         />
                     </FormControl>
 
-                    <FormControl sx={{ mb: 3 }} fullWidth variant="outlined">
-                        <TextField
-                            disabled={isLoading}
-                            id="webhookUrl"
-                            name="webhookUrl"
-                            size="medium"
-                            value={formData.webhookUrl}
-                            onChange={handleChange}
-                            fullWidth
-                            label="Webhook URL"
-                            variant="outlined"
-                            required
-                            placeholder="https://example.com/webhook"
-                            InputProps={{
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <IoIosLink color="action" fontSize="small" />
-                                    </InputAdornment>
-                                ),
-                                sx: { borderRadius: 1 },
-                            }}
-                        />
-                    </FormControl>
+                    {/* Webhook URL and Method in horizontal layout */}
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>
+                        <FormControl fullWidth variant="outlined">
+                            <Typography variant="body2" sx={{ mb: 0.5 }}>
+                                Webhook URL
+                            </Typography>
+                            <TextField
+                                disabled={isLoading}
+                                id="webhookUrl"
+                                name="webhookUrl"
+                                type="url"
+                                size="small"
+                                value={formData.webhookUrl}
+                                onChange={handleChange}
+                                fullWidth
+                                placeholder="https://example.com/webhook"
+                                variant="outlined"
+                                required
+                                sx={{
+                                    "& .MuiOutlinedInput-root": {
+                                        borderRadius: "8px",
+                                    },
+                                    fontSize: "0.875rem",
+                                }}
+                            />
+                        </FormControl>
+                        <FormControl sx={{ minWidth: "120px" }} variant="outlined">
+                            <Typography variant="body2" sx={{ mb: 0.5 }}>
+                                Method
+                            </Typography>
+                            <Select
+                                disabled={isLoading}
+                                id="webhookUrlType"
+                                name="webhookUrlType"
+                                size="small"
+                                value={formData.webhookUrlType}
+                                onChange={handleChange}
+                                displayEmpty
+                                required
+                                fullWidth
+                                sx={{
+                                    borderRadius: "8px",
+                                    "& .MuiOutlinedInput-notchedOutline": {
+                                        borderColor: "rgba(0, 0, 0, 0.23)",
+                                    },
+                                    fontSize: "0.875rem",
+                                }}
+                            >
+                                <MenuItem disabled value="">
+                                    Method
+                                </MenuItem>
+                                {webhookTypes?.map((type) => (
+                                    <MenuItem key={type} value={type}>
+                                        {type}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                    </Box>
 
                     <Box sx={{ mt: 3 }}>
                         <Alert

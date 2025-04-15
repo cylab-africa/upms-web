@@ -1,25 +1,26 @@
-import { CachedOutlined, EditOutlined, KeyOutlined } from "@mui/icons-material";
+import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
-import { Box, CircularProgress, Chip, IconButton, Modal, Typography, Tooltip } from "@mui/material";
+import { Box, Chip, CircularProgress, IconButton, Modal, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
 import { IoMdAdd } from "react-icons/io";
 import { useSelector } from "react-redux";
 import DataTable from "../../../components/DataTable/DataTable";
+import AddIntegratorForm from "../../../components/Integrators/AddIntegratorForm";
+import EditIntegratorForm from "../../../components/Integrators/EditIntegratorForm";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import NotificationManager from "../../../lib/NotificationManager";
 import {
     selectAllIntegrators,
     useGetIntegratorsQuery,
+    useGetWebhookTypesQuery,
     useRegenerateApiKeyMutation,
     useUpdateIntegratorStatusMutation,
 } from "../../../lib/features/integrators/integratorsSlice";
-import AddIntegratorForm from "../../../components/Integrators/AddIntegratorForm";
-import EditIntegratorForm from "../../../components/Integrators/EditIntegratorForm";
+import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Integrators() {
     const router = useRouter();
@@ -32,6 +33,8 @@ export default function Integrators() {
 
     const { isLoading: isIntegratorsLoading, isError, error } = useGetIntegratorsQuery();
     const integratorsData = useSelector(selectAllIntegrators);
+
+    const { data: webhookTypes } = useGetWebhookTypesQuery();
 
     const [updateIntegratorStatus] = useUpdateIntegratorStatusMutation();
     const [regenerateApiKey] = useRegenerateApiKeyMutation();
@@ -157,7 +160,7 @@ export default function Integrators() {
     // Function to mask sensitive keys
     const maskKey = (key) => {
         if (!key) return "*****************";
-        if (key.length <= 8) return key; // Return full key if it's too short
+        if (key.length <= 8) return key;
 
         const firstPart = key.substring(0, 4);
         const lastPart = key.substring(key.length - 4);
@@ -342,7 +345,7 @@ export default function Integrators() {
                 }}
             >
                 <ModalButton text={"Add Integrator"} startIcon={<IoMdAdd size={20} />}>
-                    <AddIntegratorForm onClose={handleModalClose} title={"Add Integrator"} />
+                    <AddIntegratorForm webhookTypes={webhookTypes} onClose={handleModalClose} />
                 </ModalButton>
             </Box>
 
@@ -369,7 +372,11 @@ export default function Integrators() {
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditIntegratorForm onClose={handleModalClose} integrator={integrator} />
+                        <EditIntegratorForm
+                            onClose={handleModalClose}
+                            integrator={integrator}
+                            webhookTypes={webhookTypes}
+                        />
                     </Box>
                 </Box>
             </Modal>

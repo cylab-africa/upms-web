@@ -5,7 +5,9 @@ import {
     FormControl,
     IconButton,
     LinearProgress,
+    MenuItem,
     Paper,
+    Select,
     Stack,
     TextField,
     Typography,
@@ -21,14 +23,16 @@ import {
     useUpdateIntegratorMutation,
 } from "../../lib/features/integrators/integratorsSlice";
 
-export default function EditIntegratorForm({ onClose, integrator }) {
+export default function EditIntegratorForm({ onClose, integrator, webhookTypes }) {
     const [formData, setFormData] = useState({
         name: "",
         webhookUrl: "",
+        webhookUrlType: "",
     });
 
     const [updateIntegrator, { isLoading: isUpdating, error: updateError }] = useUpdateIntegratorMutation();
     const [regenerateApiKey, { isLoading: isRegenerating }] = useRegenerateApiKeyMutation();
+
     const [newApiKey, setNewApiKey] = useState(null);
 
     useEffect(() => {
@@ -36,6 +40,7 @@ export default function EditIntegratorForm({ onClose, integrator }) {
             setFormData({
                 name: integrator.name || "",
                 webhookUrl: integrator.webhookUrl || "",
+                webhookUrlType: integrator.webhookUrlType || "",
             });
         }
     }, [integrator]);
@@ -158,8 +163,9 @@ export default function EditIntegratorForm({ onClose, integrator }) {
                     <Box
                         sx={{
                             display: "flex",
-                            width: "100%", alignItems:'center',
-                            justifyContent:'space-between',
+                            width: "100%",
+                            alignItems: "center",
+                            justifyContent: "space-between",
                             gap: 2,
                         }}
                     >
@@ -176,7 +182,7 @@ export default function EditIntegratorForm({ onClose, integrator }) {
                                     bgcolor: "#fff",
                                     borderRadius: "6px",
                                     py: 0.5,
-                                    minWidth:"320px",
+                                    minWidth: "320px",
                                     "& .MuiOutlinedInput-notchedOutline": {
                                         borderColor: "rgba(0, 0, 0, 0.12)",
                                     },
@@ -222,14 +228,14 @@ export default function EditIntegratorForm({ onClose, integrator }) {
                     }}
                 >
                     <FormControl sx={{ mb: 2.5 }} fullWidth variant="outlined">
-                        <Typography variant="body2" sx={{ mb: 0.5, fontWeight: 500 }}>
+                        <Typography variant="body2" sx={{ mb: 0.5 }}>
                             Name
                         </Typography>
                         <TextField
                             disabled={loading}
                             id="name"
                             name="name"
-                            size="medium"
+                            size="small"
                             value={formData.name}
                             onChange={handleChange}
                             fullWidth
@@ -244,32 +250,65 @@ export default function EditIntegratorForm({ onClose, integrator }) {
                         />
                     </FormControl>
 
-                    <FormControl sx={{ mb: 1 }} fullWidth variant="outlined">
-                        <Typography
-                            variant="body2"
-                            sx={{ mb: 0.5, fontWeight: 500, display: "flex", alignItems: "center" }}
-                        >
-                            Webhook URL
-                        </Typography>
-                        <TextField
-                            disabled={loading}
-                            id="webhookUrl"
-                            name="webhookUrl"
-                            type="url"
-                            size="medium"
-                            value={formData.webhookUrl}
-                            onChange={handleChange}
-                            fullWidth
-                            placeholder="https://example.com/webhook"
-                            variant="outlined"
-                            required
-                            sx={{
-                                "& .MuiOutlinedInput-root": {
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <FormControl fullWidth variant="outlined">
+                            <Typography variant="body2" sx={{ mb: 0.5 }}>
+                                Webhook URL
+                            </Typography>
+                            <TextField
+                                disabled={loading}
+                                id="webhookUrl"
+                                name="webhookUrl"
+                                type="url"
+                                size="small"
+                                value={formData.webhookUrl}
+                                onChange={handleChange}
+                                fullWidth
+                                placeholder="https://example.com/webhook"
+                                variant="outlined"
+                                required
+                                sx={{
+                                    "& .MuiOutlinedInput-root": {
+                                        borderRadius: "8px",
+                                    },
+                                    fontSize: "0.875rem",
+                                }}
+                            />
+                        </FormControl>
+
+                        <FormControl sx={{ minWidth: "120px" }} variant="outlined">
+                            <Typography variant="body2" sx={{ mb: 0.5 }}>
+                                Method
+                            </Typography>
+                            <Select
+                                disabled={loading}
+                                id="webhookUrlType"
+                                name="webhookUrlType"
+                                size="small"
+                                value={formData.webhookUrlType}
+                                onChange={handleChange}
+                                displayEmpty
+                                required
+                                fullWidth
+                                sx={{
                                     borderRadius: "8px",
-                                },
-                            }}
-                        />
-                    </FormControl>
+                                    "& .MuiOutlinedInput-notchedOutline": {
+                                        borderColor: "rgba(0, 0, 0, 0.23)",
+                                    },
+                                    fontSize: "0.875rem",
+                                }}
+                            >
+                                <MenuItem disabled value="">
+                                    Method
+                                </MenuItem>
+                                {webhookTypes?.map((type) => (
+                                    <MenuItem key={type} value={type}>
+                                        {type}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                    </Box>
                 </Paper>
 
                 <Box sx={{ mt: 4, display: "flex", justifyContent: "space-between" }}>
@@ -282,7 +321,7 @@ export default function EditIntegratorForm({ onClose, integrator }) {
                         sx={{
                             borderRadius: "8px",
                             textTransform: "none",
-                            fontWeight: 500,
+
                             px: 2,
                         }}
                     >
@@ -297,7 +336,7 @@ export default function EditIntegratorForm({ onClose, integrator }) {
                             sx={{
                                 borderRadius: "8px",
                                 textTransform: "none",
-                                fontWeight: 500,
+
                                 boxShadow: 2,
                             }}
                         >
