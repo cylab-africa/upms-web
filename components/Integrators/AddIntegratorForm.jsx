@@ -85,22 +85,15 @@ export default function AddIntegratorForm({ onClose, webhookTypes }) {
         if (onClose) onClose();
     };
 
-    // Sample payload structure that will be sent to the webhook
     const samplePayload = {
-        event: "transaction.created",
-        timestamp: new Date().toISOString(),
         data: {
-            id: "txn_12345",
-            amount: 100.0,
-            currency: "USD",
-            status: "completed",
-            customer: {
-                id: "cus_67890",
-                email: "customer@example.com",
-            },
-            metadata: {
-                reference: "INV-001",
-            },
+            name: "string",
+            email: "string",
+            apiKey: "string",
+            code: "string",
+            webhookUrl: "string",
+            webhookUrlType: "string",
+            createdBy: "string",
         },
     };
 

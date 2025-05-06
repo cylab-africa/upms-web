@@ -22,13 +22,13 @@ import { useEffect, useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
 import Button from "../Button/Button";
 
-import { 
-    ContentCopyOutlined, 
-    DataObjectOutlined, 
-    HelpOutlineRounded, 
-    KeyOutlined, 
-    SaveOutlined, 
-    WarningAmberRounded 
+import {
+    ContentCopyOutlined,
+    DataObjectOutlined,
+    HelpOutlineRounded,
+    KeyOutlined,
+    SaveOutlined,
+    WarningAmberRounded,
 } from "@mui/icons-material";
 import {
     useRegenerateApiKeyMutation,
@@ -122,23 +122,16 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
 
     const loading = isUpdating || isRegenerating;
 
-    // Sample payload structure that will be sent to the webhook
     const samplePayload = {
-        event: "transaction.created",
-        timestamp: new Date().toISOString(),
         data: {
-            id: "txn_12345",
-            amount: 100.00,
-            currency: "USD",
-            status: "completed",
-            customer: {
-                id: "cus_67890",
-                email: "customer@example.com"
-            },
-            metadata: {
-                reference: "INV-001"
-            }
-        }
+            name: "string",
+            email: "string",
+            apiKey: "string",
+            code: "string",
+            webhookUrl: "string",
+            webhookUrlType: "string",
+            createdBy: "string",
+        },
     };
 
     return (
@@ -272,15 +265,15 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
                             Integrator Settings
                         </Typography>
                         <Tooltip title="View sample payload" arrow>
-                            <IconButton 
-                                size="small" 
-                                color="primary" 
+                            <IconButton
+                                size="small"
+                                color="primary"
                                 onClick={() => setShowPayloadPreview(true)}
-                                sx={{ 
+                                sx={{
                                     bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
-                                    '&:hover': {
+                                    "&:hover": {
                                         bgcolor: (theme) => alpha(theme.palette.primary.main, 0.15),
-                                    }
+                                    },
                                 }}
                             >
                                 <DataObjectOutlined fontSize="small" />
@@ -436,20 +429,22 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
             </form>
 
             {/* API Key Regeneration Warning Dialog */}
-            <Dialog 
-                open={showRegenerateWarning} 
+            <Dialog
+                open={showRegenerateWarning}
                 onClose={() => setShowRegenerateWarning(false)}
                 PaperProps={{
-                    sx: { borderRadius: "12px", maxWidth: "500px" }
+                    sx: { borderRadius: "12px", maxWidth: "500px" },
                 }}
             >
-                <DialogTitle sx={{ 
-                    display: "flex", 
-                    alignItems: "center", 
-                    gap: 1.5,
-                    color: "warning.dark",
-                    pb: 1
-                }}>
+                <DialogTitle
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1.5,
+                        color: "warning.dark",
+                        pb: 1,
+                    }}
+                >
                     <WarningAmberRounded color="warning" />
                     Regenerate API Key?
                 </DialogTitle>
@@ -472,24 +467,18 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
                             </Typography>
                         </li>
                         <li>
-                            <Typography variant="body2">
-                                Cause service interruption until you update the key
-                            </Typography>
+                            <Typography variant="body2">Cause service interruption until you update the key</Typography>
                         </li>
                     </ul>
                     <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 3 }}>
-                        <Button 
-                            variant="outlined" 
+                        <Button
+                            variant="outlined"
                             onClick={() => setShowRegenerateWarning(false)}
                             sx={{ borderRadius: "8px" }}
                         >
                             Cancel
                         </Button>
-                        <Button 
-                            color="warning"
-                            onClick={handleRegenerateApiKey}
-                            sx={{ borderRadius: "8px" }}
-                        >
+                        <Button color="warning" onClick={handleRegenerateApiKey} sx={{ borderRadius: "8px" }}>
                             Regenerate Key
                         </Button>
                     </Box>
@@ -497,19 +486,21 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
             </Dialog>
 
             {/* Payload Preview Dialog */}
-            <Dialog 
-                open={showPayloadPreview} 
+            <Dialog
+                open={showPayloadPreview}
                 onClose={() => setShowPayloadPreview(false)}
                 PaperProps={{
-                    sx: { borderRadius: "12px", maxWidth: "600px" }
+                    sx: { borderRadius: "12px", maxWidth: "600px" },
                 }}
             >
-                <DialogTitle sx={{ 
-                    display: "flex", 
-                    alignItems: "center", 
-                    justifyContent: "space-between",
-                    pb: 1
-                }}>
+                <DialogTitle
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        pb: 1,
+                    }}
+                >
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                         <DataObjectOutlined color="primary" />
                         <Typography variant="h6">Webhook Payload Preview</Typography>
@@ -528,19 +519,20 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
                         <HelpOutlineRounded fontSize="small" color="action" />
                         This is a sample of the data your webhook endpoint will receive
                     </Typography>
-                    <Paper elevation={0} sx={{ 
-                        p: 2, 
-                        bgcolor: alpha("#000", 0.02), 
-                        border: "1px solid",
-                        borderColor: "divider",
-                        borderRadius: "8px",
-                        fontFamily: "monospace",
-                        fontSize: "0.85rem",
-                        overflowX: "auto"
-                    }}>
-                        <pre style={{ margin: 0 }}>
-                            {JSON.stringify(samplePayload, null, 2)}
-                        </pre>
+                    <Paper
+                        elevation={0}
+                        sx={{
+                            p: 2,
+                            bgcolor: alpha("#000", 0.02),
+                            border: "1px solid",
+                            borderColor: "divider",
+                            borderRadius: "8px",
+                            fontFamily: "monospace",
+                            fontSize: "0.85rem",
+                            overflowX: "auto",
+                        }}
+                    >
+                        <pre style={{ margin: 0 }}>{JSON.stringify(samplePayload, null, 2)}</pre>
                     </Paper>
                     <Typography variant="body2" sx={{ mt: 2, color: "text.secondary" }}>
                         Your webhook endpoint should return a 2xx status code to acknowledge receipt.
