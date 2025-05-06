@@ -1,8 +1,10 @@
-import { BusinessCenterOutlined, ContentCopyOutlined } from "@mui/icons-material";
 import {
     Alert,
     AlertTitle,
     Box,
+    Dialog,
+    DialogContent,
+    DialogTitle,
     Divider,
     Fade,
     FormControl,
@@ -13,7 +15,9 @@ import {
     Paper,
     Select,
     TextField,
+    Tooltip,
     Typography,
+    alpha,
 } from "@mui/material";
 import { useState } from "react";
 import { useSelector } from "react-redux";
@@ -22,19 +26,28 @@ import { useAddIntegratorMutation } from "../../lib/features/integrators/integra
 import NotificationManager from "../../lib/NotificationManager";
 import Button from "../Button/Button";
 
+import {
+    BusinessCenterOutlined,
+    ContentCopyOutlined,
+    DataObjectOutlined,
+    EmailOutlined,
+    HelpOutlineRounded,
+} from "@mui/icons-material";
+
 export default function AddIntegratorForm({ onClose, webhookTypes }) {
     const currentUserId = useSelector(selectCurrentId);
 
     const [formData, setFormData] = useState({
         name: "",
+        email: "",
         webhookUrl: "",
         webhookUrlType: "",
         createdBy: currentUserId,
     });
 
     const [addIntegrator, { isLoading, error }] = useAddIntegratorMutation();
-
     const [createdIntegrator, setCreatedIntegrator] = useState(null);
+    const [showPayloadPreview, setShowPayloadPreview] = useState(false);
 
     const handleChange = (evt) => {
         setFormData((prev) => ({
@@ -70,6 +83,25 @@ export default function AddIntegratorForm({ onClose, webhookTypes }) {
 
     const handleClose = () => {
         if (onClose) onClose();
+    };
+
+    // Sample payload structure that will be sent to the webhook
+    const samplePayload = {
+        event: "transaction.created",
+        timestamp: new Date().toISOString(),
+        data: {
+            id: "txn_12345",
+            amount: 100.0,
+            currency: "USD",
+            status: "completed",
+            customer: {
+                id: "cus_67890",
+                email: "customer@example.com",
+            },
+            metadata: {
+                reference: "INV-001",
+            },
+        },
     };
 
     if (createdIntegrator) {
@@ -109,8 +141,9 @@ export default function AddIntegratorForm({ onClose, webhookTypes }) {
                             <Box
                                 sx={{
                                     display: "flex",
-                                    alignItems: "center",
-                                    gap: 5,
+                                    alignItems: "flex-start",
+                                    flexWrap: "wrap",
+                                    gap: 3,
                                 }}
                             >
                                 <Typography variant="body2" sx={{ mb: 2, display: "flex", alignItems: "center" }}>
@@ -119,16 +152,24 @@ export default function AddIntegratorForm({ onClose, webhookTypes }) {
                                         {createdIntegrator.name}
                                     </Box>
                                 </Typography>
-                                <Typography
-                                    variant="body2"
-                                    sx={{ mb: 2, display: "flex", alignItems: "center", wordBreak: "break-all" }}
-                                >
-                                    <strong>Webhook URL:</strong>
+
+                                <Typography variant="body2" sx={{ mb: 2, display: "flex", alignItems: "center" }}>
+                                    <strong>Email:</strong>
                                     <Box component="span" sx={{ ml: 1 }}>
-                                        {createdIntegrator.webhookUrl}
+                                        {createdIntegrator.email}
                                     </Box>
                                 </Typography>
                             </Box>
+
+                            <Typography
+                                variant="body2"
+                                sx={{ mb: 2, display: "flex", alignItems: "center", wordBreak: "break-all" }}
+                            >
+                                <strong>Webhook URL:</strong>
+                                <Box component="span" sx={{ ml: 1 }}>
+                                    {createdIntegrator.webhookUrl}
+                                </Box>
+                            </Typography>
 
                             {createdIntegrator.webhookUrlType && (
                                 <Typography variant="body2" sx={{ mb: 2, display: "flex", alignItems: "center" }}>
@@ -235,8 +276,17 @@ export default function AddIntegratorForm({ onClose, webhookTypes }) {
                         </Box>
                     </Box>
 
-                    <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-                        <Button onClick={handleClose} variant="outlined" sx={{ px: 3 }}>
+                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <Button
+                            variant="outlined"
+                            color="primary"
+                            onClick={() => setShowPayloadPreview(true)}
+                            startIcon={<DataObjectOutlined />}
+                            sx={{ px: 2, borderRadius: 1 }}
+                        >
+                            View Payload
+                        </Button>
+                        <Button onClick={handleClose} variant="contained" sx={{ px: 3, borderRadius: 1 }}>
                             Close
                         </Button>
                     </Box>
@@ -256,9 +306,26 @@ export default function AddIntegratorForm({ onClose, webhookTypes }) {
                     }}
                     sx={{ width: "100%" }}
                 >
-                    <Typography variant="h5" fontWeight="500">
-                        Add Integrator
-                    </Typography>
+                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+                        <Typography variant="h5" fontWeight="500">
+                            Add Integrator
+                        </Typography>
+                        <Tooltip title="View sample payload" arrow>
+                            <IconButton
+                                size="small"
+                                color="primary"
+                                onClick={() => setShowPayloadPreview(true)}
+                                sx={{
+                                    bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
+                                    "&:hover": {
+                                        bgcolor: (theme) => alpha(theme.palette.primary.main, 0.15),
+                                    },
+                                }}
+                            >
+                                <DataObjectOutlined fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
 
                     {error && (
                         <Alert severity="error" sx={{ mt: 2, borderRadius: 1 }}>
@@ -287,6 +354,32 @@ export default function AddIntegratorForm({ onClose, webhookTypes }) {
                                 startAdornment: (
                                     <InputAdornment position="start">
                                         <BusinessCenterOutlined color="action" fontSize="small" />
+                                    </InputAdornment>
+                                ),
+                                sx: { borderRadius: 1 },
+                            }}
+                        />
+                    </FormControl>
+
+                    {/* Email Field */}
+                    <FormControl sx={{ mb: 3 }} fullWidth variant="outlined">
+                        <TextField
+                            disabled={isLoading}
+                            id="email"
+                            name="email"
+                            type="email"
+                            size="medium"
+                            value={formData.email}
+                            onChange={handleChange}
+                            fullWidth
+                            label="Email Address"
+                            variant="outlined"
+                            required
+                            placeholder="Enter contact email address"
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <EmailOutlined color="action" fontSize="small" />
                                     </InputAdornment>
                                 ),
                                 sx: { borderRadius: 1 },
@@ -373,11 +466,11 @@ export default function AddIntegratorForm({ onClose, webhookTypes }) {
                             color="inherit"
                             onClick={handleClose}
                             disabled={isLoading}
-                            sx={{ px: 3 }}
+                            sx={{ px: 3, borderRadius: 1 }}
                         >
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={isLoading} sx={{ px: 3 }}>
+                        <Button type="submit" disabled={isLoading} sx={{ px: 3, borderRadius: 1 }}>
                             {isLoading ? "Creating..." : "Add Integrator"}
                         </Button>
                     </Box>
@@ -393,6 +486,61 @@ export default function AddIntegratorForm({ onClose, webhookTypes }) {
                         />
                     )}
                 </Box>
+
+                {/* Payload Preview Dialog */}
+                <Dialog
+                    open={showPayloadPreview}
+                    onClose={() => setShowPayloadPreview(false)}
+                    PaperProps={{
+                        sx: { borderRadius: "12px", maxWidth: "600px" },
+                    }}
+                >
+                    <DialogTitle
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            pb: 1,
+                        }}
+                    >
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                            <DataObjectOutlined color="primary" />
+                            <Typography variant="h6">Webhook Payload Preview</Typography>
+                        </Box>
+                        <IconButton
+                            size="small"
+                            onClick={() => copyToClipboard(JSON.stringify(samplePayload, null, 2))}
+                            color="primary"
+                        >
+                            <ContentCopyOutlined fontSize="small" />
+                        </IconButton>
+                    </DialogTitle>
+                    <Divider />
+                    <DialogContent sx={{ bgcolor: alpha("#000", 0.03) }}>
+                        <Typography variant="body2" sx={{ mb: 2, display: "flex", alignItems: "center", gap: 0.5 }}>
+                            <HelpOutlineRounded fontSize="small" color="action" />
+                            This is a sample of the data your webhook endpoint will receive
+                        </Typography>
+                        <Paper
+                            elevation={0}
+                            sx={{
+                                p: 2,
+                                bgcolor: alpha("#000", 0.02),
+                                border: "1px solid",
+                                borderColor: "divider",
+                                borderRadius: "8px",
+                                fontFamily: "monospace",
+                                fontSize: "0.85rem",
+                                overflowX: "auto",
+                            }}
+                        >
+                            <pre style={{ margin: 0 }}>{JSON.stringify(samplePayload, null, 2)}</pre>
+                        </Paper>
+                        <Typography variant="body2" sx={{ mt: 2, color: "text.secondary" }}>
+                            Your webhook endpoint should return a 2xx status code to acknowledge receipt.
+                        </Typography>
+                    </DialogContent>
+                </Dialog>
             </Paper>
         </Fade>
     );
