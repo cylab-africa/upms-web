@@ -2,15 +2,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import EditIcon from "@mui/icons-material/Edit";
 import SecurityIcon from "@mui/icons-material/Security";
 import UpdateIcon from "@mui/icons-material/Update";
-import {
-    Box,
-    Button,
-    Divider,
-    IconButton,
-    Modal,
-    Stack,
-    Typography,
-} from "@mui/material";
+import { Box, Button, Divider, IconButton, Modal, Stack, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
@@ -41,11 +33,7 @@ export default function ProgramsPage() {
 
     const [openStatusModal, setOpenStatusModal] = useState(false);
 
-    const {
-        error,
-        isError,
-        isLoading: isProgramsLoading,
-    } = useGetProgramsQuery();
+    const { error, isError, isLoading: isProgramsLoading } = useGetProgramsQuery();
 
     const programs = useSelector(selectAllPrograms) || [];
     const [updateProgramStatus] = useUpdateProgramStatusMutation();
@@ -179,7 +167,6 @@ export default function ProgramsPage() {
         {
             field: "name",
             headerName: "Name",
-            // width: 350,
             flex: 1,
             headerAlign: "left",
             align: "left",
@@ -187,35 +174,49 @@ export default function ProgramsPage() {
         {
             field: "createdAt",
             headerName: "Date Created",
-            // width: 250,
             flex: 1,
             headerAlign: "center",
             align: "center",
+            renderCell: (params) => {
+                const date = params.row.createdAt;
+                return (
+                    <Typography variant="body2">
+                        {date && date !== "" ? new Date(date).toLocaleDateString() : "N/A"}
+                    </Typography>
+                );
+            },
         },
         {
             field: "startDate",
             headerName: "Start Date",
-            // width: 200,
             flex: 1,
             headerAlign: "center",
             align: "center",
+            renderCell: (params) => {
+                const date = params.row.startDate;
+                return (
+                    <Typography variant="body2">
+                        {date && date !== "" ? new Date(date).toLocaleDateString() : "N/A"}
+                    </Typography>
+                );
+            },
         },
         {
             field: "endDate",
             headerName: "End Date",
-            // width: 200,
             flex: 1,
             headerAlign: "center",
             align: "center",
+            renderCell: (params) => {
+                const date = params.row.endDate;
+                return (
+                    <Typography variant="body2">
+                        {date && date !== "" ? new Date(date).toLocaleDateString() : "N/A"}
+                    </Typography>
+                );
+            },
         },
-        // {
-        //     field: "attendeesNumber",
-        //     headerName: "No. of Attendees",
-        // width: 200,
-        // flex:1,
-        //     headerAlign: "center",
-        //     align: "center",
-        // },
+
         {
             field: "status",
             headerName: "Status",
@@ -233,9 +234,7 @@ export default function ProgramsPage() {
                         py: 0.2,
                         borderRadius: "16px",
                         backgroundColor: getStatusColor(params.row.status).bg,
-                        border: `1px solid ${
-                            getStatusColor(params.row.status).border
-                        }`,
+                        border: `1px solid ${getStatusColor(params.row.status).border}`,
                         minWidth: "80px",
                     }}
                 >
@@ -248,8 +247,7 @@ export default function ProgramsPage() {
                     >
                         {params.row.status === "NOT-APPROVED"
                             ? "Elapsed"
-                            : params.row.status.charAt(0) +
-                              params.row.status.slice(1).toLowerCase()}
+                            : params.row.status.charAt(0) + params.row.status.slice(1).toLowerCase()}
                     </Typography>
                 </Box>
             ),
@@ -291,15 +289,8 @@ export default function ProgramsPage() {
     return (
         <Layout user_role={role} title="Programs" appBarTitle="Programs">
             <Box component="section" className={styles.TopSection}>
-                <ModalButton
-                    text={"Add Program"}
-                    width={"650px"}
-                    startIcon={<IoMdAdd size={20} />}
-                >
-                    <CreateProgram
-                        onClose={handleModalClose}
-                        title={"Programs"}
-                    />
+                <ModalButton text={"Add Program"} width={"650px"} startIcon={<IoMdAdd size={20} />}>
+                    <CreateProgram onClose={handleModalClose} title={"Programs"} />
                 </ModalButton>
             </Box>
 
@@ -329,10 +320,7 @@ export default function ProgramsPage() {
                     </Box>
 
                     <Box className="ContentWrapper">
-                        <UpdateProgramForm
-                            onClose={handleModalClose}
-                            event={currentRow}
-                        />
+                        <UpdateProgramForm onClose={handleModalClose} event={currentRow} />
                     </Box>
                 </Box>
             </Modal>
@@ -354,14 +342,7 @@ import EventIcon from "@mui/icons-material/Event";
 import GroupIcon from "@mui/icons-material/Group";
 import PersonIcon from "@mui/icons-material/Person";
 
-function UpdateStatusModal({
-    open,
-    onClose,
-    currentRow,
-    isProgramsLoading,
-    onApprove,
-    onReject,
-}) {
+function UpdateStatusModal({ open, onClose, currentRow, isProgramsLoading, onApprove, onReject }) {
     const isStartDatePassed = new Date(currentRow?.startDate) < new Date();
 
     const programInfo = [
@@ -495,30 +476,18 @@ function UpdateStatusModal({
                             }}
                         >
                             {info.icon}
-                            <Typography
-                                variant="subtitle1"
-                                color="text.secondary"
-                            >
+                            <Typography variant="subtitle1" color="text.secondary">
                                 {info.label}:
                             </Typography>
-                            <Typography variant="body2">
-                                {info.value}
-                            </Typography>
+                            <Typography variant="body2">{info.value}</Typography>
                         </Box>
                     ))}
                 </Box>
 
-                <Box
-                    sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}
-                >
-                    {renderActionButtons()}
-                </Box>
+                <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}>{renderActionButtons()}</Box>
 
                 {isStartDatePassed && (
-                    <Typography
-                        color="error"
-                        sx={{ mt: 1, textAlign: "right" }}
-                    >
+                    <Typography color="error" sx={{ mt: 1, textAlign: "right" }}>
                         Cannot modify status: Program start date has passed
                     </Typography>
                 )}
