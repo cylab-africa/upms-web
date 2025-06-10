@@ -8,15 +8,7 @@ import {
     ListAltOutlined,
     PersonOutline,
 } from "@mui/icons-material";
-import {
-    Avatar,
-    Box,
-    Divider,
-    Paper,
-    Tab,
-    Tabs,
-    Typography,
-} from "@mui/material";
+import { Avatar, Box, Divider, Paper, Tab, Tabs, Typography } from "@mui/material";
 import React, { useState } from "react";
 import AddCoordinator from "./AddCoordinator";
 import AddIntegrator from "./AddIntegrators";
@@ -28,29 +20,34 @@ const TabPanel = ({ children, value, index }) => (
     </div>
 );
 
-const PersonCard = ({ person }) => (
-    <Box
-        sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 2,
-            p: 1.5,
-            backgroundColor: "grey.50",
-            borderRadius: 1,
-            mb: 1,
-        }}
-    >
-        <Avatar>{person?.name?.[0]}</Avatar>
-        <Box>
-            <Typography variant="subtitle2">
-                {person?.name || person?.full_name}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-                {person?.email}
-            </Typography>
+const PersonCard = ({ person, type = "coordinator" }) => {
+    // Handle different data structures for coordinators vs integrators
+    const displayName = type === "integrator" ? person?.name : person?.name || person?.full_name;
+    const displayEmail = type === "integrator" ? person?.code : person?.email;
+    const avatarLetter = displayName?.[0] || displayEmail?.[0] || "?";
+
+    return (
+        <Box
+            sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                p: 1.5,
+                backgroundColor: "grey.50",
+                borderRadius: 1,
+                mb: 1,
+            }}
+        >
+            <Avatar>{avatarLetter}</Avatar>
+            <Box>
+                <Typography variant="subtitle2">{displayName}</Typography>
+                <Typography variant="caption" color="text.secondary">
+                    {displayEmail}
+                </Typography>
+            </Box>
         </Box>
-    </Box>
-);
+    );
+};
 
 const ProductCard = ({ product }) => (
     <Paper
@@ -84,30 +81,22 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
         {
             icon: <CalendarMonthOutlined color="primary" />,
             label: "Start Date",
-            value:
-                eventDetails?.startDate &&
-                new Date(eventDetails?.startDate).toDateString(),
+            value: eventDetails?.startDate && new Date(eventDetails?.startDate).toDateString(),
         },
         {
             icon: <CalendarMonthOutlined color="primary" />,
             label: "End Date",
-            value:
-                eventDetails?.endDate &&
-                new Date(eventDetails?.endDate).toDateString(),
+            value: eventDetails?.endDate && new Date(eventDetails?.endDate).toDateString(),
         },
         {
             icon: <CalendarMonthOutlined color="primary" />,
             label: "Date Created",
-            value:
-                eventDetails?.createdAt &&
-                new Date(eventDetails?.createdAt).toDateString(),
+            value: eventDetails?.createdAt && new Date(eventDetails?.createdAt).toDateString(),
         },
         {
             icon: <AutorenewOutlined color="primary" />,
             label: "Status",
-            value:
-                eventDetails?.status.charAt(0) +
-                eventDetails?.status.toLowerCase().slice(1),
+            value: eventDetails?.status.charAt(0) + eventDetails?.status.toLowerCase().slice(1),
         },
         {
             icon: <GroupOutlined color="primary" />,
@@ -126,34 +115,12 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
             <Typography variant="h6">{eventDetails?.name}</Typography>
             <Divider sx={{ py: 1 }} />
 
-            {/* <pre>{JSON.stringify(eventDetails, null, 4)}</pre> */}
             <Box sx={{ minHeight: "55vh", overflowY: "auto", pr: 3, pb: 3 }}>
-                <Tabs
-                    value={tabValue}
-                    onChange={handleTabChange}
-                    variant="scrollable"
-                    scrollButtons="auto"
-                >
-                    <Tab
-                        icon={<DescriptionOutlined />}
-                        label="Basic Info"
-                        iconPosition="start"
-                    />
-                    <Tab
-                        icon={<PersonOutline />}
-                        label="Coordinators"
-                        iconPosition="start"
-                    />
-                    <Tab
-                        icon={<Groups />}
-                        label="Integrators"
-                        iconPosition="start"
-                    />
-                    <Tab
-                        icon={<Inventory />}
-                        label="Products"
-                        iconPosition="start"
-                    />
+                <Tabs value={tabValue} onChange={handleTabChange} variant="scrollable" scrollButtons="auto">
+                    <Tab icon={<DescriptionOutlined />} label="Basic Info" iconPosition="start" />
+                    <Tab icon={<PersonOutline />} label="Coordinators" iconPosition="start" />
+                    <Tab icon={<Groups />} label="Integrators" iconPosition="start" />
+                    <Tab icon={<Inventory />} label="Products" iconPosition="start" />
                 </Tabs>
 
                 <TabPanel value={tabValue} index={0}>
@@ -173,21 +140,14 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                                     p: 2,
                                     backgroundColor: "grey.50",
                                     borderRadius: 1,
-                                    // alignItems: "center",
                                 }}
                             >
                                 {info.icon}
                                 <Box sx={{ display: "flex", gap: 1 }}>
-                                    <Typography
-                                        variant="subtitle1"
-                                        sx={{ mt: -0.5 }}
-                                        color="text.secondary"
-                                    >
+                                    <Typography variant="subtitle1" sx={{ mt: -0.5 }} color="text.secondary">
                                         {info.label}:
                                     </Typography>
-                                    <Typography variant="body2">
-                                        {info.value}
-                                    </Typography>
+                                    <Typography variant="body2">{info.value}</Typography>
                                 </Box>
                             </Box>
                         ))}
@@ -195,62 +155,44 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                 </TabPanel>
 
                 <TabPanel value={tabValue} index={1}>
-                    {eventDetails?.coordinators.length > 0 ? (
+                    {eventDetails?.coordinators?.length > 0 ? (
                         <>
-                            {eventDetails?.coordinators?.map(
-                                (coordinator, index) => (
-                                    <PersonCard
-                                        key={coordinator.id || index}
-                                        person={coordinator}
-                                    />
-                                )
-                            )}
+                            {eventDetails?.coordinators?.map((coordinator, index) => (
+                                <PersonCard
+                                    key={coordinator._id || coordinator.id || index}
+                                    person={coordinator}
+                                    type="coordinator"
+                                />
+                            ))}
                         </>
                     ) : (
-                        <Typography
-                            align="center"
-                            sx={{ mt: 2 }}
-                            variant="body2"
-                            color="text.secondary"
-                        >
+                        <Typography align="center" sx={{ mt: 2 }} variant="body2" color="text.secondary">
                             No coordinators found
                         </Typography>
                     )}
-                    {/* <Box sx={{ mt: 5 }}>
-                        <AddCoordinator
-                            programId={eventDetails?._id}
-                            eventDetails={eventDetails}
-                        />
-                    </Box> */}
+                    <Box sx={{ mt: 5 }}>
+                        <AddCoordinator programId={eventDetails?._id} eventDetails={eventDetails} />
+                    </Box>
                 </TabPanel>
 
                 <TabPanel value={tabValue} index={2}>
-                    {eventDetails?.integrators.length > 0 ? (
+                    {eventDetails?.integrators?.length > 0 ? (
                         <>
-                            {eventDetails?.integrators?.map(
-                                (integrator, index) => (
-                                    <PersonCard
-                                        key={integrator.id || index}
-                                        person={integrator}
-                                    />
-                                )
-                            )}
+                            {eventDetails?.integrators?.map((integrator, index) => (
+                                <PersonCard
+                                    key={integrator._id || integrator.id || index}
+                                    person={integrator}
+                                    type="integrator"
+                                />
+                            ))}
                         </>
                     ) : (
-                        <Typography
-                            align="center"
-                            sx={{ mt: 2 }}
-                            variant="body2"
-                            color="text.secondary"
-                        >
+                        <Typography align="center" sx={{ mt: 2 }} variant="body2" color="text.secondary">
                             No integrators found
                         </Typography>
                     )}
                     <Box sx={{ mt: 5 }}>
-                        <AddIntegrator
-                            programId={eventDetails?._id}
-                            eventDetails={eventDetails}
-                        />
+                        <AddIntegrator programId={eventDetails?._id} eventDetails={eventDetails} />
                     </Box>
                 </TabPanel>
 
@@ -258,27 +200,16 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                     {eventDetails?.products?.length > 0 ? (
                         <>
                             {eventDetails?.products?.map((product, index) => (
-                                <ProductCard
-                                    key={product.id || index}
-                                    product={product}
-                                />
+                                <ProductCard key={product._id || product.id || index} product={product} />
                             ))}
                         </>
                     ) : (
-                        <Typography
-                            align="center"
-                            sx={{ mt: 2 }}
-                            variant="body2"
-                            color="text.secondary"
-                        >
+                        <Typography align="center" sx={{ mt: 2 }} variant="body2" color="text.secondary">
                             No products found
                         </Typography>
                     )}
                     <Box sx={{ mt: 5 }}>
-                        <AddProduct
-                            programId={eventDetails?._id}
-                            eventDetails={eventDetails}
-                        />
+                        <AddProduct programId={eventDetails?._id} eventDetails={eventDetails} />
                     </Box>
                 </TabPanel>
             </Box>
