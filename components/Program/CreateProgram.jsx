@@ -1,14 +1,13 @@
 import { Save } from "@mui/icons-material";
 import {
     Alert,
+    Autocomplete,
     Box,
     Button,
+    Chip,
     FormControl,
     Grid,
-    InputLabel,
-    MenuItem,
     Paper,
-    Select,
     Step,
     StepLabel,
     Stepper,
@@ -19,9 +18,13 @@ import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import { useCallback, useState } from "react";
+
 import { useCreateProgramMutation } from "../../lib/features/program/programSlice";
+import { selectUsersByRole, useGetUsersQuery } from "../../lib/features/user/userSlice";
 import NotificationManager from "../../lib/NotificationManager";
 import FileUploadSection from "../FileUpload/FileUploadSection";
+import { useSelector } from "react-redux";
+import { selectAllIntegrators, useGetIntegratorsQuery } from "../../lib/features/integrators/integratorsSlice";
 
 export const CreateProgram = ({ onClose }) => {
     const currentDateTime = dayjs();
@@ -34,17 +37,23 @@ export const CreateProgram = ({ onClose }) => {
         startDate: currentDateTime.add(2, "minute"),
         endDate: currentDateTime.add(1, "hour"),
         recurrence: "none",
-        fileIntegrators: null,
-        fileCoordinators: null,
+        integrators: [],
+        coordinators: [],
         fileProducts: null,
         fileBeneficiaries: null,
     });
 
-    const steps = [
-        "Basic Information",
-        "Integrators & Coordinators",
-        "Product & Beneficiaries",
-    ];
+    const steps = ["Basic Information", "Coordinators & Integrators", "Product & Beneficiaries"];
+
+    // Fetch integrators from integrators endpoint
+    const { isLoading: isIntegratorsLoading } = useGetIntegratorsQuery();
+    const integratorsData = useSelector(selectAllIntegrators);
+
+    // Filter active integrators
+    const integrators = integratorsData.filter((integrator) => integrator.active);
+
+    const { isLoading: isUsersLoading } = useGetUsersQuery();
+    const coordinators = useSelector((state) => selectUsersByRole(state, "coordinator"));
 
     const handleFileChange = useCallback((field, file) => {
         // Validate file type
@@ -79,36 +88,34 @@ export const CreateProgram = ({ onClose }) => {
     }, []);
 
     const isStepValid = (step) => {
-        const isStartDateValid =
-            formData.startDate &&
-            dayjs(formData.startDate).isAfter(currentDateTime, "minute");
-
+        const isStartDateValid = formData.startDate && dayjs(formData.startDate).isAfter(currentDateTime, "minute");
         const isEndDateValid =
-            formData.endDate &&
-            formData.startDate &&
-            dayjs(formData.endDate).isAfter(formData.startDate, "hour");
+            formData.endDate && formData.startDate && dayjs(formData.endDate).isAfter(formData.startDate, "hour");
 
         switch (step) {
             case 0:
-                return (
-                    formData.name &&
-                    formData.description &&
-                    isStartDateValid &&
-                    isEndDateValid
-                );
+                return formData.name && formData.description && isStartDateValid && isEndDateValid;
             case 1:
-                return formData.fileIntegrators && formData.fileCoordinators;
+                return formData.integrators.length > 0 && formData.coordinators.length > 0;
             case 2:
-                return formData.fileProducts && formData.fileBeneficiaries;
+                // Step 2 is now optional - always valid
+                return true;
             default:
                 return true;
         }
     };
 
     const handleNext = () => {
-        if (activeStep === 0 && !isStepValid()) {
+        if (activeStep === 0 && !isStepValid(0)) {
             NotificationManager.notify({
                 message: "Please complete all required basic information",
+                type: "error",
+            });
+            return;
+        }
+        if (activeStep === 1 && !isStepValid(1)) {
+            NotificationManager.notify({
+                message: "Please select at least one integrator and one coordinator",
                 type: "error",
             });
             return;
@@ -124,7 +131,7 @@ export const CreateProgram = ({ onClose }) => {
         switch (step) {
             case 0:
                 return (
-                    <Box sx={{ mt: "1rem" }}>
+                    <Box sx={{ mt: 3 }}>
                         <FormControl sx={{ my: 2 }} fullWidth>
                             <TextField
                                 label="Program Name"
@@ -198,37 +205,6 @@ export const CreateProgram = ({ onClose }) => {
                                         }}
                                     />
                                 </Grid>
-                                {/* <Grid item xs={12} md={4}>
-                                    <FormControl fullWidth>
-                                        <InputLabel>Recurrence</InputLabel>
-                                        <Select
-                                            label="Recurrence"
-                                            value={formData.recurrence}
-                                            onChange={(e) =>
-                                                setFormData((prev) => ({
-                                                    ...prev,
-                                                    recurrence: e.target.value,
-                                                }))
-                                            }
-                                        >
-                                            <MenuItem value="none">
-                                                None
-                                            </MenuItem>
-                                            <MenuItem value="daily">
-                                                Daily
-                                            </MenuItem>
-                                            <MenuItem value="weekly">
-                                                Weekly
-                                            </MenuItem>
-                                            <MenuItem value="monthly">
-                                                Monthly
-                                            </MenuItem>
-                                            <MenuItem value="yearly">
-                                                Yearly
-                                            </MenuItem>
-                                        </Select>
-                                    </FormControl>
-                                </Grid> */}
                             </Grid>
                         </LocalizationProvider>
                     </Box>
@@ -236,29 +212,138 @@ export const CreateProgram = ({ onClose }) => {
 
             case 1:
                 return (
-                    <Box>
-                        <FileUploadSection
-                            field="fileIntegrators"
-                            label="Integrators"
-                            helperText="Upload a CSV file containing integrator data"
-                            value={formData.fileIntegrators}
-                            onChange={handleFileChange}
-                        />
-                        {/* <Divider /> */}
+                    <Box sx={{ mt: 3 }}>
+                        <Grid container spacing={3}>
+                            <Grid item xs={12}>
+                                <Typography variant="h6" gutterBottom>
+                                    Coordinators and Integrators
+                                </Typography>
+                            </Grid>
 
-                        <FileUploadSection
-                            field="fileCoordinators"
-                            label="Coordinators"
-                            helperText="Upload a CSV file containing coordinator data"
-                            value={formData.fileCoordinators}
-                            onChange={handleFileChange}
-                        />
+                            <Grid item xs={12} md={6}>
+                                <FormControl fullWidth>
+                                    <Autocomplete
+                                        multiple
+                                        id="coordinators-select"
+                                        options={coordinators}
+                                        loading={isUsersLoading}
+                                        getOptionLabel={(option) => option.full_name || option.email}
+                                        value={formData.coordinators}
+                                        onChange={(event, newValue) => {
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                coordinators: newValue,
+                                            }));
+                                        }}
+                                        renderTags={(value, getTagProps) =>
+                                            value.map((option, index) => (
+                                                <Chip
+                                                    variant="outlined"
+                                                    label={option.full_name || option.email}
+                                                    {...getTagProps({ index })}
+                                                    key={option._id}
+                                                />
+                                            ))
+                                        }
+                                        renderInput={(params) => (
+                                            <TextField
+                                                {...params}
+                                                label="Coordinators *"
+                                                placeholder="Select coordinators"
+                                                helperText="Select one or more coordinators for this program"
+                                            />
+                                        )}
+                                        renderOption={(props, option) => (
+                                            <Box component="li" {...props} key={option._id}>
+                                                <Box>
+                                                    <Typography variant="body2">{option.full_name}</Typography>
+                                                    <Typography variant="caption" color="text.secondary">
+                                                        {option.email}
+                                                    </Typography>
+                                                </Box>
+                                            </Box>
+                                        )}
+                                    />
+                                </FormControl>
+                            </Grid>
+
+                            <Grid item xs={12} md={6}>
+                                <FormControl fullWidth>
+                                    <Autocomplete
+                                        multiple
+                                        id="integrators-select"
+                                        options={integrators}
+                                        loading={isIntegratorsLoading}
+                                        getOptionLabel={(option) => option.name}
+                                        value={formData.integrators}
+                                        onChange={(event, newValue) => {
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                integrators: newValue,
+                                            }));
+                                        }}
+                                        renderTags={(value, getTagProps) =>
+                                            value.map((option, index) => (
+                                                <Chip
+                                                    variant="outlined"
+                                                    label={option.name}
+                                                    {...getTagProps({ index })}
+                                                    key={option._id}
+                                                />
+                                            ))
+                                        }
+                                        renderInput={(params) => (
+                                            <TextField
+                                                {...params}
+                                                label="Integrators *"
+                                                placeholder="Select integrators"
+                                                helperText="Select one or more integrators for this program"
+                                            />
+                                        )}
+                                        renderOption={(props, option) => (
+                                            <Box component="li" {...props} key={option._id}>
+                                                <Box>
+                                                    <Typography variant="body2">{option.name}</Typography>
+                                                    <Typography variant="caption" color="text.secondary">
+                                                        {option.code}
+                                                    </Typography>
+                                                </Box>
+                                            </Box>
+                                        )}
+                                    />
+                                </FormControl>
+                            </Grid>
+
+                            {(formData.integrators.length > 0 || formData.coordinators.length > 0) && (
+                                <Grid item xs={12}>
+                                    <Alert severity="info">
+                                        <Typography variant="body2">
+                                            <strong>Selected:</strong>
+                                        </Typography>
+                                        {formData.coordinators.length > 0 && (
+                                            <Typography variant="caption" display="block">
+                                                Coordinators: {formData.coordinators.map((c) => c.full_name).join(", ")}
+                                            </Typography>
+                                        )}
+                                        {formData.integrators.length > 0 && (
+                                            <Typography variant="caption" display="block">
+                                                Integrators: {formData.integrators.map((i) => i.name).join(", ")}
+                                            </Typography>
+                                        )}
+                                    </Alert>
+                                </Grid>
+                            )}
+                        </Grid>
                     </Box>
                 );
 
             case 2:
                 return (
-                    <Box>
+                    <Box sx={{ mt: 3 }}>
+                        <Typography variant="h6" gutterBottom>
+                            Product & Beneficiaries
+                        </Typography>
+
                         <FileUploadSection
                             field="fileProducts"
                             label="Products"
@@ -266,7 +351,6 @@ export const CreateProgram = ({ onClose }) => {
                             value={formData.fileProducts}
                             onChange={handleFileChange}
                         />
-                        {/* <Divider /> */}
 
                         <FileUploadSection
                             field="fileBeneficiaries"
@@ -275,6 +359,15 @@ export const CreateProgram = ({ onClose }) => {
                             value={formData.fileBeneficiaries}
                             onChange={handleFileChange}
                         />
+
+                        {!formData.fileProducts && !formData.fileBeneficiaries && (
+                            <Alert severity="info" sx={{ mt: 2 }}>
+                                <Typography variant="body2">
+                                    <strong>Note:</strong> You can skip file uploads for now and add them later from the
+                                    program management page.
+                                </Typography>
+                            </Alert>
+                        )}
                     </Box>
                 );
 
@@ -292,6 +385,14 @@ export const CreateProgram = ({ onClose }) => {
             return;
         }
 
+        if (!isStepValid(1)) {
+            NotificationManager.notify({
+                message: "Please select at least one integrator and one coordinator",
+                type: "error",
+            });
+            return;
+        }
+
         const formDataToSubmit = new FormData();
 
         // Append basic data
@@ -301,27 +402,20 @@ export const CreateProgram = ({ onClose }) => {
         formDataToSubmit.append("endDate", formData.endDate.toISOString());
         formDataToSubmit.append("recurrence", formData.recurrence);
 
-        // Append files if they exist
-        if (formData.fileIntegrators) {
-            formDataToSubmit.append(
-                "fileIntegrators",
-                formData.fileIntegrators
-            );
+        // Append integrator and coordinator IDs
+        if (formData.integrators.length > 0) {
+            formDataToSubmit.append("integrators", JSON.stringify(formData.integrators.map((i) => i._id)));
         }
-        if (formData.fileCoordinators) {
-            formDataToSubmit.append(
-                "fileCoordinators",
-                formData.fileCoordinators
-            );
+        if (formData.coordinators.length > 0) {
+            formDataToSubmit.append("coordinators", JSON.stringify(formData.coordinators.map((c) => c._id)));
         }
+
+        // Append files if they exist (optional now)
         if (formData.fileProducts) {
             formDataToSubmit.append("fileProducts", formData.fileProducts);
         }
         if (formData.fileBeneficiaries) {
-            formDataToSubmit.append(
-                "fileBeneficiaries",
-                formData.fileBeneficiaries
-            );
+            formDataToSubmit.append("fileBeneficiaries", formData.fileBeneficiaries);
         }
 
         try {
@@ -358,8 +452,7 @@ export const CreateProgram = ({ onClose }) => {
                     startIcon={<Save />}
                     onClick={handleSubmit}
                     variant="outlined"
-                    disabled={!isStepValid(activeStep) || isLoading}
-                    // disabled={(activeStep === 0 && !isStepValid(0))}
+                    disabled={!isStepValid(0) || !isStepValid(1) || isLoading}
                 >
                     Save & Exit
                 </Button>
@@ -373,16 +466,10 @@ export const CreateProgram = ({ onClose }) => {
                 </Button>
                 <Button
                     variant="contained"
-                    onClick={
-                        activeStep === steps.length - 1
-                            ? handleSubmit
-                            : handleNext
-                    }
+                    onClick={activeStep === steps.length - 1 ? handleSubmit : handleNext}
                     disabled={isLoading || !isStepValid(activeStep)}
                 >
-                    {activeStep === steps.length - 1
-                        ? "Create Program"
-                        : "Next"}
+                    {activeStep === steps.length - 1 ? "Create Program" : "Next"}
                 </Button>
             </Box>
         </Box>
@@ -398,7 +485,9 @@ export const CreateProgram = ({ onClose }) => {
             <Stepper activeStep={activeStep} sx={{ p: "1rem 0" }}>
                 {steps.map((label) => (
                     <Step key={label}>
-                        <StepLabel>{label}</StepLabel>
+                        <StepLabel>
+                            <Typography variant="body2">{label}</Typography>
+                        </StepLabel>
                     </Step>
                 ))}
             </Stepper>
@@ -406,12 +495,9 @@ export const CreateProgram = ({ onClose }) => {
                 {activeStep === steps.length ? (
                     <Box>
                         <Typography>Program created successfully!</Typography>
-                        {Object.values(formData).some(
-                            (field) => field?.file === null
-                        ) && (
+                        {(!formData.fileProducts || !formData.fileBeneficiaries) && (
                             <Alert severity="info" sx={{ mb: 2 }}>
-                                Remember to upload any missing files from the
-                                program details page
+                                Remember to upload any missing files from the program details page
                             </Alert>
                         )}
                         <Button onClick={() => setActiveStep(0)} sx={{ mt: 2 }}>

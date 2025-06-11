@@ -218,6 +218,13 @@ export default function Integrators() {
             align: "left",
         },
         {
+            field: "email",
+            headerName: "Email",
+            flex: 1,
+            headerAlign: "center",
+            align: "center",
+        },
+        {
             field: "code",
             headerName: "Code",
             flex: 1,

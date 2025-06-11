@@ -2,6 +2,10 @@ import {
     Alert,
     AlertTitle,
     Box,
+    Dialog,
+    DialogContent,
+    DialogTitle,
+    Divider,
     FormControl,
     IconButton,
     LinearProgress,
@@ -10,6 +14,7 @@ import {
     Select,
     Stack,
     TextField,
+    Tooltip,
     Typography,
     alpha,
 } from "@mui/material";
@@ -17,7 +22,14 @@ import { useEffect, useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
 import Button from "../Button/Button";
 
-import { ContentCopyOutlined, KeyOutlined, SaveOutlined } from "@mui/icons-material";
+import {
+    ContentCopyOutlined,
+    DataObjectOutlined,
+    HelpOutlineRounded,
+    KeyOutlined,
+    SaveOutlined,
+    WarningAmberRounded,
+} from "@mui/icons-material";
 import {
     useRegenerateApiKeyMutation,
     useUpdateIntegratorMutation,
@@ -26,6 +38,7 @@ import {
 export default function EditIntegratorForm({ onClose, integrator, webhookTypes }) {
     const [formData, setFormData] = useState({
         name: "",
+        email: "",
         webhookUrl: "",
         webhookUrlType: "",
     });
@@ -34,11 +47,14 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
     const [regenerateApiKey, { isLoading: isRegenerating }] = useRegenerateApiKeyMutation();
 
     const [newApiKey, setNewApiKey] = useState(null);
+    const [showRegenerateWarning, setShowRegenerateWarning] = useState(false);
+    const [showPayloadPreview, setShowPayloadPreview] = useState(false);
 
     useEffect(() => {
         if (integrator) {
             setFormData({
                 name: integrator.name || "",
+                email: integrator.email || "",
                 webhookUrl: integrator.webhookUrl || "",
                 webhookUrlType: integrator.webhookUrlType || "",
             });
@@ -81,7 +97,12 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
         }
     };
 
+    const confirmRegenerateApiKey = () => {
+        setShowRegenerateWarning(true);
+    };
+
     const handleRegenerateApiKey = async () => {
+        setShowRegenerateWarning(false);
         try {
             const result = await regenerateApiKey(integrator._id).unwrap();
 
@@ -100,6 +121,18 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
     };
 
     const loading = isUpdating || isRegenerating;
+
+    const samplePayload = {
+        data: {
+            name: "string",
+            email: "string",
+            apiKey: "string",
+            code: "string",
+            webhookUrl: "string",
+            webhookUrlType: "string",
+            createdBy: "string",
+        },
+    };
 
     return (
         <Box sx={{ width: "100%", maxWidth: 550 }}>
@@ -227,6 +260,27 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
                         boxShadow: "0 2px 12px rgba(0, 0, 0, 0.08)",
                     }}
                 >
+                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                            Integrator Settings
+                        </Typography>
+                        <Tooltip title="View sample payload" arrow>
+                            <IconButton
+                                size="small"
+                                color="primary"
+                                onClick={() => setShowPayloadPreview(true)}
+                                sx={{
+                                    bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
+                                    "&:hover": {
+                                        bgcolor: (theme) => alpha(theme.palette.primary.main, 0.15),
+                                    },
+                                }}
+                            >
+                                <DataObjectOutlined fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+
                     <FormControl sx={{ mb: 2.5 }} fullWidth variant="outlined">
                         <Typography variant="body2" sx={{ mb: 0.5 }}>
                             Name
@@ -240,6 +294,30 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
                             onChange={handleChange}
                             fullWidth
                             placeholder="Enter integrator name"
+                            variant="outlined"
+                            required
+                            sx={{
+                                "& .MuiOutlinedInput-root": {
+                                    borderRadius: "8px",
+                                },
+                            }}
+                        />
+                    </FormControl>
+
+                    <FormControl sx={{ mb: 2.5 }} fullWidth variant="outlined">
+                        <Typography variant="body2" sx={{ mb: 0.5 }}>
+                            Email
+                        </Typography>
+                        <TextField
+                            disabled={loading}
+                            id="email"
+                            name="email"
+                            type="email"
+                            size="small"
+                            value={formData.email}
+                            onChange={handleChange}
+                            fullWidth
+                            placeholder="Enter contact email"
                             variant="outlined"
                             required
                             sx={{
@@ -316,12 +394,11 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
                         variant="outlined"
                         color="primary"
                         startIcon={<KeyOutlined />}
-                        onClick={handleRegenerateApiKey}
+                        onClick={confirmRegenerateApiKey}
                         disabled={loading}
                         sx={{
                             borderRadius: "8px",
                             textTransform: "none",
-
                             px: 2,
                         }}
                     >
@@ -336,7 +413,6 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
                             sx={{
                                 borderRadius: "8px",
                                 textTransform: "none",
-
                                 boxShadow: 2,
                             }}
                         >
@@ -351,6 +427,118 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
                     </Box>
                 )}
             </form>
+
+            {/* API Key Regeneration Warning Dialog */}
+            <Dialog
+                open={showRegenerateWarning}
+                onClose={() => setShowRegenerateWarning(false)}
+                PaperProps={{
+                    sx: { borderRadius: "12px", maxWidth: "500px" },
+                }}
+            >
+                <DialogTitle
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1.5,
+                        color: "warning.dark",
+                        pb: 1,
+                    }}
+                >
+                    <WarningAmberRounded color="warning" />
+                    Regenerate API Key?
+                </DialogTitle>
+                <DialogContent>
+                    <Alert severity="warning" sx={{ mb: 2, borderRadius: "8px" }}>
+                        This action cannot be undone. Your current API key will be invalidated immediately.
+                    </Alert>
+                    <Typography variant="body2" sx={{ mb: 2, color: "text.secondary" }}>
+                        Regenerating your API key will:
+                    </Typography>
+                    <ul style={{ paddingLeft: "1.5rem", marginTop: 0 }}>
+                        <li>
+                            <Typography variant="body2" sx={{ mb: 0.5 }}>
+                                Immediately revoke the existing API key
+                            </Typography>
+                        </li>
+                        <li>
+                            <Typography variant="body2" sx={{ mb: 0.5 }}>
+                                Generate a new key that you&apos;ll need to update in your systems
+                            </Typography>
+                        </li>
+                        <li>
+                            <Typography variant="body2">Cause service interruption until you update the key</Typography>
+                        </li>
+                    </ul>
+                    <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 3 }}>
+                        <Button
+                            variant="outlined"
+                            onClick={() => setShowRegenerateWarning(false)}
+                            sx={{ borderRadius: "8px" }}
+                        >
+                            Cancel
+                        </Button>
+                        <Button color="warning" onClick={handleRegenerateApiKey} sx={{ borderRadius: "8px" }}>
+                            Regenerate Key
+                        </Button>
+                    </Box>
+                </DialogContent>
+            </Dialog>
+
+            {/* Payload Preview Dialog */}
+            <Dialog
+                open={showPayloadPreview}
+                onClose={() => setShowPayloadPreview(false)}
+                PaperProps={{
+                    sx: { borderRadius: "12px", maxWidth: "600px" },
+                }}
+            >
+                <DialogTitle
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        pb: 1,
+                    }}
+                >
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <DataObjectOutlined color="primary" />
+                        <Typography variant="h6">Webhook Payload Preview</Typography>
+                    </Box>
+                    <IconButton
+                        size="small"
+                        onClick={() => copyToClipboard(JSON.stringify(samplePayload, null, 2))}
+                        color="primary"
+                    >
+                        <ContentCopyOutlined fontSize="small" />
+                    </IconButton>
+                </DialogTitle>
+                <Divider />
+                <DialogContent sx={{ bgcolor: alpha("#000", 0.03) }}>
+                    <Typography variant="body2" sx={{ mb: 2, display: "flex", alignItems: "center", gap: 0.5 }}>
+                        <HelpOutlineRounded fontSize="small" color="action" />
+                        This is a sample of the data your webhook endpoint will receive
+                    </Typography>
+                    <Paper
+                        elevation={0}
+                        sx={{
+                            p: 2,
+                            bgcolor: alpha("#000", 0.02),
+                            border: "1px solid",
+                            borderColor: "divider",
+                            borderRadius: "8px",
+                            fontFamily: "monospace",
+                            fontSize: "0.85rem",
+                            overflowX: "auto",
+                        }}
+                    >
+                        <pre style={{ margin: 0 }}>{JSON.stringify(samplePayload, null, 2)}</pre>
+                    </Paper>
+                    <Typography variant="body2" sx={{ mt: 2, color: "text.secondary" }}>
+                        Your webhook endpoint should return a 2xx status code to acknowledge receipt.
+                    </Typography>
+                </DialogContent>
+            </Dialog>
         </Box>
     );
 }
