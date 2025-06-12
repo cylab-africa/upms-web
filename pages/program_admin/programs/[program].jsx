@@ -472,7 +472,6 @@ export default function ProgramDetails() {
 
     const currentRole = role || "event_admin";
 
-    console.log("ROLE", currentRole);
 
     return (
         <Layout
