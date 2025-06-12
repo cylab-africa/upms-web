@@ -48,16 +48,21 @@ const AddCoordinator = ({ programId, eventDetails }) => {
         }
 
         try {
-            // Get existing coordinators
-            const existingCoordinators = eventDetails?.coordinators || [];
+            // Get existing coordinator IDs
+            const existingCoordinatorIds = eventDetails?.coordinators?.map((c) => c._id || c.id) || [];
 
-            // Combine existing coordinators with the selected ones
-            const allCoordinators = [...existingCoordinators, ...selectedCoordinators];
+            // Get selected coordinator IDs
+            const selectedCoordinatorIds = selectedCoordinators.map((c) => c._id);
 
-            const result = await updateProgramCoordinators({
+            // Combine existing and new coordinator IDs
+            const allCoordinatorIds = [...existingCoordinatorIds, ...selectedCoordinatorIds];
+
+            const payload = {
                 id: programId,
-                coordinators: allCoordinators,
-            }).unwrap();
+                coordinators: allCoordinatorIds, // Send combined list
+            };
+
+            const result = await updateProgramCoordinators(payload).unwrap();
 
             // Reset selection and hide form
             setSelectedCoordinators([]);
@@ -68,13 +73,13 @@ const AddCoordinator = ({ programId, eventDetails }) => {
                 type: "success",
             });
         } catch (error) {
+            console.error("Error details:", error);
             NotificationManager.notify({
                 message: error?.data?.message || "Error adding coordinators",
                 type: "error",
             });
         }
     };
-
     return (
         <Box sx={{ position: "relative", pb: 8 }}>
             {/* Main content area with form */}
