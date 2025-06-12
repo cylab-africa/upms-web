@@ -38,7 +38,6 @@ const AddIntegrator = ({ programId, eventDetails }) => {
     const toggleIntegratorForm = () => {
         setShowIntegratorForm(!showIntegratorForm);
     };
-
     const handleSubmit = async () => {
         if (selectedIntegrators.length === 0) {
             NotificationManager.notify({
@@ -49,16 +48,21 @@ const AddIntegrator = ({ programId, eventDetails }) => {
         }
 
         try {
-            // Get existing integrators
-            const existingIntegrators = eventDetails?.integrators || [];
+            // Get existing integrator IDs
+            const existingIntegratorIds = eventDetails?.integrators?.map((i) => i._id) || [];
 
-            // Combine existing integrators with the selected ones
-            const allIntegrators = [...existingIntegrators, ...selectedIntegrators];
+            // Get selected integrator IDs
+            const selectedIntegratorIds = selectedIntegrators.map((i) => i._id);
 
-            const result = await updateProgramIntegrators({
+            // Combine existing and new integrator IDs
+            const allIntegratorIds = [...existingIntegratorIds, ...selectedIntegratorIds];
+
+            const payload = {
                 id: programId,
-                integrators: allIntegrators,
-            }).unwrap();
+                integrators: allIntegratorIds, // Send combined list of IDs
+            };
+
+            const result = await updateProgramIntegrators(payload).unwrap();
 
             // Reset selection and hide form
             setSelectedIntegrators([]);
