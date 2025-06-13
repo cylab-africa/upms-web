@@ -8,8 +8,25 @@ import {
     ListAltOutlined,
     PersonOutline,
     DeleteOutline,
+    Warning,
 } from "@mui/icons-material";
-import { Avatar, Box, Divider, Paper, Tab, Tabs, Typography, IconButton, Tooltip } from "@mui/material";
+import {
+    Avatar,
+    Box,
+    Divider,
+    Paper,
+    Tab,
+    Tabs,
+    Typography,
+    IconButton,
+    Tooltip,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogContentText,
+    DialogActions,
+    Button,
+} from "@mui/material";
 import React, { useState } from "react";
 import {
     useUpdateProgramCoordinatorsMutation,
@@ -93,10 +110,68 @@ const ProductCard = ({ product }) => (
     </Paper>
 );
 
+// Confirmation Dialog Component
+const DeleteConfirmationDialog = ({ open, onClose, onConfirm, person, type, isLoading }) => {
+    const displayName = type === "integrator" ? person?.name : person?.name || person?.full_name;
+
+    return (
+        <Dialog
+            open={open}
+            onClose={onClose}
+            aria-labelledby="delete-confirmation-title"
+            aria-describedby="delete-confirmation-description"
+            maxWidth="sm"
+            fullWidth
+        >
+            <DialogTitle
+                id="delete-confirmation-title"
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                    color: "error.main",
+                }}
+            >
+                <Warning color="error" />
+                Confirm Removal
+            </DialogTitle>
+            <DialogContent>
+                <DialogContentText id="delete-confirmation-description">
+                    Are you sure you want to remove <strong>{displayName}</strong> as a {type} from this program?
+                </DialogContentText>
+                <DialogContentText sx={{ mt: 1, fontSize: "0.875rem", color: "text.secondary" }}>
+                    This action cannot be undone. The {type} will lose access to this program.
+                </DialogContentText>
+            </DialogContent>
+            <DialogActions sx={{ p: 2, gap: 1 }}>
+                <Button onClick={onClose} variant="outlined" disabled={isLoading}>
+                    Cancel
+                </Button>
+                <Button
+                    onClick={onConfirm}
+                    variant="contained"
+                    color="error"
+                    disabled={isLoading}
+                    sx={{ minWidth: 100 }}
+                >
+                    {isLoading ? "Removing..." : "Remove"}
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+};
+
 const ProgramDetailsModal = ({ eventDetails, attendees }) => {
     const [tabValue, setTabValue] = useState(0);
     const [removingCoordinator, setRemovingCoordinator] = useState(null);
     const [removingIntegrator, setRemovingIntegrator] = useState(null);
+
+    // Confirmation dialog states
+    const [confirmationDialog, setConfirmationDialog] = useState({
+        open: false,
+        person: null,
+        type: null,
+    });
 
     // RTK Query mutations
     const [updateProgramCoordinators] = useUpdateProgramCoordinatorsMutation();
@@ -106,7 +181,39 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
         setTabValue(newValue);
     };
 
-    const handleRemoveCoordinator = async (coordinatorToRemove) => {
+    // Show confirmation dialog
+    const showConfirmationDialog = (person, type) => {
+        setConfirmationDialog({
+            open: true,
+            person,
+            type,
+        });
+    };
+
+    // Close confirmation dialog
+    const closeConfirmationDialog = () => {
+        setConfirmationDialog({
+            open: false,
+            person: null,
+            type: null,
+        });
+    };
+
+    // Handle confirmed removal
+    const handleConfirmedRemoval = async () => {
+        const { person, type } = confirmationDialog;
+
+        if (type === "coordinator") {
+            await executeRemoveCoordinator(person);
+        } else if (type === "integrator") {
+            await executeRemoveIntegrator(person);
+        }
+
+        closeConfirmationDialog();
+    };
+
+    // Execute coordinator removal
+    const executeRemoveCoordinator = async (coordinatorToRemove) => {
         setRemovingCoordinator(coordinatorToRemove._id);
 
         try {
@@ -133,7 +240,8 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
         }
     };
 
-    const handleRemoveIntegrator = async (integratorToRemove) => {
+    // Execute integrator removal
+    const executeRemoveIntegrator = async (integratorToRemove) => {
         setRemovingIntegrator(integratorToRemove._id);
 
         try {
@@ -193,6 +301,8 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
         },
     ];
 
+    const isLoading = removingCoordinator || removingIntegrator;
+
     return (
         <Box sx={{ height: "65vh", overflowY: "auto" }}>
             <Typography variant="h6">{eventDetails?.name}</Typography>
@@ -245,7 +355,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                                     key={coordinator._id || coordinator.id || index}
                                     person={coordinator}
                                     type="coordinator"
-                                    onRemove={handleRemoveCoordinator}
+                                    onRemove={(person) => showConfirmationDialog(person, "coordinator")}
                                     isRemoving={removingCoordinator === coordinator._id}
                                 />
                             ))}
@@ -268,7 +378,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                                     key={integrator._id || integrator.id || index}
                                     person={integrator}
                                     type="integrator"
-                                    onRemove={handleRemoveIntegrator}
+                                    onRemove={(person) => showConfirmationDialog(person, "integrator")}
                                     isRemoving={removingIntegrator === integrator._id}
                                 />
                             ))}
@@ -300,6 +410,16 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                     </Box>
                 </TabPanel>
             </Box>
+
+            {/* Confirmation Dialog */}
+            <DeleteConfirmationDialog
+                open={confirmationDialog.open}
+                onClose={closeConfirmationDialog}
+                onConfirm={handleConfirmedRemoval}
+                person={confirmationDialog.person}
+                type={confirmationDialog.type}
+                isLoading={isLoading}
+            />
         </Box>
     );
 };
