@@ -1,19 +1,5 @@
-import {
-    Close as CloseIcon,
-    FileUpload,
-    InfoOutlined,
-} from "@mui/icons-material";
-import {
-    Box,
-    Button,
-    Divider,
-    IconButton,
-    LinearProgress,
-    Modal,
-    Skeleton,
-    Tooltip,
-    Typography,
-} from "@mui/material";
+import { Close as CloseIcon, FileUpload, InfoOutlined } from "@mui/icons-material";
+import { Box, Button, Divider, IconButton, LinearProgress, Modal, Skeleton, Tooltip, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -31,10 +17,7 @@ import ProgramDetailsModal from "../../../components/Program/ProgramDetailsModal
 import UploadMissingFilesModal from "../../../components/Program/UploadMissingFilesModal";
 import { defaultConfig } from "../../../config/default";
 import { useAppContext } from "../../../context/AppContext";
-import {
-    selectCurrentId,
-    selectCurrentRole
-} from "../../../lib/features/auth/authSlice";
+import { selectCurrentId, selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import { useGetMosipSecretsQuery } from "../../../lib/features/mosip/mosipSlice";
 import {
     selectProgramById,
@@ -66,26 +49,17 @@ export default function ProgramDetails() {
     const { data: mosipSecret } = useGetMosipSecretsQuery();
 
     const program = useSelector((state) => selectProgramById(state, programId));
-    const [updateBeneficiarySubsidy, { isLoading: isBeneficiaryUpdating }] =
-        useUpdateBeneficiarySubsidyMutation();
-
+    const [updateBeneficiarySubsidy, { isLoading: isBeneficiaryUpdating }] = useUpdateBeneficiarySubsidyMutation();
 
     const {
         data: beneficiariesData,
         isError,
         error,
-    } = useGetProgramBeneficiariesQuery(
-        { id: programId },
-        { skip: !programId }
-    );
-    const beneficiaries = beneficiariesData?.entities
-        ? Object.values(beneficiariesData.entities)
-        : [];
+    } = useGetProgramBeneficiariesQuery({ id: programId }, { skip: !programId });
+    const beneficiaries = beneficiariesData?.entities ? Object.values(beneficiariesData.entities) : [];
 
-    const [
-        manuallyAuthenticateBeneficiary,
-        { isLoading: isAttendeeManuallyAuth },
-    ] = useManuallyAuthenticateBeneficiaryMutation();
+    const [manuallyAuthenticateBeneficiary, { isLoading: isAttendeeManuallyAuth }] =
+        useManuallyAuthenticateBeneficiaryMutation();
 
     // Check if any files are missing
     const hasMissingFiles =
@@ -113,16 +87,7 @@ export default function ProgramDetails() {
                 type: "error",
             });
         }
-    }, [
-        role,
-        router,
-        program,
-        isError,
-        error,
-        programId,
-        setLoading,
-        isProgramLoading,
-    ]);
+    }, [role, router, program, isError, error, programId, setLoading, isProgramLoading]);
 
     const handleDrawerClose = () => {
         setSelectedRow(null);
@@ -173,17 +138,13 @@ export default function ProgramDetails() {
 
             // Show success notification
             NotificationManager.notify({
-                message:
-                    result.message ||
-                    "Beneficiary subsidies updated successfully!",
+                message: result.message || "Beneficiary subsidies updated successfully!",
                 type: "success",
             });
         } catch (error) {
             // Show error notification
             NotificationManager.notify({
-                message:
-                    error?.data?.message ||
-                    "Error updating beneficiary subsidies!",
+                message: error?.data?.message || "Error updating beneficiary subsidies!",
                 type: "error",
             });
         }
@@ -191,9 +152,7 @@ export default function ProgramDetails() {
 
     const handleAddSubsidy = (newProduct) => {
         // Find the product details from program.products
-        const productDetails = program.products.find(
-            (product) => product.code === newProduct.productCode
-        );
+        const productDetails = program.products.find((product) => product.code === newProduct.productCode);
 
         if (!productDetails) return;
 
@@ -213,9 +172,7 @@ export default function ProgramDetails() {
     const handleRemoveSubsidy = async (subsidyId) => {
         try {
             // Remove the subsidy from the selectedRow state
-            const updatedSubsidies = selectedRow.subsidies.filter(
-                (subsidy) => subsidy._id !== subsidyId
-            );
+            const updatedSubsidies = selectedRow.subsidies.filter((subsidy) => subsidy._id !== subsidyId);
 
             // Call the API endpoint to persist the change
             const result = await updateBeneficiarySubsidy({
@@ -242,17 +199,13 @@ export default function ProgramDetails() {
 
             // Show success notification
             NotificationManager.notify({
-                message:
-                    result.message ||
-                    "Beneficiary subsidy removed successfully!",
+                message: result.message || "Beneficiary subsidy removed successfully!",
                 type: "success",
             });
         } catch (error) {
             // Show error notification
             NotificationManager.notify({
-                message:
-                    error?.data?.message ||
-                    "Error removing beneficiary subsidy!",
+                message: error?.data?.message || "Error removing beneficiary subsidy!",
                 type: "error",
             });
         }
@@ -281,18 +234,14 @@ export default function ProgramDetails() {
             }).unwrap();
 
             NotificationManager.notify({
-                message:
-                    result.message ||
-                    "Beneficiary subsidies updated successfully!",
+                message: result.message || "Beneficiary subsidies updated successfully!",
                 type: "success",
             });
 
             handleDrawerClose();
         } catch (error) {
             NotificationManager.notify({
-                message:
-                    error?.data?.message ||
-                    "Error updating beneficiary subsidies!",
+                message: error?.data?.message || "Error updating beneficiary subsidies!",
                 type: "error",
             });
         }
@@ -346,14 +295,6 @@ export default function ProgramDetails() {
     };
 
     const headCells = [
-        // {
-        //     field: "name",
-        //     headerName: "Name",
-        //     width: 300,
-        //     headerAlign: "left",
-        //     align: "left",
-        //     renderCell: (params) => params.row.metadata?.beneficiaryName,
-        // },
         {
             field: "vid",
             headerName: "VID",
@@ -380,15 +321,11 @@ export default function ProgramDetails() {
             headerAlign: "center",
             align: "center",
             getActions: (params) => {
-                const isBiometricallyAuthenticated =
-                    params.row.is_authenticated;
+                const isBiometricallyAuthenticated = params.row.is_authenticated;
 
                 if (isBiometricallyAuthenticated) {
                     return [
-                        <Tooltip
-                            title="Authentication with MOSIP"
-                            key={params.id}
-                        >
+                        <Tooltip title="Authentication with MOSIP" key={params.id}>
                             <GridActionsCellItem
                                 icon={<FaFingerprint size={24} />}
                                 label="Authenticate"
@@ -399,10 +336,7 @@ export default function ProgramDetails() {
                     ];
                 } else {
                     return [
-                        <Tooltip
-                            title="Authentication with MOSIP"
-                            key={params.id}
-                        >
+                        <Tooltip title="Authentication with MOSIP" key={params.id}>
                             <GridActionsCellItem
                                 icon={<FaFingerprint size={24} color="#555" />}
                                 label="Authenticate"
@@ -476,28 +410,19 @@ export default function ProgramDetails() {
         <Layout
             user_role={role}
             appBarTitle={
-                (program?.name?.length > 40
-                    ? `${program?.name.slice(0, 40) + "..."}`
-                    : program?.name) || "Program Details"
+                (program?.name?.length > 40 ? `${program?.name.slice(0, 40) + "..."}` : program?.name) ||
+                "Program Details"
             }
             title={program?.name}
         >
-            <Box
-                display={"flex"}
-                alignItems={"center"}
-                mb={2}
-                justifyContent={"space-between"}
-            >
+            <Box display={"flex"} alignItems={"center"} mb={2} justifyContent={"space-between"}>
                 <ModalButton
                     variant={"outlined"}
                     text="View Details"
                     width={"720px"}
                     startIcon={<InfoOutlined size={20} />}
                 >
-                    <ProgramDetailsModal
-                        eventDetails={program}
-                        attendees={beneficiaries}
-                    />
+                    <ProgramDetailsModal eventDetails={program} attendees={beneficiaries} />
                 </ModalButton>
                 <Box display="flex" gap={2}>
                     {hasMissingFiles && (
@@ -514,15 +439,8 @@ export default function ProgramDetails() {
                             />
                         </ModalButton>
                     )}
-                    <ModalButton
-                        text="Add Beneficiary"
-                        startIcon={<IoMdAdd size={20} />}
-                    >
-                        <AddBeneficiaryForm
-                            title="Beneficiary"
-                            programId={programId}
-                            program={program}
-                        />
+                    <ModalButton text="Add Beneficiary" startIcon={<IoMdAdd size={20} />}>
+                        <AddBeneficiaryForm title="Beneficiary" programId={programId} program={program} />
                     </ModalButton>
                 </Box>
             </Box>
@@ -536,12 +454,7 @@ export default function ProgramDetails() {
                         height={"70vh"}
                     />
                 ) : (
-                    <Skeleton
-                        animation="pulse"
-                        variant="rectangular"
-                        width={"100%"}
-                        height={"40vh"}
-                    />
+                    <Skeleton animation="pulse" variant="rectangular" width={"100%"} height={"40vh"} />
                 )}
             </Box>
             <AttendeeDrawer
@@ -617,27 +530,14 @@ export default function ProgramDetails() {
                             mb={2}
                         >
                             <SiAuthelia size={40} color="#009647" />
-                            <Typography
-                                variant="h6"
-                                component="div"
-                                gutterBottom
-                                sx={{ fontWeight: 500 }}
-                            >
+                            <Typography variant="h6" component="div" gutterBottom sx={{ fontWeight: 500 }}>
                                 Manual Authentication
                             </Typography>
                         </Box>
 
-                        <Typography
-                            variant="body1"
-                            color="text.secondary"
-                            sx={{ mb: 3 }}
-                        >
+                        <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
                             Would you like to authenticate{" "}
-                            <Typography
-                                component="span"
-                                color="text.primary"
-                                fontWeight="500"
-                            >
+                            <Typography component="span" color="text.primary" fontWeight="500">
                                 {activeUser?.metadata?.beneficiaryName}
                             </Typography>{" "}
                             manually?
@@ -653,11 +553,7 @@ export default function ProgramDetails() {
                                 mt: 3,
                             }}
                         >
-                            <Button
-                                variant="outlined"
-                                onClick={handleManualModalClose}
-                                sx={{ minWidth: 100 }}
-                            >
+                            <Button variant="outlined" onClick={handleManualModalClose} sx={{ minWidth: 100 }}>
                                 Cancel
                             </Button>
                             <Button

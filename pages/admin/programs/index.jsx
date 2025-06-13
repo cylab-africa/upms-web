@@ -181,7 +181,7 @@ export default function ProgramsPage() {
                 const date = params.row.createdAt;
                 return (
                     <Typography variant="body2">
-                        {date && date !== "" ? new Date(date).toLocaleDateString() : "N/A"}
+                        {date && date !== "" ? new Date(date).toDateString() : "N/A"}
                     </Typography>
                 );
             },
@@ -196,7 +196,7 @@ export default function ProgramsPage() {
                 const date = params.row.startDate;
                 return (
                     <Typography variant="body2">
-                        {date && date !== "" ? new Date(date).toLocaleDateString() : "N/A"}
+                        {date && date !== "" ? new Date(date).toDateString() : "N/A"}
                     </Typography>
                 );
             },
@@ -211,7 +211,7 @@ export default function ProgramsPage() {
                 const date = params.row.endDate;
                 return (
                     <Typography variant="body2">
-                        {date && date !== "" ? new Date(date).toLocaleDateString() : "N/A"}
+                        {date && date !== "" ? new Date(date).toDateString() : "N/A"}
                     </Typography>
                 );
             },
