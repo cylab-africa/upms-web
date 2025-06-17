@@ -23,30 +23,54 @@ import React, { useState, useEffect } from "react";
 import { useUpdateBeneficiarySubsidyMutation } from "../../lib/features/program/programSlice";
 import NotificationManager from "../../lib/NotificationManager";
 
-const DetailRow = ({ label, value }) => (
-    <Box
-        sx={{
-            display: "flex",
-            alignItems: "center",
-            py: 1,
-            gap: 2,
-        }}
-    >
-        <Typography variant="body2" color="text.secondary">
-            {label}:
-        </Typography>
-        <Typography variant="body2" sx={{ flex: 1 }}>
-            {value}
-        </Typography>
-    </Box>
-);
+// Updated DetailRow component to support editing
+const DetailRow = ({ label, value, isEditing, onEdit, onSave, onChange, type = "text" }) => {
+    const [editValue, setEditValue] = useState(value);
 
-const SubsidyCard = ({
-    subsidy,
-    handleEditSubsidy,
-    handleRemoveSubsidy,
-    onSaveSubsidy,
-}) => {
+    useEffect(() => {
+        setEditValue(value);
+    }, [value]);
+
+    const handleSave = () => {
+        onSave(editValue);
+    };
+
+    return (
+        <Box
+            sx={{
+                display: "flex",
+                alignItems: "center",
+                py: 1,
+                gap: 2,
+            }}
+        >
+            <Typography variant="body2" color="text.secondary" sx={{ minWidth: 50 }}>
+                {label}:
+            </Typography>
+            <Box sx={{ flex: 1, display: "flex", alignItems: "center", gap: 1 }}>
+                {isEditing ? (
+                    <TextField
+                        size="small"
+                        type={type}
+                        value={editValue}
+                        onChange={(e) => setEditValue(e.target.value)}
+                        sx={{ flex: 1 }}
+                        autoFocus
+                    />
+                ) : (
+                    <Typography variant="body2" sx={{ flex: 1 }}>
+                        {value || "Not provided"}
+                    </Typography>
+                )}
+                <IconButton size="small" color="primary" onClick={isEditing ? handleSave : onEdit}>
+                    {isEditing ? <SaveIcon fontSize="small" /> : <EditIcon fontSize="small" />}
+                </IconButton>
+            </Box>
+        </Box>
+    );
+};
+
+const SubsidyCard = ({ subsidy, handleEditSubsidy, handleRemoveSubsidy, onSaveSubsidy }) => {
     const [isEditing, setIsEditing] = useState(false);
     const [discountValue, setDiscountValue] = useState(subsidy.percentage);
 
@@ -113,20 +137,13 @@ const SubsidyCard = ({
                     {isEditing ? (
                         <FormControl sx={{ flex: 1 }}>
                             <TextField
-                                // variant="standard"
                                 type="number"
                                 size="small"
                                 value={discountValue}
-                                onChange={(e) =>
-                                    setDiscountValue(Number(e.target.value))
-                                }
+                                onChange={(e) => setDiscountValue(Number(e.target.value))}
                                 sx={{ width: "120px" }}
                                 InputProps={{
-                                    endAdornment: (
-                                        <InputAdornment position="end">
-                                            %
-                                        </InputAdornment>
-                                    ),
+                                    endAdornment: <InputAdornment position="end">%</InputAdornment>,
                                     inputProps: {
                                         min: 0,
                                         max: 100,
@@ -135,24 +152,14 @@ const SubsidyCard = ({
                             />
                         </FormControl>
                     ) : (
-                        <Typography variant="body2">
-                            {subsidy.percentage}%
-                        </Typography>
+                        <Typography variant="body2">{subsidy.percentage}%</Typography>
                     )}
                 </Box>
                 <Box sx={{ display: "flex", gap: 1 }}>
-                    <IconButton
-                        onClick={handleEditToggle}
-                        color="primary"
-                        size="small"
-                    >
+                    <IconButton onClick={handleEditToggle} color="primary" size="small">
                         {isEditing ? <SaveIcon /> : <EditIcon />}
                     </IconButton>
-                    <IconButton
-                        onClick={() => handleRemoveSubsidy(subsidy._id)}
-                        color="error"
-                        size="small"
-                    >
+                    <IconButton onClick={() => handleRemoveSubsidy(subsidy._id)} color="error" size="small">
                         <DeleteIcon />
                     </IconButton>
                 </Box>
@@ -174,16 +181,90 @@ const AttendeeDrawer = ({
     const [newProducts, setNewProducts] = useState([]);
     const [showNewProductForm, setShowNewProductForm] = useState(false);
 
+    // Personal information editing states
+    const [editingPersonalInfo, setEditingPersonalInfo] = useState({
+        uin: false,
+        vid: false,
+    });
+
+    // Personal information values
+    const [personalInfo, setPersonalInfo] = useState({
+        uin: "",
+        vid: "",
+    });
+
+    // Update personal info when selectedRow changes
+    useEffect(() => {
+        if (selectedRow) {
+            setPersonalInfo({
+                uin: selectedRow.uin || "",
+                vid: selectedRow.vid || "",
+            });
+        }
+    }, [selectedRow]);
+
     // Use the RTK mutation hook directly
-    const [updateBeneficiarySubsidy, { isLoading: isUpdating }] =
-        useUpdateBeneficiarySubsidyMutation();
+    const [updateBeneficiarySubsidy, { isLoading: isUpdating }] = useUpdateBeneficiarySubsidyMutation();
 
     // Get codes of products that already have subsidies
-    const selectedProductCodes =
-        selectedRow?.subsidies?.map((subsidy) => subsidy.item.code) || [];
+    const selectedProductCodes = selectedRow?.subsidies?.map((subsidy) => subsidy.item.code) || [];
 
     // Track edited subsidies to ensure they're saved properly
     const [editedSubsidies, setEditedSubsidies] = useState({});
+
+    // Handle personal information editing
+    const handleEditPersonalInfo = (field) => {
+        setEditingPersonalInfo((prev) => ({
+            ...prev,
+            [field]: true,
+        }));
+    };
+
+    const handleSavePersonalInfo = async (field, value) => {
+        try {
+            // Update the personal info state
+            const updatedPersonalInfo = {
+                ...personalInfo,
+                [field]: value,
+            };
+            setPersonalInfo(updatedPersonalInfo);
+
+            // Call the API to update the beneficiary information
+            const result = await updateBeneficiarySubsidy({
+                id: program._id,
+                body: {
+                    programId: program._id,
+                    uin: field === "uin" ? value : personalInfo.uin,
+                    vid: field === "vid" ? value : personalInfo.vid,
+                    subsidies: selectedRow.subsidies.map((subsidy) => ({
+                        item: {
+                            code: subsidy.item.code,
+                            name: subsidy.item.name,
+                        },
+                        percentage: Number(subsidy.percentage),
+                    })),
+                },
+            }).unwrap();
+
+            // Success notification
+            NotificationManager.notify({
+                message: `${field.toUpperCase()} updated successfully!`,
+                type: "success",
+            });
+
+            // Stop editing
+            setEditingPersonalInfo((prev) => ({
+                ...prev,
+                [field]: false,
+            }));
+        } catch (error) {
+            console.error(`Error updating ${field}:`, error);
+            NotificationManager.notify({
+                message: error?.data?.message || `Error updating ${field.toUpperCase()}!`,
+                type: "error",
+            });
+        }
+    };
 
     // Handle updating newProducts state
     const handleNewProductChange = (index, field, value) => {
@@ -195,14 +276,8 @@ const AttendeeDrawer = ({
     // Handle adding a new product field
     const handleAddNewProductField = () => {
         // Filter out products already in subsidies or in newProducts
-        const availableProductCodes = [
-            ...selectedProductCodes,
-            ...newProducts.map((p) => p.productCode),
-        ];
-        const availableProducts =
-            program?.products?.filter(
-                (p) => !availableProductCodes.includes(p.code)
-            ) || [];
+        const availableProductCodes = [...selectedProductCodes, ...newProducts.map((p) => p.productCode)];
+        const availableProducts = program?.products?.filter((p) => !availableProductCodes.includes(p.code)) || [];
 
         if (availableProducts.length > 0) {
             setNewProducts([...newProducts, { productCode: "", discount: 0 }]);
@@ -225,9 +300,7 @@ const AttendeeDrawer = ({
     // Check if there are more products available to add
     const hasMoreProductsToAdd = Boolean(
         program?.products?.filter(
-            (p) =>
-                !selectedProductCodes.includes(p.code) &&
-                !newProducts.map((np) => np.productCode).includes(p.code)
+            (p) => !selectedProductCodes.includes(p.code) && !newProducts.map((np) => np.productCode).includes(p.code)
         )?.length
     );
 
@@ -235,9 +308,7 @@ const AttendeeDrawer = ({
     const handleSaveWithNewProducts = async () => {
         try {
             // Get valid products (with product code selected)
-            const validProducts = newProducts.filter(
-                (product) => product.productCode && product.discount >= 0
-            );
+            const validProducts = newProducts.filter((product) => product.productCode && product.discount >= 0);
 
             // Create a complete array of subsidies to send to the API
             // Note: We're using the current state of subsidies, which includes any edits
@@ -245,9 +316,7 @@ const AttendeeDrawer = ({
 
             // Add new subsidies directly to the array
             for (const product of validProducts) {
-                const productDetails = program.products.find(
-                    (p) => p.code === product.productCode
-                );
+                const productDetails = program.products.find((p) => p.code === product.productCode);
 
                 if (productDetails) {
                     // Create a subsidy object
@@ -284,17 +353,15 @@ const AttendeeDrawer = ({
                 id: program._id,
                 body: {
                     programId: program._id,
-                    uin: selectedRow.uin,
-                    vid: selectedRow.vid || "",
+                    uin: personalInfo.uin,
+                    vid: personalInfo.vid,
                     subsidies: formattedSubsidies,
                 },
             }).unwrap();
 
             // Success notification
             NotificationManager.notify({
-                message:
-                    result.message ||
-                    "Beneficiary subsidies updated successfully!",
+                message: result.message || "Beneficiary subsidies updated successfully!",
                 type: "success",
             });
 
@@ -306,9 +373,7 @@ const AttendeeDrawer = ({
         } catch (error) {
             console.error("Error updating subsidies:", error);
             NotificationManager.notify({
-                message:
-                    error?.data?.message ||
-                    "Error updating beneficiary subsidies!",
+                message: error?.data?.message || "Error updating beneficiary subsidies!",
                 type: "error",
             });
         }
@@ -317,22 +382,20 @@ const AttendeeDrawer = ({
     // Close drawer handler that also resets the new products state
     const handleClose = () => {
         // Check if any changes were made but not saved
-        const hasUnsavedChanges = newProducts.length > 0;
+        const hasUnsavedChanges = newProducts.length > 0 || Object.values(editingPersonalInfo).some(Boolean);
 
         if (hasUnsavedChanges) {
             // Optionally show a confirmation dialog here
-            if (
-                window.confirm(
-                    "You have unsaved changes. Are you sure you want to close?"
-                )
-            ) {
+            if (window.confirm("You have unsaved changes. Are you sure you want to close?")) {
                 setNewProducts([]);
                 setShowNewProductForm(false);
+                setEditingPersonalInfo({ uin: false, vid: false });
                 handleDrawerClose();
             }
         } else {
             setNewProducts([]);
             setShowNewProductForm(false);
+            setEditingPersonalInfo({ uin: false, vid: false });
             handleDrawerClose();
         }
     };
@@ -360,19 +423,13 @@ const AttendeeDrawer = ({
                             py: 1.5,
                             backgroundColor: "primary.main",
                             color: "primary.contrastText",
-
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "space-between",
                         }}
                     >
-                        <Typography variant="h6">
-                            Beneficiary Details
-                        </Typography>
-                        <IconButton
-                            onClick={handleClose}
-                            sx={{ color: "inherit" }}
-                        >
+                        <Typography variant="h6">Beneficiary Details</Typography>
+                        <IconButton onClick={handleClose} sx={{ color: "inherit" }}>
                             <CloseIcon />
                         </IconButton>
                     </Box>
@@ -386,22 +443,30 @@ const AttendeeDrawer = ({
                         }}
                     >
                         {/* User Information */}
-                        <Typography
-                            variant="subtitle1"
-                            sx={{ mb: 1.5, fontWeight: 600 }}
-                        >
+                        <Typography variant="subtitle1" sx={{ mb: 1.5, fontWeight: 600 }}>
                             Personal Information
                         </Typography>
-                        <DetailRow label="UIN" value={selectedRow.uin} />
-                        <DetailRow label="VID" value={selectedRow.vid} />
+
+                        <DetailRow
+                            label="UIN"
+                            value={personalInfo.uin}
+                            isEditing={editingPersonalInfo.uin}
+                            onEdit={() => handleEditPersonalInfo("uin")}
+                            onSave={(value) => handleSavePersonalInfo("uin", value)}
+                        />
+
+                        <DetailRow
+                            label="VID"
+                            value={personalInfo.vid}
+                            isEditing={editingPersonalInfo.vid}
+                            onEdit={() => handleEditPersonalInfo("vid")}
+                            onSave={(value) => handleSavePersonalInfo("vid", value)}
+                        />
 
                         <Divider sx={{ my: 2.5 }} />
 
                         {/* Subsidy Information */}
-                        <Typography
-                            variant="subtitle1"
-                            sx={{ mb: 1.5, fontWeight: 600 }}
-                        >
+                        <Typography variant="subtitle1" sx={{ mb: 1.5, fontWeight: 600 }}>
                             Subsidy Information
                         </Typography>
 
@@ -413,21 +478,13 @@ const AttendeeDrawer = ({
                                         key={subsidy._id}
                                         subsidy={subsidy}
                                         handleEditSubsidy={handleEditSubsidy}
-                                        handleRemoveSubsidy={
-                                            handleRemoveSubsidy
-                                        }
-                                        onSaveSubsidy={
-                                            handleSaveWithNewProducts
-                                        }
+                                        handleRemoveSubsidy={handleRemoveSubsidy}
+                                        onSaveSubsidy={handleSaveWithNewProducts}
                                     />
                                 ))}
                             </Box>
                         ) : (
-                            <Typography
-                                variant="body2"
-                                color="text.secondary"
-                                sx={{ mb: 2 }}
-                            >
+                            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                                 No subsidies found
                             </Typography>
                         )}
@@ -435,8 +492,6 @@ const AttendeeDrawer = ({
                         {/* New Products Form Fields */}
                         {showNewProductForm && (
                             <Box sx={{ borderColor: "divider", marginTop: 3 }}>
-                                {/* <Divider sx={{ my: 2.5 }} /> */}
-
                                 {newProducts.map((product, index) => (
                                     <Fade in={true} key={index}>
                                         <Box
@@ -447,20 +502,11 @@ const AttendeeDrawer = ({
                                                 mb: 2,
                                             }}
                                         >
-                                            <FormControl
-                                                variant="outlined"
-                                                required
-                                                sx={{ flex: 3 }}
-                                                size="small"
-                                            >
+                                            <FormControl variant="outlined" required sx={{ flex: 3 }} size="small">
                                                 <Select
                                                     value={product.productCode}
                                                     onChange={(e) =>
-                                                        handleNewProductChange(
-                                                            index,
-                                                            "productCode",
-                                                            e.target.value
-                                                        )
+                                                        handleNewProductChange(index, "productCode", e.target.value)
                                                     }
                                                     displayEmpty
                                                 >
@@ -469,57 +515,27 @@ const AttendeeDrawer = ({
                                                     </MenuItem>
                                                     {program?.products
                                                         ?.filter(
-                                                            (
-                                                                availableProduct
-                                                            ) =>
+                                                            (availableProduct) =>
                                                                 // Not already in subsidies
-                                                                !selectedProductCodes.includes(
-                                                                    availableProduct.code
-                                                                ) &&
+                                                                !selectedProductCodes.includes(availableProduct.code) &&
                                                                 // Not in other new product rows (except this one)
                                                                 !newProducts
-                                                                    .filter(
-                                                                        (
-                                                                            p,
-                                                                            i
-                                                                        ) =>
-                                                                            i !==
-                                                                                index &&
-                                                                            p.productCode
-                                                                    )
-                                                                    .map(
-                                                                        (p) =>
-                                                                            p.productCode
-                                                                    )
-                                                                    .includes(
-                                                                        availableProduct.code
-                                                                    )
+                                                                    .filter((p, i) => i !== index && p.productCode)
+                                                                    .map((p) => p.productCode)
+                                                                    .includes(availableProduct.code)
                                                         )
-                                                        .map(
-                                                            (
-                                                                availableProduct
-                                                            ) => (
-                                                                <MenuItem
-                                                                    key={
-                                                                        availableProduct.code
-                                                                    }
-                                                                    value={
-                                                                        availableProduct.code
-                                                                    }
-                                                                >
-                                                                    {
-                                                                        availableProduct.name
-                                                                    }
-                                                                </MenuItem>
-                                                            )
-                                                        )}
+                                                        .map((availableProduct) => (
+                                                            <MenuItem
+                                                                key={availableProduct.code}
+                                                                value={availableProduct.code}
+                                                            >
+                                                                {availableProduct.name}
+                                                            </MenuItem>
+                                                        ))}
                                                 </Select>
                                             </FormControl>
 
-                                            <FormControl
-                                                variant="outlined"
-                                                sx={{ flex: 1 }}
-                                            >
+                                            <FormControl variant="outlined" sx={{ flex: 1 }}>
                                                 <TextField
                                                     size="small"
                                                     fullWidth
@@ -529,17 +545,11 @@ const AttendeeDrawer = ({
                                                         handleNewProductChange(
                                                             index,
                                                             "discount",
-                                                            Number(
-                                                                e.target.value
-                                                            )
+                                                            Number(e.target.value)
                                                         )
                                                     }
                                                     InputProps={{
-                                                        endAdornment: (
-                                                            <InputAdornment position="end">
-                                                                %
-                                                            </InputAdornment>
-                                                        ),
+                                                        endAdornment: <InputAdornment position="end">%</InputAdornment>,
                                                         inputProps: {
                                                             min: 0,
                                                             max: 100,
@@ -551,11 +561,7 @@ const AttendeeDrawer = ({
                                             <IconButton
                                                 color="error"
                                                 size="small"
-                                                onClick={() =>
-                                                    handleRemoveNewProductField(
-                                                        index
-                                                    )
-                                                }
+                                                onClick={() => handleRemoveNewProductField(index)}
                                             >
                                                 <DeleteIcon />
                                             </IconButton>
@@ -570,7 +576,6 @@ const AttendeeDrawer = ({
                                             pt: 2,
                                             borderColor: "divider",
                                             display: "flex",
-                                            // justifyContent: "flex-end",
                                         }}
                                     >
                                         <Button
@@ -578,18 +583,13 @@ const AttendeeDrawer = ({
                                             disabled={
                                                 isLoading ||
                                                 isUpdating ||
-                                                newProducts.filter(
-                                                    (p) => p.productCode
-                                                ).length === 0
+                                                newProducts.filter((p) => p.productCode).length === 0
                                             }
                                             sx={{ px: 4 }}
                                             onClick={handleSaveWithNewProducts}
                                         >
                                             {isLoading || isUpdating ? (
-                                                <CircularProgress
-                                                    size={24}
-                                                    color="inherit"
-                                                />
+                                                <CircularProgress size={24} color="inherit" />
                                             ) : (
                                                 "Save Changes"
                                             )}
