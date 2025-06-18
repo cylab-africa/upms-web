@@ -10,11 +10,12 @@ import {
     Container,
     Grid,
     Tooltip,
-    DialogActions,
-    Dialog,
-    DialogTitle,
-    DialogContent,
+    IconButton,
+    InputAdornment,
+    Fade,
+    Backdrop,
 } from "@mui/material";
+import { Visibility, VisibilityOff, Email, Lock } from "@mui/icons-material";
 import Button from "../components/Button/Button";
 import Head from "next/head";
 import NotificationManager from "../lib/NotificationManager";
@@ -22,43 +23,9 @@ import styles from "../styles/Home.module.scss";
 import Link from "next/link";
 import Image from "next/image";
 import { setCredentials } from "../lib/features/auth/authSlice";
-import {
-    useLoginMutation,
-    useRequestPasswordResetMutation,
-} from "../lib/features/auth/authApiSlice";
+import { useLoginMutation } from "../lib/features/auth/authApiSlice";
 import { useAppContext } from "../context/AppContext";
-
-const style = {
-    main: {
-        minHeight: "100vh",
-        padding: "4rem 0",
-        flex: 1,
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
-        zIndex: "2",
-        backgroundImage: "url('/img/upanzi-background.png')",
-        backgroundSize: "cover",
-    },
-    BackImage: {
-        width: "100%",
-        height: "100%",
-        objectFit: "cover",
-        position: "fixed",
-        zIndex: 0,
-        opacity: 0.8,
-    },
-    FadeBlock: {
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        padding: "3em",
-        zIndex: 5,
-        backgroundColor: "#000000c7",
-        color: "#fff",
-    },
-};
+import ForgotPasswordModal from "../components/auth/ForgotPasswordModal";
 
 export default function Home() {
     const router = useRouter();
@@ -72,11 +39,8 @@ export default function Home() {
         email: "",
         password: "",
     });
-    const [resetEmail, setResetEmail] = useState("");
-    const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
-
-    const [requestPasswordReset, { isLoading: isResetLoading }] =
-        useRequestPasswordResetMutation();
+    const [showPassword, setShowPassword] = useState(false);
+    const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
 
     const [login, { isLoading: isLoginLoading }] = useLoginMutation();
     const dispatch = useDispatch();
@@ -110,53 +74,6 @@ export default function Home() {
 
         setErrors(newErrors);
         return isValid;
-    };
-    const handleForgotPasswordClick = () => {
-        setIsResetDialogOpen(true);
-    };
-
-    const handleResetDialogClose = () => {
-        setIsResetDialogOpen(false);
-        setResetEmail("");
-        setErrors((prev) => ({ ...prev, resetEmail: "" }));
-    };
-
-    const validateResetEmail = () => {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!resetEmail) {
-            setErrors((prev) => ({ ...prev, resetEmail: "Email is required" }));
-            return false;
-        }
-        if (!emailRegex.test(resetEmail)) {
-            setErrors((prev) => ({
-                ...prev,
-                resetEmail: "Please enter a valid email address",
-            }));
-            return false;
-        }
-        return true;
-    };
-
-    const handleResetSubmit = async () => {
-        if (!validateResetEmail()) return;
-
-        try {
-            await requestPasswordReset({ email: resetEmail }).unwrap();
-            NotificationManager.notify({
-                message:
-                    "Password reset instructions have been sent to your email",
-                type: "success",
-            });
-            handleResetDialogClose();
-        } catch (err) {
-            const errorMessage =
-                err?.data?.message || "Failed to send reset instructions";
-            setErrors((prev) => ({ ...prev, resetEmail: errorMessage }));
-            NotificationManager.notify({
-                message: errorMessage,
-                type: "error",
-            });
-        }
     };
 
     const handleFormSubmit = async (e) => {
@@ -201,9 +118,7 @@ export default function Home() {
                     });
             }
         } catch (err) {
-
-            const errorMessage =
-                err?.data?.message || "Login failed. Please try again.";
+            const errorMessage = err?.data?.message || "Login failed. Please try again.";
             setErrors((prev) => ({
                 ...prev,
                 email: errorMessage,
@@ -232,223 +147,358 @@ export default function Home() {
         }));
     };
 
+    const togglePasswordVisibility = () => {
+        setShowPassword(!showPassword);
+    };
+
     return (
         <div className={styles.container}>
             <Head>
-                <title>UPMS | Home</title>
-                <meta
-                    name="description"
-                    content="Upanzi Program Management System"
-                />
+                <title>UPMS | Login</title>
+                <meta name="description" content="Upanzi Program Management System - Secure Login" />
                 <link rel="icon" href="/favicon.ico" />
             </Head>
-            <main style={style.main}>
-                <Container
-                    maxWidth={"lg"}
-                    sx={{
-                        margin: "auto",
-                        padding: {
-                            xs: "0 1rem",
-                            sm: "0 2rem",
-                            md: "0 3rem",
-                            lg: "0 4rem",
-                        },
-                    }}
-                >
-                    <Paper elevation={1} sx={{ borderRadius: 2 }}>
-                        <Grid
-                            container
+
+            {/* Background with overlay */}
+            <Box
+                sx={{
+                    position: "fixed",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    backgroundImage: "url('/img/upanzi-background.png')",
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    backgroundRepeat: "no-repeat",
+                    // zIndex: -1,
+                }}
+            />
+            <Box
+                sx={{
+                    position: "fixed",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    background: "linear-gradient(135deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.25) 100%)",
+                    // zIndex: -1,
+                }}
+            />
+
+            <main
+                style={{
+                    minHeight: "100vh",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: "2rem 0",
+                }}
+            >
+                <Container maxWidth="lg">
+                    <Fade in={true} timeout={800}>
+                        <Paper
+                            elevation={24}
                             sx={{
-                                height: "80vh",
-                                display: "flex",
-                                alignItems: "center",
+                                borderRadius: 4,
+                                overflow: "hidden",
+                                background: "rgba(255, 255, 255, 0.98)",
+                                backdropFilter: "blur(10px)",
+                                boxShadow: "0 20px 40px rgba(0,0,0,0.3)",
                             }}
                         >
-                            {/* Logo Grid */}
-                            <Grid
-                                item
-                                xs={12}
-                                md={6}
-                                sx={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    padding: 2,
-                                }}
-                            >
-                                <Tooltip title="Read more about Upanzi Network">
-                                    <Link
-                                        href="https://www.africa.engineering.cmu.edu/research/upanzi/index.html"
-                                        target="_blank"
-                                    >
-                                        <Image
-                                            src="/img/Upanzi Network transparent logo.png"
-                                            alt="Upanzi Network transparent logo"
-                                            width={300}
-                                            height={100}
-                                            style={{ width: "100%" }}
-                                            objectFit="contained"
-                                        />
-                                    </Link>
-                                </Tooltip>
-                            </Grid>
-                            {/* Form Grid */}
-                            <Grid
-                                item
-                                xs={12}
-                                md={6}
-                                sx={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    p: { xs: 2, lg: 6 },
-                                }}
-                            >
-                                <Paper
-                                    elevation={1}
+                            <Grid container sx={{ minHeight: "70vh" }}>
+                                {/* Left Panel - Logo & Branding */}
+                                <Grid
+                                    item
+                                    xs={12}
+                                    md={6}
                                     sx={{
-                                        py: 3,
-                                        px: { xs: 3, lg: 6 },
+                                        background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                                        display: "flex",
+                                        flexDirection: "column",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        padding: 4,
+                                        color: "white",
+                                        position: "relative",
+                                        overflow: "hidden",
                                     }}
                                 >
-                                    <Typography variant="h5" gutterBottom>
-                                        Login to your account
-                                    </Typography>
+                                    {/* Decorative elements */}
                                     <Box
-                                        component="form"
-                                        onSubmit={handleFormSubmit}
-                                    >
-                                        <TextField
-                                            onChange={handleChange}
-                                            id="email"
-                                            name="email"
-                                            type="email"
-                                            placeholder="Email"
-                                            fullWidth
-                                            label="Email"
-                                            required
-                                            variant="standard"
-                                            sx={{
-                                                marginBottom: 2,
-                                                marginTop: 2,
-                                            }}
-                                            error={Boolean(errors.email)}
-                                            helperText={errors.email}
-                                            value={formData.email}
-                                        />
-                                        <TextField
-                                            onChange={handleChange}
-                                            id="password"
-                                            name="password"
-                                            placeholder="Your password"
-                                            fullWidth
-                                            label="Password"
-                                            required
-                                            type="password"
-                                            sx={{ marginBottom: 2 }}
-                                            variant="standard"
-                                            error={Boolean(errors.password)}
-                                            helperText={errors.password}
-                                            value={formData.password}
-                                        />
-                                        <Box
-                                            sx={{
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                py: 2,
+                                        sx={{
+                                            position: "absolute",
+                                            top: -50,
+                                            right: -50,
+                                            width: 200,
+                                            height: 200,
+                                            borderRadius: "50%",
+                                            background: "rgba(255,255,255,0.1)",
+                                        }}
+                                    />
+                                    <Box
+                                        sx={{
+                                            position: "absolute",
+                                            bottom: -30,
+                                            left: -30,
+                                            width: 150,
+                                            height: 150,
+                                            borderRadius: "50%",
+                                            background: "rgba(255,255,255,0.05)",
+                                        }}
+                                    />
+
+                                    <Tooltip title="Read more about Upanzi Network">
+                                        <Link
+                                            href="https://www.africa.engineering.cmu.edu/research/upanzi/index.html"
+                                            target="_blank"
+                                            style={{
+                                                display: "block",
+                                                marginBottom: "2rem",
+                                                transition: "transform 0.3s ease",
                                             }}
                                         >
-                                            {!isLoginLoading && (
-                                                <Button
-                                                    onClick={handleFormSubmit}
-                                                    type="submit"
-                                                    fullWidth={true}
-                                                >
-                                                    Login
-                                                </Button>
-                                            )}
-                                            {isLoginLoading && (
-                                                <CircularProgress
+                                            <Image
+                                                src="/img/Upanzi Network transparent logo.png"
+                                                alt="Upanzi Network Logo"
+                                                width={280}
+                                                height={100}
+                                                style={{
+                                                    maxWidth: "100%",
+                                                    height: "auto",
+                                                    filter: "brightness(0) invert(1)",
+                                                }}
+                                            />
+                                        </Link>
+                                    </Tooltip>
+
+                                    <Typography
+                                        variant="h4"
+                                        component="h1"
+                                        sx={{
+                                            fontWeight: 700,
+                                            marginBottom: 2,
+                                            textAlign: "center",
+                                            background: "linear-gradient(45deg, #fff 30%, #f0f0f0 90%)",
+                                            backgroundClip: "text",
+                                            WebkitBackgroundClip: "text",
+                                            WebkitTextFillColor: "transparent",
+                                        }}
+                                    >
+                                        Welcome Back
+                                    </Typography>
+
+                                    <Typography
+                                        variant="body1"
+                                        sx={{
+                                            textAlign: "center",
+                                            opacity: 0.9,
+                                            fontSize: "1.1rem",
+                                            lineHeight: 1.6,
+                                        }}
+                                    >
+                                        Access your Upanzi Program Management System
+                                    </Typography>
+                                </Grid>
+
+                                {/* Right Panel - Login Form */}
+                                <Grid
+                                    item
+                                    xs={12}
+                                    md={6}
+                                    sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        p: { xs: 3, md: 5 },
+                                    }}
+                                >
+                                    <Box sx={{ width: "100%", maxWidth: 400 }}>
+                                        <Typography
+                                            variant="h5"
+                                            component="h2"
+                                            sx={{
+                                                fontWeight: 600,
+                                                marginBottom: 1,
+                                                color: "text.primary",
+                                            }}
+                                        >
+                                            Sign In
+                                        </Typography>
+
+                                        <Typography
+                                            variant="body2"
+                                            sx={{
+                                                color: "text.secondary",
+                                                marginBottom: 4,
+                                            }}
+                                        >
+                                            Enter your credentials to access your account
+                                        </Typography>
+
+                                        <Box component="form" onSubmit={handleFormSubmit}>
+                                            <TextField
+                                                onChange={handleChange}
+                                                id="email"
+                                                name="email"
+                                                type="email"
+                                                placeholder="Enter your email"
+                                                fullWidth
+                                                label="Email Address"
+                                                required
+                                                variant="outlined"
+                                                error={Boolean(errors.email)}
+                                                helperText={errors.email}
+                                                value={formData.email}
+                                                InputProps={{
+                                                    startAdornment: (
+                                                        <InputAdornment position="start">
+                                                            <Email sx={{ color: "text.secondary" }} />
+                                                        </InputAdornment>
+                                                    ),
+                                                }}
+                                                sx={{
+                                                    marginBottom: 3,
+                                                    "& .MuiOutlinedInput-root": {
+                                                        borderRadius: 2,
+                                                        transition: "all 0.3s ease",
+                                                        "&:hover": {
+                                                            transform: "translateY(-1px)",
+                                                            boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                                                        },
+                                                        "&.Mui-focused": {
+                                                            transform: "translateY(-1px)",
+                                                            boxShadow: "0 4px 12px rgba(102, 126, 234, 0.2)",
+                                                        },
+                                                    },
+                                                }}
+                                            />
+
+                                            <TextField
+                                                onChange={handleChange}
+                                                id="password"
+                                                name="password"
+                                                placeholder="Enter your password"
+                                                fullWidth
+                                                label="Password"
+                                                required
+                                                type={showPassword ? "text" : "password"}
+                                                variant="outlined"
+                                                error={Boolean(errors.password)}
+                                                helperText={errors.password}
+                                                value={formData.password}
+                                                InputProps={{
+                                                    startAdornment: (
+                                                        <InputAdornment position="start">
+                                                            <Lock sx={{ color: "text.secondary" }} />
+                                                        </InputAdornment>
+                                                    ),
+                                                    endAdornment: (
+                                                        <InputAdornment position="end">
+                                                            <IconButton
+                                                                aria-label="toggle password visibility"
+                                                                onClick={togglePasswordVisibility}
+                                                                edge="end"
+                                                            >
+                                                                {showPassword ? <VisibilityOff /> : <Visibility />}
+                                                            </IconButton>
+                                                        </InputAdornment>
+                                                    ),
+                                                }}
+                                                sx={{
+                                                    marginBottom: 2,
+                                                    "& .MuiOutlinedInput-root": {
+                                                        borderRadius: 2,
+                                                        transition: "all 0.3s ease",
+                                                        "&:hover": {
+                                                            transform: "translateY(-1px)",
+                                                            boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                                                        },
+                                                        "&.Mui-focused": {
+                                                            transform: "translateY(-1px)",
+                                                            boxShadow: "0 4px 12px rgba(102, 126, 234, 0.2)",
+                                                        },
+                                                    },
+                                                }}
+                                            />
+
+                                            <Box
+                                                sx={{
+                                                    display: "flex",
+                                                    justifyContent: "flex-end",
+                                                    marginBottom: 3,
+                                                }}
+                                            >
+                                                <Typography
+                                                    component="button"
+                                                    type="button"
+                                                    onClick={() => setForgotPasswordOpen(true)}
                                                     sx={{
                                                         color: "primary.main",
+                                                        textDecoration: "none",
+                                                        border: "none",
+                                                        background: "none",
+                                                        cursor: "pointer",
+                                                        fontSize: "0.875rem",
+                                                        fontWeight: 500,
+                                                        transition: "all 0.3s ease",
+                                                        "&:hover": {
+                                                            textDecoration: "underline",
+                                                            color: "primary.dark",
+                                                        },
                                                     }}
-                                                />
-                                            )}
+                                                >
+                                                    Forgot Password?
+                                                </Typography>
+                                            </Box>
+
+                                            <Box sx={{ marginBottom: 2 }}>
+                                                {!isLoginLoading ? (
+                                                    <Button
+                                                        onClick={handleFormSubmit}
+                                                        type="submit"
+                                                        fullWidth={true}
+                                                        sx={{
+                                                            py: 1.5,
+                                                            borderRadius: 2,
+                                                            fontSize: "1rem",
+                                                            fontWeight: 600,
+                                                            textTransform: "none",
+                                                            background:
+                                                                "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                                                            transition: "all 0.3s ease",
+                                                            "&:hover": {
+                                                                transform: "translateY(-2px)",
+                                                                boxShadow: "0 8px 25px rgba(102, 126, 234, 0.4)",
+                                                            },
+                                                        }}
+                                                    >
+                                                        Sign In
+                                                    </Button>
+                                                ) : (
+                                                    <Box
+                                                        sx={{
+                                                            display: "flex",
+                                                            justifyContent: "center",
+                                                            alignItems: "center",
+                                                            py: 1.5,
+                                                        }}
+                                                    >
+                                                        <CircularProgress size={24} sx={{ color: "primary.main" }} />
+                                                    </Box>
+                                                )}
+                                            </Box>
                                         </Box>
-                                        <Typography
-                                            component="button"
-                                            onClick={handleForgotPasswordClick}
-                                            sx={{
-                                                color: "primary.main",
-                                                textDecoration: "none",
-                                                border: "none",
-                                                background: "none",
-                                                cursor: "pointer",
-                                                "&:hover": {
-                                                    textDecoration: "underline",
-                                                },
-                                            }}
-                                        >
-                                            Forgot Password?
-                                        </Typography>
                                     </Box>
-                                </Paper>
+                                </Grid>
                             </Grid>
-                        </Grid>
-                    </Paper>
+                        </Paper>
+                    </Fade>
                 </Container>
             </main>
-            {/* Forgot Password Dialog */}
-            <Dialog
-                open={isResetDialogOpen}
-                onClose={handleResetDialogClose}
-                maxWidth="sm"
-                fullWidth
-            >
-                <DialogTitle>Reset Password</DialogTitle>
-                <DialogContent>
-                    <Typography variant="body2" sx={{ mb: 2 }}>
-                        Enter your email address and we will send you
-                        instructions to reset your password.
-                    </Typography>
-                    <TextField
-                        autoFocus
-                        margin="dense"
-                        id="resetEmail"
-                        label="Email Address"
-                        type="email"
-                        fullWidth
-                        variant="standard"
-                        value={resetEmail}
-                        onChange={(e) => {
-                            setResetEmail(e.target.value);
-                            setErrors((prev) => ({ ...prev, resetEmail: "" }));
-                        }}
-                        error={Boolean(errors.resetEmail)}
-                        helperText={errors.resetEmail}
-                    />
-                </DialogContent>
-                <DialogActions sx={{ px: 3, pb: 2 }}>
-                    <Button
-                        variant="text"
-                        onClick={handleResetDialogClose}
-                        sx={{ color: "text.secondary" }}
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        onClick={handleResetSubmit}
-                        disabled={isResetLoading}
-                    >
-                        {isResetLoading ? (
-                            <CircularProgress size={24} />
-                        ) : (
-                            "Send"
-                        )}
-                    </Button>
-                </DialogActions>
-            </Dialog>
+
+            <ForgotPasswordModal open={forgotPasswordOpen} onClose={() => setForgotPasswordOpen(false)} />
         </div>
     );
 }
