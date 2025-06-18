@@ -67,7 +67,7 @@ export default function Home() {
             newErrors.password = "Password is required";
             isValid = false;
         } else if (formData.password.length < 3) {
-            // @TODO: Change to 8
+            // @TODO: Fix password length validation - should be 8 characters minimum, currently checking for 3
             newErrors.password = "Password must be at least 8 characters";
             isValid = false;
         }
@@ -214,7 +214,9 @@ export default function Home() {
                                     xs={12}
                                     md={6}
                                     sx={{
-                                        background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                                        // background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                                        background: "linear-gradient(135deg, #33a76b 0%, #006631 100%)",
+
                                         display: "flex",
                                         flexDirection: "column",
                                         alignItems: "center",
@@ -279,6 +281,7 @@ export default function Home() {
                                         sx={{
                                             fontWeight: 700,
                                             marginBottom: 2,
+                                            marginTop: 2,
                                             textAlign: "center",
                                             background: "linear-gradient(45deg, #fff 30%, #f0f0f0 90%)",
                                             backgroundClip: "text",
@@ -298,7 +301,7 @@ export default function Home() {
                                             lineHeight: 1.6,
                                         }}
                                     >
-                                        Access your Upanzi Program Management System
+                                        Access your Program Management System
                                     </Typography>
                                 </Grid>
 
