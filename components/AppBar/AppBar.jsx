@@ -38,7 +38,6 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
             title = res[res.length - 1].toLocaleUpperCase();
         }
     }
-    const [anchorElNav, setAnchorElNav] = React.useState(null);
     const [anchorElUser, setAnchorElUser] = React.useState(null);
 
     const handleLogoutClick = () => {
@@ -53,28 +52,14 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
             .map((word) => word.charAt(0))
             .join("") || userLetter;
 
-    const handleAccountClick = () => {
-        handleCloseUserMenu();
-        const user = AuthenticationManager.getLoggedUser();
-        router.push("/" + user.role);
-    };
-
     // Add handler for change password
     const handleChangePasswordClick = () => {
         handleCloseUserMenu();
         setChangePasswordOpen(true);
     };
 
-    const handleOpenNavMenu = (event) => {
-        setAnchorElNav(event.currentTarget);
-    };
-
     const handleOpenUserMenu = (event) => {
         setAnchorElUser(event.currentTarget);
-    };
-
-    const handleCloseNavMenu = () => {
-        setAnchorElNav(null);
     };
 
     const handleCloseUserMenu = () => {
@@ -85,8 +70,8 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
 
     return (
         <>
-            <ResponsiveAppBar position="sticky" top={0} sx={{ backgroundColor: "primary.main" }}>
-                <Container maxWidth="xxl" disableGutters sx={{ px: { xs: 1.5, xxl: 0 } }}>
+            <ResponsiveAppBar position="sticky" top={0} sx={{ backgroundColor: "primary.main", py: 0.5 }}>
+                <Container maxWidth="xl" disableGutters sx={{ px: { xs: 1.5, xxl: 0 } }}>
                     <Toolbar disableGutters sx={{ justifyContent: "space-between" }}>
                         <Typography
                             variant="h6"

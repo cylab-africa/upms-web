@@ -1,14 +1,6 @@
 import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
-import {
-    Box,
-    Button,
-    CircularProgress,
-    Divider,
-    IconButton,
-    Modal,
-    Typography,
-} from "@mui/material";
+import { Box, Button, CircularProgress, Divider, IconButton, Modal, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
@@ -38,11 +30,7 @@ export default function Citizens() {
     const [citizen, setCitizen] = useState({});
     const [openModal, setOpenModal] = useState(false);
 
-    const {
-        isLoading: isCitizensLoading,
-        isError,
-        error,
-    } = useGetCitizensQuery();
+    const { isLoading: isCitizensLoading, isError, error } = useGetCitizensQuery();
     const citizensData = useSelector(selectAllCitizens);
 
     const [loadingUsers, setLoadingUsers] = useState({});
@@ -64,15 +52,7 @@ export default function Citizens() {
                 message: error?.data?.message || "Failed to fetch citizens!",
             });
         }
-    }, [
-        role,
-        router,
-        citizensData,
-        error,
-        isError,
-        setLoading,
-        isCitizensLoading,
-    ]);
+    }, [role, router, citizensData, error, isError, setLoading, isCitizensLoading]);
 
     const handleModalClose = () => {
         setOpenModal(false);
@@ -98,8 +78,7 @@ export default function Citizens() {
                 })
                 .catch((err) => {
                     NotificationManager.notify({
-                        message:
-                            err.data?.message || "Failed to disable Citizen",
+                        message: err.data?.message || "Failed to disable Citizen",
                         type: "error",
                     });
                 })
@@ -123,8 +102,7 @@ export default function Citizens() {
                 })
                 .catch((err) => {
                     NotificationManager.notify({
-                        message:
-                            err.data?.message || "Failed to enable Citizen",
+                        message: err.data?.message || "Failed to enable Citizen",
                         type: "error",
                     });
                 })
@@ -160,10 +138,7 @@ export default function Citizens() {
             flex: 1,
             headerAlign: "center",
             align: "center",
-            renderCell: (params) =>
-                params.row.previous_auth_time
-                    ? params.row.previous_auth_time
-                    : "-",
+            renderCell: (params) => (params.row.previous_auth_time ? params.row.previous_auth_time : "-"),
         },
         {
             field: "is_active",
@@ -177,9 +152,23 @@ export default function Citizens() {
                     {loadingUsers[params.id] ? (
                         <CircularProgress size={20} />
                     ) : (
-                        <Typography>
+                        <Box
+                            sx={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                px: 2,
+                                py: 0.5,
+                                borderRadius: 1,
+                                backgroundColor: params.row.is_active ? "primary.light" : "error.light",
+                                fontWeight: 500,
+                                fontSize: "0.875rem",
+                                minWidth: 80,
+                                justifyContent: "center",
+                                color: "primary.contrastText",
+                            }}
+                        >
                             {params.row.is_active ? "Active" : "Inactive"}
-                        </Typography>
+                        </Box>
                     )}
                 </Box>
             ),
@@ -303,10 +292,7 @@ export default function Citizens() {
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditCitizenForm
-                            onClose={handleModalClose}
-                            citizen={citizen}
-                        />
+                        <EditCitizenForm onClose={handleModalClose} citizen={citizen} />
                     </Box>
                 </Box>
             </Modal>
@@ -367,18 +353,10 @@ const UploadCitizens = ({ onClose }) => {
                 error={uploadError}
             />
             <Box display="flex" justifyContent="flex-end" mt={5} gap={2}>
-                <Button
-                    variant="secondary"
-                    onClick={onClose}
-                    disabled={isLoading}
-                >
+                <Button variant="secondary" onClick={onClose} disabled={isLoading}>
                     Cancel
                 </Button>
-                <Button
-                    variant="contained"
-                    onClick={handleUpload}
-                    disabled={isLoading}
-                >
+                <Button variant="contained" onClick={handleUpload} disabled={isLoading}>
                     {isLoading ? "Uploading..." : "Upload"}
                 </Button>
             </Box>

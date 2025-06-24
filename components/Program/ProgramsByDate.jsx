@@ -1,21 +1,15 @@
-import { History } from "@mui/icons-material";
-import { Box, Divider, Stack, Typography } from "@mui/material";
+import { CalendarToday, Schedule } from "@mui/icons-material";
+import { Box, Card, CardContent, Chip, Paper, Stack, Typography, alpha } from "@mui/material";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import Link from "next/link";
-import React, { useState } from "react";
-import { useSelector } from "react-redux";
-import { selectProgramsByDate } from "../../lib/features/program/programSlice";
+import { useState } from "react";
 
 const ProgramsByDate = ({ programs = [] }) => {
     const [selectedDate, setSelectedDate] = useState(dayjs());
     const today = dayjs();
-
-    // const filteredPrograms = useSelector((state) =>
-    //     selectProgramsByDate(state, selectedDate)
-    // );
 
     const handleDateChange = (newDate) => {
         setSelectedDate(newDate);
@@ -32,152 +26,243 @@ const ProgramsByDate = ({ programs = [] }) => {
     const getFilteredPrograms = () => {
         return programs.filter((program) => {
             const programDate = dayjs(program.startDate);
-            // if (program.status === "APPROVED" || program.status === "PENDING") {
-            return (
-                programDate.format("YYYY-MM-DD") ===
-                selectedDate.format("YYYY-MM-DD")
-            );
-            // }
+            return programDate.format("YYYY-MM-DD") === selectedDate.format("YYYY-MM-DD");
         });
     };
 
     const filteredPrograms = getFilteredPrograms();
 
     return (
-        <Box sx={{ height: "100%" }}>
-            <Box sx={{ padding: 2 }}>
-                <Box
+        <Box sx={{ height: "100%", backgroundColor: "grey.50" }}>
+            {/* Header */}
+            <Paper
+                elevation={0}
+                sx={{
+                    borderRadius: 0,
+                    borderBottom: 1,
+                    borderColor: "divider",
+                    backgroundColor: "white",
+                }}
+            >
+                <Box sx={{ p: 3 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <CalendarToday fontSize="small" color="primary" />
+
+                        <Typography variant="h6" fontWeight={600} color="text.primary">
+                            Programs by Date
+                        </Typography>
+                    </Box>
+                </Box>
+            </Paper>
+
+            {/* Calendar Section */}
+            <Box sx={{ p: 3 }}>
+                <Paper
+                    elevation={0}
                     sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        mb: 2,
+                        borderRadius: 3,
+                        border: 1,
+                        borderColor: "divider",
+                        overflow: "hidden",
                     }}
                 >
-                    <Stack direction="row" spacing={1} alignItems="center">
-                        <History color="primary" />
-                        <Typography variant="h6">Programs by Date</Typography>
-                    </Stack>
-                </Box>
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <DateCalendar
+                            value={selectedDate}
+                            onChange={handleDateChange}
+                            sx={{
+                                width: "100%",
+                                "& .MuiPickersDay-root": {
+                                    borderRadius: 1.5,
+                                },
+                                "& .Mui-selected": {
+                                    backgroundColor: "primary.main",
+                                    "&:hover": {
+                                        backgroundColor: "primary.dark",
+                                    },
+                                },
+                            }}
+                        />
+                    </LocalizationProvider>
+                </Paper>
             </Box>
 
-            <Box sx={{ px: 2 }}>
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DateCalendar
-                        value={selectedDate}
-                        onChange={handleDateChange}
-                        sx={{ width: "100%" }}
+            {/* Programs Section */}
+            <Box sx={{ px: 3, pb: 3 }}>
+                <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 3 }}>
+                    <Schedule color="primary" fontSize="small" />
+                    <Typography variant="h6" fontWeight={600}>
+                        {selectedDate.format("MMM D, YYYY")}
+                    </Typography>
+                    <Chip
+                        label={`${filteredPrograms.length} ${filteredPrograms.length === 1 ? "Program" : "Programs"}`}
+                        size="small"
+                        color="primary"
+                        variant="outlined"
                     />
-                </LocalizationProvider>
-                <Divider sx={{ my: 2 }} />
-            </Box>
+                </Stack>
 
-            <Box sx={{ px: 2 }}>
-                <Typography variant="h6" gutterBottom>
-                    Programs on {selectedDate.format("MMM D, YYYY")}
-                </Typography>
-
-                <Box sx={{ maxHeight: 360, overflowY: "auto", mt: 2 }}>
+                <Box sx={{ maxHeight: 400, overflowY: "auto" }}>
                     {filteredPrograms.length > 0 ? (
-                        filteredPrograms.map((program) => {
-                            const isPast = isPastEvent(program.startDate);
+                        <Stack spacing={2}>
+                            {filteredPrograms.map((program) => {
+                                const isPast = isPastEvent(program.startDate);
 
-                            return (
-                                <Link
-                                    href={`/admin/programs/${program._id}`}
-                                    key={program._id}
-                                    passHref
-                                >
-                                    <Box
+                                return (
+                                    <Card
+                                        component={Link}
+                                        href={`/admin/programs/${program._id}`}
+                                        key={program._id}
+                                        elevation={0}
                                         sx={{
-                                            py: 2,
-                                            transition: "all 0.2s ease-in-out",
-                                            // backgroundColor: isPast ? "grey.100" : "white",
+                                            border: 1,
+                                            borderColor: isPast ? "grey.300" : "divider",
+                                            borderRadius: 3,
+                                            cursor: "pointer",
+                                            transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+                                            opacity: isPast ? 0.85 : 1,
+                                            textDecoration: "none",
+                                            display: "block",
+                                            overflow: "hidden",
+                                            position: "relative",
+                                            backgroundColor: "background.paper",
                                             "&:hover": {
-                                                backgroundColor: "grey.50",
+                                                transform: "translateY(-4px)",
+                                                boxShadow: isPast
+                                                    ? "0 4px 16px rgba(0,0,0,0.12)"
+                                                    : "0 8px 25px rgba(25, 118, 210, 0.15)",
+                                                borderColor: isPast ? "grey.400" : "primary.main",
+                                            },
+                                            "&::before": {
+                                                content: '""',
+                                                position: "absolute",
+                                                left: 0,
+                                                top: 0,
+                                                bottom: 0,
+                                                width: 4,
+                                                background: isPast
+                                                    ? "#4CAF50" // Solid green for completed
+                                                    : "#1976D2", // Solid blue for upcoming
                                             },
                                         }}
                                     >
-                                        <Box
-                                            sx={{
-                                                display: "flex",
-                                                alignItems: "center",
-                                                gap: 2,
-                                            }}
-                                        >
-                                            <Box
-                                                sx={{
-                                                    minWidth: 70,
-                                                    textAlign: "center",
-                                                    padding: 1,
-                                                    borderRadius: 1,
-                                                    backgroundColor: isPast
-                                                        ? "grey.500"
-                                                        : "primary.light",
-                                                    color: "white",
-                                                }}
-                                            >
-                                                <Typography variant="caption">
-                                                    {formatTime(
-                                                        program.startDate
-                                                    )}
-                                                </Typography>
-                                            </Box>
+                                        <CardContent sx={{ p: 3, pl: 4 }}>
+                                            <Stack spacing={2}>
+                                                {/* Header with time and status */}
+                                                <Stack
+                                                    direction="row"
+                                                    justifyContent="space-between"
+                                                    alignItems="flex-start"
+                                                >
+                                                    <Box
+                                                        sx={{
+                                                            display: "inline-flex",
+                                                            alignItems: "center",
+                                                            gap: 1,
+                                                            px: 1.5,
+                                                            py: 0.5,
+                                                            borderRadius: 6,
+                                                            backgroundColor: isPast
+                                                                ? "rgba(76, 175, 80, 0.1)" // Light green background
+                                                                : "rgba(25, 118, 210, 0.1)", // Light blue background
+                                                            border: 1,
+                                                            borderColor: isPast
+                                                                ? "rgba(76, 175, 80, 0.3)" // Green border
+                                                                : "rgba(25, 118, 210, 0.3)", // Blue border
+                                                        }}
+                                                    >
+                                                        <Schedule
+                                                            fontSize="small"
+                                                            sx={{
+                                                                color: isPast ? "#2E7D32" : "#1976D2", // Darker colors for better contrast
+                                                            }}
+                                                        />
+                                                        <Typography
+                                                            variant="caption"
+                                                            fontWeight={600}
+                                                            sx={{
+                                                                color: isPast ? "#2E7D32" : "#1976D2", // Darker colors for better contrast
+                                                            }}
+                                                        >
+                                                            {formatTime(program.startDate)}
+                                                        </Typography>
+                                                    </Box>
 
-                                            <Box sx={{ flex: 1 }}>
+                                                    <Chip
+                                                        label={isPast ? "Completed" : "Upcoming"}
+                                                        size="small"
+                                                        sx={{
+                                                            backgroundColor: isPast
+                                                                ? "rgba(76, 175, 80, 0.15)" // Light green for completed
+                                                                : "rgba(25, 118, 210, 0.15)", // Light blue for upcoming
+                                                            color: isPast ? "#1B5E20" : "#0D47A1", // Much darker text for better contrast
+                                                            borderColor: isPast
+                                                                ? "rgba(76, 175, 80, 0.5)"
+                                                                : "rgba(25, 118, 210, 0.5)",
+                                                            fontWeight: 600,
+                                                            fontSize: "0.75rem",
+                                                        }}
+                                                        variant="outlined"
+                                                    />
+                                                </Stack>
+
+                                                {/* Program name */}
                                                 <Typography
-                                                    variant="h6"
-                                                    fontSize={"1rem"}
+                                                    variant="body1"
                                                     sx={{
-                                                        color: isPast
-                                                            ? "text.secondary"
-                                                            : "primary.main",
-                                                        "&:hover": {
-                                                            color: "primary.dark",
-                                                        },
+                                                        fontWeight: 600,
+                                                        color: isPast ? "#424242" : "#1565C0", // Much better contrast
+                                                        lineHeight: 1.3,
+                                                        mb: 0.5,
                                                     }}
                                                 >
                                                     {program.name}
                                                 </Typography>
 
+                                                {/* Date info */}
                                                 <Typography
-                                                    //   variant="body2"
-                                                    pt={1}
-                                                    fontSize={"14px"}
-                                                    color={
-                                                        isPast
-                                                            ? "text.secondary"
-                                                            : "text.primary"
-                                                    }
+                                                    variant="caption"
+                                                    sx={{
+                                                        color: "#616161", // Darker gray for better readability
+                                                        fontWeight: 500,
+                                                        letterSpacing: 0.5,
+                                                        fontSize: "0.875rem",
+                                                    }}
                                                 >
-                                                    {/* Status: {program.status} */}
-                                                    {new Date(
-                                                        program.startDate
-                                                    ).toLocaleDateString(
-                                                        "en-US",
-                                                        {
-                                                            weekday: "short",
-                                                            year: "numeric",
-                                                            month: "long",
-                                                            day: "numeric",
-                                                        }
-                                                    )}
+                                                    {new Date(program.startDate).toLocaleDateString("en-US", {
+                                                        weekday: "long",
+                                                        month: "short",
+                                                        day: "numeric",
+                                                        year: "numeric",
+                                                    })}
                                                 </Typography>
-                                            </Box>
-                                        </Box>
-                                    </Box>
-                                    <Divider />
-                                </Link>
-                            );
-                        })
+                                            </Stack>
+                                        </CardContent>
+                                    </Card>
+                                );
+                            })}
+                        </Stack>
                     ) : (
-                        <Typography
-                            color="textSecondary"
-                            textAlign={"left"}
-                            align="center"
-                            sx={{ py: 2 }}
+                        <Paper
+                            elevation={0}
+                            sx={{
+                                p: 6,
+                                textAlign: "center",
+                                border: 2,
+                                borderStyle: "dashed",
+                                borderColor: "grey.200",
+                                borderRadius: 3,
+                                backgroundColor: "grey.50",
+                            }}
                         >
-                            No programs scheduled for this date
-                        </Typography>
+                            <CalendarToday sx={{ fontSize: 48, color: "grey.300", mb: 2 }} />
+                            <Typography variant="h6" color="text.secondary" gutterBottom>
+                                No Programs Scheduled
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                There are no programs scheduled for {selectedDate.format("MMM D, YYYY")}
+                            </Typography>
+                        </Paper>
                     )}
                 </Box>
             </Box>

@@ -1,12 +1,6 @@
 import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
-import {
-    Box,
-    CircularProgress,
-    IconButton,
-    Modal,
-    Typography,
-} from "@mui/material";
+import { Box, CircularProgress, IconButton, Modal, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
@@ -19,11 +13,7 @@ import AddUserForm from "../../../components/UserForm/AddUserForm";
 import EditUserForm from "../../../components/UserForm/EditUserForm";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import {
-    selectUsersByRole,
-    useGetUsersQuery,
-    useUpdateUserStatusMutation,
-} from "../../../lib/features/user/userSlice";
+import { selectUsersByRole, useGetUsersQuery, useUpdateUserStatusMutation } from "../../../lib/features/user/userSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Index.module.scss";
 
@@ -35,9 +25,7 @@ export default function ProgramAdmins() {
     const [programAdmin, setProgramAdmin] = useState({});
 
     const { isLoading: isUsersLoading } = useGetUsersQuery();
-    const programAdminUsersData = useSelector((state) =>
-        selectUsersByRole(state, "event_admin")
-    );
+    const programAdminUsersData = useSelector((state) => selectUsersByRole(state, "event_admin"));
 
     const [loadingUsers, setLoadingUsers] = useState({});
 
@@ -78,16 +66,13 @@ export default function ProgramAdmins() {
                 .unwrap()
                 .then((res) => {
                     NotificationManager.notify({
-                        message:
-                            res.message || "Program Admin has been disabled",
+                        message: res.message || "Program Admin has been disabled",
                         type: "warning",
                     });
                 })
                 .catch((err) => {
                     NotificationManager.notify({
-                        message:
-                            err.data?.message ||
-                            "Failed to disable Program Admin",
+                        message: err.data?.message || "Failed to disable Program Admin",
                         type: "error",
                     });
                 })
@@ -106,16 +91,13 @@ export default function ProgramAdmins() {
                 .unwrap()
                 .then((res) => {
                     NotificationManager.notify({
-                        message:
-                            res.message || "Program Admin has been enabled",
+                        message: res.message || "Program Admin has been enabled",
                         type: "success",
                     });
                 })
                 .catch((err) => {
                     NotificationManager.notify({
-                        message:
-                            err.data?.message ||
-                            "Failed to enable Program Admin",
+                        message: err.data?.message || "Failed to enable Program Admin",
                         type: "error",
                     });
                 })
@@ -163,9 +145,23 @@ export default function ProgramAdmins() {
                     {loadingUsers[params.id] ? (
                         <CircularProgress size={20} />
                     ) : (
-                        <Typography>
+                        <Box
+                            sx={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                px: 2,
+                                py: 0.5,
+                                borderRadius: 1,
+                                backgroundColor: params.row.active ? "primary.light" : "error.light",
+                                fontWeight: 500,
+                                fontSize: "0.875rem",
+                                minWidth: 80,
+                                justifyContent: "center",
+                                color: "primary.contrastText",
+                            }}
+                        >
                             {params.row.active ? "Active" : "Inactive"}
-                        </Typography>
+                        </Box>
                     )}
                 </Box>
             ),
@@ -236,21 +232,10 @@ export default function ProgramAdmins() {
     ];
 
     return (
-        <Layout
-            user_role={role}
-            title="Program Admins"
-            appBarTitle="Program Admins"
-        >
+        <Layout user_role={role} title="Program Admins" appBarTitle="Program Admins">
             <Box component="section" className={styles.TopSection}>
-                <ModalButton
-                    text={"Add Program Admin"}
-                    startIcon={<IoMdAdd size={20} />}
-                >
-                    <AddUserForm
-                        onClose={handleModalClose}
-                        role={"event_admin"}
-                        label={"Program Admin"}
-                    />
+                <ModalButton text={"Add Program Admin"} startIcon={<IoMdAdd size={20} />}>
+                    <AddUserForm onClose={handleModalClose} role={"event_admin"} label={"Program Admin"} />
                 </ModalButton>
             </Box>
             <Box component={"section"}>
@@ -259,9 +244,7 @@ export default function ProgramAdmins() {
                     columns={headCells}
                     rows={programAdminUsersData}
                     pageSize={10}
-                    getRowClassName={(params) =>
-                        params.row.active ? "" : "disabled-row"
-                    }
+                    getRowClassName={(params) => (params.row.active ? "" : "disabled-row")}
                     sx={{
                         ".disabled-row": {
                             backgroundColor: "rgba(0, 0, 0, 0.1)",
@@ -284,11 +267,7 @@ export default function ProgramAdmins() {
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditUserForm
-                            onClose={handleModalClose}
-                            user={programAdmin}
-                            label={"Program Admin"}
-                        />
+                        <EditUserForm onClose={handleModalClose} user={programAdmin} label={"Program Admin"} />
                     </Box>
                 </Box>
             </Modal>

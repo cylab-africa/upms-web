@@ -1,16 +1,15 @@
-import { FeedOutlined } from "@mui/icons-material";
-import { Box, Divider, Paper, Typography } from "@mui/material";
+import { FeedOutlined, CalendarToday, AccessTime, Circle } from "@mui/icons-material";
+import { Box, Paper, Typography, Card, CardContent, Chip, Stack, useTheme, alpha } from "@mui/material";
 import Link from "next/link";
 
 const ProgramsByStatus = ({ programs }) => {
+    const theme = useTheme();
     const today = new Date();
 
     const ongoingPrograms = programs.filter((program) => {
         if (program.status === "APPROVED") {
             const startDate = new Date(program.startDate);
             const endDate = new Date(program.endDate);
-
-            // Ongoing if not closed and current date is within start and end dates
             return !program.isClosed && startDate <= today && endDate >= today;
         }
     });
@@ -18,16 +17,11 @@ const ProgramsByStatus = ({ programs }) => {
     const closedPrograms = programs.filter((program) => {
         if (program.status === "APPROVED") {
             const endDate = new Date(program.endDate);
-
-            // Closed if marked as closed or end date is before today
             return program.isClosed && endDate < today;
         }
     });
 
-    const combinedPrograms = [...ongoingPrograms, ...closedPrograms].slice(
-        0,
-        10
-    );
+    const combinedPrograms = [...ongoingPrograms, ...closedPrograms].slice(0, 10);
 
     const formatTime = (dateStr) => {
         return new Date(dateStr).toLocaleTimeString("en-US", {
@@ -37,186 +31,217 @@ const ProgramsByStatus = ({ programs }) => {
         });
     };
 
-    return (
-        <Paper className="card" elevation={1} sx={{ p: 3, height: "100%" }}>
-            <Box display="flex" alignItems="center" gap={1} mb={3}>
-                <FeedOutlined color="primary" />
-                <Typography variant="h6">Administered Programs</Typography>
-            </Box>
+    const formatDate = (dateStr) => {
+        return new Date(dateStr).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+        });
+    };
 
+    const isToday = (dateStr) => {
+        const date = new Date(dateStr);
+        return date.toDateString() === today.toDateString();
+    };
+
+    const getStatusColor = (status) => {
+        return status === "Ongoing"
+            ? { bg: theme.palette.success.main, text: "#fff" }
+            : { bg: theme.palette.grey[400], text: theme.palette.grey[700] };
+    };
+
+    return (
+        <Paper
+            elevation={0}
+            sx={{
+                p: 0,
+                height: "100%",
+                border: `1px solid ${theme.palette.divider}`,
+                borderRadius: 2,
+                overflow: "hidden",
+            }}
+        >
+            {/* Header */}
             <Box
                 sx={{
-                    height: "360px",
+                    p: 3,
+                    background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.1)} 0%, ${alpha(
+                        theme.palette.primary.main,
+                        0.05
+                    )} 100%)`,
+                    borderBottom: `1px solid ${theme.palette.divider}`,
+                }}
+            >
+                <Stack direction="row" alignItems="center" spacing={2}>
+                    <Box
+                        sx={{
+                            borderRadius: 2,
+                            backgroundColor: alpha(theme.palette.primary.main, 0.1),
+                            color: theme.palette.primary.main,
+                        }}
+                    >
+                        <FeedOutlined />
+                    </Box>
+                    <Box>
+                        <Typography variant="h6" fontWeight={600} color="text.primary">
+                            Administered Programs
+                        </Typography>
+                    </Box>
+                </Stack>
+            </Box>
+
+            {/* Content */}
+            <Box
+                sx={{
+                    height: "400px",
                     overflowY: "auto",
+                    p: 2,
                     "&::-webkit-scrollbar": {
-                        width: "6px",
+                        width: "4px",
                     },
                     "&::-webkit-scrollbar-track": {
-                        background: "#f1f1f1",
-                        borderRadius: "10px",
+                        backgroundColor: "transparent",
                     },
                     "&::-webkit-scrollbar-thumb": {
-                        background: "#888",
-                        borderRadius: "10px",
+                        backgroundColor: alpha(theme.palette.primary.main, 0.3),
+                        borderRadius: "20px",
                     },
                     "&::-webkit-scrollbar-thumb:hover": {
-                        background: "#555",
+                        backgroundColor: alpha(theme.palette.primary.main, 0.5),
                     },
                 }}
             >
-                {/* <pre>{JSON.stringify(filteredPrograms, null, 4)}</pre> */}
                 {combinedPrograms.length > 0 ? (
-                    combinedPrograms.map((program, index) => {
-                        const status = program.isClosed ? "Closed" : "Ongoing";
+                    <Stack spacing={2}>
+                        {combinedPrograms.map((program) => {
+                            const status = program.isClosed ? "Closed" : "Ongoing";
+                            const statusColor = getStatusColor(status);
+                            const startsToday = isToday(program.startDate);
+                            const endsToday = isToday(program.endDate);
 
-                        return (
-                            <Box key={program._id} backgroundColor="k">
+                            return (
                                 <Link
+                                    key={program._id}
                                     href={`/admin/programs/${program._id}`}
-                                    passHref
-                                    style={{
-                                        textDecoration: "none",
-                                        color: "inherit",
-                                    }}
+                                    style={{ textDecoration: "none" }}
                                 >
-                                    <Box
+                                    <Card
+                                        variant="outlined"
                                         sx={{
                                             cursor: "pointer",
-                                            transition: "all 0.2s ease-in-out",
+                                            transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+                                            border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
                                             "&:hover": {
-                                                backgroundColor:
-                                                    "rgba(0, 0, 0, 0.04)",
-                                                borderRadius: 1,
+                                                transform: "translateY(-2px)",
+                                                boxShadow: `0 8px 25px ${alpha(theme.palette.primary.main, 0.15)}`,
+                                                borderColor: alpha(theme.palette.primary.main, 0.3),
                                             },
-                                            pt: 2,
                                         }}
                                     >
-                                        <Box
-                                            display="flex"
-                                            alignItems="center"
-                                            gap={2}
-                                        >
-                                            <Box
-                                                sx={{
-                                                    minWidth: "70px",
-                                                    textAlign: "center",
-                                                    backgroundColor: "grey.300",
-                                                    // backgroundColor:
-                                                    //     status === "Closed" ? "grey.500" : "primary.light",
-                                                    // color: "white",
-                                                    color: "text.secondary",
-
-                                                    borderRadius: 1,
-                                                    p: 1,
-                                                    display: {
-                                                        xs: "none",
-                                                        lg: "block",
-                                                    },
-                                                }}
-                                            >
-                                                <Typography variant="caption">
-                                                    {formatTime(
-                                                        program.startDate
-                                                    )}
-                                                </Typography>
-                                            </Box>
-                                            <Box flex={1}>
-                                                <Typography
-                                                    variant="body1"
-                                                    fontWeight={500}
-                                                    sx={{
-                                                        color: "text.secondary",
-                                                        transition:
-                                                            "color 0.2s ease-in-out",
-                                                        "&:hover": {
-                                                            color: "primary.main",
-                                                        },
-                                                    }}
-                                                >
-                                                    {program.name}
-                                                </Typography>
-                                                <Box
-                                                    display={"flex"}
-                                                    alignItems={"center"}
-                                                    gap={1}
+                                        <CardContent sx={{ p: 2.5, "&:last-child": { pb: 2.5 } }}>
+                                            <Stack spacing={2}>
+                                                <Stack
+                                                    direction="row"
+                                                    justifyContent="space-between"
+                                                    alignItems="flex-start"
                                                 >
                                                     <Typography
-                                                        variant="caption"
-                                                        py={1}
-                                                        color="text.secondary"
-                                                    >
-                                                        {new Date(
-                                                            program.startDate
-                                                        ).toLocaleDateString(
-                                                            "en-US",
-                                                            {
-                                                                weekday:
-                                                                    "short",
-                                                                year: "numeric",
-                                                                month: "long",
-                                                                day: "numeric",
-                                                            }
-                                                        )}
-                                                    </Typography>
-                                                    <Typography
-                                                        variant="caption"
+                                                        variant="subtitle1"
+                                                        fontWeight={600}
                                                         sx={{
-                                                            display:
-                                                                "inline-block",
-                                                            padding: "2px 10px",
-                                                            backgroundColor:
-                                                                status ===
-                                                                "Ongoing"
-                                                                    ? "primary.light"
-                                                                    : "grey.300",
-
-                                                            color:
-                                                                status ===
-                                                                "Ongoing"
-                                                                    ? "white"
-                                                                    : "text.secondary",
-                                                            borderRadius:
-                                                                "20px",
+                                                            color: "text.primary",
+                                                            lineHeight: 1.3,
+                                                            flex: 1,
+                                                            mr: 2,
                                                         }}
                                                     >
-                                                        {status}
+                                                        {program.name}
                                                     </Typography>
-                                                    {(program.startDate ===
-                                                        today ||
-                                                        program.endDate ===
-                                                            today) && (
-                                                        <Typography
-                                                            variant="caption"
-                                                            sx={{
-                                                                display:
-                                                                    "inline-block",
-                                                                padding:
-                                                                    "2px 10px",
-                                                                backgroundColor:
-                                                                    "yellow.300",
-                                                                borderRadius:
-                                                                    "20px",
-                                                            }}
-                                                        >
-                                                            {program.startDate ===
-                                                            today
-                                                                ? "Starts today"
-                                                                : "Ends today"}
+                                                    <Chip
+                                                        icon={
+                                                            <Circle
+                                                                sx={{
+                                                                    fontSize: "12px !important",
+                                                                }}
+                                                            />
+                                                        }
+                                                        label={status}
+                                                        size="small"
+                                                        sx={{
+                                                            backgroundColor: statusColor.bg,
+                                                            color: statusColor.text,
+                                                            fontWeight: 500,
+                                                            fontSize: "0.75rem",
+                                                            height: 24,
+                                                        }}
+                                                    />
+                                                </Stack>
+
+                                                {/* Date and time info */}
+                                                <Stack direction="row" spacing={3} alignItems="center">
+                                                    <Stack direction="row" spacing={1} alignItems="center">
+                                                        <CalendarToday sx={{ fontSize: 16, color: "text.secondary" }} />
+                                                        <Typography variant="body2" color="text.secondary">
+                                                            {formatDate(program.startDate)}
                                                         </Typography>
-                                                    )}
-                                                </Box>
-                                            </Box>
-                                        </Box>
-                                        <Divider sx={{ mt: 2 }} />
-                                    </Box>
+                                                    </Stack>
+
+                                                    <Stack direction="row" spacing={1} alignItems="center">
+                                                        <AccessTime sx={{ fontSize: 16, color: "text.secondary" }} />
+                                                        <Typography variant="body2" color="text.secondary">
+                                                            {formatTime(program.startDate)}
+                                                        </Typography>
+                                                    </Stack>
+                                                </Stack>
+
+                                                {/* Today indicators */}
+                                                {(startsToday || endsToday) && (
+                                                    <Chip
+                                                        label={startsToday ? "Starts Today" : "Ends Today"}
+                                                        size="small"
+                                                        sx={{
+                                                            backgroundColor: alpha(theme.palette.warning.main, 0.1),
+                                                            color: theme.palette.warning.main,
+                                                            fontWeight: 500,
+                                                            alignSelf: "flex-start",
+                                                            fontSize: "0.7rem",
+                                                            height: 22,
+                                                        }}
+                                                    />
+                                                )}
+                                            </Stack>
+                                        </CardContent>
+                                    </Card>
                                 </Link>
-                            </Box>
-                        );
-                    })
+                            );
+                        })}
+                    </Stack>
                 ) : (
-                    <Typography color="text.secondary">
-                        No programs found with the selected criteria
-                    </Typography>
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            height: "100%",
+                            textAlign: "center",
+                            py: 4,
+                        }}
+                    >
+                        <FeedOutlined
+                            sx={{
+                                fontSize: 48,
+                                color: "text.disabled",
+                                mb: 2,
+                            }}
+                        />
+                        <Typography variant="h6" color="text.secondary" gutterBottom>
+                            No Programs Found
+                        </Typography>
+                        <Typography variant="body2" color="text.disabled">
+                            No programs match the selected criteria
+                        </Typography>
+                    </Box>
                 )}
             </Box>
         </Paper>
