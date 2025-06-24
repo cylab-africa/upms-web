@@ -7,10 +7,7 @@ import Layout from "../../../components/Layout/Layout";
 import { useAppContext } from "../../../context/AppContext";
 import NotificationManager from "../../../lib/NotificationManager";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import {
-    selectAllCitizens,
-    useGetCitizensQuery,
-} from "../../../lib/features/citizen/citizenSlice";
+import { selectAllCitizens, useGetCitizensQuery } from "../../../lib/features/citizen/citizenSlice";
 
 export default function Citizens() {
     const router = useRouter();
@@ -63,22 +60,39 @@ export default function Citizens() {
             headerAlign: "center",
             align: "center",
         },
+        {
+            field: "is_active",
+            headerName: "Status",
+            // width: 200
+            flex: 1,
+            headerAlign: "center",
+            align: "center",
+            renderCell: (params) => (
+                <Box
+                    sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        px: 2,
+                        py: 0.5,
+                        borderRadius: 1,
+                        backgroundColor: params.row.is_active ? "primary.light" : "error.light",
+                        fontWeight: 500,
+                        fontSize: "0.875rem",
+                        minWidth: 80,
+                        justifyContent: "center",
+                        color: "primary.contrastText",
+                    }}
+                >
+                    {params.row.is_active ? "Active" : "Inactive"}
+                </Box>
+            ),
+        },
     ];
 
     return (
-        <Layout
-            user_role={role}
-            sx={{ mb: 1 }}
-            title={"Citizens"}
-            appBarTitle="Citizens"
-        >
+        <Layout user_role={role} sx={{ mb: 1 }} title={"Citizens"} appBarTitle="Citizens">
             <Box component={"section"}>
-                <DataTable
-                    title={"Citizens"}
-                    columns={headCells}
-                    rows={data}
-                    pageSize={10}
-                />
+                <DataTable title={"Citizens"} columns={headCells} rows={data} pageSize={10} />
             </Box>
         </Layout>
     );

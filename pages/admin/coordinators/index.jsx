@@ -1,12 +1,6 @@
 import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
-import {
-    Box,
-    CircularProgress,
-    IconButton,
-    Modal,
-    Typography,
-} from "@mui/material";
+import { Box, CircularProgress, IconButton, Modal, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
@@ -19,11 +13,7 @@ import AddUserForm from "../../../components/UserForm/AddUserForm";
 import EditUserForm from "../../../components/UserForm/EditUserForm";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import {
-    selectUsersByRole,
-    useGetUsersQuery,
-    useUpdateUserStatusMutation,
-} from "../../../lib/features/user/userSlice";
+import { selectUsersByRole, useGetUsersQuery, useUpdateUserStatusMutation } from "../../../lib/features/user/userSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Index.module.scss";
 
@@ -36,9 +26,7 @@ export default function Coordinators() {
     const [loadingUsers, setLoadingUsers] = useState({});
 
     const { isError, error, isLoading: isUsersLoading } = useGetUsersQuery();
-    const coordinatorUsersData = useSelector((state) =>
-        selectUsersByRole(state, "coordinator")
-    );
+    const coordinatorUsersData = useSelector((state) => selectUsersByRole(state, "coordinator"));
 
     const [updateUserStatus] = useUpdateUserStatusMutation();
 
@@ -70,9 +58,7 @@ export default function Coordinators() {
                 })
                 .catch((err) => {
                     NotificationManager.notify({
-                        message:
-                            err.data?.message ||
-                            "Failed to disable coordinator",
+                        message: err.data?.message || "Failed to disable coordinator",
                         type: "error",
                     });
                 })
@@ -97,8 +83,7 @@ export default function Coordinators() {
                 })
                 .catch((err) => {
                     NotificationManager.notify({
-                        message:
-                            err.data?.message || "Failed to enable coordinator",
+                        message: err.data?.message || "Failed to enable coordinator",
                         type: "error",
                     });
                 })
@@ -156,9 +141,23 @@ export default function Coordinators() {
                     {loadingUsers[params.id] ? (
                         <CircularProgress size={20} />
                     ) : (
-                        <Typography>
+                        <Box
+                            sx={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                px: 2,
+                                py: 0.5,
+                                borderRadius: 1,
+                                backgroundColor: params.row.active ? "primary.light" : "error.light",
+                                fontWeight: 500,
+                                fontSize: "0.875rem",
+                                minWidth: 80,
+                                justifyContent: "center",
+                                color: "primary.contrastText",
+                            }}
+                        >
                             {params.row.active ? "Active" : "Inactive"}
-                        </Typography>
+                        </Box>
                     )}
                 </Box>
             ),
@@ -230,31 +229,15 @@ export default function Coordinators() {
     ];
 
     return (
-        <Layout
-            user_role={role}
-            title={"Coordinators"}
-            appBarTitle="Coordinators"
-        >
+        <Layout user_role={role} title={"Coordinators"} appBarTitle="Coordinators">
             <Box component="section" className={styles.TopSection}>
-                <ModalButton
-                    text={"Add Coordinator"}
-                    startIcon={<IoMdAdd size={20} />}
-                >
-                    <AddUserForm
-                        onClose={handleModalClose}
-                        role={"coordinator"}
-                        label={"Coordinator"}
-                    />
+                <ModalButton text={"Add Coordinator"} startIcon={<IoMdAdd size={20} />}>
+                    <AddUserForm onClose={handleModalClose} role={"coordinator"} label={"Coordinator"} />
                 </ModalButton>
             </Box>
             {/* <pre>{JSON.stringify(coordinatorUsersData, null, 4)}</pre> */}
             <Box component={"section"}>
-                <DataTable
-                    title={"Coordinators"}
-                    columns={headCells}
-                    rows={coordinatorUsersData}
-                    pageSize={10}
-                />
+                <DataTable title={"Coordinators"} columns={headCells} rows={coordinatorUsersData} pageSize={10} />
             </Box>
             <Modal
                 open={openModal}
@@ -269,11 +252,7 @@ export default function Coordinators() {
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditUserForm
-                            onClose={handleModalClose}
-                            user={coordinator}
-                            label={"Coordinator"}
-                        />
+                        <EditUserForm onClose={handleModalClose} user={coordinator} label={"Coordinator"} />
                     </Box>
                 </Box>
             </Modal>

@@ -10,6 +10,8 @@ import {
     Button,
     Typography,
     Paper,
+    Alert,
+    Chip,
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { useAppContext } from "../../context/AppContext";
@@ -21,46 +23,46 @@ import dayjs from "dayjs";
 import { useGetProgramsQuery } from "../../lib/features/program/programSlice";
 import NotificationManager from "../../lib/NotificationManager";
 
-function AuditLogModal({
-    filters,
-    setFilters,
-    setSelectedUsername,
-    selectedUsername,
-    onSearch,
-}) {
+const DateItem = styled(Paper)(({ theme }) => ({
+    backgroundColor: "transparent",
+    boxShadow: "none",
+    ...theme.typography.body2,
+    textAlign: "center",
+    color: theme.palette.text.secondary,
+}));
+
+function AuditLogModal({ onSearch }) {
     const { setOpenModal } = useAppContext();
     const [uniqueUsernames, setUniqueUsernames] = useState([]);
     const [uniqueProgramNames, setUniqueProgramNames] = useState([]);
+    const [selectedUsername, setSelectedUsername] = useState("");
+    const [filters, setFilters] = useState({
+        programName: "",
+        username: "",
+        fromDate: null,
+        toDate: null,
+    });
+    const [dateError, setDateError] = useState("");
 
     // Use RTK Query hook for programs
-    const { data: programsData, error: programsError } = useGetProgramsQuery();
-
-    const DateItem = styled(Paper)(({ theme }) => ({
-        backgroundColor: "transparent",
-        boxShadow: "none",
-        ...theme.typography.body2,
-        textAlign: "center",
-        color: theme.palette.text.secondary,
-    }));
+    const { data: programsData, error: programsError, isLoading: isProgramsLoading } = useGetProgramsQuery();
 
     const currentDate = dayjs();
 
     // Process programs data when it arrives
     useEffect(() => {
         if (programsData) {
-            // Process usernames
-            const usernameDataSet = new Set(
-                Object.values(programsData.entities).map((item) =>
-                    JSON.stringify({
-                        creator_name: item.creatorName,
+            // Process usernames with better deduplication
+            const usernameMap = new Map();
+            Object.values(programsData.entities).forEach((item) => {
+                if (item.creator && item.creatorName) {
+                    usernameMap.set(item.creator, {
                         creator: item.creator,
-                    })
-                )
-            );
-            const usernameData = Array.from(usernameDataSet).map(
-                (usernameStr) => JSON.parse(usernameStr)
-            );
-            setUniqueUsernames(usernameData);
+                        creator_name: item.creatorName,
+                    });
+                }
+            });
+            setUniqueUsernames(Array.from(usernameMap.values()));
         }
 
         if (programsError) {
@@ -86,17 +88,42 @@ function AuditLogModal({
         [programsData]
     );
 
+    const validateDateRange = (fromDate, toDate) => {
+        if (fromDate && toDate) {
+            if (toDate.isBefore(fromDate)) {
+                return "End date cannot be before start date";
+            }
+            const daysDiff = toDate.diff(fromDate, "day");
+            if (daysDiff > 365) {
+                return "Date range cannot exceed 365 days";
+            }
+        }
+        return "";
+    };
+
     const handleInputChange = (eventOrDate, field) => {
         if (field === "toDate" || field === "fromDate") {
-            setFilters((prevFilters) => ({
-                ...prevFilters,
+            const newFilters = {
+                ...filters,
                 [field]: eventOrDate,
-            }));
+            };
+
+            // Validate date range
+            const error = validateDateRange(
+                field === "fromDate" ? eventOrDate : filters.fromDate,
+                field === "toDate" ? eventOrDate : filters.toDate
+            );
+            setDateError(error);
+
+            setFilters(newFilters);
         } else {
             const { name, value } = eventOrDate.target;
             if (name === "username") {
                 setSelectedUsername(value);
+                setFilters((prev) => ({ ...prev, username: value }));
                 fetchProgramNamesForUsername(value);
+                // Clear program selection when username changes
+                setFilters((prev) => ({ ...prev, programName: "" }));
             } else {
                 setFilters((prevFilters) => ({
                     ...prevFilters,
@@ -106,140 +133,194 @@ function AuditLogModal({
         }
     };
 
+    const handleClearFilters = () => {
+        setFilters({
+            programName: "",
+            username: "",
+            fromDate: null,
+            toDate: null,
+        });
+        setSelectedUsername("");
+        setUniqueProgramNames([]);
+        setDateError("");
+    };
+
     const handleSubmit = (e) => {
         e.preventDefault();
+
+        if (dateError) {
+            NotificationManager.notify({
+                message: dateError,
+                type: "error",
+            });
+            return;
+        }
+
+        // Ensure at least one filter is applied
+        const hasFilters = filters.username || filters.programName || filters.fromDate || filters.toDate;
+        if (!hasFilters) {
+            NotificationManager.notify({
+                message: "Please select at least one filter",
+                type: "warning",
+            });
+            return;
+        }
+
         onSearch(filters);
-        setFilters({});
-        setSelectedUsername("");
         setOpenModal(false);
     };
 
+    const getActiveFiltersCount = () => {
+        let count = 0;
+        if (filters.username) count++;
+        if (filters.programName) count++;
+        if (filters.fromDate) count++;
+        if (filters.toDate) count++;
+        return count;
+    };
+
     return (
-        <Box component="form" onSubmit={handleSubmit}>
-            <Typography variant="h5">Filter Logs</Typography>
-            <Box pb={3} pt={1}>
-                <Divider />
+        <Box
+            component="form"
+            onSubmit={handleSubmit}
+            sx={{
+                width: "100%",
+                maxWidth: 800,
+                p: 2,
+                overflow: "hidden",
+            }}
+        >
+            <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+                <Typography variant="h5">Filter Audit Logs</Typography>
+                {getActiveFiltersCount() > 0 && (
+                    <Chip
+                        label={`${getActiveFiltersCount()} filter${getActiveFiltersCount() > 1 ? "s" : ""} active`}
+                        color="primary"
+                        size="small"
+                    />
+                )}
             </Box>
-            <Grid container spacing={6}>
-                <Grid item xs={6}>
-                    <Box mb={4}>
-                        <FormControl fullWidth required>
-                            <InputLabel id="username">Username</InputLabel>
-                            <Select
-                                labelId="username"
-                                name="username"
-                                id="username"
-                                label="Username"
-                                value={selectedUsername}
-                                onChange={handleInputChange}
-                            >
-                                {uniqueUsernames.map((username) => (
-                                    <MenuItem
-                                        key={username.creator}
-                                        value={username.creator}
-                                    >
-                                        {username.creator_name}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-                    </Box>
-                    <Box mb={4}>
-                        <FormControl fullWidth>
-                            <InputLabel id="programName">
-                                Program name
-                            </InputLabel>
-                            <Select
-                                labelId="programName"
-                                name="programName"
-                                id="programName"
-                                label="Program name"
-                                value={filters?.programName}
-                                onChange={handleInputChange}
-                            >
-                                {uniqueProgramNames.map((programName) => (
-                                    <MenuItem
-                                        key={programName.eventID}
-                                        value={programName.eventID}
-                                    >
-                                        {programName.name}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-                    </Box>
-                </Grid>
-                <Grid item xs={6}>
-                    <LocalizationProvider dateAdapter={AdapterDayjs}>
-                        <DemoContainer
-                            components={["DatePicker", "DatePicker"]}
+
+            <Divider sx={{ mb: 3 }} />
+
+            {dateError && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                    {dateError}
+                </Alert>
+            )}
+
+            <Grid container spacing={4}>
+                {/* Username Filter */}
+                <Grid item xs={12} sm={6}>
+                    <FormControl fullWidth size="medium">
+                        <InputLabel id="username-label">Username</InputLabel>
+                        <Select
+                            labelId="username-label"
+                            name="username"
+                            id="username"
+                            label="Username"
+                            value={selectedUsername}
+                            onChange={handleInputChange}
+                            disabled={isProgramsLoading}
                         >
-                            <Grid container pt="unset">
-                                <Grid item xs={12}>
-                                    <Box mb={4} mt={-1}>
-                                        <DateItem>
-                                            <DemoItem>
-                                                <DatePicker
-                                                    slotProps={{
-                                                        textField: {
-                                                            size: "medium",
-                                                        },
-                                                    }}
-                                                    maxDate={currentDate}
-                                                    label="Start Date"
-                                                    name="fromDate"
-                                                    value={filters?.fromDate}
-                                                    onChange={(newValue) =>
-                                                        handleInputChange(
-                                                            newValue,
-                                                            "fromDate"
-                                                        )
-                                                    }
-                                                />
-                                            </DemoItem>
-                                        </DateItem>
-                                    </Box>
-                                </Grid>
-                                <Grid item xs={12}>
-                                    <Box mb={4}>
-                                        <DateItem>
-                                            <DemoItem>
-                                                <DatePicker
-                                                    slotProps={{
-                                                        textField: {
-                                                            size: "medium",
-                                                        },
-                                                    }}
-                                                    maxDate={currentDate}
-                                                    label="End Date"
-                                                    value={filters?.toDate}
-                                                    name="toDate"
-                                                    onChange={(newValue) =>
-                                                        handleInputChange(
-                                                            newValue,
-                                                            "toDate"
-                                                        )
-                                                    }
-                                                />
-                                            </DemoItem>
-                                        </DateItem>
-                                    </Box>
-                                </Grid>
-                            </Grid>
-                        </DemoContainer>
+                            <MenuItem value="">
+                                <em>All Users</em>
+                            </MenuItem>
+                            {uniqueUsernames.map((username) => (
+                                <MenuItem key={username.creator} value={username.creator}>
+                                    {username.creator_name}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+                </Grid>
+
+                {/* Program Filter */}
+                <Grid item xs={12} sm={6}>
+                    <FormControl fullWidth size="medium" disabled={!selectedUsername}>
+                        <InputLabel id="program-label">Program Name</InputLabel>
+                        <Select
+                            labelId="program-label"
+                            name="programName"
+                            id="programName"
+                            label="Program Name"
+                            value={filters?.programName || ""}
+                            onChange={handleInputChange}
+                        >
+                            <MenuItem value="">
+                                <em>All Programs</em>
+                            </MenuItem>
+                            {uniqueProgramNames.map((program) => (
+                                <MenuItem key={program.eventID} value={program.eventID}>
+                                    {program.name}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+                    {!selectedUsername && (
+                        <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: "block" }}>
+                            Select a username first to filter by program
+                        </Typography>
+                    )}
+                </Grid>
+
+                {/* Date Filters */}
+                <Grid item xs={12} sm={6}>
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <DatePicker
+                            label="Start Date"
+                            value={filters?.fromDate}
+                            onChange={(newValue) => handleInputChange(newValue, "fromDate")}
+                            maxDate={currentDate}
+                            slotProps={{
+                                textField: {
+                                    size: "medium",
+                                    fullWidth: true,
+                                },
+                            }}
+                        />
+                    </LocalizationProvider>
+                </Grid>
+
+                <Grid item xs={12} sm={6}>
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <DatePicker
+                            label="End Date"
+                            value={filters?.toDate}
+                            onChange={(newValue) => handleInputChange(newValue, "toDate")}
+                            maxDate={currentDate}
+                            minDate={filters?.fromDate}
+                            slotProps={{
+                                textField: {
+                                    size: "medium",
+                                    fullWidth: true,
+                                },
+                            }}
+                        />
                     </LocalizationProvider>
                 </Grid>
             </Grid>
-            <Box mt={5}>
-                <Divider />
-            </Box>
-            <Box display="flex" justifyContent="flex-end" mt={2}>
-                {/* <Button variant="outlined" onClick={() => setOpenModal(false)}>
-                    Cancel
-                </Button> */}
-                <Button variant="contained" type="submit" color="primary">
-                    Search logs
+
+            <Divider sx={{ my: 3 }} />
+
+            <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
+                <Button variant="text" onClick={handleClearFilters} disabled={getActiveFiltersCount() === 0}>
+                    Clear All Filters
                 </Button>
+
+                <Box display="flex" gap={2} flexWrap="wrap">
+                    <Button variant="outlined" onClick={() => setOpenModal(false)}>
+                        Cancel
+                    </Button>
+                    <Button
+                        variant="contained"
+                        type="submit"
+                        color="primary"
+                        disabled={getActiveFiltersCount() === 0 || !!dateError}
+                    >
+                        Apply Filters
+                    </Button>
+                </Box>
             </Box>
         </Box>
     );
