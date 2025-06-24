@@ -31,7 +31,7 @@ export default function Layout({
                         <Box
                             component="section"
                             sx={{ flexGrow: 1, py: 3, px: { xs: 1.5, xxl: 0 } }}
-                            maxWidth={"xxl"}
+                            maxWidth={"xl"}
                             minHeight={"80vh"}
                             margin={"auto"}
                         >
