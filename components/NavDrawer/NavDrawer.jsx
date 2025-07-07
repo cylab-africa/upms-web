@@ -1,10 +1,11 @@
 import {
-    Menu as MenuIcon,
+    AdminPanelSettings as AdminPanelSettingsIcon,
+    ChevronLeft,
+    ChevronRight,
     ManageAccounts as ManageAccountsIcon,
     SupervisorAccount as SupervisorAccountIcon,
-    AdminPanelSettings as AdminPanelSettingsIcon,
 } from "@mui/icons-material";
-import { Divider, IconButton, Typography, useMediaQuery } from "@mui/material";
+import { Box, Divider, IconButton, Tooltip, Typography, useMediaQuery } from "@mui/material";
 import MuiDrawer from "@mui/material/Drawer";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
@@ -13,17 +14,16 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import { styled, useTheme } from "@mui/material/styles";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/router";
 import React, { useEffect } from "react";
-import styles from "./NavDrawer.module.scss";
-import Link from "next/link";
+import { HiViewGrid } from "react-icons/hi";
+import { MdGroups, MdOutlineExtension } from "react-icons/md";
 import { PiUsersFourBold } from "react-icons/pi";
 import { TbCalendarEvent } from "react-icons/tb";
-import { HiViewGrid, HiDocumentReport } from "react-icons/hi";
-import { MdGroups, MdOutlineExtension } from "react-icons/md";
 import { TiThList } from "react-icons/ti";
 
-const drawerWidth = 240;
+const drawerWidth = 260;
 
 const openedMixin = (theme) => ({
     width: drawerWidth,
@@ -40,9 +40,9 @@ const closedMixin = (theme) => ({
         duration: theme.transitions.duration.leavingScreen,
     }),
     overflowX: "hidden",
-    width: `calc(${theme.spacing(7)} + 1px)`,
+    width: `calc(${theme.spacing(9)} + 1px)`,
     [theme.breakpoints.up("sm")]: {
-        width: `calc(${theme.spacing(8)} + 1px)`,
+        width: `calc(${theme.spacing(10)} + 1px)`,
     },
 });
 
@@ -50,8 +50,10 @@ const DrawerHeader = styled("div")(({ theme }) => ({
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-start",
-    padding: theme.spacing(0, 1),
-    ...theme.mixins.toolbar,
+    padding: theme.spacing(2, 2),
+    minHeight: 72,
+    borderBottom: `1px solid ${theme.palette.divider}`,
+    backgroundColor: theme.palette.background.paper,
 }));
 
 const Drawer = styled(MuiDrawer, {
@@ -63,11 +65,45 @@ const Drawer = styled(MuiDrawer, {
     boxSizing: "border-box",
     ...(open && {
         ...openedMixin(theme),
-        "& .MuiDrawer-paper": openedMixin(theme),
+        "& .MuiDrawer-paper": {
+            ...openedMixin(theme),
+            borderRight: `1px solid ${theme.palette.divider}`,
+            backgroundColor: theme.palette.background.paper,
+        },
     }),
     ...(!open && {
         ...closedMixin(theme),
-        "& .MuiDrawer-paper": closedMixin(theme),
+        "& .MuiDrawer-paper": {
+            ...closedMixin(theme),
+            borderRight: `1px solid ${theme.palette.divider}`,
+            backgroundColor: theme.palette.background.paper,
+        },
+    }),
+}));
+
+// Floating chevron toggle button
+const ChevronToggle = styled(IconButton)(({ theme, open }) => ({
+    position: "absolute",
+    right: -12,
+    top: "50%",
+    transform: "translateY(-50%)",
+    zIndex: 2000,
+    backgroundColor: theme.palette.background.paper,
+    color: theme.palette.primary.main,
+    width: 36,
+    height: 36,
+    border: `1px solid ${theme.palette.primary.main}`,
+    "&:hover": {
+        backgroundColor: theme.palette.primary.main,
+        color: "white",
+        transform: "translateY(-50%) scale(1.1)",
+        boxShadow: theme.shadows[8],
+    },
+    "& .MuiSvgIcon-root": {
+        fontSize: "1.6rem",
+    },
+    transition: theme.transitions.create(["background-color", "transform", "color", "box-shadow"], {
+        duration: theme.transitions.duration.short,
     }),
 }));
 
@@ -76,37 +112,69 @@ const NavItem = ({ icon: Icon, label, path, open, color }) => {
     const theme = useTheme();
     const isActive = router.pathname === path || router.pathname === path.slice(0, -1);
 
+    const handleNavClick = () => {
+        router.push(path);
+    };
+
     return (
-        <ListItem disablePadding sx={{ display: "block" }} onClick={() => router.push(path)}>
-            <ListItemButton
-                sx={{
-                    minHeight: 48,
-                    justifyContent: open ? "initial" : "center",
-                    px: 2.5,
-                    backgroundColor: isActive ? theme.palette.action.selected : "inherit",
-                }}
-            >
-                <ListItemIcon
+        <Tooltip title={!open ? label : ""} placement="right" arrow>
+            <ListItem disablePadding sx={{ display: "block" }}>
+                <ListItemButton
+                    onClick={handleNavClick}
                     sx={{
-                        minWidth: 0,
-                        marginRight: open ? 1.5 : "auto",
-                        justifyContent: "center",
-                        color: isActive ? color : "inherit",
+                        minHeight: 48,
+                        justifyContent: open ? "initial" : "center",
+                        px: 2.5,
+                        mx: 1,
+                        borderRadius: 2,
+                        mb: 0.5,
+                        backgroundColor: isActive 
+                            ? `${theme.palette.primary.main}25` 
+                            : "transparent",
+                        color: isActive ? theme.palette.primary.main : theme.palette.text.primary,
+                        border: isActive ? `1px solid ${theme.palette.primary.main}25` : "none",
+                        "&:hover": {
+                            backgroundColor: isActive 
+                                ? `${theme.palette.primary.main}20` 
+                                : theme.palette.action.hover,
+                            transform: "translateX(4px)",
+                        },
+                        transition: theme.transitions.create(["background-color", "transform"], {
+                            duration: theme.transitions.duration.short,
+                        }),
                     }}
                 >
-                    <Icon size={22} />
-                </ListItemIcon>
-                <ListItemText
-                    primary={label}
-                    sx={{
-                        opacity: open ? 1 : 0,
-                        color: isActive ? color : "inherit",
-                    }}
-                />
-            </ListItemButton>
-        </ListItem>
+                    <ListItemIcon
+                        sx={{
+                            minWidth: 0,
+                            marginRight: open ? 2 : "auto",
+                            justifyContent: "center",
+                            color: "inherit",
+                        }}
+                    >
+                        <Icon size={22} />
+                    </ListItemIcon>
+                    <ListItemText
+                        primary={label}
+                        sx={{
+                            opacity: open ? 1 : 0,
+                            "& .MuiListItemText-primary": {
+                                fontWeight: isActive ? 600 : 500,
+                                fontSize: "0.9rem",
+                            },
+                        }}
+                    />
+                </ListItemButton>
+            </ListItem>
+        </Tooltip>
     );
 };
+
+const SectionDivider = ({ open }) => (
+    <Box sx={{ px: open ? 2 : 1, py: 1 }}>
+        <Divider sx={{ opacity: 0.6 }} />
+    </Box>
+);
 
 export default function NavDrawer({ user_role, sx }) {
     const theme = useTheme();
@@ -122,226 +190,129 @@ export default function NavDrawer({ user_role, sx }) {
     }, [isMobile]);
 
     const role = user_role === "event_admin" ? "program_admin" : user_role;
-    // const role = user_role;
-
-    // Update path construction
-    const getPath = (basePath) => {
-        if (user_role === "event_admin") {
-            return basePath.replace("/program_admin/", "/event_admin/");
-        }
-        return basePath;
-    };
 
     return (
-        <Drawer variant="permanent" open={open}>
-            <DrawerHeader>
-                <IconButton onClick={handleDrawerSwitch} title={open ? "Click to Collapse" : "Click to Expand"}>
-                    <MenuIcon />
-                </IconButton>
-
-                <Link style={{ opacity: open ? 1 : 0 }} className={styles.HeaderLink} href="/admin">
-                    <Image
-                        src="/img/Upanzi Network transparent logo.png"
-                        alt="CMU Programs"
-                        className={styles.img}
-                        width={open ? 35 : 30}
-                        height={open ? 35 : 30}
-                    />
-
-                    <Typography variant="h6" sx={{ marginLeft: 1, color: "primary.main" }}>
-                        UPMS
-                    </Typography>
-                </Link>
-            </DrawerHeader>
-
-            <Divider />
-
-            <List sx={{ pt: 0 }}>
-                <NavItem icon={HiViewGrid} label="Dashboard" path={`/${role}`} open={open} color="primary.main" />
-                <Divider />
-
-                <NavItem
-                    icon={TbCalendarEvent}
-                    label="Programs"
-                    path={`/${role}/programs`}
-                    // path={getPath(`/${role}/programs`)}
-                    open={open}
-                    color="primary.main"
-                />
-
-                <Divider />
-
-                {role === "admin" && (
-                    <>
-                        <NavItem
-                            icon={AdminPanelSettingsIcon}
-                            label="Admins"
-                            path="/admin/admins"
-                            open={open}
-                            color="primary.main"
+        <Box sx={{ position: "relative" }}>
+            <Drawer variant="permanent" open={open}>
+                <DrawerHeader>
+                    <Link
+                        style={{
+                            display: "flex",
+                            alignItems: "center",
+                            textDecoration: "none",
+                            transition: "opacity 0.3s ease",
+                        }}
+                        href="/admin"
+                    >
+                        <Image
+                            src="/img/Upanzi Network transparent logo.png"
+                            alt="CMU Programs"
+                            layout="fixed"
+                            width={60}
+                            height={20}
+                            objectFit="contain"
                         />
+                        <Box sx={{ ml: 1.5 }}>
+                            <Typography variant="h6" sx={{ color: "primary.main", fontWeight: 700 }}>
+                                UPMS
+                            </Typography>
+                        </Box>
+                    </Link>
+                </DrawerHeader>
 
-                        <Divider />
+                <List sx={{ pt: 2, pb: 2, flex: 1 }}>
+                    <NavItem icon={HiViewGrid} label="Dashboard" path={`/${role}`} open={open} />
 
-                        <NavItem
-                            icon={ManageAccountsIcon}
-                            label="Program Admins"
-                            path="/admin/program_admins"
-                            open={open}
-                            color="primary.main"
-                        />
+                    <SectionDivider open={open} />
 
-                        <Divider />
+                    <NavItem icon={TbCalendarEvent} label="Programs" path={`/${role}/programs`} open={open} />
 
-                        <NavItem
-                            icon={SupervisorAccountIcon}
-                            label="Coordinators"
-                            path="/admin/coordinators"
-                            open={open}
-                            color="primary.main"
-                        />
+                    {role === "admin" && (
+                        <>
+                            <SectionDivider open={open} />
 
-                        <Divider />
+                            <NavItem icon={AdminPanelSettingsIcon} label="Admins" path="/admin/admins" open={open} />
 
-                        <NavItem
-                            icon={MdGroups}
-                            label="Viewers"
-                            path="/admin/viewers"
-                            open={open}
-                            color="primary.main"
-                        />
+                            <NavItem
+                                icon={ManageAccountsIcon}
+                                label="Program Admins"
+                                path="/admin/program_admins"
+                                open={open}
+                            />
 
-                        <Divider />
+                            <NavItem
+                                icon={SupervisorAccountIcon}
+                                label="Coordinators"
+                                path="/admin/coordinators"
+                                open={open}
+                            />
 
-                        <NavItem
-                            icon={MdOutlineExtension}
-                            label="Integrators"
-                            path="/admin/integrators"
-                            open={open}
-                            color="primary.main"
-                        />
+                            <NavItem icon={MdGroups} label="Viewers" path="/admin/viewers" open={open} />
 
-                        <Divider />
+                            <NavItem
+                                icon={MdOutlineExtension}
+                                label="Integrators"
+                                path="/admin/integrators"
+                                open={open}
+                            />
 
-                        <NavItem
-                            icon={PiUsersFourBold}
-                            label="Citizens"
-                            path="/admin/citizens"
-                            open={open}
-                            color="primary.main"
-                        />
+                            <NavItem icon={PiUsersFourBold} label="Citizens" path="/admin/citizens" open={open} />
 
-                        <Divider />
+                            <SectionDivider open={open} />
 
-                        <NavItem
-                            icon={TiThList}
-                            label="Audit Logs"
-                            path="/admin/audit-logs"
-                            open={open}
-                            color="primary.main"
-                        />
+                            <NavItem icon={TiThList} label="Audit Logs" path="/admin/audit-logs" open={open} />
+                        </>
+                    )}
 
-                        <Divider />
+                    {role === "program_admin" && (
+                        <>
+                            <SectionDivider open={open} />
 
-                        {/* <NavItem
-                            icon={HiDocumentReport}
-                            label="Reports"
-                            path="/admin/reports"
-                            open={open}
-                            color="primary.main"
-                        />
+                            <NavItem
+                                icon={SupervisorAccountIcon}
+                                label="Coordinators"
+                                path="/program_admin/coordinators"
+                                open={open}
+                            />
 
-                        <Divider /> */}
-                    </>
-                )}
+                            <NavItem
+                                icon={MdOutlineExtension}
+                                label="Integrators"
+                                path="/program_admin/integrators"
+                                open={open}
+                            />
 
-                {role === "program_admin" && (
-                    <>
-                        <NavItem
-                            icon={SupervisorAccountIcon}
-                            label="Coordinators"
-                            path="/program_admin/coordinators"
-                            open={open}
-                            color="primary.main"
-                        />
+                            <SectionDivider open={open} />
 
-                        <Divider />
+                            <NavItem icon={TiThList} label="Audit Logs" path="/program_admin/audit-logs" open={open} />
+                        </>
+                    )}
 
-                        <NavItem
-                            icon={MdOutlineExtension}
-                            label="Integrators"
-                            path="/program_admin/integrators"
-                            open={open}
-                            color="primary.main"
-                        />
-                        <Divider />
+                    {role === "viewer" && (
+                        <>
+                            <SectionDivider open={open} />
 
-                        <NavItem
-                            icon={TiThList}
-                            label="Audit Logs"
-                            path="/program_admin/audit-logs"
-                            open={open}
-                            color="primary.main"
-                        />
+                            <NavItem icon={AdminPanelSettingsIcon} label="Admins" path="/viewer/admins" open={open} />
 
-                        <Divider />
+                            <NavItem
+                                icon={SupervisorAccountIcon}
+                                label="Coordinators"
+                                path="/viewer/coordinators"
+                                open={open}
+                            />
 
-                        {/* <NavItem
-                            icon={HiDocumentReport}
-                            label="Reports"
-                            path="/program_admin/reports"
-                            open={open}
-                            color="primary.main"
-                        />
+                            <NavItem icon={MdGroups} label="Viewers" path="/viewer/viewers" open={open} />
 
-                        <Divider /> */}
-                    </>
-                )}
+                            <NavItem icon={PiUsersFourBold} label="Participants" path="/viewer/citizens" open={open} />
+                        </>
+                    )}
+                </List>
 
-                {role === "viewer" && (
-                    <>
-                        <NavItem
-                            icon={AdminPanelSettingsIcon}
-                            label="Admins"
-                            path="/viewer/admins"
-                            open={open}
-                            color="primary.main"
-                        />
-
-                        <Divider />
-
-                        <NavItem
-                            icon={SupervisorAccountIcon}
-                            label="Coordinators"
-                            path="/viewer/coordinators"
-                            open={open}
-                            color="primary.main"
-                        />
-
-                        <Divider />
-
-                        <NavItem
-                            icon={MdGroups}
-                            label="Viewers"
-                            path="/viewer/viewers"
-                            open={open}
-                            color="primary.main"
-                        />
-
-                        <Divider />
-
-                        <NavItem
-                            icon={PiUsersFourBold}
-                            label="Participants"
-                            path="/viewer/citizens"
-                            open={open}
-                            color="primary.main"
-                        />
-
-                        <Divider />
-                    </>
-                )}
-            </List>
-        </Drawer>
+                {/* Floating Chevron Toggle */}
+                <ChevronToggle open={open} onClick={handleDrawerSwitch}>
+                    {open ? <ChevronLeft /> : <ChevronRight />}
+                </ChevronToggle>
+            </Drawer>
+        </Box>
     );
 }

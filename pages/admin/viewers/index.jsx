@@ -1,14 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
-import {
-    Box,
-    Modal,
-    IconButton,
-    Typography,
-    Divider,
-    CircularProgress,
-} from "@mui/material";
+import { Box, Modal, IconButton, Typography, Divider, CircularProgress } from "@mui/material";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
 import styles from "./Index.module.scss";
@@ -23,11 +16,7 @@ import { IoMdAdd } from "react-icons/io";
 import { TbReload } from "react-icons/tb";
 import { BiReset } from "react-icons/bi";
 import { CiEdit } from "react-icons/ci";
-import {
-    selectUsersByRole,
-    useGetUsersQuery,
-    useUpdateUserStatusMutation,
-} from "../../../lib/features/user/userSlice";
+import { selectUsersByRole, useGetUsersQuery, useUpdateUserStatusMutation } from "../../../lib/features/user/userSlice";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 
@@ -39,9 +28,7 @@ export default function Viewers() {
     const [openModal, setOpenModal] = useState(false);
 
     const { isError, error, isLoading: isUsersLoading } = useGetUsersQuery();
-    const viewerUsersData = useSelector((state) =>
-        selectUsersByRole(state, "viewer")
-    );
+    const viewerUsersData = useSelector((state) => selectUsersByRole(state, "viewer"));
 
     const [loadingUsers, setLoadingUsers] = useState({});
     const [updateUserStatus] = useUpdateUserStatusMutation();
@@ -61,15 +48,7 @@ export default function Viewers() {
                 message: error?.data?.message || "Failed to fetch viewers!",
             });
         }
-    }, [
-        role,
-        router,
-        viewerUsersData,
-        isError,
-        error,
-        setLoading,
-        isUsersLoading,
-    ]);
+    }, [role, router, viewerUsersData, isError, error, setLoading, isUsersLoading]);
 
     const handleModalClose = () => {
         setOpenModal(false);
@@ -96,8 +75,7 @@ export default function Viewers() {
                 })
                 .catch((err) => {
                     NotificationManager.notify({
-                        message:
-                            err.data?.message || "Failed to disable Viewer",
+                        message: err.data?.message || "Failed to disable Viewer",
                         type: "error",
                     });
                 })
@@ -167,9 +145,23 @@ export default function Viewers() {
                     {loadingUsers[params.id] ? (
                         <CircularProgress size={20} />
                     ) : (
-                        <Typography>
+                        <Box
+                            sx={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                px: 2,
+                                py: 0.5,
+                                borderRadius: 1,
+                                backgroundColor: params.row.active ? "primary.light" : "error.light",
+                                fontWeight: 500,
+                                fontSize: "0.875rem",
+                                minWidth: 80,
+                                justifyContent: "center",
+                                color: "primary.contrastText",
+                            }}
+                        >
                             {params.row.active ? "Active" : "Inactive"}
-                        </Typography>
+                        </Box>
                     )}
                 </Box>
             ),
@@ -242,25 +234,13 @@ export default function Viewers() {
     return (
         <Layout user_role={role} title={"Viewers"} appBarTitle="Viewers">
             <Box component="section" className={styles.TopSection}>
-                <ModalButton
-                    text={"Add viewer"}
-                    startIcon={<IoMdAdd size={20} />}
-                >
-                    <AddUserForm
-                        onClose={handleModalClose}
-                        role={"viewer"}
-                        label={"Viewer"}
-                    />
+                <ModalButton text={"Add viewer"} startIcon={<IoMdAdd size={20} />}>
+                    <AddUserForm onClose={handleModalClose} role={"viewer"} label={"Viewer"} />
                 </ModalButton>
             </Box>
             <Box component={"section"}>
                 {/* <Divider sx={{ mb: 1 }} /> */}
-                <DataTable
-                    title={"Viewers"}
-                    columns={headCells}
-                    rows={viewerUsersData}
-                    pageSize={10}
-                />
+                <DataTable title={"Viewers"} columns={headCells} rows={viewerUsersData} pageSize={10} />
             </Box>
             <Modal
                 open={openModal}
@@ -275,11 +255,7 @@ export default function Viewers() {
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditUserForm
-                            onClose={handleModalClose}
-                            user={viewer}
-                            label={"Viewer"}
-                        />
+                        <EditUserForm onClose={handleModalClose} user={viewer} label={"Viewer"} />
                     </Box>
                 </Box>
             </Modal>

@@ -1,6 +1,6 @@
-import { EditOutlined } from "@mui/icons-material";
+import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
-import { Box, IconButton, Modal, Typography } from "@mui/material";
+import { Box, CircularProgress, IconButton, Modal, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
@@ -13,10 +13,7 @@ import AddUserForm from "../../../components/UserForm/AddUserForm";
 import EditUserForm from "../../../components/UserForm/EditUserForm";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import {
-    selectUsersByRole,
-    useGetUsersQuery,
-} from "../../../lib/features/user/userSlice";
+import { selectUsersByRole, useGetUsersQuery, useUpdateUserStatusMutation } from "../../../lib/features/user/userSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Admin.module.scss";
 
@@ -26,11 +23,12 @@ export default function Admins() {
     const { setLoading } = useAppContext();
     const [admin, setAdmin] = useState({});
     const [openModal, setOpenModal] = useState(false);
+    const [loadingUsers, setLoadingUsers] = useState({});
 
     const { isLoading: isUsersLoading, isError, error } = useGetUsersQuery();
-    const adminUsersData = useSelector((state) =>
-        selectUsersByRole(state, "admin")
-    );
+    const adminUsersData = useSelector((state) => selectUsersByRole(state, "admin"));
+
+    const [updateUserStatus] = useUpdateUserStatusMutation();
 
     useEffect(() => {
         if (role !== "admin") {
@@ -44,20 +42,61 @@ export default function Admins() {
 
         if (isError || !adminUsersData) {
             NotificationManager.notify({
-                message:
-                    error?.data?.message || "Failed to fetch administrators!",
+                message: error?.data?.message || "Failed to fetch administrators!",
                 type: "error",
             });
         }
-    }, [
-        role,
-        router,
-        adminUsersData,
-        error,
-        isError,
-        setLoading,
-        isUsersLoading,
-    ]);
+    }, [role, router, adminUsersData, error, isError, setLoading, isUsersLoading]);
+
+    const disableAdmin = useCallback(
+        (id) => {
+            setLoadingUsers((prev) => ({ ...prev, [id]: true }));
+
+            updateUserStatus({ userId: id, status: false })
+                .unwrap()
+                .then((res) => {
+                    NotificationManager.notify({
+                        message: res.message || "Admin has been disabled",
+                        type: "success",
+                    });
+                })
+                .catch((err) => {
+                    NotificationManager.notify({
+                        message: err.data?.message || "Failed to disable admin",
+                        type: "error",
+                    });
+                })
+                .finally(() => {
+                    setLoadingUsers((prev) => ({ ...prev, [id]: false }));
+                });
+        },
+        [updateUserStatus]
+    );
+
+    const enableAdmin = useCallback(
+        (id) => {
+            setLoadingUsers((prev) => ({ ...prev, [id]: true }));
+
+            updateUserStatus({ userId: id, status: true })
+                .unwrap()
+                .then((res) => {
+                    NotificationManager.notify({
+                        message: res.message || "Admin has been enabled",
+                        type: "success",
+                    });
+                })
+                .catch((err) => {
+                    NotificationManager.notify({
+                        message: err.data?.message || "Failed to enable admin",
+                        type: "error",
+                    });
+                })
+                .finally(() => {
+                    setLoadingUsers((prev) => ({ ...prev, [id]: false }));
+                });
+        },
+        [updateUserStatus]
+    );
 
     const handleModalClose = () => {
         setOpenModal(false);
@@ -104,9 +143,29 @@ export default function Admins() {
             headerAlign: "center",
             align: "center",
             renderCell: (params) => (
-                <Typography>
-                    {params.row.active ? "Active" : "Inactive"}
-                </Typography>
+                <Box>
+                    {loadingUsers[params.id] ? (
+                        <CircularProgress size={20} />
+                    ) : (
+                        <Box
+                            sx={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                px: 2,
+                                py: 0.5,
+                                borderRadius: 1,
+                                backgroundColor: params.row.active ? "primary.light" : "error.light",
+                                fontWeight: 500,
+                                fontSize: "0.875rem",
+                                minWidth: 80,
+                                justifyContent: "center",
+                                color: "primary.contrastText",
+                            }}
+                        >
+                            {params.row.active ? "Active" : "Inactive"}
+                        </Box>
+                    )}
+                </Box>
             ),
         },
         {
@@ -122,9 +181,52 @@ export default function Admins() {
                     icon={<EditOutlined color="primary" fontSize="small" />}
                     label="Update Admin"
                     onClick={editAdmin(params.row)}
-                    key={params.id}
+                    key={`edit-${params.id}`}
                     showInMenu
                 />,
+                params.row.active ? (
+                    <GridActionsCellItem
+                        icon={
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    gap: 0.5,
+                                    alignItems: "center",
+                                    cursor: "pointer",
+                                }}
+                                variant="text"
+                                color="inherit"
+                            >
+                                <CachedOutlined color="error" />
+                            </Box>
+                        }
+                        onClick={() => disableAdmin(params.id)}
+                        label="Disable"
+                        key={`disable-${params.id}`}
+                        showInMenu
+                    />
+                ) : (
+                    <GridActionsCellItem
+                        icon={
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    gap: 0.5,
+                                    alignItems: "center",
+                                    cursor: "pointer",
+                                }}
+                                variant="text"
+                                color="inherit"
+                            >
+                                <CachedOutlined color="primary" />
+                            </Box>
+                        }
+                        onClick={() => enableAdmin(params.id)}
+                        label="Enable"
+                        key={`enable-${params.id}`}
+                        showInMenu
+                    />
+                ),
             ],
         },
     ];
@@ -132,24 +234,12 @@ export default function Admins() {
     return (
         <Layout user_role={role} title="Admins" appBarTitle="Admins">
             <Box component="section" className={styles.TopSection}>
-                <ModalButton
-                    text={"Add Admin"}
-                    startIcon={<IoMdAdd size={20} />}
-                >
-                    <AddUserForm
-                        role={"admin"}
-                        onClose={handleModalClose}
-                        label={"Admin"}
-                    />
+                <ModalButton text={"Add Admin"} startIcon={<IoMdAdd size={20} />}>
+                    <AddUserForm role={"admin"} onClose={handleModalClose} label={"Admin"} />
                 </ModalButton>
             </Box>
             <Box component={"section"}>
-                <DataTable
-                    title={"Admins"}
-                    columns={headCells}
-                    rows={adminUsersData}
-                    pageSize={10}
-                />
+                <DataTable title={"Admins"} columns={headCells} rows={adminUsersData} pageSize={10} />
             </Box>
             <Modal
                 open={openModal}
@@ -164,11 +254,7 @@ export default function Admins() {
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditUserForm
-                            onClose={handleModalClose}
-                            user={admin}
-                            label={"Admin"}
-                        />
+                        <EditUserForm onClose={handleModalClose} user={admin} label={"Admin"} />
                     </Box>
                 </Box>
             </Modal>

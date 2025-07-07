@@ -1,131 +1,100 @@
-import React from "react";
-import {
-    BarChart,
-    Bar,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    Legend,
-    ResponsiveContainer,
-} from "recharts";
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell, CartesianGrid } from "recharts";
 
-const ProgramStatusChart = (props) => {
-    const { list, ...counts } = props.programs;
-    const now = new Date();
-
-    // Color palette definition - using professional, accessible colors
+const ProgramStatusChart = ({ programs }) => {
+    // Professional color palette
     const colors = {
-        // Status colors
         approved: "#2E7D32", // Deep green
-        rejected: "#D32F2F", // Deep red
         pending: "#1976D2", // Deep blue
-        notApproved: "#ED6C02", // Deep orange
-
-        // Date-based colors
-        open: "#00796B", // Teal
+        notApproved: "#FF9800", // Orange
+        rejected: "#D32F2F", // Deep red
         closed: "#5E35B1", // Deep purple
-        ongoing: "#F57C00", // Orange
     };
 
-    const getCurrentStatus = (program) => {
-        const startDate = new Date(program.startDate);
-        const endDate = new Date(program.endDate);
+    // Prepare data using backend response directly
+    const chartData = [
+        {
+            name: "Approved",
+            count: programs.numberOfApprovedPrograms || 0,
+            color: colors.approved,
+        },
+        {
+            name: "Pending",
+            count: programs.numberOfPendingPrograms || 0,
+            color: colors.pending,
+        },
+        {
+            name: "Not Approved",
+            count: programs.numberOfNotApprovedPrograms || 0,
+            color: colors.notApproved,
+        },
+        {
+            name: "Rejected",
+            count: programs.numberOfRejectedPrograms || 0,
+            color: colors.rejected,
+        },
+        {
+            name: "Closed",
+            count: programs.numberOfClosedPrograms || 0,
+            color: colors.closed,
+        },
+    ];
 
-        // Status Group
-        if (program.status === "NOT-APPROVED") return "notApproved";
-        if (program.status === "REJECTED") return "rejected";
-        if (program.status === "PENDING") return "pending";
-        if (program.status === "APPROVED") return "approved";
-
-        // Date Group
-        if (program.status === "APPROVED") {
-            if (startDate > now) return "upcoming";
-            if (endDate < now) return "closed";
-            return "ongoing";
+    const CustomTooltip = ({ active, payload, label }) => {
+        if (active && payload && payload.length) {
+            const data = payload[0];
+            return (
+                <div
+                    style={{
+                        backgroundColor: "white",
+                        padding: "12px",
+                        border: "1px solid #e0e0e0",
+                        borderRadius: "8px",
+                        boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                    }}
+                >
+                    <p style={{ margin: 0, fontWeight: 600, color: "#333" }}>{label}</p>
+                    <p style={{ margin: "4px 0 0 0", color: "#666" }}>Count: {data.value}</p>
+                </div>
+            );
         }
-
-        return "other";
-    };
-
-    const processData = () => {
-        const statusCounts = list.reduce((acc, program) => {
-            const status = getCurrentStatus(program);
-            acc[status] = (acc[status] || 0) + 1;
-            return acc;
-        }, {});
-
-        return [
-            {
-                group: "Status",
-                approved: counts.numberOfApprovedPrograms || 0,
-                rejected: statusCounts.rejected || 0,
-                pending: counts.numberOfPendingPrograms || 0,
-                notApproved: counts.numberOfNotApprovedPrograms || 0,
-            },
-            {
-                group: "Date",
-                open_approved: counts.numberOfApprovedPrograms || 0,
-                closed_approved: counts.numberOfClosedPrograms || 0,
-                ongoing_approved:
-                    list?.filter((program) => {
-                        return (
-                            program.status === "APPROVED" &&
-                            new Date(program.startDate) <= now &&
-                            new Date(program.endDate) >= now
-                        );
-                    }).length  || 0,
-            },
-        ];
+        return null;
     };
 
     return (
-        <ResponsiveContainer width="100%" height={360}>
-            <BarChart
-                data={processData()}
-                margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
-                barSize={50}
-                barGap={4}
-                barCategoryGap={5}
-            >
-                {/* <CartesianGrid strokeDasharray="3 3" /> */}
-                <XAxis dataKey="group" />
-                <YAxis />
-                <Tooltip />
-                <Legend layout="vertical" verticalAlign='top' align="right" />
-
-                {/* Status Group */}
-                <Bar
-                    dataKey="approved"
-                    name="Approved"
-                    fill={colors.approved}
-                />
-                <Bar
-                    dataKey="rejected"
-                    name="Rejected"
-                    fill={colors.rejected}
-                />
-                <Bar dataKey="pending" name="Pending" fill={colors.pending} />
-                <Bar
-                    dataKey="notApproved"
-                    name="Not Approved"
-                    fill={colors.notApproved}
-                />
-
-                {/* Date Group */}
-                <Bar dataKey="open_approved" name="Open" fill={colors.open} />
-                <Bar
-                    dataKey="closed_approved"
-                    name="Closed"
-                    fill={colors.closed}
-                />
-                <Bar
-                    dataKey="ongoing_approved"
-                    name="Ongoing"
-                    fill={colors.ongoing}
-                />
-            </BarChart>
-        </ResponsiveContainer>
+        <div
+            style={{
+                width: "100%",
+                height: "300px",
+                padding: "0 20px",
+            }}
+        >
+            <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 20, right: 20, left: 0, bottom: 10 }} barCategoryGap="20%">
+                    <XAxis
+                        dataKey="name"
+                        axisLine={{ stroke: "#e0e0e0", strokeWidth: 1 }}
+                        tickLine={{ stroke: "#e0e0e0", strokeWidth: 1 }}
+                        tick={{ fontSize: 12, fill: "#666" }}
+                        angle={-45}
+                        textAnchor="end"
+                        height={60}
+                    />
+                    <YAxis
+                        axisLine={{ stroke: "#e0e0e0", strokeWidth: 1 }}
+                        tickLine={{ stroke: "#e0e0e0", strokeWidth: 1 }}
+                        tick={{ fontSize: 12, fill: "#666" }}
+                        width={40}
+                    />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Bar dataKey="count" radius={[4, 4, 0, 0]} stroke="#e0e0e0" strokeWidth={1}>
+                        {chartData.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                    </Bar>
+                </BarChart>
+            </ResponsiveContainer>
+        </div>
     );
 };
 

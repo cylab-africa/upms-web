@@ -319,7 +319,6 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
                             fullWidth
                             placeholder="Enter contact email"
                             variant="outlined"
-                            required
                             sx={{
                                 "& .MuiOutlinedInput-root": {
                                     borderRadius: "8px",
@@ -344,7 +343,6 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
                                 fullWidth
                                 placeholder="https://example.com/webhook"
                                 variant="outlined"
-                                required
                                 sx={{
                                     "& .MuiOutlinedInput-root": {
                                         borderRadius: "8px",
@@ -366,7 +364,6 @@ export default function EditIntegratorForm({ onClose, integrator, webhookTypes }
                                 value={formData.webhookUrlType}
                                 onChange={handleChange}
                                 displayEmpty
-                                required
                                 fullWidth
                                 sx={{
                                     borderRadius: "8px",
