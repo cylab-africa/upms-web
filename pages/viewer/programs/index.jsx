@@ -8,7 +8,7 @@ import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import { selectAllPrograms } from "../../../lib/features/program/programSlice";
+import { selectAllPrograms, useGetProgramsQuery } from "../../../lib/features/program/programSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Programs() {
@@ -16,11 +16,7 @@ export default function Programs() {
     const { setLoading } = useAppContext();
 
     const role = useSelector(selectCurrentRole);
-    const {
-        error,
-        isError,
-        isLoading: isProgramsLoading,
-    } = useGetProgramsQuery();
+    const { error, isError, isLoading: isProgramsLoading } = useGetProgramsQuery();
 
     const programs = useSelector(selectAllPrograms) || [];
 
@@ -100,12 +96,7 @@ export default function Programs() {
     return (
         <Layout user_role="viewer" title={"Programs"} appBarTitle="Programs">
             <Box component={"section"} sx={{ my: 1 }}>
-                <DataTable
-                    title={"Programs"}
-                    columns={headCells}
-                    rows={programs}
-                    pageSize={10}
-                />
+                <DataTable title={"Programs"} columns={headCells} rows={programs} pageSize={10} />
             </Box>
         </Layout>
     );
