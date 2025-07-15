@@ -1,12 +1,16 @@
 import {
     AccessAlarmOutlined,
+    AdminPanelSettings as AdminPanelSettingsIcon,
+    ManageAccounts as ManageAccountsIcon,
     PeopleOutlineOutlined,
-    SupervisorAccount as SupervisorAccountIcon
+    SupervisorAccount as SupervisorAccountIcon,
 } from "@mui/icons-material";
-import { Box, Grid, Paper, Typography } from "@mui/material";
+import { Box, Chip, CircularProgress, Grid, Paper, Typography } from "@mui/material";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
+import { MdGroups } from "react-icons/md";
+import { PiUsersFourBold } from "react-icons/pi";
 import { useSelector } from "react-redux";
 import Layout from "../../components/Layout/Layout";
 import ProgramsByDate from "../../components/Program/ProgramsByDate";
@@ -30,7 +34,7 @@ export default function Dashboard() {
         ProgramAdmins: dashboardData?.users?.numberOfProgramAdmins ?? 0,
         Coordinators: dashboardData?.users?.numberOfCoordinators ?? 0,
         Viewers: dashboardData?.users?.numberOfViewers ?? 0,
-        Participants: dashboardData?.citizens?.numberOfAll ?? 0,
+        Citizens: dashboardData?.citizens?.numberOfAll ?? 0,
         Integrators: dashboardData?.integrators?.numberOfAll ?? 0,
     };
 
@@ -43,141 +47,126 @@ export default function Dashboard() {
         setLoading(isDashboardDataLoading);
     }, [role, isDashboardDataLoading, router, setLoading]);
 
-    if (!dashboardData) {
-        return null; // Or a loading spinner
-    }
-
     return (
         <Layout user_role={role} title="Dashboard" appBarTitle="Dashboard">
-            <Box mb={5}>
-                <Grid container spacing={3} alignItems={"stretch"}>
-                    {/* Calendar Section */}
-                    <Grid item xs={12} md={4} lg={3} order={{ xs: 2, md: 1 }}>
-                        <Paper elevation={1} sx={{ height: "100%" }}>
-                            <ProgramsByDate programs={dashboardData.programs.list} />
-                        </Paper>
-                    </Grid>
+            {!dashboardData || isDashboardDataLoading ? (
+                <Box display={"flex"} justifyContent={"center"} alignItems={"center"}>
+                    <CircularProgress />
+                </Box>
+            ) : (
+                <Box mb={5} pt={2}>
+                    <Grid container spacing={3} alignItems={"stretch"}>
+                        {/* Calendar Section */}
+                        <Grid item xs={12} md={4} lg={3} order={{ xs: 2, md: 1 }}>
+                            <Paper elevation={1} sx={{ height: "100%" }}>
+                                <ProgramsByDate programs={dashboardData?.programs?.list} />
+                            </Paper>
+                        </Grid>
 
-                    {/* Charts Section */}
-                    <Grid item xs={12} md={8} lg={9} order={{ xs: 1, md: 2 }}>
-                        <Grid container spacing={3} alignItems="stretch">
-                            {/* Programs Status Section */}
-                            <Grid item xs={12} lg={6}>
-                                <Paper elevation={1} sx={{ height: "100%" }}>
-                                    <Box display={"flex"} justifyContent={"space-between"} p={3} mb={3}>
-                                        <Box display="flex" alignItems="center" gap={1}>
-                                            <AccessAlarmOutlined color="primary" />
-                                            <Typography variant="h6">Programs Status</Typography>
-                                            <Typography
-                                                variant="caption"
-                                                sx={{
-                                                    display: "inline-block",
-                                                    padding: "2px 10px",
-                                                    mt: 1,
-                                                    backgroundColor: "grey.300",
-                                                    color: "text.secondary",
-                                                    borderRadius: "20px",
-                                                }}
+                        {/* Charts Section */}
+                        <Grid item xs={12} md={8} lg={9} order={{ xs: 1, md: 2 }}>
+                            <Grid container spacing={3} alignItems="stretch">
+                                {/* Programs Status Section */}
+                                <Grid item xs={12} lg={6}>
+                                    <Paper elevation={1} sx={{ height: "100%" }}>
+                                        <Box display={"flex"} justifyContent={"space-between"} p={3} mb={3}>
+                                            <Box
+                                                display="flex"
+                                                alignItems="center"
+                                                justifyContent={"space-between"}
+                                                gap={1}
                                             >
-                                                Total: {dashboardData.programs.numberOfPrograms}
-                                            </Typography>
+                                                <AccessAlarmOutlined color="primary" />
+                                                <Typography variant="h6">Programs Status</Typography>
+                                            </Box>
+
+                                            <Chip
+                                                label={`Total: ${dashboardData.programs.numberOfPrograms}`}
+                                                color="primary"
+                                                variant="filled"
+                                                sx={{ fontWeight: 600 }}
+                                            />
                                         </Box>
-                                    </Box>
-                                    {dashboardData.programs.numberOfPrograms > 0 ? (
-                                        <ProgramStatusChart programs={dashboardData.programs.list} />
-                                    ) : (
-                                        <Typography px={3} color="text.secondary">
-                                            No Programs Found
-                                        </Typography>
-                                    )}
-                                </Paper>
-                            </Grid>
-
-                            {/* Users Breakdown */}
-                            <Grid item xs={12} lg={6}>
-                                <Paper elevation={1} sx={{ height: "100%", pb: 3 }}>
-                                    <Box display={"flex"} justifyContent={"space-between"} p={3}>
-                                        <Box display="flex" alignItems="center" gap={1} mb={3}>
-                                            <PeopleOutlineOutlined color="primary" />
-                                            <Typography variant="h6">Users Breakdown</Typography>
-                                            <Typography
-                                                variant="caption"
-                                                sx={{
-                                                    display: "inline-block",
-                                                    padding: "2px 10px",
-                                                    mt: 1,
-                                                    backgroundColor: "grey.300",
-                                                    color: "text.secondary",
-                                                    borderRadius: "20px",
-                                                }}
-                                            >
-                                                Total: {userCounts.Coordinators}
+                                        {/* <pre>{JSON.stringify(dashboardData, null, 4)}</pre> */}
+                                        {dashboardData.programs.numberOfPrograms > 0 ? (
+                                            <ProgramStatusChart programs={dashboardData.programs} />
+                                        ) : (
+                                            <Typography align="center" color="text.secondary">
+                                                No Programs Found
                                             </Typography>
+                                        )}
+                                    </Paper>
+                                </Grid>
+                                <Grid item xs={12} lg={6}>
+                                    <VerificationSummary verifications={dashboardData.verifications} />
+                                </Grid>
+
+                                {/* Recent Programs */}
+                                <Grid item xs={12} lg={6}>
+                                    <ProgramsByStatus programs={dashboardData.programs.list} />
+                                </Grid>
+
+                                {/* Users Breakdown */}
+                                <Grid item xs={12} lg={6}>
+                                    <Paper elevation={1} sx={{ height: "100%", pb: 3 }}>
+                                        <Box display={"flex"} justifyContent={"space-between"} p={3}>
+                                            <Box display="flex" alignItems="center" gap={1} mb={1}>
+                                                <PeopleOutlineOutlined color="primary" />
+                                                <Typography variant="h6">Users Breakdown</Typography>
+                                            </Box>
+                                            <Chip
+                                                label={`Total: ${dashboardData.users.numberOfAll}`}
+                                                color="primary"
+                                                variant="filled"
+                                                sx={{ fontWeight: 600 }}
+                                            />
                                         </Box>
-                                    </Box>
-                                    <Grid container spacing={3}>
-                                        {/* <UserLink
-                                            href="admin/admins"
-                                            icon={
-                                                <AdminPanelSettingsIcon
-                                                    size={32}
-                                                />
-                                            }
-                                            label="Admins"
-                                            count={userCounts.Admin}
-                                        /> */}
-                                        {/* <UserLink
-                                            href="program_admin/program_admins"
-                                            icon={
-                                                <ManageAccountsIcon size={32} />
-                                            }
-                                            label="Program Admins"
-                                            count={userCounts.ProgramAdmins}
-                                        /> */}
-                                        <UserLink
-                                            href="program_admin/coordinators"
-                                            icon={<SupervisorAccountIcon size={32} />}
-                                            label="Coordinators"
-                                            count={userCounts.Coordinators}
-                                        />
+                                        <Grid container spacing={3} px={3}>
+                                            {/* <UserLink
+                                                href="program_admin/admins"
+                                                icon={<AdminPanelSettingsIcon size={32} />}
+                                                label="Admins"
+                                                count={userCounts.Admin}
+                                            /> */}
+                                            {/* <UserLink
+                                                href="program_admin/program_admins"
+                                                icon={<ManageAccountsIcon size={32} />}
+                                                label="Program Admins"
+                                                count={userCounts.ProgramAdmins}
+                                            /> */}
+                                            <UserLink
+                                                href="program_admin/coordinators"
+                                                icon={<SupervisorAccountIcon size={32} />}
+                                                label="Coordinators"
+                                                count={userCounts.Coordinators}
+                                            />
 
-                                        {/* <UserLink
-                                            href="program_admin/viewers"
-                                            icon={<MdGroups size={32} />}
-                                            label="Viewers"
-                                            count={userCounts.Viewers}
-                                        /> */}
-                                        {/* <UserLink
-                                            href="program_admin/citizens"
-                                            icon={<PiUsersFourBold size={22} />}
-                                            label="Citizens"
-                                            count={userCounts.Participants}
-                                        /> */}
-                                        {/* <UserLink
-                                            href="#"
-                                            // href="program_admin/integrators"
-                                            icon={
-                                                <ManageAccountsIcon size={22} />
-                                            }
-                                            label="Integrators"
-                                            count={userCounts.Integrators}
-                                        /> */}
-                                    </Grid>
-                                </Paper>
-                            </Grid>
-
-                            <Grid item xs={12} lg={6}>
-                                <VerificationSummary verifications={dashboardData.verifications} />
-                            </Grid>
-
-                            {/* Recent Programs */}
-                            <Grid item xs={12} lg={6}>
-                                <ProgramsByStatus programs={dashboardData.programs.list} />
+                                            {/* <UserLink
+                                                href="program_admin/viewers"
+                                                icon={<MdGroups size={32} />}
+                                                label="Viewers"
+                                                count={userCounts.Viewers}
+                                            /> */}
+                                            {/* <UserLink
+                                                href="admin/citizens"
+                                                icon={<PiUsersFourBold size={22} />}
+                                                label="Citizens"
+                                                count={userCounts.Citizens}
+                                            /> */}
+                                            <UserLink
+                                                href="program_admin/integrators"
+                                                icon={<ManageAccountsIcon size={22} />}
+                                                label="Integrators"
+                                                count={userCounts.Integrators}
+                                            />
+                                        </Grid>
+                                    </Paper>
+                                </Grid>
                             </Grid>
                         </Grid>
                     </Grid>
-                </Grid>
-            </Box>
+                </Box>
+            )}
         </Layout>
     );
 }
@@ -185,46 +174,77 @@ export default function Dashboard() {
 const UserLink = ({ href, icon, label, count }) => (
     <Grid item xs={6} sm={4}>
         <Link href={href} passHref>
-            <Box
+            <Paper
+                elevation={0}
                 sx={{
                     cursor: "pointer",
-                    color: "primary.main",
-                    "&:hover": { color: "primary.main" },
-                    padding: 2,
+                    padding: 2.5,
                     display: "flex",
                     alignItems: "center",
                     flexDirection: "column",
                     justifyContent: "center",
+                    textAlign: "center",
+                    transition: "all 0.2s ease-in-out",
+                    border: "1px solid",
+                    borderColor: "grey.200",
+                    borderRadius: 2,
+                    backgroundColor: "background.paper",
+                    "&:hover": {
+                        elevation: 3,
+                        borderColor: "primary.main",
+                        backgroundColor: "primary.50",
+                        transform: "translateY(-2px)",
+                        "& .user-icon": {
+                            backgroundColor: "primary.main",
+                            color: "white",
+                        },
+                        "& .user-label": {
+                            color: "primary.main",
+                        },
+                    },
                 }}
             >
                 <Box
+                    className="user-icon"
                     sx={{
-                        width: "60px",
-                        height: "60px",
+                        width: 56,
+                        height: 56,
                         borderRadius: "50%",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        backgroundColor: "#f5f5f5",
-                        border: "1px solid #ddd",
+                        backgroundColor: "grey.100",
+                        color: "text.secondary",
+                        transition: "all 0.2s ease-in-out",
+                        mb: 1.5,
                     }}
                 >
                     {icon}
                 </Box>
                 <Typography
+                    className="user-label"
                     variant="subtitle2"
-                    mt={1.4}
                     sx={{
-                        color: "#333",
-                        fontSize: { xs: "0.9rem", md: "1rem" },
+                        color: "text.primary",
+                        fontWeight: 600,
+                        fontSize: { xs: "0.875rem", md: "0.9rem" },
+                        transition: "color 0.2s ease-in-out",
+                        mb: 0.5,
                     }}
                 >
                     {label}
                 </Typography>
-                <Typography variant="body2" color="textSecondary">
-                    {count} Users
+                <Typography
+                    variant="body2"
+                    sx={{
+                        color: "text.secondary",
+                        fontSize: "0.75rem",
+                        fontWeight: 500,
+                    }}
+                >
+                    {count.toLocaleString()} {count === 1 ? "User" : "Users"}
                 </Typography>
-            </Box>
+            </Paper>
         </Link>
     </Grid>
 );
