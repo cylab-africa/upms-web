@@ -89,11 +89,14 @@ const ProgramsByDate = ({ programs = [] }) => {
 
             {/* Programs Section */}
             <Box sx={{ px: 3, pb: 3 }}>
-                <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 3 }}>
-                    <Schedule color="primary" fontSize="small" />
-                    <Typography variant="h6" fontWeight={600}>
-                        {selectedDate.format("MMM D, YYYY")}
-                    </Typography>
+                <Stack direction="row" alignItems="center" sx={{ mb: 3 }}>
+                    <Box sx={{ flexGrow: 1 }} display={{ xs: "none", sm: "flex" }} alignItems="center" gap={1}>
+                        <Schedule color="primary" fontSize="small" />
+                        <Typography variant="body" fontWeight={600}>
+                            {selectedDate.format("MMM D, YYYY")}
+                        </Typography>
+                    </Box>
+
                     <Chip
                         label={`${filteredPrograms.length} ${filteredPrograms.length === 1 ? "Program" : "Programs"}`}
                         size="small"
@@ -139,7 +142,7 @@ const ProgramsByDate = ({ programs = [] }) => {
                                                 left: 0,
                                                 top: 0,
                                                 bottom: 0,
-                                                width: 4,
+                                                width: 2,
                                                 background: isPast
                                                     ? "#4CAF50" // Solid green for completed
                                                     : "#1976D2", // Solid blue for upcoming
@@ -189,7 +192,7 @@ const ProgramsByDate = ({ programs = [] }) => {
                                                     </Box>
 
                                                     <Chip
-                                                        label={isPast ? "Completed" : "Upcoming"}
+                                                        label={isPast ? "Closed" : "Upcoming"}
                                                         size="small"
                                                         sx={{
                                                             backgroundColor: isPast
@@ -210,7 +213,7 @@ const ProgramsByDate = ({ programs = [] }) => {
                                                 <Typography
                                                     variant="body1"
                                                     sx={{
-                                                        fontWeight: 600,
+                                                        fontWeight: 500,
                                                         color: isPast ? "#424242" : "#1565C0", // Much better contrast
                                                         lineHeight: 1.3,
                                                         mb: 0.5,
@@ -224,7 +227,7 @@ const ProgramsByDate = ({ programs = [] }) => {
                                                     variant="caption"
                                                     sx={{
                                                         color: "#616161", // Darker gray for better readability
-                                                        fontWeight: 500,
+                                                        fontWeight: 400,
                                                         letterSpacing: 0.5,
                                                         fontSize: "0.875rem",
                                                     }}

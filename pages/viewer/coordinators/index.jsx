@@ -1,56 +1,21 @@
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
 import { useAppContext } from "../../../context/AppContext";
-import NotificationManager from "../../../lib/NotificationManager";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import {
-  selectUsersByRole,
-  useGetUsersQuery,
-} from "../../../lib/features/user/userSlice";
+import { selectUsersByRole, useGetUsersQuery } from "../../../lib/features/user/userSlice";
+import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Coordinators() {
     const router = useRouter();
-    const { setLoading } = useAppContext();
     const role = useSelector(selectCurrentRole);
+    const { setLoading } = useAppContext();
 
     const { isError, error, isLoading: isUsersLoading } = useGetUsersQuery();
-    const coordinatorUsersData = useSelector((state) =>
-        selectUsersByRole(state, "coordinator")
-    );
-
-    const headCells = [
-        { field: "full_name", headerName: "Name", width: 300 },
-        {
-            field: "email",
-            headerName: "Email",
-            width: 300,
-            headerAlign: "center",
-            align: "center",
-        },
-        {
-            field: "createdAt",
-            headerName: "Date Created",
-            width: 300,
-            headerAlign: "center",
-            align: "center",
-        },
-        {
-            field: "is_active",
-            headerName: "Status",
-            width: 200,
-            headerAlign: "center",
-            align: "center",
-            renderCell: (params) => (
-                <Typography>
-                    {params.row.active ? "Active" : "Inactive"}
-                </Typography>
-            ),
-        },
-    ];
+    const coordinatorUsersData = useSelector((state) => selectUsersByRole(state, "coordinator"));
 
     useEffect(() => {
         if (role !== "viewer") {
@@ -66,19 +31,62 @@ export default function Coordinators() {
         setLoading(isUsersLoading);
     }, [role, router, isUsersLoading, setLoading, error, isError]);
 
+    const headCells = [
+        {
+            field: "full_name",
+            headerName: "Name",
+            // width: 250,
+            flex: 1,
+        },
+        {
+            field: "email",
+            headerName: "Email",
+            flex: 1,
+            // width: 250,
+            headerAlign: "center",
+            align: "center",
+        },
+        {
+            field: "createdAt",
+            headerName: "Date Created",
+            flex: 1,
+            // width: 200,
+            headerAlign: "center",
+            align: "center",
+        },
+        {
+            field: "active",
+            headerName: "Status",
+            flex: 1,
+            // width: 200,
+            headerAlign: "center",
+            align: "center",
+            renderCell: (params) => (
+                <Box
+                    sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        px: 2,
+                        py: 0.5,
+                        borderRadius: 1,
+                        backgroundColor: params.row.active ? "primary.light" : "error.light",
+                        fontWeight: 500,
+                        fontSize: "0.875rem",
+                        minWidth: 80,
+                        justifyContent: "center",
+                        color: "primary.contrastText",
+                    }}
+                >
+                    {params.row.active ? "Active" : "Inactive"}
+                </Box>
+            ),
+        },
+    ];
+
     return (
-        <Layout
-            user_role={role}
-            title={"Coordinators"}
-            appBarTitle="Coordinators"
-        >
-            <Box component={"section"} sx={{ mb: 1 }}>
-                <DataTable
-                    title={"Coordinators"}
-                    columns={headCells}
-                    rows={coordinatorUsersData}
-                    pageSize={10}
-                />
+        <Layout user_role={role} title={"Coordinators"} appBarTitle="Coordinators">
+            <Box component={"section"} mt={3}>
+                <DataTable title={"Coordinators"} columns={headCells} rows={coordinatorUsersData} pageSize={10} />
             </Box>
         </Layout>
     );

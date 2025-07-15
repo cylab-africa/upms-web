@@ -8,7 +8,7 @@ import { FaFingerprint } from "react-icons/fa";
 import { IoMdAdd } from "react-icons/io";
 import { SiAuthelia } from "react-icons/si";
 import { useSelector } from "react-redux";
-import AddAttendeeForm from "../../../components/AddBeneficiaryForm/AddBeneficiaryForm";
+import AddBeneficiaryForm from "../../../components/AddBeneficiaryForm/AddBeneficiaryForm";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
 import ModalButton from "../../../components/ModalButton/ModalButton";
@@ -17,12 +17,14 @@ import ProgramDetailsModal from "../../../components/Program/ProgramDetailsModal
 import UploadMissingFilesModal from "../../../components/Program/UploadMissingFilesModal";
 import { defaultConfig } from "../../../config/default";
 import { useAppContext } from "../../../context/AppContext";
-import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
+import { selectCurrentId, selectCurrentRole } from "../../../lib/features/auth/authSlice";
+import { useGetMosipSecretsQuery } from "../../../lib/features/mosip/mosipSlice";
 import {
     selectProgramById,
     useGetProgramBeneficiariesQuery,
     useGetProgramsQuery,
     useManuallyAuthenticateBeneficiaryMutation,
+    useUpdateBeneficiarySubsidyMutation,
 } from "../../../lib/features/program/programSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
@@ -31,25 +33,32 @@ export default function ProgramDetails() {
     const router = useRouter();
     const { isLoading, setLoading } = useAppContext();
     const role = useSelector(selectCurrentRole);
+    const currentUserID = useSelector(selectCurrentId);
 
     const programId = router.query.program;
-    const [mosip_secrets, setMosipSecrets] = useState([]);
+
     const [openModal, setOpenModal] = useState(false);
     const [openManualModal, setOpenManualModal] = useState(false);
     const [activeUser, setActiveUser] = useState({});
 
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [selectedRow, setSelectedRow] = useState();
+    const [modifiedSubsidies, setModifiedSubsidies] = useState([]);
 
     const { isLoading: isProgramLoading } = useGetProgramsQuery();
+    const { data: mosipSecret } = useGetMosipSecretsQuery();
+
     const program = useSelector((state) => selectProgramById(state, programId));
+    const [updateBeneficiarySubsidy, { isLoading: isBeneficiaryUpdating }] = useUpdateBeneficiarySubsidyMutation();
 
-    const { data: programAttendeesData, isLoading: isProgramAttendeesDataLoading } = useGetProgramBeneficiariesQuery({
-        id: programId,
-    });
-    const programAttendees = programAttendeesData?.entities ? Object.values(programAttendeesData.entities) : [];
+    const {
+        data: beneficiariesData,
+        isError,
+        error,
+    } = useGetProgramBeneficiariesQuery({ id: programId }, { skip: !programId });
+    const beneficiaries = beneficiariesData?.entities ? Object.values(beneficiariesData.entities) : [];
 
-    const [manuallyAuthenticateAttendee, { isLoading: isAttendeeManuallyAuth }] =
+    const [manuallyAuthenticateBeneficiary, { isLoading: isAttendeeManuallyAuth }] =
         useManuallyAuthenticateBeneficiaryMutation();
 
     // Check if any files are missing
@@ -58,27 +67,185 @@ export default function ProgramDetails() {
         (!program.integrators?.length ||
             !program.coordinators?.length ||
             !program.products?.length ||
-            !program.beneficiaries?.length);
+            beneficiaries.length === 0);
 
     useEffect(() => {
-        if (!role) return;
-        if (role !== "coordinator") router.push("/");
-    }, [role, router]);
+        if (role !== "coordinator") {
+            router.push("/");
+            return;
+        }
 
-    useEffect(() => {
-        if (programId && !program?.length) setLoading(isProgramLoading);
-    }, [programId, program, isProgramLoading, setLoading]);
+        setOpenModal(false);
+        setOpenManualModal(false);
+
+        if (programId && !program?.length) {
+            setLoading(isProgramLoading);
+        }
+        if (isError) {
+            NotificationManager.notify({
+                message: error?.data?.message || "Failed to fetch Attendees!",
+                type: "error",
+            });
+        }
+    }, [role, router, program, isError, error, programId, setLoading, isProgramLoading]);
 
     const handleDrawerClose = () => {
         setSelectedRow(null);
         setIsDrawerOpen(false);
+
+        setSelectedRow(null);
+        setModifiedSubsidies([]);
     };
 
     const handleViewClick = (row) => {
         setSelectedRow(row);
         setIsDrawerOpen(true);
+        setModifiedSubsidies([...row.subsidies]);
     };
 
+    const handleEditSubsidy = async (subsidyId, field, value) => {
+        try {
+            // Create the updated subsidies array
+            const updatedSubsidies = selectedRow.subsidies.map((subsidy) => {
+                if (subsidy._id === subsidyId) {
+                    return { ...subsidy, [field]: value };
+                }
+                return subsidy;
+            });
+
+            // Call the API endpoint directly
+            const result = await updateBeneficiarySubsidy({
+                id: program._id,
+                body: {
+                    programId: program._id,
+                    uin: selectedRow.uin,
+                    vid: selectedRow.vid || "",
+                    subsidies: updatedSubsidies.map((subsidy) => ({
+                        item: {
+                            code: subsidy.item.code,
+                            name: subsidy.item.name,
+                        },
+                        percentage: subsidy.percentage,
+                    })),
+                },
+            }).unwrap();
+
+            // Update the selectedRow state with the new subsidies
+            setSelectedRow((prev) => ({
+                ...prev,
+                subsidies: updatedSubsidies,
+            }));
+
+            // Show success notification
+            NotificationManager.notify({
+                message: result.message || "Beneficiary subsidies updated successfully!",
+                type: "success",
+            });
+        } catch (error) {
+            // Show error notification
+            NotificationManager.notify({
+                message: error?.data?.message || "Error updating beneficiary subsidies!",
+                type: "error",
+            });
+        }
+    };
+
+    const handleAddSubsidy = (newProduct) => {
+        // Find the product details from program.products
+        const productDetails = program.products.find((product) => product.code === newProduct.productCode);
+
+        if (!productDetails) return;
+
+        // Create a new subsidy object
+        const newSubsidy = {
+            _id: `temp_${Date.now()}`, // Temporary ID until saved to backend
+            percentage: Number(newProduct.discount),
+            item: {
+                code: productDetails.code,
+                name: productDetails.name,
+            },
+        };
+
+        setModifiedSubsidies([...modifiedSubsidies, newSubsidy]);
+    };
+
+    const handleRemoveSubsidy = async (subsidyId) => {
+        try {
+            // Remove the subsidy from the selectedRow state
+            const updatedSubsidies = selectedRow.subsidies.filter((subsidy) => subsidy._id !== subsidyId);
+
+            // Call the API endpoint to persist the change
+            const result = await updateBeneficiarySubsidy({
+                id: program._id,
+                body: {
+                    programId: program._id,
+                    uin: selectedRow.uin,
+                    vid: selectedRow.vid || "",
+                    subsidies: updatedSubsidies.map((subsidy) => ({
+                        item: {
+                            code: subsidy.item.code,
+                            name: subsidy.item.name,
+                        },
+                        percentage: subsidy.percentage,
+                    })),
+                },
+            }).unwrap();
+
+            // Update the selectedRow state with the new subsidies
+            setSelectedRow((prev) => ({
+                ...prev,
+                subsidies: updatedSubsidies,
+            }));
+
+            // Show success notification
+            NotificationManager.notify({
+                message: result.message || "Beneficiary subsidy removed successfully!",
+                type: "success",
+            });
+        } catch (error) {
+            // Show error notification
+            NotificationManager.notify({
+                message: error?.data?.message || "Error removing beneficiary subsidy!",
+                type: "error",
+            });
+        }
+    };
+
+    const handleSaveChanges = async () => {
+        try {
+            const formattedSubsidies = modifiedSubsidies.map((subsidy) => ({
+                item: {
+                    code: subsidy.item.code,
+                    name: subsidy.item.name,
+                },
+                percentage: subsidy.percentage, // Ensure this is the updated value
+            }));
+
+            const requestBody = {
+                programId: programId,
+                uin: selectedRow.uin,
+                vid: selectedRow.vid || "",
+                subsidies: formattedSubsidies,
+            };
+
+            const result = await updateBeneficiarySubsidy({
+                id: programId,
+                body: requestBody,
+            }).unwrap();
+
+            NotificationManager.notify({
+                message: result.message || "Beneficiary subsidies updated successfully!",
+                type: "success",
+            });
+
+            handleDrawerClose();
+        } catch (error) {
+            NotificationManager.notify({
+                message: error?.data?.message || "Error updating beneficiary subsidies!",
+                type: "error",
+            });
+        }
+    };
     const authenticateUser = (params) => {
         return () => {
             setActiveUser(params.row);
@@ -109,10 +276,11 @@ export default function ProgramDetails() {
 
     const handleButtonClick = async (user) => {
         try {
-            const result = await manuallyAuthenticateAttendee({
+            const result = await manuallyAuthenticateBeneficiary({
                 programId: programId,
-                userId: user._id,
+                uin: user.uin,
             }).unwrap();
+            handleManualModalClose();
 
             NotificationManager.notify({
                 message: result.message || "Authentication successful!",
@@ -127,21 +295,14 @@ export default function ProgramDetails() {
     };
 
     const headCells = [
-        // {
-        //     field: "name",
-        //     headerName: "Name",
-        //  width: 250,
-        //     headerAlign: "left",
-        //     align: "left",
-        //     renderCell: (params) => params.row.metadata?.beneficiaryName,
-        // },
         {
             field: "vid",
             headerName: "VID",
-            // width: 300,
+            // width: 200,
             flex: 1,
-            headerAlign: "center",
-            align: "center",
+            headerAlign: "left",
+            align: "left",
+            renderCell: (params) => (params.row.vid ? params.row.vid : "-"),
         },
         {
             field: "uin",
@@ -261,32 +422,34 @@ export default function ProgramDetails() {
                     width={"720px"}
                     startIcon={<InfoOutlined size={20} />}
                 >
-                    <ProgramDetailsModal eventDetails={program} attendees={programAttendees} />
+                    <ProgramDetailsModal eventDetails={program} attendees={beneficiaries} />
                 </ModalButton>
                 <Box display="flex" gap={2}>
                     {hasMissingFiles && (
                         <ModalButton
+                            width={600}
                             variant={"outlined"}
                             text="Upload missing files"
                             startIcon={<FileUpload size={20} />}
                         >
-                            <UploadMissingFilesModal title="Upload missing files" program={program} />
+                            <UploadMissingFilesModal
+                                title="Upload missing files"
+                                program={program}
+                                beneficiariesData={beneficiaries}
+                            />
                         </ModalButton>
                     )}
                     <ModalButton text="Add Beneficiary" startIcon={<IoMdAdd size={20} />}>
-                        <AddAttendeeForm title="Beneficiary" onClose={handleManualModalClose} programId={programId} />
+                        <AddBeneficiaryForm title="Beneficiary" programId={programId} program={program} />
                     </ModalButton>
                 </Box>
             </Box>
-
-            {/* <pre>{JSON.stringify(activeUser, null, 4)}</pre> */}
-
             <Box>
-                {programAttendees ? (
+                {beneficiaries ? (
                     <DataTable
                         title={"Program Attendees"}
                         columns={headCells}
-                        rows={programAttendees || []}
+                        rows={beneficiaries || []}
                         pageSize={10}
                         height={"70vh"}
                     />
@@ -294,14 +457,16 @@ export default function ProgramDetails() {
                     <Skeleton animation="pulse" variant="rectangular" width={"100%"} height={"40vh"} />
                 )}
             </Box>
-
             <AttendeeDrawer
                 isDrawerOpen={isDrawerOpen}
                 handleDrawerClose={handleDrawerClose}
                 selectedRow={selectedRow}
                 program={program}
-                // handleEditSubsidy={handleEditSubsidy}
-                isLoading={isProgramAttendeesDataLoading}
+                handleEditSubsidy={handleEditSubsidy}
+                handleAddSubsidy={handleAddSubsidy}
+                handleRemoveSubsidy={handleRemoveSubsidy}
+                handleSaveChanges={handleSaveChanges}
+                isLoading={isBeneficiaryUpdating}
             />
             <Modal
                 open={openModal}
@@ -320,7 +485,16 @@ export default function ProgramDetails() {
                         <iframe
                             width="600px"
                             height="500px"
-                            src={`${defaultConfig.middlewareUrl}${activeUser.VID}/${mosip_secrets}?callback=${defaultConfig.mosipCallbackUrl}&userId=${activeUser?._id}&eventId=${programId}`}
+                            src={`${defaultConfig.middlewareUrl}${
+                                activeUser.uin
+                            }/${mosipSecret}?metadata=${encodeURIComponent(
+                                JSON.stringify({
+                                    callback: defaultConfig.mosipCallbackUrl,
+                                    userId: activeUser?._id,
+                                    programId: programId,
+                                    authenticator: currentUserID,
+                                })
+                            )}`}
                             title="MOSIP Middleware"
                         ></iframe>
                     </Box>
@@ -348,8 +522,14 @@ export default function ProgramDetails() {
                     </Box>
 
                     <Box p={3}>
-                        <Box display="flex" gap={1} alignItems={"center"} mb={2}>
-                            <SiAuthelia size={24} color="#009647" />
+                        <Box
+                            display="flex"
+                            gap={2}
+                            // justifyContent=" center"
+                            alignItems={"center"}
+                            mb={2}
+                        >
+                            <SiAuthelia size={40} color="#009647" />
                             <Typography variant="h6" component="div" gutterBottom sx={{ fontWeight: 500 }}>
                                 Manual Authentication
                             </Typography>
@@ -358,7 +538,7 @@ export default function ProgramDetails() {
                         <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
                             Would you like to authenticate{" "}
                             <Typography component="span" color="text.primary" fontWeight="500">
-                                {activeUser?.name}
+                                {activeUser?.metadata?.beneficiaryName}
                             </Typography>{" "}
                             manually?
                         </Typography>
@@ -370,7 +550,7 @@ export default function ProgramDetails() {
                                 display: "flex",
                                 gap: 2,
                                 justifyContent: "flex-end",
-                                mt: 5,
+                                mt: 3,
                             }}
                         >
                             <Button variant="outlined" onClick={handleManualModalClose} sx={{ minWidth: 100 }}>
@@ -397,8 +577,7 @@ export default function ProgramDetails() {
                             <Box sx={{ mt: 2 }}>
                                 <LinearProgress
                                     sx={{
-                                        // width: "100
-                                        // flex:1,%",
+                                        width: "100%",
                                         height: "4px",
                                         borderRadius: "2px",
                                     }}

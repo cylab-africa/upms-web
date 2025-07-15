@@ -80,7 +80,7 @@ function AuditLogPage() {
     };
 
     useEffect(() => {
-        if (role !== "program_admin") {
+        if (role !== "event_admin") {
             router.push("/");
             return;
         }
