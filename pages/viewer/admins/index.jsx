@@ -5,36 +5,17 @@ import { useSelector } from "react-redux";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
 import { useAppContext } from "../../../context/AppContext";
+import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
+import { selectUsersByRole, useGetUsersQuery } from "../../../lib/features/user/userSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Admins() {
     const router = useRouter();
-
     const role = useSelector(selectCurrentRole);
     const { setLoading } = useAppContext();
 
     const { isLoading: isUsersLoading, isError, error } = useGetUsersQuery();
-    const adminUsersData = useSelector((state) =>
-        selectUsersByRole(state, "admin")
-    );
-
-    const headCells = [
-        { field: "full_name", headerName: "Name", width: 310 },
-        {
-            field: "email",
-            headerName: "Email",
-            width: 310,
-            headerAlign: "center",
-            align: "center",
-        },
-        {
-            field: "createdAt",
-            headerName: "Date Created",
-            width: 280,
-            headerAlign: "center",
-            align: "center",
-        },
-    ];
+    const adminUsersData = useSelector((state) => selectUsersByRole(state, "admin"));
 
     useEffect(() => {
         if (role !== "viewer") {
@@ -48,66 +29,70 @@ export default function Admins() {
 
         if (isError || !adminUsersData) {
             NotificationManager.notify({
-                message:
-                    error?.data?.message || "Failed to fetch administrators!",
+                message: error?.data?.message || "Failed to fetch administrators!",
                 type: "error",
             });
         }
-    }, [
-        role,
-        router,
-        adminUsersData,
-        error,
-        isError,
-        setLoading,
-        isUsersLoading,
-    ]);
+    }, [role, router, adminUsersData, error, isError, setLoading, isUsersLoading]);
 
-    // useEffect(() => {
-    //   const user = AuthenticationManager.getLoggedUser();
-    //   if (!user || user.role !== "viewer") {
-    //     AuthenticationManager.deleteSavedUser();
-    //     router.push("/");
-    //   }
-
-    //   setLoading(true);
-    //   fetch(defaultConfig.mainApi + "/users", {
-    //     cache: "no-cache",
-    //     method: "GET",
-    //     mode: process.NODE_ENV === "production" ? "no-cors" : "cors",
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //       Accept: "application/json",
-    //       "auth-token": AuthenticationManager.getUserToken(),
-    //     },
-    //   })
-    //     .then((res) => res.json())
-    //     .then((res) => {
-    //       const admins = res.data.filter((row) => row.role === "admin");
-    //       setAdminData(admins);
-    //       setLoading(false);
-    //     })
-    //     .catch((err) => {
-    //       console.log(err);
-    //       setLoading(false);
-    //       NotificationManager.notify({
-    //         message: "Failed to fetch programs from server",
-    //       });
-    //     });
-    //   return function cleanup() {
-    //     setLoading(true);
-    //   };
-    // }, [router]);
+    const headCells = [
+        {
+            field: "full_name",
+            headerName: "Name",
+            // width: 300,
+            flex: 1,
+            align: "left",
+            headerAlign: "left",
+        },
+        {
+            field: "email",
+            headerName: "Email",
+            // width: 300,
+            flex: 1,
+            align: "center",
+            headerAlign: "center",
+        },
+        {
+            field: "createdAt",
+            headerName: "Date Created",
+            // width: 300,
+            flex: 1,
+            align: "center",
+            headerAlign: "center",
+        },
+        {
+            field: "active",
+            headerName: "Status",
+            // width: 200,
+            flex: 1,
+            headerAlign: "center",
+            align: "center",
+            renderCell: (params) => (
+                <Box
+                    sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        px: 2,
+                        py: 0.5,
+                        borderRadius: 1,
+                        backgroundColor: params.row.active ? "primary.light" : "error.light",
+                        fontWeight: 500,
+                        fontSize: "0.875rem",
+                        minWidth: 80,
+                        justifyContent: "center",
+                        color: "primary.contrastText",
+                    }}
+                >
+                    {params.row.active ? "Active" : "Inactive"}
+                </Box>
+            ),
+        },
+    ];
 
     return (
-        <Layout user_role={role} title={"Admins"} appBarTitle="Admins">
-            <Box component={"section"} sx={{ mb: 1 }}>
-                <DataTable
-                    title={"Admins"}
-                    columns={headCells}
-                    rows={adminUsersData}
-                    pageSize={10}
-                />
+        <Layout user_role={role} title="Admins" appBarTitle="Admins">
+            <Box component={"section"} mt={3}>
+                <DataTable title={"Admins"} columns={headCells} rows={adminUsersData} pageSize={10} />
             </Box>
         </Layout>
     );

@@ -84,15 +84,15 @@ const Drawer = styled(MuiDrawer, {
 // Floating chevron toggle button
 const ChevronToggle = styled(IconButton)(({ theme, open }) => ({
     position: "absolute",
-    right: -12,
+    right: -8,
     top: "50%",
     transform: "translateY(-50%)",
     zIndex: 2000,
     backgroundColor: theme.palette.background.paper,
     color: theme.palette.primary.main,
-    width: 36,
-    height: 36,
-    border: `1px solid ${theme.palette.primary.main}`,
+    width: 26,
+    height: 26,
+    border: `1px solid ${theme.palette.primary.light}`,
     "&:hover": {
         backgroundColor: theme.palette.primary.main,
         color: "white",
@@ -128,15 +128,11 @@ const NavItem = ({ icon: Icon, label, path, open, color }) => {
                         mx: 1,
                         borderRadius: 2,
                         mb: 0.5,
-                        backgroundColor: isActive 
-                            ? `${theme.palette.primary.main}25` 
-                            : "transparent",
+                        backgroundColor: isActive ? `${theme.palette.primary.main}25` : "transparent",
                         color: isActive ? theme.palette.primary.main : theme.palette.text.primary,
                         border: isActive ? `1px solid ${theme.palette.primary.main}25` : "none",
                         "&:hover": {
-                            backgroundColor: isActive 
-                                ? `${theme.palette.primary.main}20` 
-                                : theme.palette.action.hover,
+                            backgroundColor: isActive ? `${theme.palette.primary.main}20` : theme.palette.action.hover,
                             transform: "translateX(4px)",
                         },
                         transition: theme.transitions.create(["background-color", "transform"], {
@@ -293,6 +289,12 @@ export default function NavDrawer({ user_role, sx }) {
                             <SectionDivider open={open} />
 
                             <NavItem icon={AdminPanelSettingsIcon} label="Admins" path="/viewer/admins" open={open} />
+                            <NavItem
+                                icon={AdminPanelSettingsIcon}
+                                label="Program Admins"
+                                path="/viewer/program_admins"
+                                open={open}
+                            />
 
                             <NavItem
                                 icon={SupervisorAccountIcon}
@@ -302,8 +304,18 @@ export default function NavDrawer({ user_role, sx }) {
                             />
 
                             <NavItem icon={MdGroups} label="Viewers" path="/viewer/viewers" open={open} />
+                            <NavItem
+                                icon={MdOutlineExtension}
+                                label="Integrators"
+                                path="/viewer/integrators"
+                                open={open}
+                            />
 
-                            <NavItem icon={PiUsersFourBold} label="Participants" path="/viewer/citizens" open={open} />
+                            <NavItem icon={PiUsersFourBold} label="Citizens" path="/viewer/citizens" open={open} />
+
+                            <SectionDivider open={open} />
+
+                            <NavItem icon={TiThList} label="Audit Logs" path="/viewer/audit-logs" open={open} />
                         </>
                     )}
                 </List>
