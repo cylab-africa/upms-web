@@ -138,7 +138,7 @@ export default function Citizens() {
             flex: 1,
             headerAlign: "center",
             align: "center",
-            renderCell: (params) => (params.row.previous_auth_time ? params.row.previous_auth_time : "-"),
+            renderCell: (params) => (params.row.previous_auth_time ? params.row.previous_auth_time : "N/A"),
         },
         {
             field: "is_active",

@@ -59,6 +59,9 @@ export default function Citizens() {
             flex: 1,
             headerAlign: "center",
             align: "center",
+            renderCell: (params) => (
+                params.row.previous_auth_time ? params.row.previous_auth_time : "N/A"
+            ),
         },
         {
             field: "is_active",
@@ -91,7 +94,7 @@ export default function Citizens() {
 
     return (
         <Layout user_role={role} sx={{ mb: 1 }} title={"Citizens"} appBarTitle="Citizens">
-            <Box component={"section"}>
+            <Box component={"section"} mt={3}>
                 <DataTable title={"Citizens"} columns={headCells} rows={data} pageSize={10} />
             </Box>
         </Layout>

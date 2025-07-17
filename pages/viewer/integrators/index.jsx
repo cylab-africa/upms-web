@@ -1,4 +1,4 @@
-import { Box, Chip, CircularProgress, Typography } from "@mui/material";
+import { Box, Chip, Typography } from "@mui/material";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
@@ -7,21 +7,16 @@ import formatDate from "../../../components/DateFormatter";
 import Layout from "../../../components/Layout/Layout";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import {
-    selectAllIntegrators,
-    useGetIntegratorsQuery
-} from "../../../lib/features/integrators/integratorsSlice";
+import { selectAllIntegrators, useGetIntegratorsQuery } from "../../../lib/features/integrators/integratorsSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Integrators() {
     const router = useRouter();
     const { setLoading } = useAppContext();
     const role = useSelector(selectCurrentRole);
-    const [newKeys, setNewKeys] = useState({});
 
     const { isLoading: isIntegratorsLoading, isError, error } = useGetIntegratorsQuery();
     const integratorsData = useSelector(selectAllIntegrators);
-
 
     useEffect(() => {
         if (role !== "viewer") {
@@ -41,18 +36,6 @@ export default function Integrators() {
         }
     }, [role, router, integratorsData, error, isError, setLoading, isIntegratorsLoading]);
 
-    // const formatDate = (dateString) => {
-    //     if (!dateString) return "-";
-    //     const date = new Date(dateString);
-    //     return new Intl.DateTimeFormat("en-US", {
-    //         year: "numeric",
-    //         month: "short",
-    //         day: "numeric",
-    //         hour: "2-digit",
-    //         minute: "2-digit",
-    //     }).format(date);
-    // };
-
     // Function to mask sensitive keys
     const maskKey = (key) => {
         if (!key) return "*****************";
@@ -64,22 +47,16 @@ export default function Integrators() {
 
         return firstPart + middlePart + lastPart;
     };
-
     const renderSecretKey = useCallback(
         (params, keyType) => {
             const keyValue = params.row[keyType];
-
-            // Check if this is a newly generated API key
-            const isNewKey = newKeys[params.id] && keyType === "apiKey";
-            const displayValue = isNewKey ? newKeys[params.id] : maskKey(keyValue);
+            const displayValue = maskKey(keyValue);
 
             return (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                     <Typography
                         sx={{
                             fontFamily: "monospace",
-                            color: isNewKey ? "success.main" : "inherit",
-                            fontWeight: isNewKey ? "bold" : "normal",
                         }}
                     >
                         {displayValue}
@@ -87,7 +64,7 @@ export default function Integrators() {
                 </Box>
             );
         },
-        [maskKey, newKeys]
+        [maskKey]
     );
 
     const headCells = [
@@ -120,14 +97,6 @@ export default function Integrators() {
             align: "center",
             renderCell: (params) => renderSecretKey(params, "apiKey"),
         },
-        // {
-        //     field: "accessKey",
-        //     headerName: "Access Key",
-        //     flex: 2,
-        //     headerAlign: "left",
-        //     align: "left",
-        //     renderCell: (params) => renderSecretKey(params, "accessKey"),
-        // },
         {
             field: "createdAt",
             headerName: "Created At",
@@ -144,16 +113,12 @@ export default function Integrators() {
             align: "center",
             renderCell: (params) => (
                 <Box>
-                    {loadingIntegrators[params.id] ? (
-                        <CircularProgress size={20} />
-                    ) : (
-                        <Chip
-                            label={params.row.active ? "Active" : "Inactive"}
-                            color={params.row.active ? "success" : "error"}
-                            size="small"
-                            variant="outlined"
-                        />
-                    )}
+                    <Chip
+                        label={params.row.active ? "Active" : "Inactive"}
+                        color={params.row.active ? "success" : "error"}
+                        size="small"
+                        variant="outlined"
+                    />
                 </Box>
             ),
         },

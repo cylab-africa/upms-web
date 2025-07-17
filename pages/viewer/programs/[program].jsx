@@ -12,7 +12,12 @@ import AttendeeDrawer from "../../../components/Program/AttendeeDrawer";
 import ProgramDetailsModal from "../../../components/Program/ProgramDetailsModal";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import { selectProgramById, useGetProgramsQuery } from "../../../lib/features/program/programSlice";
+import {
+    selectProgramById,
+    useGetProgramBeneficiariesQuery,
+    useGetProgramsQuery,
+} from "../../../lib/features/program/programSlice";
+import NotificationManager from "../../../lib/NotificationManager";
 
 export default function ProgramDetails() {
     const router = useRouter();
@@ -25,25 +30,38 @@ export default function ProgramDetails() {
     const [selectedRow, setSelectedRow] = useState();
 
     const { isLoading: isProgramLoading } = useGetProgramsQuery();
+
     const program = useSelector((state) => selectProgramById(state, programId));
 
-    const { data: programAttendeesData, isLoading: isProgramAttendeesDataLoading } = useGetProgramBeneficiariesQuery({
-        id: programId,
-    });
-    const programAttendees = programAttendeesData?.entities ? Object.values(programAttendeesData.entities) : [];
+    const {
+        data: beneficiariesData,
+        isError,
+        error,
+    } = useGetProgramBeneficiariesQuery({ id: programId }, { skip: !programId });
+    const beneficiaries = beneficiariesData?.entities ? Object.values(beneficiariesData.entities) : [];
 
     useEffect(() => {
-        if (!role) return;
-        if (role !== "viewer") router.push("/");
-    }, [role, router]);
+        if (role !== "viewer") {
+            router.push("/");
+            return;
+        }
 
-    useEffect(() => {
-        if (programId && !program?.length) setLoading(isProgramLoading);
-    }, [programId, program, isProgramLoading, setLoading]);
+        // if (programId && !program) {
+        //     setLoading(isProgramLoading);
+        // }
+        if (isError) {
+            NotificationManager.notify({
+                message: error?.data?.message || "Failed to fetch Attendees!",
+                type: "error",
+            });
+        }
+    }, [role, router, program, isError, error, programId, setLoading, isProgramLoading]);
 
     const handleDrawerClose = () => {
         setSelectedRow(null);
         setIsDrawerOpen(false);
+
+        setSelectedRow(null);
     };
 
     const handleViewClick = (row) => {
@@ -53,24 +71,19 @@ export default function ProgramDetails() {
 
     const headCells = [
         {
-            field: "name",
-            headerName: "Name",
-            width: 250,
-            headerAlign: "left",
-            align: "left",
-            renderCell: (params) => params.row.metadata?.beneficiaryName,
-        },
-        {
             field: "vid",
             headerName: "VID",
-            width: 300,
-            headerAlign: "center",
-            align: "center",
+            // width: 200,
+            flex: 1,
+            headerAlign: "left",
+            align: "left",
+            renderCell: (params) => (params.row.vid ? params.row.vid : "-"),
         },
         {
             field: "uin",
             headerName: "UIN",
-            width: 250,
+            // width: 250,
+            flex: 1,
             align: "center",
             headerAlign: "center",
         },
@@ -80,7 +93,8 @@ export default function ProgramDetails() {
             type: "actions",
             headerAlign: "center",
             align: "center",
-            width: 100,
+            // width: 100,
+            flex: 1,
             getActions: (params) => [
                 <GridActionsCellItem
                     icon={<BsEye />}
@@ -104,25 +118,22 @@ export default function ProgramDetails() {
             }
             title={program?.name}
         >
-            <Box display={"flex"} mb={2} justifyContent={"flex-end"}>
+            <Box display={"flex"} alignItems={"center"} mb={2} justifyContent={"space-between"}>
                 <ModalButton
                     variant={"outlined"}
                     text="View Details"
                     width={"720px"}
                     startIcon={<InfoOutlined size={20} />}
                 >
-                    <ProgramDetailsModal eventDetails={program} attendees={programAttendees} />
+                    <ProgramDetailsModal eventDetails={program} attendees={beneficiaries} />
                 </ModalButton>
             </Box>
-
-            {/* <pre>{JSON.stringify(activeUser, null, 4)}</pre> */}
-
             <Box>
-                {programAttendees ? (
+                {beneficiaries ? (
                     <DataTable
                         title={"Program Attendees"}
                         columns={headCells}
-                        rows={programAttendees || []}
+                        rows={beneficiaries || []}
                         pageSize={10}
                         height={"70vh"}
                     />
@@ -130,14 +141,11 @@ export default function ProgramDetails() {
                     <Skeleton animation="pulse" variant="rectangular" width={"100%"} height={"40vh"} />
                 )}
             </Box>
-
             <AttendeeDrawer
                 isDrawerOpen={isDrawerOpen}
                 handleDrawerClose={handleDrawerClose}
                 selectedRow={selectedRow}
                 program={program}
-                // handleEditSubsidy={handleEditSubsidy}
-                isLoading={isProgramAttendeesDataLoading}
             />
         </Layout>
     );

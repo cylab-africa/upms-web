@@ -1,12 +1,10 @@
+import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
-import { Box, IconButton, Modal, Typography } from "@mui/material";
+import { Box, CircularProgress, IconButton, Modal, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
-import { BiReset } from "react-icons/bi";
-import { CiEdit } from "react-icons/ci";
 import { IoMdAdd } from "react-icons/io";
-import { TbReload } from "react-icons/tb";
 import { useSelector } from "react-redux";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
@@ -14,31 +12,21 @@ import ModalButton from "../../../components/ModalButton/ModalButton";
 import AddUserForm from "../../../components/UserForm/AddUserForm";
 import EditUserForm from "../../../components/UserForm/EditUserForm";
 import { useAppContext } from "../../../context/AppContext";
-import {
-    selectCurrentAccessToken,
-    selectCurrentRole,
-} from "../../../lib/features/auth/authSlice";
-import {
-    selectUsersByRole,
-    useGetUsersQuery,
-    useUpdateUserStatusMutation,
-} from "../../../lib/features/user/userSlice";
+import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
+import { selectUsersByRole, useGetUsersQuery, useUpdateUserStatusMutation } from "../../../lib/features/user/userSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Index.module.scss";
 
 export default function Coordinators() {
     const router = useRouter();
     const role = useSelector(selectCurrentRole);
-    const accessToken = useSelector(selectCurrentAccessToken);
-
     const { setLoading } = useAppContext();
     const [coordinator, setCoordinator] = useState({});
     const [openModal, setOpenModal] = useState(false);
+    const [loadingUsers, setLoadingUsers] = useState({});
 
     const { isError, error, isLoading: isUsersLoading } = useGetUsersQuery();
-    const coordinatorUsersData = useSelector((state) =>
-        selectUsersByRole(state, "coordinator")
-    );
+    const coordinatorUsersData = useSelector((state) => selectUsersByRole(state, "coordinator"));
 
     const [updateUserStatus] = useUpdateUserStatusMutation();
 
@@ -58,21 +46,24 @@ export default function Coordinators() {
 
     const disableCoordinator = useCallback(
         (id) => {
+            setLoadingUsers((prev) => ({ ...prev, [id]: true }));
+
             updateUserStatus({ userId: id, status: false })
                 .unwrap()
                 .then((res) => {
                     NotificationManager.notify({
-                        message: "Coordinator has been disabled",
-                        type: "warning",
+                        message: res.message || "Coordinator has been disabled",
+                        type: "success",
                     });
                 })
                 .catch((err) => {
                     NotificationManager.notify({
-                        message:
-                            err.data?.message ||
-                            "Failed to disable coordinator",
+                        message: err.data?.message || "Failed to disable coordinator",
                         type: "error",
                     });
+                })
+                .finally(() => {
+                    setLoadingUsers((prev) => ({ ...prev, [id]: false }));
                 });
         },
         [updateUserStatus]
@@ -80,20 +71,24 @@ export default function Coordinators() {
 
     const enableCoordinator = useCallback(
         (id) => {
+            setLoadingUsers((prev) => ({ ...prev, [id]: true }));
+
             updateUserStatus({ userId: id, status: true })
                 .unwrap()
                 .then((res) => {
                     NotificationManager.notify({
-                        message: "Coordinator has been enabled",
+                        message: res.message || "Coordinator has been enabled",
                         type: "success",
                     });
                 })
                 .catch((err) => {
                     NotificationManager.notify({
-                        message:
-                            err.data?.message || "Failed to enable coordinator",
+                        message: err.data?.message || "Failed to enable coordinator",
                         type: "error",
                     });
+                })
+                .finally(() => {
+                    setLoadingUsers((prev) => ({ ...prev, [id]: false }));
                 });
         },
         [updateUserStatus]
@@ -115,51 +110,70 @@ export default function Coordinators() {
         {
             field: "full_name",
             headerName: "Name",
-
-            // width: 250
+            // width: 250,
             flex: 1,
         },
         {
             field: "email",
             headerName: "Email",
-            // width: 250,
             flex: 1,
+            // width: 250,
             headerAlign: "center",
             align: "center",
         },
         {
             field: "createdAt",
             headerName: "Date Created",
-            // width: 200,
             flex: 1,
+            // width: 200,
             headerAlign: "center",
             align: "center",
         },
         {
-            field: "is_active",
+            field: "active",
             headerName: "Status",
-            // width: 200,
             flex: 1,
+            // width: 200,
             headerAlign: "center",
             align: "center",
             renderCell: (params) => (
-                <Typography>
-                    {params.row.active ? "Active" : "Inactive"}
-                </Typography>
+                <Box>
+                    {loadingUsers[params.id] ? (
+                        <CircularProgress size={20} />
+                    ) : (
+                        <Box
+                            sx={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                px: 2,
+                                py: 0.5,
+                                borderRadius: 1,
+                                backgroundColor: params.row.active ? "primary.light" : "error.light",
+                                fontWeight: 500,
+                                fontSize: "0.875rem",
+                                minWidth: 80,
+                                justifyContent: "center",
+                                color: "primary.contrastText",
+                            }}
+                        >
+                            {params.row.active ? "Active" : "Inactive"}
+                        </Box>
+                    )}
+                </Box>
             ),
         },
         {
             headerName: "Actions",
             field: "actions",
             type: "actions",
-            // width: 150,
             flex: 1,
+            // width: 150,
             headerAlign: "center",
             align: "center",
             getActions: (params) => [
                 <GridActionsCellItem
-                    icon={<CiEdit />}
-                    label="Edit"
+                    icon={<EditOutlined color="primary" />}
+                    label="Update"
                     onClick={editCoordinator(params.row)}
                     key={params.id}
                     showInMenu
@@ -178,7 +192,7 @@ export default function Coordinators() {
                                 color="inherit"
                                 key={params.id}
                             >
-                                <BiReset size={16} />
+                                <CachedOutlined color="error" />
                             </Box>
                         }
                         onClick={() => disableCoordinator(params.id)}
@@ -200,7 +214,8 @@ export default function Coordinators() {
                                 color="inherit"
                                 key={params.id}
                             >
-                                <TbReload size={16} />
+                                {/* <TbReload size={16} /> */}
+                                <CachedOutlined color="primary" />
                             </Box>
                         }
                         onClick={() => enableCoordinator(params.id)}
@@ -214,31 +229,14 @@ export default function Coordinators() {
     ];
 
     return (
-        <Layout
-            user_role={role}
-            title={"Coordinators"}
-            appBarTitle="Coordinators"
-        >
+        <Layout user_role={role} title={"Coordinators"} appBarTitle="Coordinators">
             <Box component="section" className={styles.TopSection}>
-                <ModalButton
-                    text={"Add Coordinator"}
-                    startIcon={<IoMdAdd size={20} />}
-                >
-                    <AddUserForm
-                        onClose={handleModalClose}
-                        role={"coordinator"}
-                        label={"Coordinator"}
-                    />
+                <ModalButton text={"Add Coordinator"} startIcon={<IoMdAdd size={20} />}>
+                    <AddUserForm onClose={handleModalClose} role={"coordinator"} label={"Coordinator"} />
                 </ModalButton>
             </Box>
-            {/* <pre>{JSON.stringify(data, null, 4)}</pre> */}
             <Box component={"section"}>
-                <DataTable
-                    title={"Coordinators"}
-                    columns={headCells}
-                    rows={coordinatorUsersData}
-                    pageSize={10}
-                />
+                <DataTable title={"Coordinators"} columns={headCells} rows={coordinatorUsersData} pageSize={10} />
             </Box>
             <Modal
                 open={openModal}
@@ -249,15 +247,11 @@ export default function Coordinators() {
                 <Box className="Modal">
                     <Box className="CloseButton">
                         <IconButton onClick={handleModalClose}>
-                            <CloseIcon />
+                            <CloseIcon sx={{ color: "#fff" }} />
                         </IconButton>
                     </Box>
                     <Box className="ContentWrapper">
-                        <EditUserForm
-                            user={coordinator}
-                            label={"Coordinator"}
-                            onClose={handleModalClose}
-                        />
+                        <EditUserForm onClose={handleModalClose} user={coordinator} label={"Coordinator"} />
                     </Box>
                 </Box>
             </Modal>
