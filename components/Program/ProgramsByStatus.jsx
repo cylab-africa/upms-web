@@ -126,7 +126,7 @@ const ProgramsByStatus = ({ programs }) => {
                             return (
                                 <Link
                                     key={program._id}
-                                    href={`/${role}/programs/${program._id}`}
+                                    href={`/${encodeURIComponent(role)}/programs/${program._id}`}
                                     style={{ textDecoration: "none" }}
                                 >
                                     <Card
