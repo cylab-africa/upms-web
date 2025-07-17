@@ -1,10 +1,14 @@
 import { FeedOutlined, CalendarToday, AccessTime, Circle } from "@mui/icons-material";
 import { Box, Paper, Typography, Card, CardContent, Chip, Stack, useTheme, alpha } from "@mui/material";
 import Link from "next/link";
+import { useSelector } from "react-redux";
+import { selectCurrentRole } from "../../lib/features/auth/authSlice";
 
 const ProgramsByStatus = ({ programs }) => {
     const theme = useTheme();
     const today = new Date();
+
+    const role = useSelector(selectCurrentRole);
 
     const ongoingPrograms = programs.filter((program) => {
         if (program.status === "APPROVED") {
@@ -122,7 +126,7 @@ const ProgramsByStatus = ({ programs }) => {
                             return (
                                 <Link
                                     key={program._id}
-                                    href={`/admin/programs/${program._id}`}
+                                    href={`/${encodeURIComponent(role)}/programs/${program._id}`}
                                     style={{ textDecoration: "none" }}
                                 >
                                     <Card
