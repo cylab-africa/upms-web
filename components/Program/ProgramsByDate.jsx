@@ -259,11 +259,8 @@ const ProgramsByDate = ({ programs = [] }) => {
                             }}
                         >
                             <CalendarToday sx={{ fontSize: 48, color: "grey.300", mb: 2 }} />
-                            <Typography variant="h6" color="text.secondary" gutterBottom>
+                            <Typography variant="body1" color="text.secondary" gutterBottom>
                                 No Programs Scheduled
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                There are no programs scheduled for {selectedDate.format("MMM D, YYYY")}
                             </Typography>
                         </Paper>
                     )}

@@ -264,7 +264,7 @@ export default function Home() {
                                             <Image
                                                 src="/img/Upanzi Network transparent logo.png"
                                                 alt="Upanzi Network Logo"
-                                                width={280}
+                                                width={300}
                                                 height={100}
                                                 style={{
                                                     maxWidth: "100%",
@@ -274,35 +274,6 @@ export default function Home() {
                                             />
                                         </Link>
                                     </Tooltip>
-
-                                    <Typography
-                                        variant="h4"
-                                        component="h1"
-                                        sx={{
-                                            fontWeight: 700,
-                                            marginBottom: 2,
-                                            marginTop: 2,
-                                            textAlign: "center",
-                                            background: "linear-gradient(45deg, #fff 30%, #f0f0f0 90%)",
-                                            backgroundClip: "text",
-                                            WebkitBackgroundClip: "text",
-                                            WebkitTextFillColor: "transparent",
-                                        }}
-                                    >
-                                        Welcome Back
-                                    </Typography>
-
-                                    <Typography
-                                        variant="body1"
-                                        sx={{
-                                            textAlign: "center",
-                                            opacity: 0.9,
-                                            fontSize: "1.1rem",
-                                            lineHeight: 1.6,
-                                        }}
-                                    >
-                                        Access your Program Management System
-                                    </Typography>
                                 </Grid>
 
                                 {/* Right Panel - Login Form */}

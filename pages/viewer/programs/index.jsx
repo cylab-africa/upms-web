@@ -1,5 +1,5 @@
 import SecurityIcon from "@mui/icons-material/Security";
-import { Box } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect } from "react";
@@ -11,11 +11,11 @@ import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import { selectAllPrograms, useGetProgramsQuery } from "../../../lib/features/program/programSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 
-export default function Programs() {
+export default function ProgramsPage() {
     const router = useRouter();
     const { setLoading } = useAppContext();
-
     const role = useSelector(selectCurrentRole);
+
     const { error, isError, isLoading: isProgramsLoading } = useGetProgramsQuery();
 
     const programs = useSelector(selectAllPrograms) || [];
@@ -42,47 +42,140 @@ export default function Programs() {
         [router]
     );
 
+    const getStatusColor = (status) => {
+        switch (status?.toLowerCase()) {
+            case "approved":
+                return {
+                    bg: "#E8F5E9",
+                    text: "#2E7D32",
+                    border: "#A5D6A7",
+                };
+            case "not-approved":
+                return {
+                    bg: "#FFF3E0",
+                    text: "#E65100",
+                    border: "#FFB74D",
+                };
+            case "pending":
+                return {
+                    bg: "#E3F2FD",
+                    text: "#1565C0",
+                    border: "#90CAF9",
+                };
+            case "rejected":
+                return {
+                    bg: "#FFEBEE",
+                    text: "#C62828",
+                    border: "#EF9A9A",
+                };
+            default:
+                return {
+                    bg: "#F5F5F5",
+                    text: "#616161",
+                    border: "#E0E0E0",
+                };
+        }
+    };
+
     const headCells = [
-        { field: "name", headerName: "Name", width: 300 },
+        {
+            field: "name",
+            headerName: "Name",
+            flex: 1,
+            headerAlign: "left",
+            align: "left",
+        },
         {
             field: "createdAt",
             headerName: "Date Created",
-            width: 200,
+            flex: 1,
             headerAlign: "center",
             align: "center",
+            renderCell: (params) => {
+                const date = params.row.createdAt;
+                return (
+                    <Typography variant="body2">
+                        {date && date !== "" ? new Date(date).toDateString() : "N/A"}
+                    </Typography>
+                );
+            },
         },
         {
             field: "startDate",
             headerName: "Start Date",
-            width: 200,
+            flex: 1,
             headerAlign: "center",
             align: "center",
+            renderCell: (params) => {
+                const date = params.row.startDate;
+                return (
+                    <Typography variant="body2">
+                        {date && date !== "" ? new Date(date).toDateString() : "N/A"}
+                    </Typography>
+                );
+            },
         },
         {
             field: "endDate",
             headerName: "End Date",
-            width: 200,
+            flex: 1,
             headerAlign: "center",
             align: "center",
+            renderCell: (params) => {
+                const date = params.row.endDate;
+                return (
+                    <Typography variant="body2">
+                        {date && date !== "" ? new Date(date).toDateString() : "N/A"}
+                    </Typography>
+                );
+            },
         },
+
         {
             field: "status",
             headerName: "Status",
-            width: 200,
             headerAlign: "center",
             align: "center",
+            // width: 200,
+            flex: 1,
+            renderCell: (params) => (
+                <Box
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        px: 1.5,
+                        py: 0.2,
+                        borderRadius: "16px",
+                        backgroundColor: getStatusColor(params.row.status).bg,
+                        border: `1px solid ${getStatusColor(params.row.status).border}`,
+                        minWidth: "80px",
+                    }}
+                >
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            color: getStatusColor(params.row.status).text,
+                            fontWeight: 600,
+                        }}
+                    >
+                        {params.row.status.toLowerCase() === "not-approved"
+                            ? "Elapsed"
+                            : params.row.status.charAt(0).toUpperCase() + params.row.status.slice(1).toLowerCase()}
+                    </Typography>
+                </Box>
+            ),
         },
-        // { field: 'attendees', headerName: 'Max Attendees', width: 200 },
         {
+            headerName: "Actions",
             field: "actions",
+            type: "actions",
             headerAlign: "center",
             align: "center",
-            headerName: "Actions",
-            type: "actions",
-            width: 120,
+            // width: 100,
+            flex: 1,
             getActions: (params) => [
                 <GridActionsCellItem
-                    disabled
                     icon={<SecurityIcon />}
                     label="Administer"
                     onClick={() => administerEvent(params.id)}
@@ -94,9 +187,17 @@ export default function Programs() {
     ];
 
     return (
-        <Layout user_role="viewer" title={"Programs"} appBarTitle="Programs">
-            <Box component={"section"} sx={{ my: 1 }}>
-                <DataTable title={"Programs"} columns={headCells} rows={programs} pageSize={10} />
+        <Layout user_role={role} title="Programs" appBarTitle="Programs">
+            <Box component={"section"} mt={3}>
+                <DataTable
+                    title={"Programs"}
+                    columns={headCells}
+                    rows={programs}
+                    checkboxSelection={true}
+                    handleRowClick={administerEvent}
+                    pageSize={10}
+                    disableColumnMenu={false}
+                />
             </Box>
         </Layout>
     );
