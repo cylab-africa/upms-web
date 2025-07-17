@@ -60,8 +60,6 @@ export default function ProgramDetails() {
     const handleDrawerClose = () => {
         setSelectedRow(null);
         setIsDrawerOpen(false);
-
-        setSelectedRow(null);
     };
 
     const handleViewClick = (row) => {
