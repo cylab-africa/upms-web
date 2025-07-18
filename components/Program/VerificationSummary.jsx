@@ -27,11 +27,11 @@ const StatsRow = styled(Box)(({ theme }) => ({
 }));
 
 const VerificationSummary = ({ verifications }) => {
-    const totalVerifications = verifications.numberOfAll || 0;
-    const verified = verifications.numberOfVerified || 0;
-    const unverified = verifications.numberOfUnverified || 0;
-    const biometric = verifications.numberOfBiometric || 0;
-    const manual = verifications.numberOfManual || 0;
+    const totalVerifications = verifications?.numberOfAll || 0;
+    const verified = verifications?.numberOfVerified || 0;
+    const unverified = verifications?.numberOfUnverified || 0;
+    const biometric = verifications?.numberOfBiometric || 0;
+    const manual = verifications?.numberOfManual || 0;
 
     // Calculate percentages
     const verifiedPercentage = totalVerifications > 0 ? (verified / totalVerifications) * 100 : 0;

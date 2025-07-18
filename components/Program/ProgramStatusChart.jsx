@@ -14,27 +14,27 @@ const ProgramStatusChart = ({ programs }) => {
     const chartData = [
         {
             name: "Approved",
-            count: programs.numberOfApprovedPrograms || 0,
+            count: programs?.numberOfApprovedPrograms || 0,
             color: colors.approved,
         },
         {
             name: "Pending",
-            count: programs.numberOfPendingPrograms || 0,
+            count: programs?.numberOfPendingPrograms || 0,
             color: colors.pending,
         },
         {
             name: "Not Approved",
-            count: programs.numberOfNotApprovedPrograms || 0,
+            count: programs?.numberOfNotApprovedPrograms || 0,
             color: colors.notApproved,
         },
         {
             name: "Rejected",
-            count: programs.numberOfRejectedPrograms || 0,
+            count: programs?.numberOfRejectedPrograms || 0,
             color: colors.rejected,
         },
         {
             name: "Closed",
-            count: programs.numberOfClosedPrograms || 0,
+            count: programs?.numberOfClosedPrograms || 0,
             color: colors.closed,
         },
     ];
