@@ -1,24 +1,13 @@
-import { useEffect, useState, useCallback } from "react";
+import { Box } from "@mui/material";
 import { useRouter } from "next/router";
+import { useEffect } from "react";
 import { useSelector } from "react-redux";
-import { Box, Modal, IconButton, Typography, Divider, CircularProgress } from "@mui/material";
-import Layout from "../../../components/Layout/Layout";
-import ModalButton from "../../../components/ModalButton/ModalButton";
-import styles from "./Index.module.scss";
 import DataTable from "../../../components/DataTable/DataTable";
-import { GridActionsCellItem } from "@mui/x-data-grid";
-import CloseIcon from "@mui/icons-material/Close";
+import Layout from "../../../components/Layout/Layout";
 import { useAppContext } from "../../../context/AppContext";
-import AddUserForm from "../../../components/UserForm/AddUserForm";
-import EditUserForm from "../../../components/UserForm/EditUserForm";
-import NotificationManager from "../../../lib/NotificationManager";
-import { IoMdAdd } from "react-icons/io";
-import { TbReload } from "react-icons/tb";
-import { BiReset } from "react-icons/bi";
-import { CiEdit } from "react-icons/ci";
-import { selectUsersByRole, useGetUsersQuery, useUpdateUserStatusMutation } from "../../../lib/features/user/userSlice";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import { CachedOutlined, EditOutlined } from "@mui/icons-material";
+import { selectUsersByRole, useGetUsersQuery } from "../../../lib/features/user/userSlice";
+import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Viewers() {
     const router = useRouter();

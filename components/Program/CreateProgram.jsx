@@ -96,7 +96,7 @@ export const CreateProgram = ({ onClose }) => {
             case 0:
                 return formData.name && formData.description && isStartDateValid && isEndDateValid;
             case 1:
-                return formData.integrators.length > 0 && formData.coordinators.length > 0;
+                return true;
             case 2:
                 // Step 2 is now optional - always valid
                 return true;

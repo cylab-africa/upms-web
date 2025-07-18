@@ -1,19 +1,9 @@
-import {
-    Divider,
-    FormControl,
-    FormHelperText,
-    LinearProgress,
-    TextField,
-    Typography,
-} from "@mui/material";
+import { Divider, FormControl, FormHelperText, LinearProgress, TextField, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
 import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
-import {
-    useAddUserDataMutation,
-    useGetUsersQuery,
-} from "../../lib/features/user/userSlice";
-import Button from "../Button/Button";
+import { useAddUserDataMutation } from "../../lib/features/user/userSlice";
+import Button from "../ui/Button";
 
 export default function AddUserForm({ role, label, onClose }) {
     const [formData, setFormData] = useState({
@@ -39,8 +29,7 @@ export default function AddUserForm({ role, label, onClose }) {
         });
     };
 
-    const [addUserData, { isLoading: isUserDataAdded }] =
-        useAddUserDataMutation();
+    const [addUserData, { isLoading: isUserDataAdded }] = useAddUserDataMutation();
 
     const handleFormSubmission = async (event) => {
         event.preventDefault();
@@ -79,11 +68,7 @@ export default function AddUserForm({ role, label, onClose }) {
             <Box py={2}>
                 <Divider />
             </Box>
-            <FormControl
-                sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}
-                fullWidth
-                variant="outlined"
-            >
+            <FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant="outlined">
                 <TextField
                     required
                     disabled={isUserDataAdded}
@@ -101,11 +86,7 @@ export default function AddUserForm({ role, label, onClose }) {
                     Enter name
                 </FormHelperText>
             </FormControl>
-            <FormControl
-                sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}
-                fullWidth
-                variant="outlined"
-            >
+            <FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant="outlined">
                 <TextField
                     required
                     disabled={isUserDataAdded}
@@ -124,11 +105,7 @@ export default function AddUserForm({ role, label, onClose }) {
                     Enter email
                 </FormHelperText>
             </FormControl>
-            <FormControl
-                sx={{ marginTop: "0.5em", marginBottom: "1.5em" }}
-                fullWidth
-                variant="outlined"
-            >
+            <FormControl sx={{ marginTop: "0.5em", marginBottom: "1.5em" }} fullWidth variant="outlined">
                 <TextField
                     required
                     disabled={isUserDataAdded}
@@ -150,9 +127,7 @@ export default function AddUserForm({ role, label, onClose }) {
             <Button disabled={isUserDataAdded} type={"submit"}>
                 Add {label}
             </Button>
-            {isUserDataAdded && (
-                <LinearProgress sx={{ width: "150px", height: "5px" }} />
-            )}
+            {isUserDataAdded && <LinearProgress sx={{ width: "150px", height: "5px" }} />}
         </Box>
     );
 }

@@ -1,22 +1,24 @@
-import { AppWrapper } from "../context/AppContext";
-import { ThemeProvider } from "@mui/material/styles";
 import { CssBaseline } from "@mui/material";
-import theme from "../styles/theme";
+import { ThemeProvider } from "@mui/material/styles";
+import { AppWrapper } from "../context/AppContext";
 import "../styles/globals.scss";
-import "react-toastify/dist/ReactToastify.css";
+import theme from "../styles/theme";
+import { Toaster } from "sonner";
 import StoreProvider from "../lib/StoreProvider";
 
 function Application({ Component, pageProps }) {
-	return (
-		<StoreProvider>
-			<AppWrapper>
-				<ThemeProvider theme={theme}>
-					<CssBaseline />
-					<Component {...pageProps} />
-				</ThemeProvider>
-			</AppWrapper>
-		</StoreProvider>
-	);
+    return (
+        <StoreProvider>
+            <Toaster richColors position="bottom-right" />
+
+            <AppWrapper>
+                <ThemeProvider theme={theme}>
+                    <CssBaseline />
+                    <Component {...pageProps} />
+                </ThemeProvider>
+            </AppWrapper>
+        </StoreProvider>
+    );
 }
 
 export default Application;

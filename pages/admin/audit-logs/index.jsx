@@ -10,7 +10,7 @@ import AuditLogModal from "../../../components/AuditLog/AuditLogModal";
 import DataTable from "../../../components/DataTable/DataTable";
 import formatDate from "../../../components/DateFormatter";
 import Layout from "../../../components/Layout/Layout";
-import ModalButton from "../../../components/ModalButton/ModalButton";
+import ModalButton from "../../../components/ui/ModalButton";
 import { useAppContext } from "../../../context/AppContext";
 import {
     selectAllAuditLogs,

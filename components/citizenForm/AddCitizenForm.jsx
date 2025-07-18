@@ -8,7 +8,7 @@ import {
     LinearProgress,
     Divider,
 } from "@mui/material";
-import Button from "../Button/Button";
+import Button from "../ui/Button";
 import NotificationManager from "../../lib/NotificationManager";
 import { useAddCitizenMutation } from "../../lib/features/citizen/citizenSlice";
 

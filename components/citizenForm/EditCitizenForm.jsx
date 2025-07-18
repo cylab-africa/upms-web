@@ -15,7 +15,7 @@ import {
     useUpdateCitizenMutation,
     useUpdateCitizenUINMutation,
 } from "../../lib/features/citizen/citizenSlice";
-import Button from "../Button/Button";
+import Button from "../ui/Button";
 
 const TabPanel = ({ children, value, index }) => {
     return value === index && children;

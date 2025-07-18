@@ -19,13 +19,17 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { selectCurrentRole } from "../../lib/features/auth/authSlice";
 import { useUpdateBeneficiarySubsidyMutation } from "../../lib/features/program/programSlice";
 import NotificationManager from "../../lib/NotificationManager";
 
 // Updated DetailRow component to support editing
 const DetailRow = ({ label, value, isEditing, onEdit, onSave, onChange, type = "text" }) => {
     const [editValue, setEditValue] = useState(value);
+
+    const userRole = useSelector(selectCurrentRole);
 
     useEffect(() => {
         setEditValue(value);
@@ -34,6 +38,8 @@ const DetailRow = ({ label, value, isEditing, onEdit, onSave, onChange, type = "
     const handleSave = () => {
         onSave(editValue);
     };
+
+   
 
     return (
         <Box
@@ -62,9 +68,11 @@ const DetailRow = ({ label, value, isEditing, onEdit, onSave, onChange, type = "
                         {value || "Not provided"}
                     </Typography>
                 )}
-                <IconButton size="small" color="primary" onClick={isEditing ? handleSave : onEdit}>
-                    {isEditing ? <SaveIcon fontSize="small" /> : <EditIcon fontSize="small" />}
-                </IconButton>
+                {userRole !== "viewer" && (
+                    <IconButton size="small" color="primary" onClick={isEditing ? handleSave : onEdit}>
+                        {isEditing ? <SaveIcon fontSize="small" /> : <EditIcon fontSize="small" />}
+                    </IconButton>
+                )}
             </Box>
         </Box>
     );

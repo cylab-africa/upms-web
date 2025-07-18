@@ -28,6 +28,8 @@ export default function Dashboard() {
 
     const { data: dashboardData, isLoading: isDashboardDataLoading } = useGetDashboardDataQuery();
 
+    console.log("render dashboardData:", dashboardData);
+
     // Process user counts for UserBreakdown
     const userCounts = {
         Admin: dashboardData?.users?.numberOfAdmins ?? 0,

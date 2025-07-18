@@ -1,54 +1,52 @@
-import { useEffect, useState, useCallback } from "react";
-import { useRouter } from "next/router";
-import { useSelector } from "react-redux";
-import {
-    Box,
-    Grid,
-    Paper,
-    CircularProgress,
-    Typography,
-    Accordion,
-    AccordionSummary,
-    AccordionDetails,
-} from "@mui/material";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import EventIcon from "@mui/icons-material/Event";
 import FingerprintIcon from "@mui/icons-material/Fingerprint";
 import HighlightOffIcon from "@mui/icons-material/HighlightOff";
-import VerifiedIcon from "@mui/icons-material/Verified";
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
-import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
-import CloseIcon from "@mui/icons-material/Close";
+import VerifiedIcon from "@mui/icons-material/Verified";
+import {
+    Accordion,
+    AccordionDetails,
+    AccordionSummary,
+    Box,
+    CircularProgress,
+    Grid,
+    Paper,
+    Typography,
+} from "@mui/material";
 import { styled } from "@mui/material/styles";
-import { TbCalendarEvent } from "react-icons/tb";
+import { PieChart } from "@mui/x-charts/PieChart";
 import {
     DataGrid,
-    GridToolbarQuickFilter,
-    GridToolbarContainer,
     GridToolbar,
+    GridToolbarContainer,
+    GridToolbarQuickFilter,
 } from "@mui/x-data-grid";
-import { PieChart } from "@mui/x-charts/PieChart";
-import { BarChart } from "@mui/x-charts";
-import dayjs from "dayjs";
-import { DemoContainer, DemoItem } from "@mui/x-date-pickers/internals/demo";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { DemoContainer, DemoItem } from "@mui/x-date-pickers/internals/demo";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import dayjs from "dayjs";
+import { useRouter } from "next/router";
+import { useCallback, useEffect, useState } from "react";
+import { TbCalendarEvent } from "react-icons/tb";
+import { useSelector } from "react-redux";
 
-import Layout from "../../../components/Layout/Layout";
-import ReportCard from "../../../components/ReportCard/ReportCard";
-import Button from "../../../components/Button/Button";
-import PillBadge from "../../../components/PillBadge";
 import formatDate from "../../../components/DateFormatter";
+import Layout from "../../../components/Layout/Layout";
+import PillBadge from "../../../components/PillBadge";
+import ReportCard from "../../../components/ReportCard/ReportCard";
+import Button from "../../../components/ui/Button";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 
-import NotificationManager from "../../../lib/NotificationManager";
-import styles from "./Report.module.scss";
 import {
     selectAllReports,
     selectReportStats,
     useGetReportsQuery,
 } from "../../../lib/features/reports/reportsSlice";
+import NotificationManager from "../../../lib/NotificationManager";
+import styles from "./Report.module.scss";
 
 export default function ReportsPage() {
     const router = useRouter();
