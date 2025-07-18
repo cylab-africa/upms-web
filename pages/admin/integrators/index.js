@@ -10,7 +10,7 @@ import DataTable from "../../../components/DataTable/DataTable";
 import AddIntegratorForm from "../../../components/Integrators/AddIntegratorForm";
 import EditIntegratorForm from "../../../components/Integrators/EditIntegratorForm";
 import Layout from "../../../components/Layout/Layout";
-import ModalButton from "../../../components/ModalButton/ModalButton";
+import ModalButton from "../../../components/ui/ModalButton";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import {
@@ -158,7 +158,7 @@ export default function Integrators() {
     };
 
     // Function to mask sensitive keys
-    const maskKey = (key) => {
+    const maskKey = useCallback((key) => {
         if (!key) return "*****************";
         if (key.length <= 8) return key;
 
@@ -167,7 +167,7 @@ export default function Integrators() {
         const middlePart = "*".repeat(Math.max(0, key.length - 8));
 
         return firstPart + middlePart + lastPart;
-    };
+    }, []);
 
     const renderSecretKey = useCallback(
         (params, keyType) => {
@@ -206,7 +206,7 @@ export default function Integrators() {
                 </Box>
             );
         },
-        [maskKey, loadingIntegrators, newKeys]
+        [maskKey, newKeys]
     );
 
     const headCells = [
@@ -352,7 +352,7 @@ export default function Integrators() {
                 }}
             >
                 <ModalButton text={"Add Integrator"} startIcon={<IoMdAdd size={20} />}>
-                    <AddIntegratorForm webhookTypes={webhookTypes} onClose={handleModalClose} />
+                    <AddIntegratorForm webhookTypes={webhookTypes || ["POST"]} onClose={handleModalClose} />
                 </ModalButton>
             </Box>
 
@@ -382,7 +382,7 @@ export default function Integrators() {
                         <EditIntegratorForm
                             onClose={handleModalClose}
                             integrator={integrator}
-                            webhookTypes={webhookTypes}
+                            webhookTypes={webhookTypes || ["POST"]}
                         />
                     </Box>
                 </Box>

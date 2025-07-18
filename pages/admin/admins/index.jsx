@@ -1,6 +1,6 @@
 import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
-import { Box, CircularProgress, IconButton, Modal, Typography } from "@mui/material";
+import { Box, CircularProgress, IconButton, Modal } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
@@ -8,7 +8,7 @@ import { IoMdAdd } from "react-icons/io";
 import { useSelector } from "react-redux";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
-import ModalButton from "../../../components/ModalButton/ModalButton";
+import ModalButton from "../../../components/ui/ModalButton";
 import AddUserForm from "../../../components/UserForm/AddUserForm";
 import EditUserForm from "../../../components/UserForm/EditUserForm";
 import { useAppContext } from "../../../context/AppContext";

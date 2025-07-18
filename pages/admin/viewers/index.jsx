@@ -3,7 +3,7 @@ import { useRouter } from "next/router";
 import { useSelector } from "react-redux";
 import { Box, Modal, IconButton, Typography, Divider, CircularProgress } from "@mui/material";
 import Layout from "../../../components/Layout/Layout";
-import ModalButton from "../../../components/ModalButton/ModalButton";
+import ModalButton from "../../../components/ui/ModalButton";
 import styles from "./Index.module.scss";
 import DataTable from "../../../components/DataTable/DataTable";
 import { GridActionsCellItem } from "@mui/x-data-grid";

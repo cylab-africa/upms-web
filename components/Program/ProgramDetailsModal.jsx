@@ -1,33 +1,35 @@
 import {
     AutorenewOutlined,
     CalendarMonthOutlined,
+    DeleteOutline,
     DescriptionOutlined,
     GroupOutlined,
     Groups,
     Inventory,
     ListAltOutlined,
     PersonOutline,
-    DeleteOutline,
     Warning,
 } from "@mui/icons-material";
 import {
     Avatar,
     Box,
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogContentText,
+    DialogTitle,
     Divider,
+    IconButton,
     Paper,
     Tab,
     Tabs,
-    Typography,
-    IconButton,
     Tooltip,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogContentText,
-    DialogActions,
-    Button,
+    Typography,
 } from "@mui/material";
-import React, { useState } from "react";
+import { useState } from "react";
+import { useSelector } from "react-redux";
+import { selectCurrentRole } from "../../lib/features/auth/authSlice";
 import {
     useUpdateProgramCoordinatorsMutation,
     useUpdateProgramIntegratorsMutation,
@@ -43,8 +45,7 @@ const TabPanel = ({ children, value, index }) => (
     </div>
 );
 
-const PersonCard = ({ person, type = "coordinator", onRemove, isRemoving }) => {
-    // Handle different data structures for coordinators vs integrators
+const PersonCard = ({ person, type = "coordinator", onRemove, isRemoving, role }) => {
     const displayName = type === "integrator" ? person?.name : person?.name || person?.full_name;
     const displayEmail = type === "integrator" ? person?.code : person?.email;
     const avatarLetter = displayName?.[0] || displayEmail?.[0] || "?";
@@ -69,22 +70,24 @@ const PersonCard = ({ person, type = "coordinator", onRemove, isRemoving }) => {
                     {displayEmail}
                 </Typography>
             </Box>
-            <Tooltip title={`Remove ${type}`}>
-                <IconButton
-                    size="small"
-                    color="error"
-                    onClick={() => onRemove(person)}
-                    disabled={isRemoving}
-                    sx={{
-                        "&:hover": {
-                            backgroundColor: "error.light",
-                            color: "white",
-                        },
-                    }}
-                >
-                    <DeleteOutline fontSize="small" />
-                </IconButton>
-            </Tooltip>
+            {role !== "viewer" && (
+                <Tooltip title={`Remove ${type}`}>
+                    <IconButton
+                        size="small"
+                        color="error"
+                        onClick={() => onRemove(person)}
+                        disabled={isRemoving}
+                        sx={{
+                            "&:hover": {
+                                backgroundColor: "error.light",
+                                color: "white",
+                            },
+                        }}
+                    >
+                        <DeleteOutline fontSize="small" />
+                    </IconButton>
+                </Tooltip>
+            )}
         </Box>
     );
 };
@@ -165,6 +168,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
     const [tabValue, setTabValue] = useState(0);
     const [removingCoordinator, setRemovingCoordinator] = useState(null);
     const [removingIntegrator, setRemovingIntegrator] = useState(null);
+    const role = useSelector(selectCurrentRole);
 
     // Confirmation dialog states
     const [confirmationDialog, setConfirmationDialog] = useState({
@@ -352,6 +356,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                         <>
                             {eventDetails?.coordinators?.map((coordinator, index) => (
                                 <PersonCard
+                                    role={role}
                                     key={coordinator._id || coordinator.id || index}
                                     person={coordinator}
                                     type="coordinator"
@@ -365,9 +370,11 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                             No coordinators found
                         </Typography>
                     )}
-                    <Box sx={{ mt: 5 }}>
-                        <AddCoordinator programId={eventDetails?._id} eventDetails={eventDetails} />
-                    </Box>
+                    {role !== "viewer" && (
+                        <Box sx={{ mt: 5 }}>
+                            <AddCoordinator programId={eventDetails?._id} eventDetails={eventDetails} />
+                        </Box>
+                    )}
                 </TabPanel>
 
                 <TabPanel value={tabValue} index={2}>
@@ -375,6 +382,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                         <>
                             {eventDetails?.integrators?.map((integrator, index) => (
                                 <PersonCard
+                                    role={role}
                                     key={integrator._id || integrator.id || index}
                                     person={integrator}
                                     type="integrator"
@@ -388,9 +396,11 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                             No integrators found
                         </Typography>
                     )}
-                    <Box sx={{ mt: 5 }}>
-                        <AddIntegrator programId={eventDetails?._id} eventDetails={eventDetails} />
-                    </Box>
+                    {role !== "viewer" && (
+                        <Box sx={{ mt: 5 }}>
+                            <AddIntegrator programId={eventDetails?._id} eventDetails={eventDetails} />
+                        </Box>
+                    )}
                 </TabPanel>
 
                 <TabPanel value={tabValue} index={3}>
@@ -405,9 +415,11 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                             No products found
                         </Typography>
                     )}
-                    <Box sx={{ mt: 5 }}>
-                        <AddProduct programId={eventDetails?._id} eventDetails={eventDetails} />
-                    </Box>
+                    {role !== "viewer" && (
+                        <Box sx={{ mt: 5 }}>
+                            <AddProduct programId={eventDetails?._id} eventDetails={eventDetails} />
+                        </Box>
+                    )}
                 </TabPanel>
             </Box>
 

@@ -2,18 +2,12 @@
 import * as React from "react";
 import Box from "@mui/material/Box";
 import Modal from "@mui/material/Modal";
-import Button from "../Button/Button";
+import Button from "../Button";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import styles from "./Index.module.scss";
 
-export default function ModalButton({
-    children,
-    variant,
-    text,
-    startIcon,
-    width,
-}) {
+export default function ModalButton({ children, variant, text, startIcon, width }) {
     const [isOpen, setIsOpen] = React.useState(false);
 
     const handleOpen = () => setIsOpen(true);
@@ -25,11 +19,7 @@ export default function ModalButton({
 
     return (
         <div>
-            <Button
-                onClick={handleOpen}
-                variant={variant}
-                startIcon={startIcon}
-            >
+            <Button onClick={handleOpen} variant={variant} startIcon={startIcon}>
                 {text}
             </Button>
             <Modal

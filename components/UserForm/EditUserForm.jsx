@@ -10,7 +10,7 @@ import Box from "@mui/material/Box";
 import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
 import { useUpdateUserDataMutation } from "../../lib/features/user/userSlice";
-import Button from "../Button/Button";
+import Button from "../ui/Button";
 
 export default function EditUserForm({ onClose, user, label }) {
     const [formData, setFormData] = useState({
