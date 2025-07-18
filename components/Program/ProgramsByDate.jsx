@@ -24,7 +24,7 @@ const ProgramsByDate = ({ programs = [] }) => {
     };
 
     const getFilteredPrograms = () => {
-        return programs.filter((program) => {
+        return programs?.filter((program) => {
             const programDate = dayjs(program.startDate);
             return programDate.format("YYYY-MM-DD") === selectedDate.format("YYYY-MM-DD");
         });
@@ -98,7 +98,7 @@ const ProgramsByDate = ({ programs = [] }) => {
                     </Box>
 
                     <Chip
-                        label={`${filteredPrograms.length} ${filteredPrograms.length === 1 ? "Program" : "Programs"}`}
+                        label={`${filteredPrograms?.length} ${filteredPrograms?.length === 1 ? "Program" : "Programs"}`}
                         size="small"
                         color="primary"
                         variant="outlined"
@@ -106,9 +106,9 @@ const ProgramsByDate = ({ programs = [] }) => {
                 </Stack>
 
                 <Box sx={{ maxHeight: 400, overflowY: "auto" }}>
-                    {filteredPrograms.length > 0 ? (
+                    {filteredPrograms?.length > 0 ? (
                         <Stack spacing={2}>
-                            {filteredPrograms.map((program) => {
+                            {filteredPrograms?.map((program) => {
                                 const isPast = isPastEvent(program.startDate);
 
                                 return (
