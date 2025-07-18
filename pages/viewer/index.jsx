@@ -76,15 +76,14 @@ export default function Dashboard() {
                                         </Box>
 
                                         <Chip
-                                            label={`Total: ${dashboardData.programs.numberOfPrograms}`}
+                                            label={`Total: ${dashboardData?.programs?.numberOfPrograms}`}
                                             color="primary"
                                             variant="filled"
                                             sx={{ fontWeight: 600 }}
                                         />
                                     </Box>
-                                    {/* <pre>{JSON.stringify(dashboardData, null, 4)}</pre> */}
-                                    {dashboardData.programs.numberOfPrograms > 0 ? (
-                                        <ProgramStatusChart programs={dashboardData.programs} />
+                                    {dashboardData?.programs?.numberOfPrograms > 0 ? (
+                                        <ProgramStatusChart programs={dashboardData?.programs} />
                                     ) : (
                                         <Typography align="center" color="text.secondary">
                                             No Programs Found
@@ -93,12 +92,12 @@ export default function Dashboard() {
                                 </Paper>
                             </Grid>
                             <Grid item xs={12} lg={6}>
-                                <VerificationSummary verifications={dashboardData.verifications} />
+                                <VerificationSummary verifications={dashboardData?.verifications} />
                             </Grid>
 
                             {/* Recent Programs */}
                             <Grid item xs={12} lg={6}>
-                                <ProgramsByStatus programs={dashboardData.programs.list} />
+                                <ProgramsByStatus programs={dashboardData?.programs?.list} />
                             </Grid>
 
                             {/* Users Breakdown */}
@@ -110,7 +109,7 @@ export default function Dashboard() {
                                             <Typography variant="h6">Users Breakdown</Typography>
                                         </Box>
                                         <Chip
-                                            label={`Total: ${dashboardData.users.numberOfAll}`}
+                                            label={`Total: ${dashboardData?.users?.numberOfAll}`}
                                             color="primary"
                                             variant="filled"
                                             sx={{ fontWeight: 600 }}
@@ -121,39 +120,39 @@ export default function Dashboard() {
                                             href="viewer/admins"
                                             icon={<AdminPanelSettingsIcon size={32} />}
                                             label="Admins"
-                                            count={userCounts.Admin}
+                                            count={userCounts?.Admin}
                                         />
                                         <UserLink
                                             href="viewer/program_admins"
                                             icon={<ManageAccountsIcon size={32} />}
                                             label="Program Admins"
-                                            count={userCounts.ProgramAdmins}
+                                            count={userCounts?.ProgramAdmins}
                                         />
                                         <UserLink
                                             href="viewer/coordinators"
                                             icon={<SupervisorAccountIcon size={32} />}
                                             label="Coordinators"
-                                            count={userCounts.Coordinators}
+                                            count={userCounts?.Coordinators}
                                         />
 
                                         <UserLink
                                             href="viewer/viewers"
                                             icon={<MdGroups size={32} />}
                                             label="Viewers"
-                                            count={userCounts.Viewers}
+                                            count={userCounts?.Viewers}
                                         />
                                         <UserLink
                                             href="viewer/citizens"
                                             icon={<PiUsersFourBold size={22} />}
                                             label="Citizens"
-                                            count={userCounts.Citizens}
+                                            count={userCounts?.Citizens}
                                             // count={0}
                                         />
                                         <UserLink
                                             href="viewer/integrators"
                                             icon={<ManageAccountsIcon size={22} />}
                                             label="Integrators"
-                                            count={userCounts.Integrators}
+                                            count={userCounts?.Integrators}
                                         />
                                     </Grid>
                                 </Paper>

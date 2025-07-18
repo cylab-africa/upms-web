@@ -10,7 +10,7 @@ const ProgramsByStatus = ({ programs }) => {
 
     const role = useSelector(selectCurrentRole);
 
-    const ongoingPrograms = programs.filter((program) => {
+    const ongoingPrograms = programs?.filter((program) => {
         if (program.status === "APPROVED") {
             const startDate = new Date(program.startDate);
             const endDate = new Date(program.endDate);
@@ -18,7 +18,7 @@ const ProgramsByStatus = ({ programs }) => {
         }
     });
 
-    const closedPrograms = programs.filter((program) => {
+    const closedPrograms = programs?.filter((program) => {
         if (program.status === "APPROVED") {
             const endDate = new Date(program.endDate);
             return program.isClosed && endDate < today;
