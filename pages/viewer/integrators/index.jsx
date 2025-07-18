@@ -37,7 +37,7 @@ export default function Integrators() {
     }, [role, router, integratorsData, error, isError, setLoading, isIntegratorsLoading]);
 
     // Function to mask sensitive keys
-    const maskKey = (key) => {
+    const maskKey = useCallback((key) => {
         if (!key) return "*****************";
         if (key.length <= 8) return key;
 
@@ -46,7 +46,7 @@ export default function Integrators() {
         const middlePart = "*".repeat(Math.max(0, key.length - 8));
 
         return firstPart + middlePart + lastPart;
-    };
+    }, []);
     const renderSecretKey = useCallback(
         (params, keyType) => {
             const keyValue = params.row[keyType];

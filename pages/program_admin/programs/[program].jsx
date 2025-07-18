@@ -25,7 +25,7 @@ import { useSelector } from "react-redux";
 import AddBeneficiaryForm from "../../../components/AddBeneficiaryForm/AddBeneficiaryForm";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
-import ModalButton from "../../../components/ModalButton/ModalButton";
+import ModalButton from "../../../components/ui/ModalButton";
 import AttendeeDrawer from "../../../components/Program/AttendeeDrawer";
 import ProgramDetailsModal from "../../../components/Program/ProgramDetailsModal";
 import UploadMissingFilesModal from "../../../components/Program/UploadMissingFilesModal";

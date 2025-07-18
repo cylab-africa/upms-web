@@ -20,7 +20,6 @@ import {
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
-import Button from "../Button/Button";
 
 import {
     ContentCopyOutlined,
@@ -34,6 +33,7 @@ import {
     useRegenerateApiKeyMutation,
     useUpdateIntegratorMutation,
 } from "../../lib/features/integrators/integratorsSlice";
+import Button from "../ui/Button";
 
 export default function EditIntegratorForm({ onClose, integrator, webhookTypes }) {
     const [formData, setFormData] = useState({

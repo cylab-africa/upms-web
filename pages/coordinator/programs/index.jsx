@@ -11,7 +11,7 @@ import { useSelector } from "react-redux";
 import UpdateProgramForm from "../../../components/AddEventForm/UpdateProgramForm";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
-import ModalButton from "../../../components/ModalButton/ModalButton";
+import ModalButton from "../../../components/ui/ModalButton";
 import CreateProgram from "../../../components/Program/CreateProgram";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";

@@ -4,15 +4,11 @@ import { Box, Button, CircularProgress, Divider, IconButton, Modal, Typography }
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
-import { IoMdAdd } from "react-icons/io";
-import { MdOutlineFileUpload } from "react-icons/md";
 import { useSelector } from "react-redux";
+import EditCitizenForm from "../../../components/citizenForm/EditCitizenForm";
 import DataTable from "../../../components/DataTable/DataTable";
 import FileUploadSection from "../../../components/FileUpload/FileUploadSection";
 import Layout from "../../../components/Layout/Layout";
-import ModalButton from "../../../components/ModalButton/ModalButton";
-import AddCitizenForm from "../../../components/citizenForm/AddCitizenForm";
-import EditCitizenForm from "../../../components/citizenForm/EditCitizenForm";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import {

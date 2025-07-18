@@ -24,7 +24,6 @@ import { useSelector } from "react-redux";
 import { selectCurrentId } from "../../lib/features/auth/authSlice";
 import { useAddIntegratorMutation } from "../../lib/features/integrators/integratorsSlice";
 import NotificationManager from "../../lib/NotificationManager";
-import Button from "../Button/Button";
 
 import {
     BusinessCenterOutlined,
@@ -33,6 +32,7 @@ import {
     EmailOutlined,
     HelpOutlineRounded,
 } from "@mui/icons-material";
+import Button from "../ui/Button";
 
 export default function AddIntegratorForm({ onClose, webhookTypes }) {
     const currentUserId = useSelector(selectCurrentId);

@@ -16,7 +16,6 @@ import {
     Backdrop,
 } from "@mui/material";
 import { Visibility, VisibilityOff, Email, Lock } from "@mui/icons-material";
-import Button from "../components/Button/Button";
 import Head from "next/head";
 import NotificationManager from "../lib/NotificationManager";
 import styles from "../styles/Home.module.scss";
@@ -26,6 +25,7 @@ import { setCredentials } from "../lib/features/auth/authSlice";
 import { useLoginMutation } from "../lib/features/auth/authApiSlice";
 import { useAppContext } from "../context/AppContext";
 import ForgotPasswordModal from "../components/auth/ForgotPasswordModal";
+import Button from "../components/ui/Button";
 
 export default function Home() {
     const router = useRouter();

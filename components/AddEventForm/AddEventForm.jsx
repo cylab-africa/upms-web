@@ -14,7 +14,7 @@ import {
   Typography,
   Divider,
 } from "@mui/material";
-import Button from "../Button/Button";
+import Button from "../ui/Button";
 import { defaultConfig } from "../../config/default";
 import NotificationManager from "../../lib/NotificationManager";
 import AuthenticationManager from "../../lib/AuthenticationManager";

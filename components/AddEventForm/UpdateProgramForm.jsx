@@ -17,9 +17,7 @@ import { useRouter } from "next/router";
 import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
 import { useUpdateProgramMutation } from "../../lib/features/program/programSlice";
-import Button from "../Button/Button";
-import { selectCurrentRole } from "../../lib/features/auth/authSlice";
-import { useSelector } from "react-redux";
+import Button from "../ui/Button";
 
 export default function UpdateProgramForm({ event, onClose }) {
     const router = useRouter();

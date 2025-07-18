@@ -10,20 +10,22 @@ const ProgramsByStatus = ({ programs }) => {
 
     const role = useSelector(selectCurrentRole);
 
-    const ongoingPrograms = programs?.filter((program) => {
-        if (program.status === "APPROVED") {
-            const startDate = new Date(program.startDate);
-            const endDate = new Date(program.endDate);
-            return !program.isClosed && startDate <= today && endDate >= today;
-        }
-    });
+    const ongoingPrograms =
+        programs?.filter((program) => {
+            if (program.status === "APPROVED") {
+                const startDate = new Date(program.startDate);
+                const endDate = new Date(program.endDate);
+                return !program.isClosed && startDate <= today && endDate >= today;
+            }
+        }) || [];
 
-    const closedPrograms = programs?.filter((program) => {
-        if (program.status === "APPROVED") {
-            const endDate = new Date(program.endDate);
-            return program.isClosed && endDate < today;
-        }
-    });
+    const closedPrograms =
+        programs?.filter((program) => {
+            if (program.status === "APPROVED") {
+                const endDate = new Date(program.endDate);
+                return program.isClosed && endDate < today;
+            }
+        }) || [];
 
     const combinedPrograms = [...ongoingPrograms, ...closedPrograms].slice(0, 10);
 
