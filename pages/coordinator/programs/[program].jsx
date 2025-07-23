@@ -425,7 +425,7 @@ export default function ProgramDetails() {
                     <ProgramDetailsModal eventDetails={program} attendees={beneficiaries} />
                 </ModalButton>
                 <Box display="flex" gap={2}>
-                    {hasMissingFiles && (
+                    {/* {hasMissingFiles && (
                         <ModalButton
                             width={600}
                             variant={"outlined"}
@@ -438,7 +438,7 @@ export default function ProgramDetails() {
                                 beneficiariesData={beneficiaries}
                             />
                         </ModalButton>
-                    )}
+                    )} */}
                     <ModalButton text="Add Beneficiary" startIcon={<IoMdAdd size={20} />}>
                         <AddBeneficiaryForm title="Beneficiary" programId={programId} program={program} />
                     </ModalButton>

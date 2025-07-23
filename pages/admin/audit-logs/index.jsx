@@ -58,7 +58,7 @@ function AuditLogPage() {
             actor: searchFilters.username || "",
             start_date: searchFilters.fromDate ? searchFilters.fromDate.format("YYYY-MM-DD") : "",
             end_date: searchFilters.toDate ? searchFilters.toDate.format("YYYY-MM-DD") : "",
-            limit: 50,
+            limit: 20,
         };
 
         try {

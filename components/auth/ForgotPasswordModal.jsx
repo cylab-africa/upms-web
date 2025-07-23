@@ -14,8 +14,9 @@ import {
     Stepper,
     TextField,
     Typography,
+    LinearProgress,
 } from "@mui/material";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import NotificationManager from "../../lib/NotificationManager";
 import { useForgotPasswordMutation, useResetPasswordMutation } from "../../lib/features/user/userSlice";
 
@@ -23,21 +24,47 @@ const ForgotPasswordModal = ({ open, onClose }) => {
     const [activeStep, setActiveStep] = useState(0);
     const [formData, setFormData] = useState({
         email: "",
-        resetCode: "",
+        otp: "",
         newPassword: "",
         confirmPassword: "",
     });
     const [errors, setErrors] = useState({});
+    const [countdown, setCountdown] = useState(0);
 
-    const [forgotPassword, { isLoading: isSendingEmail }] = useForgotPasswordMutation();
-    const [resetPassword, { isLoading: isResetting }] = useResetPasswordMutation();
+    const [forgotPassword, { isLoading: isSendingEmail, error: forgotPasswordError }] = useForgotPasswordMutation();
+    const [resetPassword, { isLoading: isResetting, error: resetPasswordError }] = useResetPasswordMutation();
 
-    const steps = ["Enter Email", "Verify Code", "Reset Password"];
+    const steps = ["Enter Email", "Enter OTP", "Reset Password"];
+
+    // Countdown timer for resend OTP
+    useEffect(() => {
+        let timer;
+        if (countdown > 0) {
+            timer = setInterval(() => {
+                setCountdown((prev) => prev - 1);
+            }, 1000);
+        }
+        return () => clearInterval(timer);
+    }, [countdown]);
+
+    // Reset form when modal closes
+    useEffect(() => {
+        if (!open) {
+            handleClose();
+        }
+    }, [open]);
 
     const handleInputChange = (field) => (event) => {
+        let value = event.target.value;
+
+        // Format OTP input (numbers only)
+        if (field === "otp") {
+            value = value.replace(/\D/g, "").slice(0, 6);
+        }
+
         setFormData((prev) => ({
             ...prev,
-            [field]: event.target.value,
+            [field]: value,
         }));
 
         // Clear error when user starts typing
@@ -53,9 +80,9 @@ const ForgotPasswordModal = ({ open, onClose }) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const newErrors = {};
 
-        if (!formData.email) {
+        if (!formData.email.trim()) {
             newErrors.email = "Email is required";
-        } else if (!emailRegex.test(formData.email)) {
+        } else if (!emailRegex.test(formData.email.trim())) {
             newErrors.email = "Please enter a valid email address";
         }
 
@@ -66,10 +93,12 @@ const ForgotPasswordModal = ({ open, onClose }) => {
     const validateResetCode = () => {
         const newErrors = {};
 
-        if (!formData.resetCode) {
-            newErrors.resetCode = "Reset code is required";
-        } else if (formData.resetCode.length !== 6) {
-            newErrors.resetCode = "Reset code must be 6 digits";
+        if (!formData.otp.trim()) {
+            newErrors.otp = "OTP is required";
+        } else if (formData.otp.length !== 6) {
+            newErrors.otp = "OTP must be 6 digits";
+        } else if (!/^\d{6}$/.test(formData.otp)) {
+            newErrors.otp = "OTP must contain only numbers";
         }
 
         setErrors(newErrors);
@@ -101,36 +130,46 @@ const ForgotPasswordModal = ({ open, onClose }) => {
         if (!validateEmail()) return;
 
         try {
-            await forgotPassword({
-                email: formData.email,
+            const result = await forgotPassword({
+                email: formData.email.trim(),
             }).unwrap();
 
+            console.log("Forgot password result:", result);
+
             NotificationManager.notify({
-                message: "Reset code sent to your email!",
+                message: result?.message || "Reset code sent to your email!",
                 type: "success",
             });
 
             setActiveStep(1);
+            setCountdown(60); // 60 seconds countdown
         } catch (error) {
             console.error("Forgot password error:", error);
+
+            const errorMessage = error?.data?.message || error?.message || "Failed to send reset email";
+
             NotificationManager.notify({
-                message: error?.data?.message || "Failed to send reset email",
+                message: errorMessage,
                 type: "error",
             });
 
+            // Handle specific field errors
             if (error?.data?.field) {
                 setErrors({
                     [error.data.field]: error.data.message,
+                });
+            } else if (errorMessage.toLowerCase().includes("email")) {
+                setErrors({
+                    email: errorMessage,
                 });
             }
         }
     };
 
-    const handleVerifyCode = async () => {
+    const handleVerifyCode = () => {
         if (!validateResetCode()) return;
 
-        // Just move to next step for code verification
-        // The actual verification happens when resetting password
+        // Move to next step - actual verification happens during password reset
         setActiveStep(2);
     };
 
@@ -138,31 +177,74 @@ const ForgotPasswordModal = ({ open, onClose }) => {
         if (!validateNewPassword()) return;
 
         try {
-            await resetPassword({
-                email: formData.email,
-                reset_code: formData.resetCode,
-                new_password: formData.newPassword,
-                confirm_password: formData.confirmPassword,
+            const result = await resetPassword({
+                email: formData.email.trim(),
+                otp: formData.otp.trim(),
+                newPassword: formData.newPassword,
+                confirmPassword: formData.confirmPassword,
             }).unwrap();
 
             NotificationManager.notify({
-                message: "Password reset successfully! Please login with your new password.",
+                message: result?.message || "Password reset successfully! Please login with your new password.",
                 type: "success",
             });
 
             handleClose();
         } catch (error) {
             console.error("Reset password error:", error);
+
+            const errorMessage = error?.data?.message || error?.message || "Failed to reset password";
+
             NotificationManager.notify({
-                message: error?.data?.message || "Failed to reset password",
+                message: errorMessage,
                 type: "error",
             });
 
+            // Handle specific field errors
             if (error?.data?.field) {
                 setErrors({
                     [error.data.field]: error.data.message,
                 });
+            } else {
+                // Check if error is related to OTP
+                if (errorMessage.toLowerCase().includes("otp") || errorMessage.toLowerCase().includes("code")) {
+                    setErrors({
+                        otp: errorMessage,
+                    });
+                } else if (errorMessage.toLowerCase().includes("password")) {
+                    setErrors({
+                        newPassword: errorMessage,
+                    });
+                } else {
+                    // Generic error - show in OTP field as it's most likely the issue
+                    setErrors({
+                        otp: errorMessage,
+                    });
+                }
             }
+        }
+    };
+
+    const handleResendCode = async () => {
+        if (countdown > 0) return;
+
+        try {
+            await forgotPassword({
+                email: formData.email.trim(),
+            }).unwrap();
+
+            NotificationManager.notify({
+                message: "New reset code sent to your email!",
+                type: "success",
+            });
+
+            setCountdown(60);
+            setErrors({});
+        } catch (error) {
+            NotificationManager.notify({
+                message: error?.data?.message || "Failed to resend code",
+                type: "error",
+            });
         }
     };
 
@@ -175,11 +257,12 @@ const ForgotPasswordModal = ({ open, onClose }) => {
         setActiveStep(0);
         setFormData({
             email: "",
-            resetCode: "",
+            otp: "",
             newPassword: "",
             confirmPassword: "",
         });
         setErrors({});
+        setCountdown(0);
         onClose();
     };
 
@@ -225,6 +308,7 @@ const ForgotPasswordModal = ({ open, onClose }) => {
                             error={!!errors.email}
                             helperText={errors.email}
                             disabled={isSendingEmail}
+                            autoComplete="email"
                             InputProps={{
                                 startAdornment: <Email sx={{ mr: 1, color: "text.secondary" }} />,
                             }}
@@ -244,13 +328,16 @@ const ForgotPasswordModal = ({ open, onClose }) => {
                             fullWidth
                             label="Reset Code"
                             type="text"
-                            value={formData.resetCode}
-                            onChange={handleInputChange("resetCode")}
-                            error={!!errors.resetCode}
-                            helperText={errors.resetCode || "Enter the 6-digit code from your email"}
+                            value={formData.otp}
+                            onChange={handleInputChange("otp")}
+                            error={!!errors.otp}
+                            helperText={errors.otp || "Enter the 6-digit code from your email"}
                             disabled={isResetting}
+                            autoComplete="one-time-code"
                             inputProps={{
                                 maxLength: 6,
+                                pattern: "[0-9]*",
+                                inputMode: "numeric",
                                 style: { textAlign: "center", fontSize: "1.5rem", letterSpacing: "0.5rem" },
                             }}
                             InputProps={{
@@ -258,17 +345,20 @@ const ForgotPasswordModal = ({ open, onClose }) => {
                             }}
                         />
 
-                        <Typography variant="caption" color="text.secondary" sx={{ textAlign: "center" }}>
-                            Didn&apos;t receive the code? Check your spam folder or
+                        <Box sx={{ textAlign: "center" }}>
+                            <Typography variant="caption" color="text.secondary">
+                                Didn&apos;t receive the code? Check your spam folder or{" "}
+                            </Typography>
                             <Button
                                 variant="text"
                                 size="small"
-                                onClick={() => setActiveStep(0)}
-                                sx={{ ml: 0.5, textTransform: "none" }}
+                                onClick={handleResendCode}
+                                disabled={countdown > 0 || isSendingEmail}
+                                sx={{ textTransform: "none", p: 0, minWidth: "auto" }}
                             >
-                                try a different email
+                                {countdown > 0 ? `resend in ${countdown}s` : "resend code"}
                             </Button>
-                        </Typography>
+                        </Box>
                     </Box>
                 );
 
@@ -288,36 +378,34 @@ const ForgotPasswordModal = ({ open, onClose }) => {
                                 error={!!errors.newPassword}
                                 helperText={errors.newPassword}
                                 disabled={isResetting}
+                                autoComplete="new-password"
                             />
 
                             {/* Password Strength Indicator */}
                             {formData.newPassword && (
-                                <Box sx={{ mt: 1, display: "flex", alignItems: "center", gap: 1 }}>
-                                    <Box
-                                        sx={{
-                                            flex: 1,
-                                            height: 4,
-                                            backgroundColor: "grey.200",
-                                            borderRadius: 2,
-                                            overflow: "hidden",
-                                        }}
-                                    >
-                                        <Box
-                                            sx={{
-                                                width: `${(passwordStrength.score / 5) * 100}%`,
-                                                height: "100%",
-                                                backgroundColor: `${passwordStrength.color}.main`,
-                                                transition: "all 0.3s ease",
-                                            }}
-                                        />
+                                <Box sx={{ mt: 1 }}>
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
+                                        <Typography variant="caption" color="text.secondary">
+                                            Password strength:
+                                        </Typography>
+                                        <Typography
+                                            variant="caption"
+                                            color={`${passwordStrength.color}.main`}
+                                            sx={{ fontWeight: 600 }}
+                                        >
+                                            {passwordStrength.label}
+                                        </Typography>
                                     </Box>
-                                    <Typography
-                                        variant="caption"
-                                        color={`${passwordStrength.color}.main`}
-                                        sx={{ minWidth: 60, textAlign: "right" }}
-                                    >
-                                        {passwordStrength.label}
-                                    </Typography>
+                                    <LinearProgress
+                                        variant="determinate"
+                                        value={(passwordStrength.score / 5) * 100}
+                                        color={passwordStrength.color}
+                                        sx={{
+                                            height: 6,
+                                            borderRadius: 3,
+                                            bgcolor: "grey.200",
+                                        }}
+                                    />
                                 </Box>
                             )}
                         </Box>
@@ -332,6 +420,7 @@ const ForgotPasswordModal = ({ open, onClose }) => {
                             error={!!errors.confirmPassword}
                             helperText={errors.confirmPassword}
                             disabled={isResetting}
+                            autoComplete="new-password"
                         />
 
                         {/* Password Requirements */}
@@ -372,7 +461,7 @@ const ForgotPasswordModal = ({ open, onClose }) => {
                         <Button
                             onClick={handleSendResetEmail}
                             variant="contained"
-                            disabled={isLoading || !formData.email}
+                            disabled={isLoading || !formData.email.trim()}
                             startIcon={isLoading ? <CircularProgress size={16} /> : <Email />}
                         >
                             {isLoading ? "Sending..." : "Send Reset Code"}
@@ -389,7 +478,7 @@ const ForgotPasswordModal = ({ open, onClose }) => {
                         <Button
                             onClick={handleVerifyCode}
                             variant="contained"
-                            disabled={isLoading || !formData.resetCode}
+                            disabled={isLoading || formData.otp.length !== 6}
                             startIcon={<Security />}
                         >
                             Verify Code
@@ -406,7 +495,13 @@ const ForgotPasswordModal = ({ open, onClose }) => {
                         <Button
                             onClick={handleResetPassword}
                             variant="contained"
-                            disabled={isLoading || !formData.newPassword || !formData.confirmPassword}
+                            disabled={
+                                isLoading ||
+                                !formData.newPassword ||
+                                !formData.confirmPassword ||
+                                formData.newPassword !== formData.confirmPassword ||
+                                passwordStrength.score < 3
+                            }
                             startIcon={isLoading ? <CircularProgress size={16} /> : <CheckCircle />}
                         >
                             {isLoading ? "Resetting..." : "Reset Password"}
@@ -422,11 +517,11 @@ const ForgotPasswordModal = ({ open, onClose }) => {
     return (
         <Dialog
             open={open}
-            onClose={handleClose}
+            onClose={!isSendingEmail && !isResetting ? handleClose : undefined}
             maxWidth="sm"
             fullWidth
             PaperProps={{
-                sx: { borderRadius: 2 },
+                sx: { borderRadius: 2, maxHeight: "90vh" },
             }}
         >
             <DialogTitle
@@ -434,10 +529,10 @@ const ForgotPasswordModal = ({ open, onClose }) => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    pb: 1,
+                    pb: 4,
                 }}
             >
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                     <LockReset color="primary" />
                     <Typography variant="h6">Reset Password</Typography>
                 </Box>
