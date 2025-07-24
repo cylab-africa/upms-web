@@ -68,7 +68,7 @@ const DetailRow = ({ label, value, isEditing, onEdit, onSave, onChange, type = "
                         {value || "Not provided"}
                     </Typography>
                 )}
-                {userRole !== "viewer" && (
+                {userRole !== "viewer" && userRole !== "coordinator" && (
                     <IconButton size="small" color="primary" onClick={isEditing ? handleSave : onEdit}>
                         {isEditing ? <SaveIcon fontSize="small" /> : <EditIcon fontSize="small" />}
                     </IconButton>
