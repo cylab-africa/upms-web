@@ -16,7 +16,7 @@ import { IoMdAdd } from "react-icons/io";
 import { TbReload } from "react-icons/tb";
 import { BiReset } from "react-icons/bi";
 import { CiEdit } from "react-icons/ci";
-import { selectUsersByRole, useGetUsersQuery, useUpdateUserStatusMutation } from "../../../lib/features/user/userSlice";
+import { selectUsersByRole, useGetUsersQuery, useUpdateUserStatusMutation } from "../../../lib/features/user/userApi";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 

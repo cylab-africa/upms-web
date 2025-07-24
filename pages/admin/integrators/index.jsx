@@ -19,7 +19,7 @@ import {
     useGetWebhookTypesQuery,
     useRegenerateApiKeyMutation,
     useUpdateIntegratorStatusMutation,
-} from "../../../lib/features/integrators/integratorsSlice";
+} from "../../../lib/features/integrators/integratorsApi";
 import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Integrators() {

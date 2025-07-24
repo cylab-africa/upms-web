@@ -8,10 +8,7 @@ import DataTable from "../../components/DataTable/DataTable";
 import Layout from "../../components/Layout/Layout";
 import { useAppContext } from "../../context/AppContext";
 import { selectCurrentRole } from "../../lib/features/auth/authSlice";
-import {
-    selectAllPrograms,
-    useGetProgramsQuery,
-} from "../../lib/features/program/programSlice";
+import { selectAllPrograms, useGetProgramsQuery } from "../../lib/features/program/programApi";
 import NotificationManager from "../../lib/NotificationManager";
 import styles from "./styles/Index.module.scss";
 
@@ -21,11 +18,7 @@ export default function Dashboard() {
 
     const role = useSelector(selectCurrentRole);
     const programs = useSelector(selectAllPrograms) || [];
-    const {
-        error,
-        isError,
-        isLoading: isProgramsLoading,
-    } = useGetProgramsQuery();
+    const { error, isError, isLoading: isProgramsLoading } = useGetProgramsQuery();
 
     useEffect(() => {
         if (role !== "coordinator") {
@@ -75,7 +68,6 @@ export default function Dashboard() {
             headerAlign: "center",
             align: "center",
         },
-        // { field: 'attendees', headerName: 'No. of Attendees', width: 200,  headerAlign: 'center', align: 'center', },
     ];
 
     return (
@@ -98,13 +90,7 @@ export default function Dashboard() {
                 <Typography variant="h5" sx={{ mb: 1.5 }}>
                     Recent Programs
                 </Typography>
-                <DataTable
-                    title={"Coordinators"}
-                    columns={headCells}
-                    rows={programs}
-                    pageSize={10}
-                    height={"60vh"}
-                />
+                <DataTable title={"Coordinators"} columns={headCells} rows={programs} pageSize={10} height={"60vh"} />
             </Box>
         </Layout>
     );

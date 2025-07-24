@@ -16,7 +16,7 @@ import {
     selectProgramById,
     useGetProgramBeneficiariesQuery,
     useGetProgramsQuery,
-} from "../../../lib/features/program/programSlice";
+} from "../../../lib/features/program/programApi";
 import NotificationManager from "../../../lib/NotificationManager";
 
 export default function ProgramDetails() {

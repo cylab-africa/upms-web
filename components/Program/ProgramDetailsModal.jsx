@@ -32,8 +32,9 @@ import { useSelector } from "react-redux";
 import { selectCurrentRole } from "../../lib/features/auth/authSlice";
 import {
     useUpdateProgramCoordinatorsMutation,
+    useUpdateProgramProductsMutation,
     useUpdateProgramIntegratorsMutation,
-} from "../../lib/features/program/programSlice";
+} from "../../lib/features/program/programApi";
 import NotificationManager from "../../lib/NotificationManager";
 import AddCoordinator from "./AddCoordinator";
 import AddIntegrator from "./AddIntegrators";
@@ -92,30 +93,59 @@ const PersonCard = ({ person, type = "coordinator", onRemove, isRemoving, role }
     );
 };
 
-const ProductCard = ({ product }) => (
+const ProductCard = ({ product, onRemove, isRemoving, role }) => (
     <Paper
         elevation={0}
         sx={{
             p: 2,
             mb: 1.5,
             backgroundColor: "grey.50",
+            opacity: isRemoving ? 0.5 : 1,
         }}
     >
-        <Box sx={{ display: "flex", gap: 1 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
             <ListAltOutlined color="primary" />
-            <Box>
+            <Box sx={{ flex: 1 }}>
                 <Typography variant="subtitle2">{product?.name}</Typography>
                 <Typography variant="caption" color="text.secondary">
                     {`Product code: ${product?.code}`}
                 </Typography>
             </Box>
+            {role !== "viewer" && role !== "coordinator" && (
+                <Tooltip title="Remove product">
+                    <IconButton
+                        size="small"
+                        color="error"
+                        onClick={() => onRemove(product)}
+                        disabled={isRemoving}
+                        sx={{
+                            "&:hover": {
+                                backgroundColor: "error.light",
+                                color: "white",
+                            },
+                        }}
+                    >
+                        <DeleteOutline fontSize="small" />
+                    </IconButton>
+                </Tooltip>
+            )}
         </Box>
     </Paper>
 );
 
 // Confirmation Dialog Component
 const DeleteConfirmationDialog = ({ open, onClose, onConfirm, person, type, isLoading }) => {
-    const displayName = type === "integrator" ? person?.name : person?.name || person?.full_name;
+    const getDisplayName = () => {
+        if (type === "integrator") return person?.name;
+        if (type === "product") return person?.name;
+        return person?.name || person?.full_name;
+    };
+
+    const getItemType = () => {
+        return type === "product" ? "product" : type;
+    };
+
+    const displayName = getDisplayName();
 
     return (
         <Dialog
@@ -140,10 +170,14 @@ const DeleteConfirmationDialog = ({ open, onClose, onConfirm, person, type, isLo
             </DialogTitle>
             <DialogContent>
                 <DialogContentText id="delete-confirmation-description">
-                    Are you sure you want to remove <strong>{displayName}</strong> as a {type} from this program?
+                    Are you sure you want to remove <strong>{displayName}</strong> as a {getItemType()} from this
+                    program?
                 </DialogContentText>
                 <DialogContentText sx={{ mt: 1, fontSize: "0.875rem", color: "text.secondary" }}>
-                    This action cannot be undone. The {type} will lose access to this program.
+                    This action cannot be undone.
+                    {type === "product"
+                        ? " The product will no longer be associated with this program."
+                        : ` The ${getItemType()} will lose access to this program.`}
                 </DialogContentText>
             </DialogContent>
             <DialogActions sx={{ p: 2, gap: 1 }}>
@@ -168,6 +202,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
     const [tabValue, setTabValue] = useState(0);
     const [removingCoordinator, setRemovingCoordinator] = useState(null);
     const [removingIntegrator, setRemovingIntegrator] = useState(null);
+    const [removingProduct, setRemovingProduct] = useState(null);
     const role = useSelector(selectCurrentRole);
 
     // Confirmation dialog states
@@ -180,16 +215,17 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
     // RTK Query mutations
     const [updateProgramCoordinators] = useUpdateProgramCoordinatorsMutation();
     const [updateProgramIntegrators] = useUpdateProgramIntegratorsMutation();
+    const [updateProgramProducts] = useUpdateProgramProductsMutation();
 
     const handleTabChange = (event, newValue) => {
         setTabValue(newValue);
     };
 
     // Show confirmation dialog
-    const showConfirmationDialog = (person, type) => {
+    const showConfirmationDialog = (item, type) => {
         setConfirmationDialog({
             open: true,
-            person,
+            person: item,
             type,
         });
     };
@@ -211,6 +247,8 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
             await executeRemoveCoordinator(person);
         } else if (type === "integrator") {
             await executeRemoveIntegrator(person);
+        } else if (type === "product") {
+            await executeRemoveProduct(person);
         }
 
         closeConfirmationDialog();
@@ -272,6 +310,32 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
         }
     };
 
+    const executeRemoveProduct = async (productToRemove) => {
+        setRemovingProduct(productToRemove._id);
+
+        try {
+            const currentProductIds = eventDetails?.products?.map((p) => p._id) || [];
+            const updatedProductIds = currentProductIds.filter((id) => id !== productToRemove._id);
+
+            await updateProgramProducts({
+                id: eventDetails._id,
+                items: updatedProductIds,
+            }).unwrap();
+
+            NotificationManager.notify({
+                message: `${productToRemove.name} removed successfully`,
+                type: "success",
+            });
+        } catch (error) {
+            NotificationManager.notify({
+                message: error?.data?.message || "Error removing product",
+                type: "error",
+            });
+        } finally {
+            setRemovingProduct(null);
+        }
+    };
+
     const basicInfo = [
         {
             icon: <CalendarMonthOutlined color="primary" />,
@@ -305,7 +369,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
         },
     ];
 
-    const isLoading = removingCoordinator || removingIntegrator;
+    const isLoading = removingCoordinator || removingIntegrator || removingProduct;
 
     return (
         <Box sx={{ height: "65vh", overflowY: "auto" }}>
@@ -407,7 +471,13 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                     {eventDetails?.products?.length > 0 ? (
                         <>
                             {eventDetails?.products?.map((product, index) => (
-                                <ProductCard key={product._id || product.id || index} product={product} />
+                                <ProductCard
+                                    key={product._id || product.id || index}
+                                    product={product}
+                                    role={role}
+                                    onRemove={(product) => showConfirmationDialog(product, "product")}
+                                    isRemoving={removingProduct === product._id}
+                                />
                             ))}
                         </>
                     ) : (

@@ -15,8 +15,8 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { useUpdateProgramCoordinatorsMutation } from "../../lib/features/program/programSlice";
-import { selectUsersByRole, useGetUsersQuery } from "../../lib/features/user/userSlice";
+import { useUpdateProgramCoordinatorsMutation } from "../../lib/features/program/programApi";
+import { selectUsersByRole, useGetUsersQuery } from "../../lib/features/user/userApi";
 import NotificationManager from "../../lib/NotificationManager";
 
 const AddCoordinator = ({ programId, eventDetails }) => {

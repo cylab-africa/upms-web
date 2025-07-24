@@ -1,31 +1,30 @@
-import { useState } from "react";
-import { useRouter } from "next/router";
-import { useDispatch } from "react-redux";
+import { Email, Lock, Visibility, VisibilityOff } from "@mui/icons-material";
 import {
-    Paper,
     Box,
-    Typography,
     CircularProgress,
-    TextField,
     Container,
+    Fade,
     Grid,
-    Tooltip,
     IconButton,
     InputAdornment,
-    Fade,
-    Backdrop,
+    Paper,
+    TextField,
+    Tooltip,
+    Typography
 } from "@mui/material";
-import { Visibility, VisibilityOff, Email, Lock } from "@mui/icons-material";
 import Head from "next/head";
-import NotificationManager from "../lib/NotificationManager";
-import styles from "../styles/Home.module.scss";
-import Link from "next/link";
 import Image from "next/image";
-import { setCredentials } from "../lib/features/auth/authSlice";
-import { useLoginMutation } from "../lib/features/auth/authApiSlice";
-import { useAppContext } from "../context/AppContext";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { useState } from "react";
+import { useDispatch } from "react-redux";
 import ForgotPasswordModal from "../components/auth/ForgotPasswordModal";
 import Button from "../components/ui/Button";
+import { useAppContext } from "../context/AppContext";
+import { useLoginMutation } from "../lib/features/auth/authApi";
+import { setCredentials } from "../lib/features/auth/authSlice";
+import NotificationManager from "../lib/NotificationManager";
+import styles from "../styles/Home.module.scss";
 
 export default function Home() {
     const router = useRouter();

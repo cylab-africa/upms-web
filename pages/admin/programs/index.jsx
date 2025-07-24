@@ -19,7 +19,7 @@ import {
     selectAllPrograms,
     useGetProgramsQuery,
     useUpdateProgramStatusMutation,
-} from "../../../lib/features/program/programSlice";
+} from "../../../lib/features/program/programApi";
 import NotificationManager from "../../../lib/NotificationManager";
 
 import styles from "./Event.module.scss";

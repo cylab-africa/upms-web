@@ -1,15 +1,11 @@
 import { Save } from "@mui/icons-material";
 import { Box, Button, Step, StepLabel, Stepper } from "@mui/material";
 import { useEffect, useState } from "react";
-import { useUploadMissingFilesMutation } from "../../lib/features/program/programSlice";
+import { useUploadMissingFilesMutation } from "../../lib/features/program/programApi";
 import NotificationManager from "../../lib/NotificationManager";
 import FileUploadSection from "../FileUpload/FileUploadSection";
 
-const UploadMissingFilesModal = ({
-    onClose,
-    program,
-    beneficiariesData = [],
-}) => {
+const UploadMissingFilesModal = ({ onClose, program, beneficiariesData = [] }) => {
     const [activeStep, setActiveStep] = useState(0);
     const [missingFilesSteps, setMissingFilesSteps] = useState([]);
     const [files, setFiles] = useState({
@@ -76,14 +72,10 @@ const UploadMissingFilesModal = ({
         const currentStep = missingFilesSteps[activeStep];
         const stepFiles = {};
 
-        if (currentStep.showIntegrators)
-            stepFiles.fileIntegrators = files.fileIntegrators;
-        if (currentStep.showCoordinators)
-            stepFiles.fileCoordinators = files.fileCoordinators;
-        if (currentStep.showProducts)
-            stepFiles.fileProducts = files.fileProducts;
-        if (currentStep.showBeneficiaries)
-            stepFiles.fileBeneficiaries = files.fileBeneficiaries;
+        if (currentStep.showIntegrators) stepFiles.fileIntegrators = files.fileIntegrators;
+        if (currentStep.showCoordinators) stepFiles.fileCoordinators = files.fileCoordinators;
+        if (currentStep.showProducts) stepFiles.fileProducts = files.fileProducts;
+        if (currentStep.showBeneficiaries) stepFiles.fileBeneficiaries = files.fileBeneficiaries;
 
         return stepFiles;
     };
@@ -92,9 +84,7 @@ const UploadMissingFilesModal = ({
         const currentStep = missingFilesSteps[activeStep];
         if (!currentStep) return false;
 
-        const hasRequiredFiles = Object.entries(getCurrentStepFiles()).some(
-            ([key, file]) => file !== null
-        );
+        const hasRequiredFiles = Object.entries(getCurrentStepFiles()).some(([key, file]) => file !== null);
 
         return hasRequiredFiles;
     };
@@ -211,16 +201,10 @@ const UploadMissingFilesModal = ({
                 </Button>
                 <Button
                     variant="contained"
-                    onClick={
-                        activeStep === missingFilesSteps.length - 1
-                            ? () => handleSubmit(false)
-                            : handleNext
-                    }
+                    onClick={activeStep === missingFilesSteps.length - 1 ? () => handleSubmit(false) : handleNext}
                     disabled={!isStepValid() || isLoading}
                 >
-                    {activeStep === missingFilesSteps.length - 1
-                        ? "Submit"
-                        : "Next"}
+                    {activeStep === missingFilesSteps.length - 1 ? "Submit" : "Next"}
                 </Button>
             </Box>
         </Box>
