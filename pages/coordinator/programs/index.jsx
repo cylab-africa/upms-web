@@ -268,33 +268,33 @@ export default function ProgramsPage() {
                     key={params.id}
                     showInMenu
                 />,
-                <GridActionsCellItem
-                    icon={<EditIcon />}
-                    label="Edit Program"
-                    onClick={EditEvent(params.row)}
-                    key={params.id}
-                    showInMenu
-                />,
-                <GridActionsCellItem
-                    icon={<UpdateIcon />}
-                    label="Update Status"
-                    onClick={updateEventStatus(params.row)}
-                    key={params.id}
-                    showInMenu
-                />,
+                // <GridActionsCellItem
+                //     icon={<EditIcon />}
+                //     label="Edit Program"
+                //     onClick={EditEvent(params.row)}
+                //     key={params.id}
+                //     showInMenu
+                // />,
+                // <GridActionsCellItem
+                //     icon={<UpdateIcon />}
+                //     label="Update Status"
+                //     onClick={updateEventStatus(params.row)}
+                //     key={params.id}
+                //     showInMenu
+                // />,
             ],
         },
     ];
 
     return (
         <Layout user_role={role} title="Programs" appBarTitle="Programs">
-            <Box component="section" className={styles.TopSection}>
+            {/* <Box component="section" className={styles.TopSection}>
                 <ModalButton text={"Add Program"} width={"650px"} startIcon={<IoMdAdd size={20} />}>
                     <CreateProgram onClose={handleModalClose} title={"Programs"} />
                 </ModalButton>
-            </Box>
+            </Box> */}
 
-            <Box component={"section"}>
+            <Box component={"section"} mt={3}>
                 <DataTable
                     title={"Programs"}
                     columns={headCells}

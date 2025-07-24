@@ -70,7 +70,7 @@ const PersonCard = ({ person, type = "coordinator", onRemove, isRemoving, role }
                     {displayEmail}
                 </Typography>
             </Box>
-            {role !== "viewer" && (
+            {role !== "viewer" && role !== "coordinator" && (
                 <Tooltip title={`Remove ${type}`}>
                     <IconButton
                         size="small"
@@ -370,7 +370,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                             No coordinators found
                         </Typography>
                     )}
-                    {role !== "viewer" && (
+                    {role !== "viewer" && role !== "coordinator" && (
                         <Box sx={{ mt: 5 }}>
                             <AddCoordinator programId={eventDetails?._id} eventDetails={eventDetails} />
                         </Box>
@@ -396,7 +396,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                             No integrators found
                         </Typography>
                     )}
-                    {role !== "viewer" && (
+                    {role !== "viewer" && role !== "coordinator" && (
                         <Box sx={{ mt: 5 }}>
                             <AddIntegrator programId={eventDetails?._id} eventDetails={eventDetails} />
                         </Box>
@@ -415,7 +415,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                             No products found
                         </Typography>
                     )}
-                    {role !== "viewer" && (
+                    {role !== "viewer" && role !== "coordinator" && (
                         <Box sx={{ mt: 5 }}>
                             <AddProduct programId={eventDetails?._id} eventDetails={eventDetails} />
                         </Box>
