@@ -52,7 +52,7 @@ const ForgotPasswordModal = ({ open, onClose }) => {
         if (!open) {
             handleClose();
         }
-    }, [handleClose, open]);
+    }, [open]);
 
     const handleInputChange = (field) => (event) => {
         let value = event.target.value;
