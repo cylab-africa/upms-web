@@ -16,7 +16,7 @@ import {
     useGetCitizensQuery,
     useUpdateCitizenStatusMutation,
     useUploadCitizensMutation,
-} from "../../../lib/features/citizen/citizenSlice";
+} from "../../../lib/features/citizen/citizensApi";
 import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Citizens() {

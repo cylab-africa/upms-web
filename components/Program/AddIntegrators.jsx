@@ -15,8 +15,8 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { selectAllIntegrators, useGetIntegratorsQuery } from "../../lib/features/integrators/integratorsSlice";
-import { useUpdateProgramIntegratorsMutation } from "../../lib/features/program/programSlice";
+import { selectAllIntegrators, useGetIntegratorsQuery } from "../../lib/features/integrators/integratorsApi";
+import { useUpdateProgramIntegratorsMutation } from "../../lib/features/program/programApi";
 import NotificationManager from "../../lib/NotificationManager";
 
 const AddIntegrator = ({ programId, eventDetails }) => {

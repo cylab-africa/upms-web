@@ -7,7 +7,7 @@ import formatDate from "../../../components/DateFormatter";
 import Layout from "../../../components/Layout/Layout";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import { selectAllIntegrators, useGetIntegratorsQuery } from "../../../lib/features/integrators/integratorsSlice";
+import { selectAllIntegrators, useGetIntegratorsQuery } from "../../../lib/features/integrators/integratorsApi";
 import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Integrators() {

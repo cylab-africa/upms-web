@@ -19,7 +19,7 @@ import {
     useGetWebhookTypesQuery,
     useRegenerateApiKeyMutation,
     useUpdateIntegratorStatusMutation,
-} from "../../../lib/features/integrators/integratorsSlice";
+} from "../../../lib/features/integrators/integratorsApi";
 import NotificationManager from "../../../lib/NotificationManager";
 
 export default function Integrators() {
@@ -188,25 +188,10 @@ export default function Integrators() {
                     >
                         {displayValue}
                     </Typography>
-                    {/* {keyType === "apiKey" && (
-                        <Tooltip title="Regenerate API Key">
-                            <IconButton
-                                size="small"
-                                onClick={() => handleRegenerateKey(params.id)}
-                                disabled={loadingIntegrators[params.id + "key"]}
-                            >
-                                {loadingIntegrators[params.id + "key"] ? (
-                                    <CircularProgress size={20} />
-                                ) : (
-                                    <KeyOutlined fontSize="small" />
-                                )}
-                            </IconButton>
-                        </Tooltip>
-                    )} */}
                 </Box>
             );
         },
-        [maskKey, loadingIntegrators, newKeys]
+        [maskKey, newKeys]
     );
 
     const headCells = [

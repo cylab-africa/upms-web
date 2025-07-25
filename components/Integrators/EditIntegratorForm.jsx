@@ -32,7 +32,7 @@ import {
 import {
     useRegenerateApiKeyMutation,
     useUpdateIntegratorMutation,
-} from "../../lib/features/integrators/integratorsSlice";
+} from "../../lib/features/integrators/integratorsApi";
 import Button from "../ui/Button";
 
 export default function EditIntegratorForm({ onClose, integrator, webhookTypes }) {

@@ -2,7 +2,7 @@ import { Divider, FormControl, FormHelperText, LinearProgress, TextField, Typogr
 import Box from "@mui/material/Box";
 import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
-import { useAddUserDataMutation } from "../../lib/features/user/userSlice";
+import { useAddUserDataMutation } from "../../lib/features/user/userApi";
 import Button from "../ui/Button";
 
 export default function AddUserForm({ role, label, onClose }) {

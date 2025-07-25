@@ -16,7 +16,7 @@ import {
     selectAllAuditLogs,
     useFilterAuditLogsMutation,
     useGetAuditLogsQuery,
-} from "../../../lib/features/auditLog/auditLogSlice";
+} from "../../../lib/features/audit-logs/auditLogApi";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import NotificationManager from "../../../lib/NotificationManager";
 

@@ -1,16 +1,8 @@
 import { useState } from "react";
-import {
-    Box,
-    TextField,
-    FormControl,
-    FormHelperText,
-    Typography,
-    LinearProgress,
-    Divider,
-} from "@mui/material";
+import { Box, TextField, FormControl, FormHelperText, Typography, LinearProgress, Divider } from "@mui/material";
 import Button from "../ui/Button";
 import NotificationManager from "../../lib/NotificationManager";
-import { useAddCitizenMutation } from "../../lib/features/citizen/citizenSlice";
+import { useAddCitizenMutation } from "../../lib/features/citizen/citizensApi";
 
 export default function AddCitizenForm({ onClose }) {
     const [formData, setFormData] = useState({
@@ -66,11 +58,7 @@ export default function AddCitizenForm({ onClose }) {
                 <Divider />
             </Box>
 
-            <FormControl
-                sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}
-                fullWidth
-                variant="outlined"
-            >
+            <FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant="outlined">
                 <TextField
                     disabled={isLoading}
                     id="name"
@@ -88,11 +76,7 @@ export default function AddCitizenForm({ onClose }) {
                 </FormHelperText>
             </FormControl>
 
-            <FormControl
-                sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}
-                fullWidth
-                variant="outlined"
-            >
+            <FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant="outlined">
                 <TextField
                     disabled={isLoading}
                     id="vid"
@@ -110,11 +94,7 @@ export default function AddCitizenForm({ onClose }) {
                 </FormHelperText>
             </FormControl>
 
-            <FormControl
-                sx={{ marginTop: "0.5em", marginBottom: "1.5em" }}
-                fullWidth
-                variant="outlined"
-            >
+            <FormControl sx={{ marginTop: "0.5em", marginBottom: "1.5em" }} fullWidth variant="outlined">
                 <TextField
                     disabled={isLoading}
                     id="uin"
@@ -141,9 +121,7 @@ export default function AddCitizenForm({ onClose }) {
                 Add Citizen
             </Button>
 
-            {isLoading && (
-                <LinearProgress sx={{ width: "161.5px", height: "5px" }} />
-            )}
+            {isLoading && <LinearProgress sx={{ width: "161.5px", height: "5px" }} />}
         </Box>
     );
 }

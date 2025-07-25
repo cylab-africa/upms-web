@@ -19,12 +19,12 @@ import {
     selectAllPrograms,
     useGetProgramsQuery,
     useUpdateProgramStatusMutation,
-} from "../../../lib/features/program/programSlice";
+} from "../../../lib/features/program/programApi";
 import NotificationManager from "../../../lib/NotificationManager";
 
 import styles from "./Event.module.scss";
 import ProgramAuditLogsModal from "../../../components/Program/ProgramAuditLogsModal";
-import { HistoryIcon } from "lucide-react";
+import { History } from "lucide-react";
 import UpdateStatusModal from "../../../components/Program/UpdateStatusModal";
 
 export default function ProgramsPage() {
@@ -302,7 +302,7 @@ export default function ProgramsPage() {
                     showInMenu
                 />,
                 <GridActionsCellItem
-                    icon={<HistoryIcon />}
+                    icon={<History />}
                     label="View Audit Logs"
                     onClick={handleAuditLogsClick(params.row)}
                     key={`audit-${params.id}`}

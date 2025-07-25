@@ -13,7 +13,7 @@ import AddUserForm from "../../../components/UserForm/AddUserForm";
 import EditUserForm from "../../../components/UserForm/EditUserForm";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import { selectUsersByRole, useGetUsersQuery, useUpdateUserStatusMutation } from "../../../lib/features/user/userSlice";
+import { selectUsersByRole, useGetUsersQuery, useUpdateUserStatusMutation } from "../../../lib/features/user/userApi";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Admin.module.scss";
 

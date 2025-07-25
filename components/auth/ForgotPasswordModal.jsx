@@ -18,7 +18,7 @@ import {
 } from "@mui/material";
 import { useState, useEffect } from "react";
 import NotificationManager from "../../lib/NotificationManager";
-import { useForgotPasswordMutation, useResetPasswordMutation } from "../../lib/features/user/userSlice";
+import { useForgotPasswordMutation, useResetPasswordMutation } from "../../lib/features/user/userApi";
 
 const ForgotPasswordModal = ({ open, onClose }) => {
     const [activeStep, setActiveStep] = useState(0);
@@ -52,7 +52,7 @@ const ForgotPasswordModal = ({ open, onClose }) => {
         if (!open) {
             handleClose();
         }
-    }, [open]);
+    }, [handleClose, open]);
 
     const handleInputChange = (field) => (event) => {
         let value = event.target.value;

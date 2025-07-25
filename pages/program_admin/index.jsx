@@ -19,7 +19,7 @@ import ProgramStatusChart from "../../components/Program/ProgramStatusChart";
 import VerificationSummary from "../../components/Program/VerificationSummary";
 import { useAppContext } from "../../context/AppContext";
 import { selectCurrentRole } from "../../lib/features/auth/authSlice";
-import { useGetDashboardDataQuery } from "../../lib/features/dashboard/dashboardSlice";
+import { useGetDashboardDataQuery } from "../../lib/features/dashboard/dashboardApi";
 
 export default function Dashboard() {
     const router = useRouter();

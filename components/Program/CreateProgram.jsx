@@ -19,12 +19,12 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import { useCallback, useState } from "react";
 
-import { useCreateProgramMutation } from "../../lib/features/program/programSlice";
-import { selectUsersByRole, useGetUsersQuery } from "../../lib/features/user/userSlice";
+import { useCreateProgramMutation } from "../../lib/features/program/programApi";
+import { selectUsersByRole, useGetUsersQuery } from "../../lib/features/user/userApi";
 import NotificationManager from "../../lib/NotificationManager";
 import FileUploadSection from "../FileUpload/FileUploadSection";
 import { useSelector } from "react-redux";
-import { selectAllIntegrators, useGetIntegratorsQuery } from "../../lib/features/integrators/integratorsSlice";
+import { selectAllIntegrators, useGetIntegratorsQuery } from "../../lib/features/integrators/integratorsApi";
 
 export const CreateProgram = ({ onClose }) => {
     const currentDateTime = dayjs();
