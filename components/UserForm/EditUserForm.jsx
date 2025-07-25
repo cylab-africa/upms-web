@@ -1,15 +1,8 @@
-import {
-    Divider,
-    FormControl,
-    FormHelperText,
-    LinearProgress,
-    TextField,
-    Typography,
-} from "@mui/material";
+import { Divider, FormControl, FormHelperText, LinearProgress, TextField, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
 import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
-import { useUpdateUserDataMutation } from "../../lib/features/user/userSlice";
+import { useUpdateUserDataMutation } from "../../lib/features/user/userApi";
 import Button from "../ui/Button";
 
 export default function EditUserForm({ onClose, user, label }) {
@@ -27,8 +20,7 @@ export default function EditUserForm({ onClose, user, label }) {
         });
     };
 
-    const [updateUserData, { isLoading: isUserDataUpdated }] =
-        useUpdateUserDataMutation();
+    const [updateUserData, { isLoading: isUserDataUpdated }] = useUpdateUserDataMutation();
 
     const handleFormSubmission = async (event) => {
         event.preventDefault();
@@ -64,11 +56,7 @@ export default function EditUserForm({ onClose, user, label }) {
         <Box component="form" onSubmit={handleFormSubmission}>
             <Typography variant="h5">Edit {label}</Typography>
             {errorMessage !== "" && (
-                <Typography
-                    variant="subtitle2"
-                    sx={{ color: "#f00" }}
-                    component="div"
-                >
+                <Typography variant="subtitle2" sx={{ color: "#f00" }} component="div">
                     {errorMessage}
                 </Typography>
             )}
@@ -77,11 +65,7 @@ export default function EditUserForm({ onClose, user, label }) {
                 <Divider />
             </Box>
 
-            <FormControl
-                sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}
-                fullWidth
-                variant="outlined"
-            >
+            <FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant="outlined">
                 <TextField
                     required
                     disabled={isUserDataUpdated}
@@ -98,11 +82,7 @@ export default function EditUserForm({ onClose, user, label }) {
                     Enter name
                 </FormHelperText>
             </FormControl>
-            <FormControl
-                sx={{ marginTop: "0.5em", marginBottom: "0.5em" }}
-                fullWidth
-                variant="outlined"
-            >
+            <FormControl sx={{ marginTop: "0.5em", marginBottom: "0.5em" }} fullWidth variant="outlined">
                 <TextField
                     required
                     disabled={isUserDataUpdated}
@@ -123,9 +103,7 @@ export default function EditUserForm({ onClose, user, label }) {
             <Button type={"submit"} disabled={isUserDataUpdated}>
                 Update {label}
             </Button>
-            {isUserDataUpdated && (
-                <LinearProgress sx={{ width: "150px", height: "5px" }} />
-            )}
+            {isUserDataUpdated && <LinearProgress sx={{ width: "150px", height: "5px" }} />}
         </Box>
     );
 }

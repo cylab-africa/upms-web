@@ -16,12 +16,7 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { PieChart } from "@mui/x-charts/PieChart";
-import {
-    DataGrid,
-    GridToolbar,
-    GridToolbarContainer,
-    GridToolbarQuickFilter,
-} from "@mui/x-data-grid";
+import { DataGrid, GridToolbar, GridToolbarContainer, GridToolbarQuickFilter } from "@mui/x-data-grid";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { DemoContainer, DemoItem } from "@mui/x-date-pickers/internals/demo";
@@ -40,11 +35,7 @@ import Button from "../../../components/ui/Button";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 
-import {
-    selectAllReports,
-    selectReportStats,
-    useGetReportsQuery,
-} from "../../../lib/features/reports/reportsSlice";
+import { selectAllReports, selectReportStats, useGetReportsQuery } from "../../../lib/features/reports/reportsApi";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Report.module.scss";
 
@@ -162,10 +153,7 @@ export default function ReportsPage() {
 
     return (
         <Layout user_role={role} title="Reports" appBarTitle="Reports">
-            <Box
-                component="section"
-                sx={{ display: { xs: "none", md: "block" }, mb: 4 }}
-            >
+            <Box component="section" sx={{ display: { xs: "none", md: "block" }, mb: 4 }}>
                 <Grid container spacing={2}>
                     <Grid item xs={6} sm={4} md={2.4} lg={1.5}>
                         <ReportCard
@@ -220,21 +208,14 @@ export default function ReportsPage() {
                 </Grid>
             </Box>
 
-            <Box
-                component="section"
-                sx={{ display: { xs: "block", md: "none" }, mb: 2 }}
-            >
+            <Box component="section" sx={{ display: { xs: "block", md: "none" }, mb: 2 }}>
                 <Accordion>
                     <AccordionSummary
                         expandIcon={<ArrowDownwardIcon />}
                         aria-controls="panel1-content"
                         id="panel1-header"
                     >
-                        <Typography
-                            variant="body2"
-                            sx={{ fontWeight: 600 }}
-                            color="primary"
-                        >
+                        <Typography variant="body2" sx={{ fontWeight: 600 }} color="primary">
                             View Details
                         </Typography>
                     </AccordionSummary>
@@ -248,11 +229,7 @@ export default function ReportsPage() {
                                 />
                             </Grid>
                             <Grid item>
-                                <PillBadge
-                                    number={stats?.verified}
-                                    text="Verified"
-                                    Icon={<VerifiedIcon size={20} />}
-                                />
+                                <PillBadge number={stats?.verified} text="Verified" Icon={<VerifiedIcon size={20} />} />
                             </Grid>
                             <Grid item>
                                 <PillBadge
@@ -286,15 +263,8 @@ export default function ReportsPage() {
                         <Item sx={{ marginBottom: "1.0rem" }}>
                             <Div>{"Duration"}</Div>
                             <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <DemoContainer
-                                    components={["DatePicker", "DatePicker"]}
-                                >
-                                    <Box
-                                        display="flex"
-                                        flexDirection="column"
-                                        gap={2}
-                                        sx={{ width: "100%" }}
-                                    >
+                                <DemoContainer components={["DatePicker", "DatePicker"]}>
+                                    <Box display="flex" flexDirection="column" gap={2} sx={{ width: "100%" }}>
                                         <DateItem>
                                             <DemoItem>
                                                 <DatePicker
@@ -306,9 +276,7 @@ export default function ReportsPage() {
                                                     maxDate={currentDate}
                                                     label="Start Date"
                                                     value={selectedStartDate}
-                                                    onChange={
-                                                        setSelectedStartDate
-                                                    }
+                                                    onChange={setSelectedStartDate}
                                                 />
                                             </DemoItem>
                                         </DateItem>
@@ -323,9 +291,7 @@ export default function ReportsPage() {
                                                     maxDate={currentDate}
                                                     label="End Date"
                                                     value={selectedEndDate}
-                                                    onChange={
-                                                        setSelectedEndDate
-                                                    }
+                                                    onChange={setSelectedEndDate}
                                                 />
                                             </DemoItem>
                                         </DateItem>
@@ -335,17 +301,12 @@ export default function ReportsPage() {
                                                     fullWidth
                                                     size="small"
                                                     onClick={handleDateSearch}
-                                                    disabled={
-                                                        !selectedStartDate ||
-                                                        !selectedEndDate
-                                                    }
+                                                    disabled={!selectedStartDate || !selectedEndDate}
                                                 >
                                                     VIEW
                                                 </Button>
                                             ) : (
-                                                <CircularProgress
-                                                    sx={{ color: "primary.main" }}
-                                                />
+                                                <CircularProgress sx={{ color: "primary.main" }} />
                                             )}
                                         </DateItem>
                                     </Box>

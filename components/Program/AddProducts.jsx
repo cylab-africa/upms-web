@@ -1,17 +1,7 @@
 import { Add, Delete } from "@mui/icons-material";
-import {
-    Box,
-    Button,
-    Grid,
-    IconButton,
-    LinearProgress,
-    TextField,
-    Paper,
-    Fade,
-    Fab,
-} from "@mui/material";
+import { Box, Button, Grid, IconButton, LinearProgress, TextField, Paper, Fade, Fab } from "@mui/material";
 import React, { useState } from "react";
-import { useUpdateProgramProductsMutation } from "../../lib/features/program/programSlice";
+import { useUpdateProgramProductsMutation } from "../../lib/features/program/programApi";
 import NotificationManager from "../../lib/NotificationManager";
 
 const AddProduct = ({ programId, eventDetails }) => {
@@ -19,8 +9,7 @@ const AddProduct = ({ programId, eventDetails }) => {
     const [showProductForm, setShowProductForm] = useState(false);
 
     // RTK Query mutation hook
-    const [updateProgramProducts, { isLoading: isSubmitting }] =
-        useUpdateProgramProductsMutation();
+    const [updateProgramProducts, { isLoading: isSubmitting }] = useUpdateProgramProductsMutation();
 
     const handleProductChange = (index, field, value) => {
         const updatedProducts = [...products];
@@ -51,14 +40,11 @@ const AddProduct = ({ programId, eventDetails }) => {
         event.preventDefault();
 
         // Validate products have both code and name
-        const validProducts = products.filter(
-            (p) => p.code.trim() && p.name.trim()
-        );
+        const validProducts = products.filter((p) => p.code.trim() && p.name.trim());
 
         if (validProducts.length === 0) {
             NotificationManager.notify({
-                message:
-                    "Please add at least one valid product with name and code",
+                message: "Please add at least one valid product with name and code",
                 type: "error",
             });
             return;
@@ -72,21 +58,16 @@ const AddProduct = ({ programId, eventDetails }) => {
             const combinedProducts = [...existingProducts, ...validProducts];
 
             // Remove any duplicates based on product code
-            const uniqueProducts = combinedProducts.reduce(
-                (unique, product) => {
-                    // If this is a duplicate, keep the later entry (the new one)
-                    const existingIndex = unique.findIndex(
-                        (p) => p.code === product.code
-                    );
-                    if (existingIndex >= 0) {
-                        unique[existingIndex] = product;
-                    } else {
-                        unique.push(product);
-                    }
-                    return unique;
-                },
-                []
-            );
+            const uniqueProducts = combinedProducts.reduce((unique, product) => {
+                // If this is a duplicate, keep the later entry (the new one)
+                const existingIndex = unique.findIndex((p) => p.code === product.code);
+                if (existingIndex >= 0) {
+                    unique[existingIndex] = product;
+                } else {
+                    unique.push(product);
+                }
+                return unique;
+            }, []);
 
             // Call the RTK mutation with all products combined
             const result = await updateProgramProducts({
@@ -112,35 +93,20 @@ const AddProduct = ({ programId, eventDetails }) => {
     };
 
     return (
-        <Box
-            component="form"
-            onSubmit={handleFormSubmission}
-            sx={{ position: "relative", pb: 8 }}
-        >
+        <Box component="form" onSubmit={handleFormSubmission} sx={{ position: "relative", pb: 8 }}>
             {/* Form content */}
             {showProductForm && (
                 <Fade in={showProductForm}>
                     <Paper elevation={0} sx={{ p: 2, mb: 2 }}>
                         {products.map((product, index) => (
-                            <Grid
-                                container
-                                spacing={2}
-                                key={index}
-                                sx={{ mb: index < products.length - 1 ? 2 : 0 }}
-                            >
+                            <Grid container spacing={2} key={index} sx={{ mb: index < products.length - 1 ? 2 : 0 }}>
                                 <Grid item xs={5}>
                                     <TextField
                                         fullWidth
                                         size="small"
                                         label="Product Name"
                                         value={product.name}
-                                        onChange={(e) =>
-                                            handleProductChange(
-                                                index,
-                                                "name",
-                                                e.target.value
-                                            )
-                                        }
+                                        onChange={(e) => handleProductChange(index, "name", e.target.value)}
                                         disabled={isSubmitting}
                                         required
                                     />
@@ -151,13 +117,7 @@ const AddProduct = ({ programId, eventDetails }) => {
                                         size="small"
                                         label="Product Code"
                                         value={product.code}
-                                        onChange={(e) =>
-                                            handleProductChange(
-                                                index,
-                                                "code",
-                                                e.target.value
-                                            )
-                                        }
+                                        onChange={(e) => handleProductChange(index, "code", e.target.value)}
                                         disabled={isSubmitting}
                                         required
                                     />
@@ -173,9 +133,7 @@ const AddProduct = ({ programId, eventDetails }) => {
                                     <IconButton
                                         size="small"
                                         color="error"
-                                        onClick={() =>
-                                            removeProductField(index)
-                                        }
+                                        onClick={() => removeProductField(index)}
                                         disabled={isSubmitting}
                                     >
                                         <Delete />
@@ -194,10 +152,7 @@ const AddProduct = ({ programId, eventDetails }) => {
                             <Button
                                 variant="outlined"
                                 type="submit"
-                                disabled={
-                                    isSubmitting ||
-                                    products.some((p) => !p.code || !p.name)
-                                }
+                                disabled={isSubmitting || products.some((p) => !p.code || !p.name)}
                                 startIcon={<Add />}
                             >
                                 Add Products
@@ -207,9 +162,7 @@ const AddProduct = ({ programId, eventDetails }) => {
                 </Fade>
             )}
 
-            {isSubmitting && (
-                <LinearProgress sx={{ width: "100%", height: "5px", mt: 1 }} />
-            )}
+            {isSubmitting && <LinearProgress sx={{ width: "100%", height: "5px", mt: 1 }} />}
 
             {/* Floating FAB button */}
             <Box

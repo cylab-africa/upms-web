@@ -6,7 +6,7 @@ import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import { selectUsersByRole, useGetUsersQuery } from "../../../lib/features/user/userSlice";
+import { selectUsersByRole, useGetUsersQuery } from "../../../lib/features/user/userApi";
 import NotificationManager from "../../../lib/NotificationManager";
 
 export default function ProgramAdmins() {

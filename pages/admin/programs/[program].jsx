@@ -18,14 +18,14 @@ import UploadMissingFilesModal from "../../../components/Program/UploadMissingFi
 import { defaultConfig } from "../../../config/default";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentId, selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import { useGetMosipSecretsQuery } from "../../../lib/features/mosip/mosipSlice";
+import { useGetMosipSecretsQuery } from "../../../lib/features/mosip/mosipApi";
 import {
     selectProgramById,
     useGetProgramBeneficiariesQuery,
     useGetProgramsQuery,
     useManuallyAuthenticateBeneficiaryMutation,
     useUpdateBeneficiarySubsidyMutation,
-} from "../../../lib/features/program/programSlice";
+} from "../../../lib/features/program/programApi";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
 
@@ -573,7 +573,7 @@ export default function ProgramDetails() {
                         </Box>
 
                         {/* Loading Progress */}
-                        {isLoading && (
+                        {isAttendeeManuallyAuth && (
                             <Box sx={{ mt: 2 }}>
                                 <LinearProgress
                                     sx={{

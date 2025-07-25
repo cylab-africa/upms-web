@@ -7,7 +7,7 @@ import Layout from "../../../components/Layout/Layout";
 import { useAppContext } from "../../../context/AppContext";
 import NotificationManager from "../../../lib/NotificationManager";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
-import { selectAllCitizens, useGetCitizensQuery } from "../../../lib/features/citizen/citizenSlice";
+import { selectAllCitizens, useGetCitizensQuery } from "../../../lib/features/citizen/citizensApi";
 
 export default function Citizens() {
     const router = useRouter();
@@ -59,9 +59,7 @@ export default function Citizens() {
             flex: 1,
             headerAlign: "center",
             align: "center",
-            renderCell: (params) => (
-                params.row.previous_auth_time ? params.row.previous_auth_time : "N/A"
-            ),
+            renderCell: (params) => (params.row.previous_auth_time ? params.row.previous_auth_time : "N/A"),
         },
         {
             field: "is_active",

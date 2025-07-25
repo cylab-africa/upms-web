@@ -30,7 +30,7 @@ import {
 	useTheme
 } from "@mui/material";
 import { useEffect, useState } from "react";
-import { useFilterAuditLogsMutation } from "../../lib/features/auditLog/auditLogSlice";
+import { useFilterAuditLogsMutation } from "../../lib/features/audit-logs/auditLogApi";
 import NotificationManager from "../../lib/NotificationManager";
 import formatDate from "../DateFormatter";
 

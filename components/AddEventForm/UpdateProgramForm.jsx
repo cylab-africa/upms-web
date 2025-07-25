@@ -16,7 +16,7 @@ import dayjs from "dayjs";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
-import { useUpdateProgramMutation } from "../../lib/features/program/programSlice";
+import { useUpdateProgramMutation } from "../../lib/features/program/programApi";
 import Button from "../ui/Button";
 
 export default function UpdateProgramForm({ event, onClose }) {
@@ -84,11 +84,7 @@ export default function UpdateProgramForm({ event, onClose }) {
                 <Divider />
             </Box>
 
-            <FormControl
-                sx={{ marginTop: "1em", marginBottom: "1em" }}
-                fullWidth
-                variant="outlined"
-            >
+            <FormControl sx={{ marginTop: "1em", marginBottom: "1em" }} fullWidth variant="outlined">
                 <TextField
                     id="name"
                     disabled={isLoading}
@@ -103,11 +99,7 @@ export default function UpdateProgramForm({ event, onClose }) {
                 />
             </FormControl>
 
-            <FormControl
-                sx={{ marginTop: "1em", marginBottom: "0.5em" }}
-                fullWidth
-                variant="outlined"
-            >
+            <FormControl sx={{ marginTop: "1em", marginBottom: "0.5em" }} fullWidth variant="outlined">
                 <TextField
                     disabled={isLoading}
                     multiline
@@ -131,9 +123,7 @@ export default function UpdateProgramForm({ event, onClose }) {
                             <DateTimePicker
                                 label="Start Date"
                                 value={formData.startDate}
-                                onChange={(newValue) =>
-                                    handleDateChange("startDate", newValue)
-                                }
+                                onChange={(newValue) => handleDateChange("startDate", newValue)}
                                 disabled={isLoading}
                                 // minDateTime={currentDateTime}
                                 slotProps={{
@@ -151,9 +141,7 @@ export default function UpdateProgramForm({ event, onClose }) {
                             <DateTimePicker
                                 label="End Date"
                                 value={formData.endDate}
-                                onChange={(newValue) =>
-                                    handleDateChange("endDate", newValue)
-                                }
+                                onChange={(newValue) => handleDateChange("endDate", newValue)}
                                 disabled={isLoading}
                                 minDateTime={formData.startDate}
                                 slotProps={{

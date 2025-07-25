@@ -1,20 +1,11 @@
-import AddIcon from "@mui/icons-material/Add";
-import DeleteIcon from "@mui/icons-material/Delete";
 import {
     Box,
+    Button,
     Divider,
     FormControl,
-    IconButton,
-    Input,
-    InputAdornment,
     LinearProgress,
-    MenuItem,
-    Select,
     TextField,
-    Typography,
-    Tooltip,
-    Button,
-    Grid,
+    Typography
 } from "@mui/material";
 import { useState } from "react";
 import { useAppContext } from "../../context/AppContext";
@@ -22,7 +13,7 @@ import NotificationManager from "../../lib/NotificationManager";
 import {
     useAddBeneficiaryToProgramMutation,
     useGetProgramBeneficiariesQuery,
-} from "../../lib/features/program/programSlice";
+} from "../../lib/features/program/programApi";
 
 export default function AddBeneficiaryForm({ programId, program, onClose }) {
     const { setLoading } = useAppContext();

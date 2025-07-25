@@ -22,7 +22,7 @@ import {
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { selectCurrentRole } from "../../lib/features/auth/authSlice";
-import { useUpdateBeneficiarySubsidyMutation } from "../../lib/features/program/programSlice";
+import { useUpdateBeneficiarySubsidyMutation } from "../../lib/features/program/programApi";
 import NotificationManager from "../../lib/NotificationManager";
 
 // Updated DetailRow component to support editing

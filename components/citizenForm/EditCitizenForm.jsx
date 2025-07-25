@@ -11,10 +11,7 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
-import {
-    useUpdateCitizenMutation,
-    useUpdateCitizenUINMutation,
-} from "../../lib/features/citizen/citizenSlice";
+import { useUpdateCitizenMutation, useUpdateCitizenUINMutation } from "../../lib/features/citizen/citizensApi";
 import Button from "../ui/Button";
 
 const TabPanel = ({ children, value, index }) => {
@@ -30,10 +27,8 @@ export default function EditCitizenForm({ citizen, onClose }) {
         uin: citizen.uin,
     });
 
-    const [updateCitizen, { isLoading: isUpdatingCitizen }] =
-        useUpdateCitizenMutation();
-    const [updateCitizenUIN, { isLoading: isUpdatingUIN }] =
-        useUpdateCitizenUINMutation();
+    const [updateCitizen, { isLoading: isUpdatingCitizen }] = useUpdateCitizenMutation();
+    const [updateCitizenUIN, { isLoading: isUpdatingUIN }] = useUpdateCitizenUINMutation();
 
     const handleChange = (evt) => {
         setFormData((prev) => ({
@@ -218,11 +213,7 @@ export default function EditCitizenForm({ citizen, onClose }) {
                 </Box>
             </TabPanel> */}
 
-            {isLoading && (
-                <LinearProgress
-                    sx={{ width: "161.5px", height: "5px", mt: 1 }}
-                />
-            )}
+            {isLoading && <LinearProgress sx={{ width: "161.5px", height: "5px", mt: 1 }} />}
         </Box>
     );
 }

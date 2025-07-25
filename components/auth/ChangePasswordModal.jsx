@@ -14,8 +14,8 @@ import {
     Typography,
 } from "@mui/material";
 import { useState } from "react";
-import { useChangePasswordMutation } from "../../lib/features/user/userSlice";
 import NotificationManager from "../../lib/NotificationManager";
+import { useChangePasswordMutation } from "../../lib/features/user/userApi";
 
 const ChangePasswordModal = ({ open, onClose }) => {
     const [formData, setFormData] = useState({

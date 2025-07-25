@@ -22,7 +22,7 @@ import {
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { selectCurrentId } from "../../lib/features/auth/authSlice";
-import { useAddIntegratorMutation } from "../../lib/features/integrators/integratorsSlice";
+import { useAddIntegratorMutation } from "../../lib/features/integrators/integratorsApi";
 import NotificationManager from "../../lib/NotificationManager";
 
 import {

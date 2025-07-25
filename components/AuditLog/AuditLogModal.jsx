@@ -20,7 +20,7 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
-import { useGetProgramsQuery } from "../../lib/features/program/programSlice";
+import { useGetProgramsQuery } from "../../lib/features/program/programApi";
 import NotificationManager from "../../lib/NotificationManager";
 
 const DateItem = styled(Paper)(({ theme }) => ({
