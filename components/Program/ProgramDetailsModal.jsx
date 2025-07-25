@@ -311,15 +311,23 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
     };
 
     const executeRemoveProduct = async (productToRemove) => {
-        setRemovingProduct(productToRemove._id);
+        // Use code instead of _id since products don't have _id
+        setRemovingProduct(productToRemove.code);
 
         try {
-            const currentProductIds = eventDetails?.products?.map((p) => p._id) || [];
-            const updatedProductIds = currentProductIds.filter((id) => id !== productToRemove._id);
+            const currentProducts = eventDetails?.products || [];
+
+            // Filter out the product to remove by comparing codes
+            const updatedProducts = currentProducts.filter((product) => product.code !== productToRemove.code);
+
+            const updatedProductsForAPI = updatedProducts.map((product) => ({
+                code: product.code,
+                name: product.name,
+            }));
 
             await updateProgramProducts({
                 id: eventDetails._id,
-                items: updatedProductIds,
+                items: updatedProductsForAPI,
             }).unwrap();
 
             NotificationManager.notify({
@@ -472,11 +480,11 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                         <>
                             {eventDetails?.products?.map((product, index) => (
                                 <ProductCard
-                                    key={product._id || product.id || index}
+                                    key={product.code || index}
                                     product={product}
                                     role={role}
                                     onRemove={(product) => showConfirmationDialog(product, "product")}
-                                    isRemoving={removingProduct === product._id}
+                                    isRemoving={removingProduct === product.code}
                                 />
                             ))}
                         </>
