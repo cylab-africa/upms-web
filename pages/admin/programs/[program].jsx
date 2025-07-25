@@ -573,7 +573,7 @@ export default function ProgramDetails() {
                         </Box>
 
                         {/* Loading Progress */}
-                        {isLoading && (
+                        {isAttendeeManuallyAuth && (
                             <Box sx={{ mt: 2 }}>
                                 <LinearProgress
                                     sx={{
