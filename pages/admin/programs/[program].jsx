@@ -1,6 +1,7 @@
 import { Close as CloseIcon, FileUpload, InfoOutlined } from "@mui/icons-material";
 import { Box, Button, Divider, IconButton, LinearProgress, Modal, Skeleton, Tooltip, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
+import Image from "next/image";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { BsEye } from "react-icons/bs";
@@ -296,25 +297,79 @@ export default function ProgramDetails() {
 
     const headCells = [
         {
-            field: "vid",
-            headerName: "VID",
-            // width: 200,
-            flex: 1,
+            field: "fullName",
+            headerName: "Full Name",
+            flex: 1.5,
             headerAlign: "left",
             align: "left",
+            renderCell: (params) => (params.row.fullName ? params.row.fullName : "-"),
+        },
+        {
+            field: "email",
+            headerName: "Email",
+            flex: 1.2,
+            headerAlign: "center",
+            align: "center",
+            renderCell: (params) => (params.row.email ? params.row.email : "-"),
+        },
+        // {
+        //     field: "phoneNumber",
+        //     headerName: "Phone",
+        //     flex: 1,
+        //     headerAlign: "center",
+        //     align: "center",
+        //     renderCell: (params) => (params.row.phoneNumber ? params.row.phoneNumber : "-"),
+        // },
+        // {
+        //     field: "school",
+        //     headerName: "School",
+        //     flex: 1,
+        //     headerAlign: "center",
+        //     align: "center",
+        //     renderCell: (params) => (params.row.school ? params.row.school : "-"),
+        // },
+        // {
+        //     field: "gender",
+        //     headerName: "Gender",
+        //     flex: 0.8,
+        //     headerAlign: "center",
+        //     align: "center",
+        //     renderCell: (params) => (params.row.gender ? params.row.gender : "-"),
+        // },
+        // {
+        //     field: "imageUrl",
+        //     headerName: "Image",
+        //     flex: 0.8,
+        //     headerAlign: "center",
+        //     align: "center",
+        //     renderCell: (params) => 
+        //         params.row.imageUrl ? (
+        //             <Image 
+        //                 src={params.row.imageUrl} 
+        //                 alt="Profile" 
+        //                 width={40}
+        //                 height={40}
+        //                 style={{ borderRadius: '50%', objectFit: 'cover' }}
+        //             />
+        //         ) : "-"
+        // },
+        {
+            field: "vid",
+            headerName: "VID",
+            flex: 0.8,
+            headerAlign: "center",
+            align: "center",
             renderCell: (params) => (params.row.vid ? params.row.vid : "-"),
         },
         {
             field: "uin",
             headerName: "UIN",
-            // width: 250,
             flex: 1,
             align: "center",
             headerAlign: "center",
         },
         {
             field: "biometric_auth",
-            // width: 250,
             flex: 1,
             type: "actions",
             headerName: "Biometric Auth",
@@ -350,7 +405,6 @@ export default function ProgramDetails() {
         },
         {
             field: "manual_auth",
-            // width: 250,
             flex: 1,
             type: "actions",
             headerName: "Manual Auth",
@@ -390,7 +444,6 @@ export default function ProgramDetails() {
             type: "actions",
             headerAlign: "center",
             align: "center",
-            // width: 100,
             flex: 1,
             getActions: (params) => [
                 <GridActionsCellItem
@@ -425,7 +478,7 @@ export default function ProgramDetails() {
                     <ProgramDetailsModal eventDetails={program} attendees={beneficiaries} />
                 </ModalButton>
                 <Box display="flex" gap={2}>
-                    {hasMissingFiles && (
+                    {/* {hasMissingFiles && (
                         <ModalButton
                             width={600}
                             variant={"outlined"}
@@ -438,12 +491,14 @@ export default function ProgramDetails() {
                                 beneficiariesData={beneficiaries}
                             />
                         </ModalButton>
-                    )}
-                    <ModalButton text="Add Beneficiary" startIcon={<IoMdAdd size={20} />}>
-                        <AddBeneficiaryForm title="Beneficiary" programId={programId} program={program} />
+                    )} */}
+                    <ModalButton text="Add Student" startIcon={<IoMdAdd size={20} />}>
+                        <AddBeneficiaryForm title="Student" programId={programId} program={program} />
                     </ModalButton>
                 </Box>
             </Box>
+            {/* <pre>{JSON.stringify(beneficiaries, null, 2)}</pre> */}
+
             <Box>
                 {beneficiaries ? (
                     <DataTable
