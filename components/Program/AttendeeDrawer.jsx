@@ -39,8 +39,6 @@ const DetailRow = ({ label, value, isEditing, onEdit, onSave, onChange, type = "
         onSave(editValue);
     };
 
-   
-
     return (
         <Box
             sx={{
@@ -50,19 +48,29 @@ const DetailRow = ({ label, value, isEditing, onEdit, onSave, onChange, type = "
                 gap: 2,
             }}
         >
-            <Typography variant="body2" color="text.secondary" sx={{ minWidth: 50 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ minWidth: 80 }}>
                 {label}:
             </Typography>
             <Box sx={{ flex: 1, display: "flex", alignItems: "center", gap: 1 }}>
                 {isEditing ? (
-                    <TextField
-                        size="small"
-                        type={type}
-                        value={editValue}
-                        onChange={(e) => setEditValue(e.target.value)}
-                        sx={{ flex: 1 }}
-                        autoFocus
-                    />
+                    type === "select" ? (
+                        <FormControl size="small" sx={{ flex: 1 }}>
+                            <Select value={editValue} onChange={(e) => setEditValue(e.target.value)}>
+                                <MenuItem value="male">Male</MenuItem>
+                                <MenuItem value="female">Female</MenuItem>
+                                <MenuItem value="other">Other</MenuItem>
+                            </Select>
+                        </FormControl>
+                    ) : (
+                        <TextField
+                            size="small"
+                            type={type}
+                            value={editValue}
+                            onChange={(e) => setEditValue(e.target.value)}
+                            sx={{ flex: 1 }}
+                            autoFocus
+                        />
+                    )
                 ) : (
                     <Typography variant="body2" sx={{ flex: 1 }}>
                         {value || "Not provided"}
@@ -191,12 +199,24 @@ const AttendeeDrawer = ({
 
     // Personal information editing states
     const [editingPersonalInfo, setEditingPersonalInfo] = useState({
+        fullName: false,
+        email: false,
+        phoneNumber: false,
+        gender: false,
+        school: false,
+        imageUrl: false,
         uin: false,
         vid: false,
     });
 
     // Personal information values
     const [personalInfo, setPersonalInfo] = useState({
+        fullName: "",
+        email: "",
+        phoneNumber: "",
+        gender: "",
+        school: "",
+        imageUrl: "",
         uin: "",
         vid: "",
     });
@@ -205,6 +225,12 @@ const AttendeeDrawer = ({
     useEffect(() => {
         if (selectedRow) {
             setPersonalInfo({
+                fullName: selectedRow.fullName || "",
+                email: selectedRow.email || "",
+                phoneNumber: selectedRow.phoneNumber || "",
+                gender: selectedRow.gender || "",
+                school: selectedRow.school || "",
+                imageUrl: selectedRow.imageUrl || "",
                 uin: selectedRow.uin || "",
                 vid: selectedRow.vid || "",
             });
@@ -238,12 +264,18 @@ const AttendeeDrawer = ({
             setPersonalInfo(updatedPersonalInfo);
 
             // Call the API to update the beneficiary information
-            const result = await updateBeneficiarySubsidy({
+            await updateBeneficiarySubsidy({
                 id: program._id,
                 body: {
                     programId: program._id,
-                    uin: field === "uin" ? value : personalInfo.uin,
-                    vid: field === "vid" ? value : personalInfo.vid,
+                    uin: updatedPersonalInfo.uin,
+                    vid: updatedPersonalInfo.vid,
+                    fullName: updatedPersonalInfo.fullName,
+                    email: updatedPersonalInfo.email,
+                    phoneNumber: updatedPersonalInfo.phoneNumber,
+                    gender: updatedPersonalInfo.gender,
+                    school: updatedPersonalInfo.school,
+                    imageUrl: updatedPersonalInfo.imageUrl,
                     subsidies: selectedRow.subsidies.map((subsidy) => ({
                         item: {
                             code: subsidy.item.code,
@@ -256,7 +288,7 @@ const AttendeeDrawer = ({
 
             // Success notification
             NotificationManager.notify({
-                message: `${field.toUpperCase()} updated successfully!`,
+                message: `${field.charAt(0).toUpperCase() + field.slice(1)} updated successfully!`,
                 type: "success",
             });
 
@@ -268,7 +300,7 @@ const AttendeeDrawer = ({
         } catch (error) {
             console.error(`Error updating ${field}:`, error);
             NotificationManager.notify({
-                message: error?.data?.message || `Error updating ${field.toUpperCase()}!`,
+                message: error?.data?.message || `Error updating ${field}!`,
                 type: "error",
             });
         }
@@ -397,13 +429,31 @@ const AttendeeDrawer = ({
             if (window.confirm("You have unsaved changes. Are you sure you want to close?")) {
                 setNewProducts([]);
                 setShowNewProductForm(false);
-                setEditingPersonalInfo({ uin: false, vid: false });
+                setEditingPersonalInfo({
+                    fullName: false,
+                    email: false,
+                    phoneNumber: false,
+                    gender: false,
+                    school: false,
+                    imageUrl: false,
+                    uin: false,
+                    vid: false,
+                });
                 handleDrawerClose();
             }
         } else {
             setNewProducts([]);
             setShowNewProductForm(false);
-            setEditingPersonalInfo({ uin: false, vid: false });
+            setEditingPersonalInfo({
+                fullName: false,
+                email: false,
+                phoneNumber: false,
+                gender: false,
+                school: false,
+                imageUrl: false,
+                uin: false,
+                vid: false,
+            });
             handleDrawerClose();
         }
     };
@@ -436,7 +486,7 @@ const AttendeeDrawer = ({
                             justifyContent: "space-between",
                         }}
                     >
-                        <Typography variant="h6">Beneficiary Details</Typography>
+                        <Typography variant="h6">Students Details</Typography>
                         <IconButton onClick={handleClose} sx={{ color: "inherit" }}>
                             <CloseIcon />
                         </IconButton>
@@ -450,10 +500,52 @@ const AttendeeDrawer = ({
                             pb: 10, // Add padding at bottom for FAB button
                         }}
                     >
-                        {/* User Information */}
                         <Typography variant="subtitle1" sx={{ mb: 1.5, fontWeight: 600 }}>
                             Personal Information
                         </Typography>
+
+                        <DetailRow
+                            label="Full Name"
+                            value={personalInfo.fullName}
+                            isEditing={editingPersonalInfo.fullName}
+                            onEdit={() => handleEditPersonalInfo("fullName")}
+                            onSave={(value) => handleSavePersonalInfo("fullName", value)}
+                        />
+
+                        <DetailRow
+                            label="Email"
+                            value={personalInfo.email}
+                            isEditing={editingPersonalInfo.email}
+                            onEdit={() => handleEditPersonalInfo("email")}
+                            onSave={(value) => handleSavePersonalInfo("email", value)}
+                            type="email"
+                        />
+
+                        <DetailRow
+                            label="Phone"
+                            value={personalInfo.phoneNumber}
+                            isEditing={editingPersonalInfo.phoneNumber}
+                            onEdit={() => handleEditPersonalInfo("phoneNumber")}
+                            onSave={(value) => handleSavePersonalInfo("phoneNumber", value)}
+                            type="tel"
+                        />
+
+                        <DetailRow
+                            label="Gender"
+                            value={personalInfo.gender}
+                            isEditing={editingPersonalInfo.gender}
+                            onEdit={() => handleEditPersonalInfo("gender")}
+                            onSave={(value) => handleSavePersonalInfo("gender", value)}
+                            type="select"
+                        />
+
+                        <DetailRow
+                            label="School"
+                            value={personalInfo.school}
+                            isEditing={editingPersonalInfo.school}
+                            onEdit={() => handleEditPersonalInfo("school")}
+                            onSave={(value) => handleSavePersonalInfo("school", value)}
+                        />
 
                         <DetailRow
                             label="UIN"
@@ -473,9 +565,9 @@ const AttendeeDrawer = ({
 
                         <Divider sx={{ my: 2.5 }} />
 
-                        {/* Subsidy Information */}
+                        {/* Product Information */}
                         <Typography variant="subtitle1" sx={{ mb: 1.5, fontWeight: 600 }}>
-                            Subsidy Information
+                            Product Information
                         </Typography>
 
                         {/* Current Subsidies */}
@@ -493,7 +585,7 @@ const AttendeeDrawer = ({
                             </Box>
                         ) : (
                             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                                No subsidies found
+                                No products found
                             </Typography>
                         )}
 
