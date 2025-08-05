@@ -253,7 +253,7 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy, handleRemoveSubsidy, onSaveSu
                     </Typography>
                 </Box>
                 <Typography variant="caption" color="text.secondary">
-                    {/* Product Code: {subsidy.item.code} */}
+                    Code: {subsidy.item.code}
                 </Typography>
             </Box>
 
@@ -295,14 +295,14 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy, handleRemoveSubsidy, onSaveSu
                         <Typography variant="body2">{subsidy.percentage}%</Typography>
                     )}
                 </Box>
-                <Box sx={{ display: "flex", gap: 1 }}>
+                {/* <Box sx={{ display: "flex", gap: 1 }}>
                     <IconButton onClick={handleEditToggle} color="primary" size="small">
                         {isEditing ? <SaveIcon /> : <EditIcon />}
                     </IconButton>
                     <IconButton onClick={() => handleRemoveSubsidy(subsidy._id)} color="error" size="small">
                         <DeleteIcon />
                     </IconButton>
-                </Box>
+                </Box> */}
             </Box>
         </Box>
     );
