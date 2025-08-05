@@ -418,6 +418,11 @@ export default function ProgramDetails() {
         },
     ];
 
+    function convertDriveLinkToDirectViewUrl(url) {
+        const match = url.match(/\/file\/d\/(.*?)\//);
+        return match ? `https://drive.google.com/uc?export=view&id=${match[1]}` : url;
+    }
+
     return (
         <Layout
             user_role={role}
@@ -608,8 +613,8 @@ export default function ProgramDetails() {
                                 {activeUser?.imageUrl ? (
                                     <Box
                                         sx={{
-                                            width: 80,
-                                            height: 80,
+                                            width: 150,
+                                            height: 150,
                                             borderRadius: "50%",
                                             overflow: "hidden",
                                             border: "3px solid",
@@ -618,10 +623,10 @@ export default function ProgramDetails() {
                                         }}
                                     >
                                         <Image
-                                            src={activeUser.imageUrl}
+                                            src={convertDriveLinkToDirectViewUrl(activeUser.imageUrl)}
                                             alt="Participant Profile"
-                                            width={80}
-                                            height={80}
+                                            width={100}
+                                            height={100}
                                             style={{
                                                 width: "100%",
                                                 height: "100%",
@@ -632,8 +637,8 @@ export default function ProgramDetails() {
                                 ) : (
                                     <Box
                                         sx={{
-                                            width: 80,
-                                            height: 80,
+                                            width: 100,
+                                            height: 100,
                                             borderRadius: "50%",
                                             backgroundColor: "primary.main",
                                             display: "flex",
@@ -657,20 +662,6 @@ export default function ProgramDetails() {
                                         </Typography>
                                     </Box>
                                 )}
-
-                                {/* Online Status Indicator */}
-                                <Box
-                                    sx={{
-                                        position: "absolute",
-                                        bottom: 4,
-                                        right: 4,
-                                        width: 16,
-                                        height: 16,
-                                        borderRadius: "50%",
-                                        backgroundColor: "success.main",
-                                        border: "2px solid white",
-                                    }}
-                                />
                             </Box>
 
                             {/* User Details */}
@@ -691,22 +682,18 @@ export default function ProgramDetails() {
                                 <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
                                     {activeUser?.email && (
                                         <Typography variant="body2" color="text.secondary">
-                                            📧 {activeUser.email}
+                                            <strong>Email:</strong> {activeUser.email}
                                         </Typography>
                                     )}
-                                    {activeUser?.phoneNumber && (
-                                        <Typography variant="body2" color="text.secondary">
-                                            📱 {activeUser.phoneNumber}
-                                        </Typography>
-                                    )}
+
                                     {activeUser?.uin && (
                                         <Typography variant="body2" color="text.secondary">
-                                            🆔 UIN: {activeUser.uin}
+                                            <strong>UIN:</strong> {activeUser.uin}
                                         </Typography>
                                     )}
                                     {activeUser?.vid && (
                                         <Typography variant="body2" color="text.secondary">
-                                            🔢 VID: {activeUser.vid}
+                                            <strong>VID:</strong> {activeUser.vid}
                                         </Typography>
                                     )}
                                 </Box>
@@ -752,18 +739,17 @@ export default function ProgramDetails() {
                             sx={{
                                 display: "flex",
                                 gap: 2,
-                                justifyContent: "center",
+                                justifyContent: "space-between",
                             }}
                         >
                             <Button
                                 variant="outlined"
                                 onClick={handleManualModalClose}
                                 sx={{
-                                    minWidth: 120,
-                                    height: 48,
-                                    borderRadius: 2,
+                                    minWidth: 100,
+                                    height: 36,
+                                    borderRadius: 1,
                                     textTransform: "none",
-                                    fontWeight: 500,
                                 }}
                                 disabled={isAttendeeManuallyAuth}
                             >
@@ -774,11 +760,10 @@ export default function ProgramDetails() {
                                 disabled={isAttendeeManuallyAuth}
                                 onClick={() => handleButtonClick(activeUser)}
                                 sx={{
-                                    minWidth: 120,
-                                    height: 48,
-                                    borderRadius: 2,
+                                    minWidth: 100,
+                                    height: 36,
+                                    borderRadius: 1,
                                     textTransform: "none",
-                                    fontWeight: 600,
                                     bgcolor: "success.main",
                                     boxShadow: 3,
                                     "&:hover": {

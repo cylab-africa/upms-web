@@ -1,8 +1,15 @@
-import { Close as CloseIcon, FileUpload, InfoOutlined } from "@mui/icons-material";
+import { Close as CloseIcon, DeleteOutlined, InfoOutlined, Warning } from "@mui/icons-material";
 import {
+    Avatar,
     Box,
     Button,
+    Chip,
     CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogContentText,
+    DialogTitle,
     Divider,
     IconButton,
     LinearProgress,
@@ -22,13 +29,12 @@ import { useSelector } from "react-redux";
 import AddBeneficiaryForm from "../../../components/AddBeneficiaryForm/AddBeneficiaryForm";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
-import ModalButton from "../../../components/ui/ModalButton";
 import AttendeeDrawer from "../../../components/Program/AttendeeDrawer";
 import ProgramDetailsModal from "../../../components/Program/ProgramDetailsModal";
-import UploadMissingFilesModal from "../../../components/Program/UploadMissingFilesModal";
+import ModalButton from "../../../components/ui/ModalButton";
 import { defaultConfig } from "../../../config/default";
 import { useAppContext } from "../../../context/AppContext";
-import { selectCurrentAccessToken, selectCurrentRole } from "../../../lib/features/auth/authSlice";
+import { selectCurrentId, selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import { useGetMosipSecretsQuery } from "../../../lib/features/mosip/mosipApi";
 import {
     selectProgramById,
@@ -36,6 +42,7 @@ import {
     useGetProgramsQuery,
     useManuallyAuthenticateBeneficiaryMutation,
     useUpdateBeneficiarySubsidyMutation,
+    useDeleteBeneficiaryMutation,
 } from "../../../lib/features/program/programApi";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
@@ -45,7 +52,7 @@ export default function ProgramDetails() {
     const router = useRouter();
     const { isLoading, setLoading } = useAppContext();
     const role = useSelector(selectCurrentRole);
-    const accessToken = useSelector(selectCurrentAccessToken);
+    const currentUserID = useSelector(selectCurrentId);
 
     const programId = router.query.program;
 
@@ -57,23 +64,39 @@ export default function ProgramDetails() {
     const [selectedRow, setSelectedRow] = useState();
     const [modifiedSubsidies, setModifiedSubsidies] = useState([]);
 
+    const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false);
+    const [beneficiaryToDelete, setBeneficiaryToDelete] = useState(null);
+    const [isDeletingBeneficiary, setIsDeletingBeneficiary] = useState(null);
+
     const { isLoading: isProgramLoading } = useGetProgramsQuery();
     const { data: mosipSecret } = useGetMosipSecretsQuery();
 
     const program = useSelector((state) => selectProgramById(state, programId));
     const [updateBeneficiarySubsidy, { isLoading: isBeneficiaryUpdating }] = useUpdateBeneficiarySubsidyMutation();
-
-    const skipCondition = !programId || !accessToken;
+    const [deleteBeneficiary, { isLoading: isDeleting }] = useDeleteBeneficiaryMutation();
 
     const {
         data: beneficiariesData,
         isError,
         error,
-    } = useGetProgramBeneficiariesQuery({ id: programId }, { skip: skipCondition });
+    } = useGetProgramBeneficiariesQuery({ id: programId }, { skip: !programId });
     const beneficiaries = beneficiariesData?.entities ? Object.values(beneficiariesData.entities) : [];
 
     const [manuallyAuthenticateBeneficiary, { isLoading: isAttendeeManuallyAuth }] =
         useManuallyAuthenticateBeneficiaryMutation();
+
+    // Add these handler functions
+    const handleDeleteConfirmationOpen = (beneficiary) => {
+        setBeneficiaryToDelete(beneficiary);
+        setDeleteConfirmationOpen(true);
+    };
+
+    const handleDeleteConfirmationClose = () => {
+        if (!isDeleting) {
+            setBeneficiaryToDelete(null);
+            setDeleteConfirmationOpen(false);
+        }
+    };
 
     // Check if any files are missing
     const hasMissingFiles =
@@ -84,6 +107,11 @@ export default function ProgramDetails() {
             beneficiaries.length === 0);
 
     useEffect(() => {
+        if (role !== "event_admin") {
+            router.push("/");
+            return;
+        }
+
         setOpenModal(false);
         setOpenManualModal(false);
 
@@ -92,21 +120,11 @@ export default function ProgramDetails() {
         }
         if (isError) {
             NotificationManager.notify({
-                message: error?.data?.message || "Failed to fetch Beneficiaries!",
+                message: error?.data?.message || "Failed to fetch Attendees!",
                 type: "error",
             });
         }
-    }, [program, isError, error, programId, setLoading, isProgramLoading]);
-
-    useEffect(() => {
-        if (role !== "event_admin") {
-            router.push("/");
-            return;
-        }
-    }, [role, router]);
-
-    const entireAuthState = useSelector((state) => state.auth);
-    console.log("Entire auth state:", entireAuthState);
+    }, [role, router, program, isError, error, programId, setLoading, isProgramLoading]);
 
     const handleDrawerClose = () => {
         setSelectedRow(null);
@@ -218,15 +236,42 @@ export default function ProgramDetails() {
 
             // Show success notification
             NotificationManager.notify({
-                message: result.message || "Participant subsidy removed successfully!",
+                message: result.message || "Beneficiary subsidy removed successfully!",
                 type: "success",
             });
         } catch (error) {
             // Show error notification
             NotificationManager.notify({
-                message: error?.data?.message || "Error removing participant subsidy!",
+                message: error?.data?.message || "Error removing beneficiary subsidy!",
                 type: "error",
             });
+        }
+    };
+
+    const handleDeleteBeneficiary = async () => {
+        if (!beneficiaryToDelete) return;
+
+        setIsDeletingBeneficiary(beneficiaryToDelete._id);
+
+        try {
+            const result = await deleteBeneficiary({
+                beneficiaryId: beneficiaryToDelete._id,
+            }).unwrap();
+
+            NotificationManager.notify({
+                message: result.message || `${beneficiaryToDelete.fullName || "Beneficiary"} removed successfully`,
+                type: "success",
+            });
+
+            handleDeleteConfirmationClose();
+        } catch (error) {
+            console.error("Delete beneficiary error:", error);
+            NotificationManager.notify({
+                message: error?.data?.message || "Error removing beneficiary",
+                type: "error",
+            });
+        } finally {
+            setIsDeletingBeneficiary(null);
         }
     };
 
@@ -330,47 +375,7 @@ export default function ProgramDetails() {
             align: "center",
             renderCell: (params) => (params.row.email ? params.row.email : "-"),
         },
-        // {
-        //     field: "phoneNumber",
-        //     headerName: "Phone",
-        //     flex: 1,
-        //     headerAlign: "center",
-        //     align: "center",
-        //     renderCell: (params) => (params.row.phoneNumber ? params.row.phoneNumber : "-"),
-        // },
-        // {
-        //     field: "school",
-        //     headerName: "School",
-        //     flex: 1,
-        //     headerAlign: "center",
-        //     align: "center",
-        //     renderCell: (params) => (params.row.school ? params.row.school : "-"),
-        // },
-        // {
-        //     field: "gender",
-        //     headerName: "Gender",
-        //     flex: 0.8,
-        //     headerAlign: "center",
-        //     align: "center",
-        //     renderCell: (params) => (params.row.gender ? params.row.gender : "-"),
-        // },
-        // {
-        //     field: "imageUrl",
-        //     headerName: "Image",
-        //     flex: 0.8,
-        //     headerAlign: "center",
-        //     align: "center",
-        //     renderCell: (params) =>
-        //         params.row.imageUrl ? (
-        //             <Image
-        //                 src={params.row.imageUrl}
-        //                 alt="Profile"
-        //                 width={40}
-        //                 height={40}
-        //                 style={{ borderRadius: '50%', objectFit: 'cover' }}
-        //             />
-        //         ) : "-"
-        // },
+
         {
             field: "vid",
             headerName: "VID",
@@ -462,26 +467,45 @@ export default function ProgramDetails() {
             type: "actions",
             headerAlign: "center",
             align: "center",
-            flex: 1,
-            getActions: (params) => [
-                <GridActionsCellItem
-                    icon={<BsEye />}
-                    label="View More"
-                    onClick={() => {
-                        handleViewClick(params.row);
-                    }}
-                    key={params.id}
-                    showInMenu
-                />,
-            ],
+            flex: 1.2,
+            getActions: (params) => {
+                const isCurrentlyDeleting = isDeletingBeneficiary === params.row._id;
+
+                return [
+                    <GridActionsCellItem
+                        icon={<BsEye />}
+                        label="View Details"
+                        onClick={() => {
+                            handleViewClick(params.row);
+                        }}
+                        key={`view-${params.id}`}
+                        showInMenu
+                    />,
+                    ...(role !== "viewer" && role !== "coordinator"
+                        ? [
+                              <GridActionsCellItem
+                                  icon={<DeleteOutlined color="error.main" />}
+                                  label="Remove"
+                                  onClick={() => handleDeleteConfirmationOpen(params.row)}
+                                  disabled={isCurrentlyDeleting}
+                                  key={`delete-${params.id}`}
+                                  showInMenu
+                              />,
+                          ]
+                        : []),
+                ];
+            },
         },
     ];
 
-    const currentRole = role || "event_admin";
+    function convertDriveLinkToDirectViewUrl(url) {
+        const match = url.match(/\/file\/d\/(.*?)\//);
+        return match ? `https://drive.google.com/uc?export=view&id=${match[1]}` : url;
+    }
 
     return (
         <Layout
-            user_role={currentRole}
+            user_role={role}
             appBarTitle={
                 (program?.name?.length > 40 ? `${program?.name.slice(0, 40) + "..."}` : program?.name) ||
                 "Program Details"
@@ -561,9 +585,14 @@ export default function ProgramDetails() {
                             height="500px"
                             src={`${defaultConfig.middlewareUrl}${
                                 activeUser.uin
-                            }/${mosipSecret}?callback=${encodeURIComponent(defaultConfig.mosipCallbackUrl)}&userId=${
-                                activeUser?._id
-                            }&eventId=${programId}`}
+                            }/${mosipSecret}?metadata=${encodeURIComponent(
+                                JSON.stringify({
+                                    callback: defaultConfig.mosipCallbackUrl,
+                                    userId: activeUser?._id,
+                                    programId: programId,
+                                    authenticator: currentUserID,
+                                })
+                            )}`}
                             title="MOSIP Middleware"
                         ></iframe>
                     </Box>
@@ -665,8 +694,8 @@ export default function ProgramDetails() {
                                 {activeUser?.imageUrl ? (
                                     <Box
                                         sx={{
-                                            width: 80,
-                                            height: 80,
+                                            width: 150,
+                                            height: 150,
                                             borderRadius: "50%",
                                             overflow: "hidden",
                                             border: "3px solid",
@@ -675,10 +704,10 @@ export default function ProgramDetails() {
                                         }}
                                     >
                                         <Image
-                                            src={activeUser.imageUrl}
+                                            src={convertDriveLinkToDirectViewUrl(activeUser.imageUrl)}
                                             alt="Participant Profile"
-                                            width={80}
-                                            height={80}
+                                            width={100}
+                                            height={100}
                                             style={{
                                                 width: "100%",
                                                 height: "100%",
@@ -689,8 +718,8 @@ export default function ProgramDetails() {
                                 ) : (
                                     <Box
                                         sx={{
-                                            width: 80,
-                                            height: 80,
+                                            width: 100,
+                                            height: 100,
                                             borderRadius: "50%",
                                             backgroundColor: "primary.main",
                                             display: "flex",
@@ -698,7 +727,7 @@ export default function ProgramDetails() {
                                             justifyContent: "center",
                                             border: "3px solid",
                                             borderColor: "primary.light",
-                                            boxShadow: 3,
+                                            boxShadow: 1,
                                         }}
                                     >
                                         <Typography
@@ -714,20 +743,6 @@ export default function ProgramDetails() {
                                         </Typography>
                                     </Box>
                                 )}
-
-                                {/* Online Status Indicator */}
-                                <Box
-                                    sx={{
-                                        position: "absolute",
-                                        bottom: 4,
-                                        right: 4,
-                                        width: 16,
-                                        height: 16,
-                                        borderRadius: "50%",
-                                        backgroundColor: "success.main",
-                                        border: "2px solid white",
-                                    }}
-                                />
                             </Box>
 
                             {/* User Details */}
@@ -746,24 +761,14 @@ export default function ProgramDetails() {
                                 </Typography>
 
                                 <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
-                                    {activeUser?.email && (
-                                        <Typography variant="body2" color="text.secondary">
-                                            📧 {activeUser.email}
-                                        </Typography>
-                                    )}
-                                    {activeUser?.phoneNumber && (
-                                        <Typography variant="body2" color="text.secondary">
-                                            📱 {activeUser.phoneNumber}
-                                        </Typography>
-                                    )}
                                     {activeUser?.uin && (
                                         <Typography variant="body2" color="text.secondary">
-                                            🆔 UIN: {activeUser.uin}
+                                            <strong>UIN:</strong> {activeUser.uin}
                                         </Typography>
                                     )}
                                     {activeUser?.vid && (
                                         <Typography variant="body2" color="text.secondary">
-                                            🔢 VID: {activeUser.vid}
+                                            <strong>VID:</strong> {activeUser.vid}
                                         </Typography>
                                     )}
                                 </Box>
@@ -784,7 +789,6 @@ export default function ProgramDetails() {
                                         activeUser?.metadata?.beneficiaryName ||
                                         "this participant"}
                                 </Typography>
-                                . This action will mark them as verified for program access.
                             </Typography>
 
                             {/* Warning Notice */}
@@ -799,7 +803,7 @@ export default function ProgramDetails() {
                                 }}
                             >
                                 <Typography variant="body1" color="warning.dark" sx={{ fontWeight: 500 }}>
-                                    ⚠️ Please ensure you have verified the participant&apos;s identity before proceeding
+                                    ⚠️ This action will mark them as verified for program access.
                                 </Typography>
                             </Box>
                         </Box>
@@ -809,18 +813,17 @@ export default function ProgramDetails() {
                             sx={{
                                 display: "flex",
                                 gap: 2,
-                                justifyContent: "center",
+                                justifyContent: "flex-end",
                             }}
                         >
                             <Button
                                 variant="outlined"
                                 onClick={handleManualModalClose}
                                 sx={{
-                                    minWidth: 120,
-                                    height: 48,
-                                    borderRadius: 2,
+                                    minWidth: 100,
+                                    height: 36,
+                                    borderRadius: 1,
                                     textTransform: "none",
-                                    fontWeight: 500,
                                 }}
                                 disabled={isAttendeeManuallyAuth}
                             >
@@ -831,19 +834,18 @@ export default function ProgramDetails() {
                                 disabled={isAttendeeManuallyAuth}
                                 onClick={() => handleButtonClick(activeUser)}
                                 sx={{
-                                    minWidth: 120,
-                                    height: 48,
-                                    borderRadius: 2,
+                                    minWidth: 100,
+                                    height: 36,
+                                    borderRadius: 1,
                                     textTransform: "none",
-                                    fontWeight: 600,
-                                    bgcolor: "success.main",
+                                    bgcolor: "primary.main",
                                     boxShadow: 3,
                                     "&:hover": {
-                                        bgcolor: "success.dark",
+                                        bgcolor: "primary.dark",
                                         boxShadow: 4,
                                     },
                                     "&:disabled": {
-                                        bgcolor: "success.light",
+                                        bgcolor: "primary.light",
                                     },
                                 }}
                             >
@@ -893,6 +895,176 @@ export default function ProgramDetails() {
                     </Box>
                 </Box>
             </Modal>
+
+            {/* Delete Beneficiary Confirmation Dialog */}
+            <Dialog
+                open={deleteConfirmationOpen}
+                onClose={handleDeleteConfirmationClose}
+                aria-labelledby="delete-beneficiary-title"
+                aria-describedby="delete-beneficiary-description"
+                maxWidth="sm"
+                fullWidth
+                PaperProps={{
+                    sx: {
+                        borderRadius: 3,
+                    },
+                }}
+            >
+                <DialogTitle
+                    id="delete-beneficiary-title"
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 2,
+                        color: "error.main",
+                        pb: 1,
+                    }}
+                >
+                    <Box
+                        sx={{
+                            p: 1,
+                            borderRadius: "50%",
+                            backgroundColor: "grey.300",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                        }}
+                    >
+                        <Warning color="error" />
+                    </Box>
+                    <Box>
+                        <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
+                            Remove Participant
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            This action cannot be undone
+                        </Typography>
+                    </Box>
+                </DialogTitle>
+
+                <DialogContent sx={{ pt: 2 }}>
+                    {beneficiaryToDelete && (
+                        <Box>
+                            {/* Participant Info Card */}
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 2,
+                                    p: 2.5,
+                                    backgroundColor: "grey.50",
+                                    borderRadius: 2,
+                                    mb: 3,
+                                    border: "1px solid",
+                                    borderColor: "grey.200",
+                                }}
+                            >
+                                {beneficiaryToDelete.imageUrl ? (
+                                    <Avatar
+                                        src={beneficiaryToDelete.imageUrl}
+                                        alt={beneficiaryToDelete.fullName}
+                                        sx={{ width: 56, height: 56 }}
+                                    />
+                                ) : (
+                                    <Avatar
+                                        sx={{
+                                            width: 56,
+                                            height: 56,
+                                            backgroundColor: "primary.main",
+                                            fontSize: "1.5rem",
+                                            fontWeight: 600,
+                                        }}
+                                    >
+                                        {(beneficiaryToDelete.fullName || "?")[0]?.toUpperCase()}
+                                    </Avatar>
+                                )}
+
+                                <Box sx={{ flex: 1, minWidth: 0 }}>
+                                    <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 0.5 }}>
+                                        {beneficiaryToDelete.fullName || "Unknown Participant"}
+                                    </Typography>
+
+                                    {/* Authentication Status */}
+                                    <Box sx={{ mt: 1 }}>
+                                        <Chip
+                                            label={
+                                                beneficiaryToDelete.is_authenticated
+                                                    ? "Authenticated"
+                                                    : "Not Authenticated"
+                                            }
+                                            size="small"
+                                            color={beneficiaryToDelete.is_authenticated ? "success" : "default"}
+                                            variant="outlined"
+                                        />
+                                    </Box>
+                                </Box>
+                            </Box>
+
+                            <DialogContentText id="delete-beneficiary-description" sx={{ mb: 2 }}>
+                                Are you sure you want to remove{" "}
+                                <Typography component="span" fontWeight="600" color="text.primary">
+                                    {beneficiaryToDelete.fullName || "this participant"}
+                                </Typography>{" "}
+                                from the program?
+                            </DialogContentText>
+
+                            <Box
+                                sx={{
+                                    p: 2,
+                                    // backgroundColor: "error.light",
+                                    borderRadius: 1,
+                                    border: "1px solid",
+                                    borderColor: "error.main",
+                                }}
+                            >
+                                <Typography variant="body2" color="error.light" sx={{ fontWeight: 500 }}>
+                                    ⚠️ This will permanently remove the participant and all their associated data from
+                                    this program.
+                                </Typography>
+                            </Box>
+                        </Box>
+                    )}
+                </DialogContent>
+
+                <DialogActions sx={{ p: 3, gap: 1 }}>
+                    <Button
+                        onClick={handleDeleteConfirmationClose}
+                        variant="outlined"
+                        disabled={isDeleting}
+                        sx={{
+                            minWidth: 100,
+                            borderRadius: 2,
+                            textTransform: "none",
+                        }}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        onClick={handleDeleteBeneficiary}
+                        variant="contained"
+                        color="error"
+                        disabled={isDeleting}
+                        sx={{
+                            minWidth: 120,
+                            borderRadius: 2,
+                            textTransform: "none",
+                            fontWeight: 600,
+                        }}
+                    >
+                        {isDeleting ? (
+                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                <CircularProgress size={16} color="inherit" />
+                                <span>Removing...</span>
+                            </Box>
+                        ) : (
+                            <>
+                                <DeleteOutlined sx={{ mr: 1, fontSize: 18 }} />
+                                Remove Participant
+                            </>
+                        )}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Layout>
     );
 }
