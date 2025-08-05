@@ -277,10 +277,6 @@ export default function NavDrawer({ user_role, sx }) {
                                 path="/program_admin/integrators"
                                 open={open}
                             />
-
-                            <SectionDivider open={open} />
-
-                            <NavItem icon={TiThList} label="Audit Logs" path="/program_admin/audit-logs" open={open} />
                         </>
                     )}
 

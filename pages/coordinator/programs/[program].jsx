@@ -418,7 +418,7 @@ export default function ProgramDetails() {
             <Box display={"flex"} alignItems={"center"} mb={2} justifyContent={"space-between"}>
                 <ModalButton
                     variant={"outlined"}
-                    text="View Details"
+                     text="Manage Program"
                     width={"720px"}
                     startIcon={<InfoOutlined size={20} />}
                 >
