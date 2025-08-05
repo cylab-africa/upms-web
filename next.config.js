@@ -30,6 +30,9 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 });
 
 const nextConfig = {
+    images: {
+        domains: ["encrypted-tbn0.gstatic.com"],
+    },
     reactStrictMode: true,
     i18n: {
         locales: ["en"],

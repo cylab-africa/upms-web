@@ -86,7 +86,7 @@ export default function UpdateProgramForm({ event, onClose }) {
             case "PROGRAM_LEVEL":
                 return {
                     description: "Subsidies are applied at the program level for all participants",
-                    color: "secondary",
+                    color: "primary",
                 };
             default:
                 return {
