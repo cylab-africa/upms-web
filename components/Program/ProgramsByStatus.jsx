@@ -1,5 +1,5 @@
-import { FeedOutlined, CalendarToday, AccessTime, Circle } from "@mui/icons-material";
-import { Box, Paper, Typography, Card, CardContent, Chip, Stack, useTheme, alpha } from "@mui/material";
+import { AccessTime, CalendarToday, Circle, FeedOutlined } from "@mui/icons-material";
+import { alpha, Box, Card, CardContent, Chip, Paper, Stack, Typography, useTheme } from "@mui/material";
 import Link from "next/link";
 import { useSelector } from "react-redux";
 import { selectCurrentRole } from "../../lib/features/auth/authSlice";
@@ -9,6 +9,7 @@ const ProgramsByStatus = ({ programs }) => {
     const today = new Date();
 
     const role = useSelector(selectCurrentRole);
+    const userRole = role === "event_admin" ? "program_admin" : role;
 
     const ongoingPrograms =
         programs?.filter((program) => {
@@ -128,7 +129,7 @@ const ProgramsByStatus = ({ programs }) => {
                             return (
                                 <Link
                                     key={program._id}
-                                    href={`/${encodeURIComponent(role)}/programs/${program._id}`}
+                                    href={`/${encodeURIComponent(userRole)}/programs/${program._id}`}
                                     style={{ textDecoration: "none" }}
                                 >
                                     <Card
