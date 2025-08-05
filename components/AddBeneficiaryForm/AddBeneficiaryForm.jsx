@@ -167,10 +167,10 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                         mb: 1,
                     }}
                 >
-                    Add New Student
+                    Add New Participant
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                    Please fill in all the required information below
+                    Please fill in the required information below
                 </Typography>
                 <Divider sx={{ mt: 2 }} />
             </Box>
@@ -249,7 +249,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                                 fullWidth
                                 label="Full Name"
                                 variant="outlined"
-                                helperText="Enter student's full name"
+                                helperText="Enter participant's full name"
                                 value={formData.fullName}
                                 InputProps={{
                                     startAdornment: (
@@ -414,7 +414,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                         fontWeight: 500,
                     }}
                 >
-                    {isBeneficiaryLoading ? "Adding Student..." : "Add Student"}
+                    {isBeneficiaryLoading ? "Adding Participant..." : "Add Participant"}
                 </Button>
             </Box>
 

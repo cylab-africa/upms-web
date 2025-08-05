@@ -206,13 +206,13 @@ export default function ProgramDetails() {
 
             // Show success notification
             NotificationManager.notify({
-                message: result.message || "Beneficiary subsidy removed successfully!",
+                message: result.message || "Participant subsidy removed successfully!",
                 type: "success",
             });
         } catch (error) {
             // Show error notification
             NotificationManager.notify({
-                message: error?.data?.message || "Error removing beneficiary subsidy!",
+                message: error?.data?.message || "Error removing participant subsidy!",
                 type: "error",
             });
         }
@@ -302,34 +302,80 @@ export default function ProgramDetails() {
     };
 
     const headCells = [
+        {
+            field: "fullName",
+            headerName: "Full Name",
+            flex: 1.5,
+            headerAlign: "left",
+            align: "left",
+            renderCell: (params) => (params.row.fullName ? params.row.fullName : "-"),
+        },
+        {
+            field: "email",
+            headerName: "Email",
+            flex: 1.2,
+            headerAlign: "center",
+            align: "center",
+            renderCell: (params) => (params.row.email ? params.row.email : "-"),
+        },
         // {
-        //     field: "name",
-        //     headerName: "Name",
-        //     width: 300,
-        //     headerAlign: "left",
-        //     align: "left",
-        //     renderCell: (params) => params.row.metadata?.beneficiaryName,
+        //     field: "phoneNumber",
+        //     headerName: "Phone",
+        //     flex: 1,
+        //     headerAlign: "center",
+        //     align: "center",
+        //     renderCell: (params) => (params.row.phoneNumber ? params.row.phoneNumber : "-"),
+        // },
+        // {
+        //     field: "school",
+        //     headerName: "School",
+        //     flex: 1,
+        //     headerAlign: "center",
+        //     align: "center",
+        //     renderCell: (params) => (params.row.school ? params.row.school : "-"),
+        // },
+        // {
+        //     field: "gender",
+        //     headerName: "Gender",
+        //     flex: 0.8,
+        //     headerAlign: "center",
+        //     align: "center",
+        //     renderCell: (params) => (params.row.gender ? params.row.gender : "-"),
+        // },
+        // {
+        //     field: "imageUrl",
+        //     headerName: "Image",
+        //     flex: 0.8,
+        //     headerAlign: "center",
+        //     align: "center",
+        //     renderCell: (params) =>
+        //         params.row.imageUrl ? (
+        //             <Image
+        //                 src={params.row.imageUrl}
+        //                 alt="Profile"
+        //                 width={40}
+        //                 height={40}
+        //                 style={{ borderRadius: '50%', objectFit: 'cover' }}
+        //             />
+        //         ) : "-"
         // },
         {
             field: "vid",
             headerName: "VID",
-            // width: 200,
-            flex: 1,
-            headerAlign: "left",
-            align: "left",
+            flex: 0.8,
+            headerAlign: "center",
+            align: "center",
             renderCell: (params) => (params.row.vid ? params.row.vid : "-"),
         },
         {
             field: "uin",
             headerName: "UIN",
-            // width: 250,
             flex: 1,
             align: "center",
             headerAlign: "center",
         },
         {
             field: "biometric_auth",
-            // width: 250,
             flex: 1,
             type: "actions",
             headerName: "Biometric Auth",
@@ -365,7 +411,6 @@ export default function ProgramDetails() {
         },
         {
             field: "manual_auth",
-            // width: 250,
             flex: 1,
             type: "actions",
             headerName: "Manual Auth",
@@ -405,7 +450,6 @@ export default function ProgramDetails() {
             type: "actions",
             headerAlign: "center",
             align: "center",
-            // width: 100,
             flex: 1,
             getActions: (params) => [
                 <GridActionsCellItem
@@ -435,14 +479,14 @@ export default function ProgramDetails() {
             <Box display={"flex"} alignItems={"center"} mb={2} justifyContent={"space-between"}>
                 <ModalButton
                     variant={"outlined"}
-                    text="View Details"
+                    text="Manage Program"
                     width={"720px"}
                     startIcon={<InfoOutlined size={20} />}
                 >
                     <ProgramDetailsModal eventDetails={program} attendees={beneficiaries} />
                 </ModalButton>
                 <Box display="flex" gap={2}>
-                    {hasMissingFiles && (
+                    {/* {hasMissingFiles && (
                         <ModalButton
                             width={600}
                             variant={"outlined"}
@@ -455,9 +499,9 @@ export default function ProgramDetails() {
                                 beneficiariesData={beneficiaries}
                             />
                         </ModalButton>
-                    )}
-                    <ModalButton text="Add Beneficiary" startIcon={<IoMdAdd size={20} />}>
-                        <AddBeneficiaryForm title="Beneficiary" programId={programId} program={program} />
+                    )} */}
+                    <ModalButton text="Add Participant" startIcon={<IoMdAdd size={20} />}>
+                        <AddBeneficiaryForm title="Participant" programId={programId} program={program} />
                     </ModalButton>
                 </Box>
             </Box>

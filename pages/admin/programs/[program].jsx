@@ -342,11 +342,11 @@ export default function ProgramDetails() {
         //     flex: 0.8,
         //     headerAlign: "center",
         //     align: "center",
-        //     renderCell: (params) => 
+        //     renderCell: (params) =>
         //         params.row.imageUrl ? (
-        //             <Image 
-        //                 src={params.row.imageUrl} 
-        //                 alt="Profile" 
+        //             <Image
+        //                 src={params.row.imageUrl}
+        //                 alt="Profile"
         //                 width={40}
         //                 height={40}
         //                 style={{ borderRadius: '50%', objectFit: 'cover' }}
@@ -471,7 +471,7 @@ export default function ProgramDetails() {
             <Box display={"flex"} alignItems={"center"} mb={2} justifyContent={"space-between"}>
                 <ModalButton
                     variant={"outlined"}
-                    text="View Details"
+                     text="Manage Program"
                     width={"720px"}
                     startIcon={<InfoOutlined size={20} />}
                 >
@@ -492,12 +492,11 @@ export default function ProgramDetails() {
                             />
                         </ModalButton>
                     )} */}
-                    <ModalButton text="Add Student" startIcon={<IoMdAdd size={20} />}>
-                        <AddBeneficiaryForm title="Student" programId={programId} program={program} />
+                    <ModalButton text="Add Participant" startIcon={<IoMdAdd size={20} />}>
+                        <AddBeneficiaryForm title="Participant" programId={programId} program={program} />
                     </ModalButton>
                 </Box>
             </Box>
-            {/* <pre>{JSON.stringify(beneficiaries, null, 2)}</pre> */}
 
             <Box>
                 {beneficiaries ? (
