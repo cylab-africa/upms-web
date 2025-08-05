@@ -9,6 +9,8 @@ import {
     Select,
     TextField,
     Typography,
+    Chip,
+    FormHelperText,
 } from "@mui/material";
 import { DateTimePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -21,15 +23,13 @@ import Button from "../ui/Button";
 
 export default function UpdateProgramForm({ event, onClose }) {
     const router = useRouter();
-    // const currentDateTime = dayjs();
-    // const role = useSelector(selectCurrentRole);
 
     const [formData, setFormData] = useState({
         name: event.name,
         description: event.description,
         startDate: dayjs(event.startDate),
         endDate: dayjs(event.endDate),
-        recurrence: event.recurrence || "none",
+        subsidyType: event.subsidyType || "INDIVIDUAL", // Default to INDIVIDUAL if not set
     });
 
     const [updateProgram, { isLoading }] = useUpdateProgramMutation();
@@ -57,17 +57,15 @@ export default function UpdateProgramForm({ event, onClose }) {
                     description: formData.description,
                     startDate: formData.startDate.toISOString(),
                     endDate: formData.endDate.toISOString(),
-                    recurrence: formData.recurrence,
+                    subsidyType: formData.subsidyType,
                 },
             }).unwrap();
 
-            // if (result.success) {
             onClose();
             NotificationManager.notify({
                 message: result.message || "Program updated successfully",
                 type: "success",
             });
-            // }
         } catch (err) {
             console.error("Update error:", err);
             NotificationManager.notify({
@@ -76,6 +74,29 @@ export default function UpdateProgramForm({ event, onClose }) {
             });
         }
     };
+
+    // Helper function to get subsidy type description
+    const getSubsidyTypeInfo = (type) => {
+        switch (type) {
+            case "INDIVIDUAL":
+                return {
+                    description: "Subsidies are calculated and applied per individual participant",
+                    color: "primary",
+                };
+            case "PROGRAM_LEVEL":
+                return {
+                    description: "Subsidies are applied at the program level for all participants",
+                    color: "primary",
+                };
+            default:
+                return {
+                    description: "",
+                    color: "default",
+                };
+        }
+    };
+
+    const subsidyInfo = getSubsidyTypeInfo(formData.subsidyType);
 
     return (
         <Box component="form">
@@ -90,7 +111,7 @@ export default function UpdateProgramForm({ event, onClose }) {
                     disabled={isLoading}
                     size="medium"
                     fullWidth
-                    label="Name"
+                    label="Program Name"
                     variant="outlined"
                     required
                     name="name"
@@ -99,7 +120,7 @@ export default function UpdateProgramForm({ event, onClose }) {
                 />
             </FormControl>
 
-            <FormControl sx={{ marginTop: "1em", marginBottom: "0.5em" }} fullWidth variant="outlined">
+            <FormControl sx={{ marginTop: "1em", marginBottom: "1em" }} fullWidth variant="outlined">
                 <TextField
                     disabled={isLoading}
                     multiline
@@ -111,35 +132,74 @@ export default function UpdateProgramForm({ event, onClose }) {
                     value={formData.description}
                     onChange={handleChange}
                     fullWidth
-                    label="Description"
+                    label="Program Description"
                     variant="outlined"
                 />
             </FormControl>
 
+            {/* Subsidy Type Section */}
+            <FormControl sx={{ marginTop: "1.5em", marginBottom: "1em" }} fullWidth variant="outlined">
+                <InputLabel>Subsidy Type</InputLabel>
+                <Select
+                    label="Subsidy Type"
+                    name="subsidyType"
+                    value={formData.subsidyType}
+                    onChange={handleChange}
+                    disabled={isLoading}
+                    required
+                >
+                    <MenuItem value="INDIVIDUAL">
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                            <Chip label="Individual" size="small" color="primary" variant="outlined" />
+                            <Typography variant="body2">Per participant subsidies</Typography>
+                        </Box>
+                    </MenuItem>
+                    <MenuItem value="PROGRAM_LEVEL">
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                            <Chip label="Program Level" size="small" color="secondary" variant="outlined" />
+                            <Typography variant="body2">Program-wide subsidies</Typography>
+                        </Box>
+                    </MenuItem>
+                </Select>
+                <FormHelperText>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 0.5 }}>
+                        <Chip
+                            label={formData.subsidyType === "INDIVIDUAL" ? "Individual" : "Program Level"}
+                            size="small"
+                            color={subsidyInfo.color}
+                            variant="filled"
+                        />
+                        <Typography variant="caption" color="text.secondary">
+                            {subsidyInfo.description}
+                        </Typography>
+                    </Box>
+                </FormHelperText>
+            </FormControl>
+
+            {/* Date Selection */}
             <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <Grid container spacing={2} sx={{ mt: 1 }}>
-                    <Grid item xs={12} md={4}>
+                    <Grid item xs={12} md={6}>
                         <FormControl fullWidth>
                             <DateTimePicker
-                                label="Start Date"
+                                label="Start Date & Time"
                                 value={formData.startDate}
                                 onChange={(newValue) => handleDateChange("startDate", newValue)}
                                 disabled={isLoading}
-                                // minDateTime={currentDateTime}
                                 slotProps={{
                                     textField: {
                                         fullWidth: true,
                                         required: true,
-                                        // size: "small",
+                                        helperText: "When the program begins",
                                     },
                                 }}
                             />
                         </FormControl>
                     </Grid>
-                    <Grid item xs={12} md={4}>
+                    <Grid item xs={12} md={6}>
                         <FormControl fullWidth>
                             <DateTimePicker
-                                label="End Date"
+                                label="End Date & Time"
                                 value={formData.endDate}
                                 onChange={(newValue) => handleDateChange("endDate", newValue)}
                                 disabled={isLoading}
@@ -148,27 +208,10 @@ export default function UpdateProgramForm({ event, onClose }) {
                                     textField: {
                                         fullWidth: true,
                                         required: true,
-                                        // size: "small",
+                                        helperText: "When the program ends",
                                     },
                                 }}
                             />
-                        </FormControl>
-                    </Grid>
-                    <Grid item xs={12} md={4}>
-                        <FormControl fullWidth>
-                            <InputLabel>Recurrence</InputLabel>
-                            <Select
-                                label="Recurrence"
-                                name="recurrence"
-                                value={formData.recurrence}
-                                onChange={handleChange}
-                            >
-                                <MenuItem value="none">None</MenuItem>
-                                <MenuItem value="daily">Daily</MenuItem>
-                                <MenuItem value="weekly">Weekly</MenuItem>
-                                <MenuItem value="monthly">Monthly</MenuItem>
-                                <MenuItem value="yearly">Yearly</MenuItem>
-                            </Select>
                         </FormControl>
                     </Grid>
                 </Grid>
@@ -176,7 +219,7 @@ export default function UpdateProgramForm({ event, onClose }) {
 
             <Box sx={{ mt: 5 }} display={"flex"} justifyContent={"flex-end"}>
                 <Button disabled={isLoading} onClick={handleFormSubmission}>
-                    Update Program
+                    {isLoading ? "Updating..." : "Update Program"}
                 </Button>
             </Box>
             {isLoading && (

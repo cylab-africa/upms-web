@@ -1,5 +1,16 @@
 import { Close as CloseIcon, FileUpload, InfoOutlined } from "@mui/icons-material";
-import { Box, Button, Divider, IconButton, LinearProgress, Modal, Skeleton, Tooltip, Typography } from "@mui/material";
+import {
+    Box,
+    Button,
+    CircularProgress,
+    Divider,
+    IconButton,
+    LinearProgress,
+    Modal,
+    Skeleton,
+    Tooltip,
+    Typography,
+} from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -28,6 +39,7 @@ import {
 } from "../../../lib/features/program/programApi";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
+import Image from "next/image";
 
 export default function ProgramDetails() {
     const router = useRouter();
@@ -418,7 +430,7 @@ export default function ProgramDetails() {
             <Box display={"flex"} alignItems={"center"} mb={2} justifyContent={"space-between"}>
                 <ModalButton
                     variant={"outlined"}
-                    text="View Details"
+                    text="Manage Program"
                     width={"720px"}
                     startIcon={<InfoOutlined size={20} />}
                 >
@@ -513,47 +525,248 @@ export default function ProgramDetails() {
                     justifyContent: "center",
                 }}
             >
-                <Box className={styles.Modal}>
-                    {/* Header Section */}
-                    <Box className={styles.CloseButton}>
-                        <IconButton onClick={handleManualModalClose}>
-                            <CloseIcon sx={{ color: "#fff" }} />
+                <Box
+                    sx={{
+                        position: "relative",
+                        width: "90%",
+                        maxWidth: 500,
+                        bgcolor: "background.paper",
+                        borderRadius: 3,
+                        boxShadow: 24,
+                        overflow: "hidden",
+                    }}
+                >
+                    {/* Header Section with Gradient */}
+                    <Box
+                        sx={{
+                            background: "linear-gradient(135deg, #009647 0%, #00b359 100%)",
+                            color: "white",
+                            p: 3,
+                            position: "relative",
+                        }}
+                    >
+                        <IconButton
+                            onClick={handleManualModalClose}
+                            sx={{
+                                position: "absolute",
+                                top: 8,
+                                right: 8,
+                                color: "white",
+                                "&:hover": {
+                                    backgroundColor: "rgba(255, 255, 255, 0.1)",
+                                },
+                            }}
+                        >
+                            <CloseIcon />
                         </IconButton>
+
+                        <Box display="flex" alignItems="center" gap={2}>
+                            <Box
+                                sx={{
+                                    p: 1.5,
+                                    borderRadius: "50%",
+                                    backgroundColor: "rgba(255, 255, 255, 0.15)",
+                                    backdropFilter: "blur(10px)",
+                                }}
+                            >
+                                <SiAuthelia size={32} color="white" />
+                            </Box>
+                            <Box>
+                                <Typography variant="h5" component="div" sx={{ fontWeight: 600, mb: 0.5 }}>
+                                    Manual Authentication
+                                </Typography>
+                                <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                                    Verify participant identity
+                                </Typography>
+                            </Box>
+                        </Box>
                     </Box>
 
-                    <Box p={3}>
+                    {/* Content Section */}
+                    <Box p={4}>
+                        {/* User Profile Section */}
                         <Box
-                            display="flex"
-                            gap={2}
-                            // justifyContent=" center"
-                            alignItems={"center"}
-                            mb={2}
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 3,
+                                p: 3,
+                                backgroundColor: "grey.50",
+                                borderRadius: 2,
+                                mb: 3,
+                                border: "1px solid",
+                                borderColor: "grey.200",
+                            }}
                         >
-                            <SiAuthelia size={40} color="#009647" />
-                            <Typography variant="h6" component="div" gutterBottom sx={{ fontWeight: 500 }}>
-                                Manual Authentication
-                            </Typography>
+                            {/* User Avatar/Image */}
+                            <Box
+                                sx={{
+                                    position: "relative",
+                                    flexShrink: 0,
+                                }}
+                            >
+                                {activeUser?.imageUrl ? (
+                                    <Box
+                                        sx={{
+                                            width: 80,
+                                            height: 80,
+                                            borderRadius: "50%",
+                                            overflow: "hidden",
+                                            border: "3px solid",
+                                            borderColor: "primary.main",
+                                            boxShadow: 3,
+                                        }}
+                                    >
+                                        <Image
+                                            src={activeUser.imageUrl}
+                                            alt="Participant Profile"
+                                            width={80}
+                                            height={80}
+                                            style={{
+                                                width: "100%",
+                                                height: "100%",
+                                                objectFit: "cover",
+                                            }}
+                                        />
+                                    </Box>
+                                ) : (
+                                    <Box
+                                        sx={{
+                                            width: 80,
+                                            height: 80,
+                                            borderRadius: "50%",
+                                            backgroundColor: "primary.main",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            border: "3px solid",
+                                            borderColor: "primary.light",
+                                            boxShadow: 3,
+                                        }}
+                                    >
+                                        <Typography
+                                            variant="h3"
+                                            sx={{
+                                                color: "white",
+                                                fontWeight: 600,
+                                            }}
+                                        >
+                                            {(activeUser?.fullName ||
+                                                activeUser?.metadata?.beneficiaryName ||
+                                                "?")[0]?.toUpperCase()}
+                                        </Typography>
+                                    </Box>
+                                )}
+
+                                {/* Online Status Indicator */}
+                                <Box
+                                    sx={{
+                                        position: "absolute",
+                                        bottom: 4,
+                                        right: 4,
+                                        width: 16,
+                                        height: 16,
+                                        borderRadius: "50%",
+                                        backgroundColor: "success.main",
+                                        border: "2px solid white",
+                                    }}
+                                />
+                            </Box>
+
+                            {/* User Details */}
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                                <Typography
+                                    variant="h6"
+                                    sx={{
+                                        fontWeight: 600,
+                                        mb: 0.5,
+                                        color: "text.primary",
+                                    }}
+                                >
+                                    {activeUser?.fullName ||
+                                        activeUser?.metadata?.beneficiaryName ||
+                                        "Unknown Participant"}
+                                </Typography>
+
+                                <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+                                    {activeUser?.email && (
+                                        <Typography variant="body2" color="text.secondary">
+                                            📧 {activeUser.email}
+                                        </Typography>
+                                    )}
+                                    {activeUser?.phoneNumber && (
+                                        <Typography variant="body2" color="text.secondary">
+                                            📱 {activeUser.phoneNumber}
+                                        </Typography>
+                                    )}
+                                    {activeUser?.uin && (
+                                        <Typography variant="body2" color="text.secondary">
+                                            🆔 UIN: {activeUser.uin}
+                                        </Typography>
+                                    )}
+                                    {activeUser?.vid && (
+                                        <Typography variant="body2" color="text.secondary">
+                                            🔢 VID: {activeUser.vid}
+                                        </Typography>
+                                    )}
+                                </Box>
+                            </Box>
                         </Box>
 
-                        <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-                            Would you like to authenticate{" "}
-                            <Typography component="span" color="text.primary" fontWeight="500">
-                                {activeUser?.metadata?.beneficiaryName}
-                            </Typography>{" "}
-                            manually?
-                        </Typography>
+                        {/* Authentication Confirmation */}
+                        <Box
+                            sx={{
+                                textAlign: "center",
+                                mb: 4,
+                            }}
+                        >
+                            <Typography variant="body1" color="text.secondary" sx={{ mb: 3, lineHeight: 1.6 }}>
+                                You are about to manually authenticate{" "}
+                                <Typography component="span" color="primary.main" fontWeight="600">
+                                    {activeUser?.fullName ||
+                                        activeUser?.metadata?.beneficiaryName ||
+                                        "this participant"}
+                                </Typography>
+                                . This action will mark them as verified for program access.
+                            </Typography>
 
-                        <Divider sx={{ my: 2 }} />
+                            {/* Warning Notice */}
+                            <Box
+                                sx={{
+                                    p: 2,
+                                    backgroundColor: "background.default",
+                                    borderRadius: 1,
+                                    border: "1px solid",
+                                    borderColor: "warning.main",
+                                    mb: 3,
+                                }}
+                            >
+                                <Typography variant="body1" color="warning.dark" sx={{ fontWeight: 500 }}>
+                                    ⚠️ Please ensure you have verified the participant&apos;s identity before proceeding
+                                </Typography>
+                            </Box>
+                        </Box>
 
+                        {/* Action Buttons */}
                         <Box
                             sx={{
                                 display: "flex",
                                 gap: 2,
-                                justifyContent: "flex-end",
-                                mt: 3,
+                                justifyContent: "center",
                             }}
                         >
-                            <Button variant="outlined" onClick={handleManualModalClose} sx={{ minWidth: 100 }}>
+                            <Button
+                                variant="outlined"
+                                onClick={handleManualModalClose}
+                                sx={{
+                                    minWidth: 120,
+                                    height: 48,
+                                    borderRadius: 2,
+                                    textTransform: "none",
+                                    fontWeight: 500,
+                                }}
+                                disabled={isAttendeeManuallyAuth}
+                            >
                                 Cancel
                             </Button>
                             <Button
@@ -561,27 +774,63 @@ export default function ProgramDetails() {
                                 disabled={isAttendeeManuallyAuth}
                                 onClick={() => handleButtonClick(activeUser)}
                                 sx={{
-                                    minWidth: 100,
+                                    minWidth: 120,
+                                    height: 48,
+                                    borderRadius: 2,
+                                    textTransform: "none",
+                                    fontWeight: 600,
                                     bgcolor: "success.main",
+                                    boxShadow: 3,
                                     "&:hover": {
                                         bgcolor: "success.dark",
+                                        boxShadow: 4,
+                                    },
+                                    "&:disabled": {
+                                        bgcolor: "success.light",
                                     },
                                 }}
                             >
-                                Authenticate
+                                {isAttendeeManuallyAuth ? (
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                        <CircularProgress size={20} color="inherit" />
+                                        <span>Authenticating...</span>
+                                    </Box>
+                                ) : (
+                                    <>
+                                        <SiAuthelia size={18} style={{ marginRight: 8 }} />
+                                        Authenticate
+                                    </>
+                                )}
                             </Button>
                         </Box>
 
                         {/* Loading Progress */}
-                        {isLoading && (
-                            <Box sx={{ mt: 2 }}>
+                        {isAttendeeManuallyAuth && (
+                            <Box sx={{ mt: 3 }}>
                                 <LinearProgress
                                     sx={{
                                         width: "100%",
-                                        height: "4px",
-                                        borderRadius: "2px",
+                                        height: 6,
+                                        borderRadius: 3,
+                                        backgroundColor: "success.light",
+                                        "& .MuiLinearProgress-bar": {
+                                            backgroundColor: "success.main",
+                                            borderRadius: 3,
+                                        },
                                     }}
                                 />
+                                <Typography
+                                    variant="caption"
+                                    color="text.secondary"
+                                    sx={{
+                                        display: "block",
+                                        textAlign: "center",
+                                        mt: 1,
+                                        fontStyle: "italic",
+                                    }}
+                                >
+                                    Processing authentication request...
+                                </Typography>
                             </Box>
                         )}
                     </Box>
