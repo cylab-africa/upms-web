@@ -8,6 +8,7 @@ import {
     GroupOutlined,
     Groups,
     Inventory,
+    Inventory2,
     ListAltOutlined,
     PersonOutline,
     SaveOutlined,
@@ -726,6 +727,11 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
             label: "Description",
             value: eventDetails?.description,
         },
+        {
+            icon: <Inventory2 color="primary" />,
+            label: "Program Level",
+            value: eventDetails?.subsidyType,
+        },
     ];
 
     const isLoading = removingCoordinator || removingIntegrator || removingProduct;
@@ -751,7 +757,7 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                             gap: 1,
                         }}
                     >
-                        {basicInfo.map((info, index) => (
+                        {basicInfo?.map((info, index) => (
                             <Box
                                 key={info.label + index}
                                 sx={{

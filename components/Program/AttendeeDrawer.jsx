@@ -387,13 +387,13 @@ const AttendeeDrawer = ({
                     gender: updatedPersonalInfo.gender,
                     school: updatedPersonalInfo.school,
                     imageUrl: updatedPersonalInfo.imageUrl,
-                    subsidies: selectedRow.subsidies.map((subsidy) => ({
-                        item: {
-                            code: subsidy.item.code,
-                            name: subsidy.item.name,
-                        },
-                        percentage: Number(subsidy.percentage),
-                    })),
+                    // subsidies: selectedRow.subsidies.map((subsidy) => ({
+                    //     item: {
+                    //         code: subsidy.item.code,
+                    //         name: subsidy.item.name,
+                    //     },
+                    //     percentage: Number(subsidy.percentage),
+                    // })),
                 },
             }).unwrap();
 
