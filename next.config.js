@@ -31,7 +31,25 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 
 const nextConfig = {
     images: {
-        domains: ["drive.google.com", "lh3.googleusercontent.com"],
+        remotePatterns: [
+            {
+                protocol: "https",
+                hostname: "drive.google.com",
+            },
+            {
+                protocol: "https",
+                hostname: "lh3.googleusercontent.com",
+            },
+            {
+                protocol: "https",
+                hostname: "img.freepik.com",
+            },
+            {
+                protocol: "https",
+                hostname: "www.shutterstock.com",
+                pathname: "/image-vector/**",
+            },
+        ],
     },
     reactStrictMode: true,
     i18n: {
