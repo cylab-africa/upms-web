@@ -47,6 +47,8 @@ import {
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
 import Image from "next/image";
+import { MdOutlineFileUpload } from "react-icons/md";
+import UploadParticipants from "../../../components/UploadParticipants";
 
 export default function ProgramDetails() {
     const router = useRouter();
@@ -522,20 +524,13 @@ export default function ProgramDetails() {
                     <ProgramDetailsModal eventDetails={program} attendees={beneficiaries} />
                 </ModalButton>
                 <Box display="flex" gap={2}>
-                    {/* {hasMissingFiles && (
-                        <ModalButton
-                            width={600}
-                            variant={"outlined"}
-                            text="Upload missing files"
-                            startIcon={<FileUpload size={20} />}
-                        >
-                            <UploadMissingFilesModal
-                                title="Upload missing files"
-                                program={program}
-                                beneficiariesData={beneficiaries}
-                            />
-                        </ModalButton>
-                    )} */}
+                    <ModalButton
+                        text="Upload Participants"
+                        variant="outlined"
+                        startIcon={<MdOutlineFileUpload size={20} />}
+                    >
+                        <UploadParticipants onClose={handleModalClose} programId={programId} />
+                    </ModalButton>
                     <ModalButton text="Add Participant" startIcon={<IoMdAdd size={20} />}>
                         <AddBeneficiaryForm title="Participant" programId={programId} program={program} />
                     </ModalButton>
@@ -617,7 +612,7 @@ export default function ProgramDetails() {
                         width: "90%",
                         maxWidth: 500,
                         bgcolor: "background.paper",
-                        borderRadius: 3,
+                        borderRadius: 1,
                         boxShadow: 24,
                         overflow: "hidden",
                     }}
@@ -694,13 +689,13 @@ export default function ProgramDetails() {
                                 {activeUser?.imageUrl ? (
                                     <Box
                                         sx={{
-                                            width: 150,
-                                            height: 150,
+                                            width: 170,
+                                            height: 170,
                                             borderRadius: "50%",
                                             overflow: "hidden",
-                                            border: "3px solid",
+                                            border: "1px solid",
                                             borderColor: "primary.main",
-                                            boxShadow: 3,
+                                            boxShadow: 1,
                                         }}
                                     >
                                         <Image
@@ -725,7 +720,7 @@ export default function ProgramDetails() {
                                             display: "flex",
                                             alignItems: "center",
                                             justifyContent: "center",
-                                            border: "3px solid",
+                                            border: "1px solid",
                                             borderColor: "primary.light",
                                             boxShadow: 1,
                                         }}
@@ -794,15 +789,13 @@ export default function ProgramDetails() {
                             {/* Warning Notice */}
                             <Box
                                 sx={{
-                                    p: 2,
                                     backgroundColor: "background.default",
                                     borderRadius: 1,
-                                    border: "1px solid",
                                     borderColor: "warning.main",
                                     mb: 3,
                                 }}
                             >
-                                <Typography variant="body1" color="warning.dark" sx={{ fontWeight: 500 }}>
+                                <Typography variant="body2" color="warning.dark">
                                     ⚠️ This action will mark them as verified for program access.
                                 </Typography>
                             </Box>

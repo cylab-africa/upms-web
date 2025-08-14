@@ -132,7 +132,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                 vid: formData.vid || "",
                 fullName: formData.fullName,
                 gender: formData.gender,
-                school: formData.school, // Include school in payload
+                school: formData.school, 
                 imageUrl: formData.imageUrl,
                 email: formData.email,
                 phoneNumber: formData.phoneNumber,
