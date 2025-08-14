@@ -1,21 +1,19 @@
 import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
-import { Box, Button, CircularProgress, Divider, IconButton, Modal, Typography } from "@mui/material";
+import { Box, CircularProgress, IconButton, Modal } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import EditCitizenForm from "../../../components/citizenForm/EditCitizenForm";
 import DataTable from "../../../components/DataTable/DataTable";
-import FileUploadSection from "../../../components/FileUpload/FileUploadSection";
 import Layout from "../../../components/Layout/Layout";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import {
     selectAllCitizens,
     useGetCitizensQuery,
-    useUpdateCitizenStatusMutation,
-    useUploadCitizensMutation,
+    useUpdateCitizenStatusMutation
 } from "../../../lib/features/citizen/citizensApi";
 import NotificationManager from "../../../lib/NotificationManager";
 
@@ -265,7 +263,6 @@ export default function Citizens() {
                     />
                 </ModalButton>
             </Box> */}
-            {/* <pre>{JSON.stringify(citizensData, null, 4)}</pre> */}
             <Box component={"section"}>
                 <DataTable
                     title={"Citizens"}
@@ -295,67 +292,3 @@ export default function Citizens() {
         </Layout>
     );
 }
-
-const UploadCitizens = ({ onClose }) => {
-    const [files, setFiles] = useState({});
-    const [uploadError, setUploadError] = useState("");
-    const [uploadCitizens, { isLoading }] = useUploadCitizensMutation();
-
-    const handleFileChange = (field, file) => {
-        setUploadError("");
-        setFiles((prev) => ({
-            ...prev,
-            [field]: file,
-        }));
-    };
-
-    const handleUpload = async () => {
-        if (!files.fileCitizens) {
-            setUploadError("Please select a file to upload");
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append("fileCitizens", files.fileCitizens);
-
-        try {
-            const response = await uploadCitizens(formData).unwrap();
-            NotificationManager.notify({
-                message: response.message || "Citizens uploaded successfully",
-                type: "success",
-            });
-            onClose();
-        } catch (error) {
-            setUploadError(error.data?.message || "Failed to upload citizens");
-            NotificationManager.notify({
-                message: error.data?.message || "Failed to upload citizens",
-                type: "error",
-            });
-        }
-    };
-
-    return (
-        <Box>
-            <Typography variant="h6" gutterBottom>
-                Upload Citizens
-            </Typography>
-            <Divider sx={{ mb: 2 }} />
-            <FileUploadSection
-                field="fileCitizens"
-                label="Upload Citizens"
-                helperText="Upload a CSV file containing citizens data"
-                value={files.fileCitizens}
-                onChange={handleFileChange}
-                error={uploadError}
-            />
-            <Box display="flex" justifyContent="flex-end" mt={5} gap={2}>
-                <Button variant="secondary" onClick={onClose} disabled={isLoading}>
-                    Cancel
-                </Button>
-                <Button variant="contained" onClick={handleUpload} disabled={isLoading}>
-                    {isLoading ? "Uploading..." : "Upload"}
-                </Button>
-            </Box>
-        </Box>
-    );
-};
