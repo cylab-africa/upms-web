@@ -632,8 +632,8 @@ export default function ProgramDetails() {
                     </Box>
                     <Box className={styles.ContentWrapper}>
                         <iframe
-                            width="600px"
-                            height="500px"
+                            width="750px"
+                            height="600px"
                             src={`${defaultConfig.middlewareUrl}${
                                 activeUser.uin
                             }/${mosipSecret}?metadata=${encodeURIComponent(
