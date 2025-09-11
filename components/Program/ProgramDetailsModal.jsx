@@ -642,10 +642,6 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
         // If saving edit
         try {
             const currentProducts = eventDetails?.products || [];
-            console.log("Current products before edit:", currentProducts);
-            console.log("Product to edit:", productToEdit);
-            console.log("Edit data:", editData);
-
             // Find and update the specific product
             const updatedProducts = currentProducts.map((product) => {
                 const currentProductCode = product.item?.code || product.code;
@@ -671,8 +667,6 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
                     percentage: product.percentage || 0,
                 };
             });
-
-            console.log("Updated products after edit:", updatedProducts);
 
             // Call the RTK mutation
             await updateProgramProducts({

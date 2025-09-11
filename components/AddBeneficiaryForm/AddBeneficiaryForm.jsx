@@ -21,8 +21,6 @@ import {
 } from "../../lib/features/program/programApi";
 import PersonIcon from "@mui/icons-material/Person";
 import EmailIcon from "@mui/icons-material/Email";
-import PhoneIcon from "@mui/icons-material/Phone";
-import SchoolIcon from "@mui/icons-material/School";
 import ImageIcon from "@mui/icons-material/Image";
 import BadgeIcon from "@mui/icons-material/Badge";
 
@@ -35,10 +33,8 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
         vid: "",
         fullName: "",
         gender: "",
-        school: "", // New school field
         imageUrl: "",
         email: "",
-        phoneNumber: "",
         productSubsidies:
             program?.products?.length > 0
                 ? [
@@ -132,10 +128,8 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                 vid: formData.vid || "",
                 fullName: formData.fullName,
                 gender: formData.gender,
-                school: formData.school, 
                 imageUrl: formData.imageUrl,
                 email: formData.email,
-                phoneNumber: formData.phoneNumber,
                 subsidies: [],
             };
 
@@ -161,7 +155,8 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
             {/* Header Section */}
             <Box sx={{ mb: 4 }}>
                 <Typography
-                    variant="h5" color={"primary"}
+                    variant="h5"
+                    color={"primary"}
                     sx={{
                         fontWeight: 600,
                         mb: 1,
@@ -179,10 +174,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
             <Paper
                 elevation={0}
                 sx={{
-                    p: 3,
-                    borderRadius: 1,
-                    backgroundColor: "#fafafa",
-                    border: "1px solid #e0e0e0",
+                    py: 1,
                 }}
             >
                 <Grid container spacing={3}>
@@ -238,7 +230,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                     </Grid>
 
                     {/* Row 2: Full Name and Gender */}
-                    <Grid item xs={12} md={8}>
+                    <Grid item xs={12} md={6}>
                         <FormControl fullWidth variant="outlined">
                             <TextField
                                 required
@@ -262,7 +254,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                         </FormControl>
                     </Grid>
 
-                    <Grid item xs={12} md={4}>
+                    <Grid item xs={12} md={6}>
                         <FormControl fullWidth variant="outlined">
                             <TextField
                                 required
@@ -284,32 +276,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                         </FormControl>
                     </Grid>
 
-                    {/* Row 3: School */}
-                    <Grid item xs={12}>
-                        <FormControl fullWidth variant="outlined">
-                            <TextField
-                                required
-                                id="school"
-                                name="school"
-                                size="small"
-                                onChange={handleChange}
-                                fullWidth
-                                label="School"
-                                variant="outlined"
-                                helperText="Enter school name"
-                                value={formData.school}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <SchoolIcon color="primary" fontSize="small" />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </FormControl>
-                    </Grid>
-
-                    {/* Row 4: Email and Phone */}
+                    {/* Row 3: Email */}
                     <Grid item xs={12} md={6}>
                         <FormControl fullWidth variant="outlined">
                             <TextField
@@ -320,7 +287,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                                 size="small"
                                 onChange={handleChange}
                                 fullWidth
-                                label="Email Address"
+                                label="Email"
                                 variant="outlined"
                                 helperText="Enter email address"
                                 value={formData.email}
@@ -335,32 +302,8 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                         </FormControl>
                     </Grid>
 
+                    {/* Row 4: Image URL */}
                     <Grid item xs={12} md={6}>
-                        <FormControl fullWidth variant="outlined">
-                            <TextField
-                                required
-                                id="phoneNumber"
-                                name="phoneNumber"
-                                size="small"
-                                onChange={handleChange}
-                                fullWidth
-                                label="Phone Number"
-                                variant="outlined"
-                                helperText="Enter phone number"
-                                value={formData.phoneNumber}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <PhoneIcon color="primary" fontSize="small" />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </FormControl>
-                    </Grid>
-
-                    {/* Row 5: Image URL */}
-                    <Grid item xs={12}>
                         <FormControl fullWidth variant="outlined">
                             <TextField
                                 id="imageUrl"
@@ -368,7 +311,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                                 size="small"
                                 onChange={handleChange}
                                 fullWidth
-                                label="Profile Image URL"
+                                label="Image URL"
                                 variant="outlined"
                                 helperText="Enter image URL (optional)"
                                 value={formData.imageUrl}
