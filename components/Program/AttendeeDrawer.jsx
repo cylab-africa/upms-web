@@ -27,8 +27,7 @@ import { selectCurrentRole } from "../../lib/features/auth/authSlice";
 import { useUpdateBeneficiarySubsidyMutation } from "../../lib/features/program/programApi";
 import NotificationManager from "../../lib/NotificationManager";
 
-// Updated DetailRow component - simplified for display only
-const DetailRow = ({ label, value, isReadOnly = false }) => {
+const DetailRow = ({ label, value }) => {
     return (
         <Box
             sx={{
@@ -46,15 +45,11 @@ const DetailRow = ({ label, value, isReadOnly = false }) => {
                     variant="body2"
                     sx={{
                         flex: 1,
-                        color: isReadOnly ? "text.disabled" : "text.primary",
-                        fontStyle: isReadOnly ? "italic" : "normal",
+                        color: "text.primary",
                     }}
                 >
                     {value || "Not provided"}
                 </Typography>
-                {isReadOnly && (
-                    <Chip label="Read-only" size="small" variant="outlined" sx={{ fontSize: "0.7rem", height: 20 }} />
-                )}
             </Box>
         </Box>
     );
@@ -65,10 +60,10 @@ const EditablePersonalInfoForm = ({ personalInfo, onSave, onCancel, isLoading })
     const [formData, setFormData] = useState({
         fullName: personalInfo.fullName || "",
         email: personalInfo.email || "",
-        phoneNumber: personalInfo.phoneNumber || "",
         gender: personalInfo.gender || "",
-        school: personalInfo.school || "",
         imageUrl: personalInfo.imageUrl || "",
+        uin: personalInfo.uin || "",
+        vid: personalInfo.vid || "",
     });
 
     const [errors, setErrors] = useState({});
@@ -99,8 +94,12 @@ const EditablePersonalInfoForm = ({ personalInfo, onSave, onCancel, isLoading })
             newErrors.email = "Invalid email format";
         }
 
-        if (formData.phoneNumber && !/^\+?[\d\s-()]{10,}$/.test(formData.phoneNumber)) {
-            newErrors.phoneNumber = "Invalid phone number format";
+        if (!formData.uin.trim()) {
+            newErrors.uin = "UIN is required";
+        }
+
+        if (!formData.vid.trim()) {
+            newErrors.vid = "VID is required";
         }
 
         setErrors(newErrors);
@@ -151,16 +150,6 @@ const EditablePersonalInfoForm = ({ personalInfo, onSave, onCancel, isLoading })
                     size="small"
                 />
 
-                <TextField
-                    label="Phone Number"
-                    value={formData.phoneNumber}
-                    onChange={(e) => handleChange("phoneNumber", e.target.value)}
-                    onKeyDown={handleKeyPress}
-                    error={!!errors.phoneNumber}
-                    helperText={errors.phoneNumber}
-                    size="small"
-                />
-
                 <FormControl size="small">
                     <Select
                         value={formData.gender}
@@ -177,11 +166,25 @@ const EditablePersonalInfoForm = ({ personalInfo, onSave, onCancel, isLoading })
                 </FormControl>
 
                 <TextField
-                    label="School"
-                    value={formData.school}
-                    onChange={(e) => handleChange("school", e.target.value)}
+                    label="UIN"
+                    value={formData.uin}
+                    onChange={(e) => handleChange("uin", e.target.value)}
                     onKeyDown={handleKeyPress}
+                    error={!!errors.uin}
+                    helperText={errors.uin}
                     size="small"
+                    required
+                />
+
+                <TextField
+                    label="VID"
+                    value={formData.vid}
+                    onChange={(e) => handleChange("vid", e.target.value)}
+                    onKeyDown={handleKeyPress}
+                    error={!!errors.vid}
+                    helperText={errors.vid}
+                    size="small"
+                    required
                 />
 
                 <TextField
@@ -328,9 +331,7 @@ const AttendeeDrawer = ({
     const [personalInfo, setPersonalInfo] = useState({
         fullName: "",
         email: "",
-        phoneNumber: "",
         gender: "",
-        school: "",
         imageUrl: "",
         uin: "",
         vid: "",
@@ -345,9 +346,7 @@ const AttendeeDrawer = ({
             setPersonalInfo({
                 fullName: selectedRow.fullName || "",
                 email: selectedRow.email || "",
-                phoneNumber: selectedRow.phoneNumber || "",
                 gender: selectedRow.gender || "",
-                school: selectedRow.school || "",
                 imageUrl: selectedRow.imageUrl || "",
                 uin: selectedRow.uin || "",
                 vid: selectedRow.vid || "",
@@ -383,17 +382,8 @@ const AttendeeDrawer = ({
                     vid: updatedPersonalInfo.vid,
                     fullName: updatedPersonalInfo.fullName,
                     email: updatedPersonalInfo.email,
-                    phoneNumber: updatedPersonalInfo.phoneNumber,
                     gender: updatedPersonalInfo.gender,
-                    school: updatedPersonalInfo.school,
                     imageUrl: updatedPersonalInfo.imageUrl,
-                    // subsidies: selectedRow.subsidies.map((subsidy) => ({
-                    //     item: {
-                    //         code: subsidy.item.code,
-                    //         name: subsidy.item.name,
-                    //     },
-                    //     percentage: Number(subsidy.percentage),
-                    // })),
                 },
             }).unwrap();
 
@@ -422,9 +412,7 @@ const AttendeeDrawer = ({
             setPersonalInfo({
                 fullName: selectedRow.fullName || "",
                 email: selectedRow.email || "",
-                phoneNumber: selectedRow.phoneNumber || "",
                 gender: selectedRow.gender || "",
-                school: selectedRow.school || "",
                 imageUrl: selectedRow.imageUrl || "",
                 uin: selectedRow.uin || "",
                 vid: selectedRow.vid || "",
@@ -636,11 +624,9 @@ const AttendeeDrawer = ({
                             <Box>
                                 <DetailRow label="Full Name" value={personalInfo.fullName} />
                                 <DetailRow label="Email" value={personalInfo.email} />
-                                <DetailRow label="Phone" value={personalInfo.phoneNumber} />
                                 <DetailRow label="Gender" value={personalInfo.gender} />
-                                <DetailRow label="School" value={personalInfo.school} />
-                                <DetailRow label="UIN" value={personalInfo.uin} isReadOnly />
-                                <DetailRow label="VID" value={personalInfo.vid} isReadOnly />
+                                <DetailRow label="UIN" value={personalInfo.uin} />
+                                <DetailRow label="VID" value={personalInfo.vid} />
                             </Box>
                         )}
 
