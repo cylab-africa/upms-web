@@ -17,7 +17,7 @@ import FileUploadSection from "./FileUpload/FileUploadSection";
 const UploadParticipants = ({ onClose, programId }) => {
     const [files, setFiles] = useState({});
     const [uploadError, setUploadError] = useState("");
-    const [action, setAction] = useState("add"); 
+    const [action, setAction] = useState("add");
     const [uploadParticipants, { isLoading }] = useUploadParticipantsMutation();
 
     const handleFileChange = (field, file) => {
@@ -30,7 +30,7 @@ const UploadParticipants = ({ onClose, programId }) => {
 
     const handleActionChange = (event) => {
         setAction(event.target.value);
-        setUploadError(""); 
+        setUploadError("");
     };
 
     const handleUpload = async () => {
@@ -49,7 +49,6 @@ const UploadParticipants = ({ onClose, programId }) => {
         }
 
         const formData = new FormData();
-        l;
 
         try {
             const response = await uploadParticipants({
@@ -69,7 +68,7 @@ const UploadParticipants = ({ onClose, programId }) => {
             // Reset form
             setFiles({});
             setUploadError("");
-            setAction("add"); 
+            setAction("add");
             onClose();
         } catch (error) {
             console.error("Upload error:", error);
@@ -90,7 +89,7 @@ const UploadParticipants = ({ onClose, programId }) => {
             return {
                 title: "Add New Participants",
                 description:
-                    "Upload a CSV file to add new participants to the program. Existing participants will be skipped.",
+                    "Upload a CSV file to add new participants to the program.",
                 buttonText: "Add Participants",
                 alertSeverity: "info",
             };
@@ -98,7 +97,7 @@ const UploadParticipants = ({ onClose, programId }) => {
             return {
                 title: "Update Existing Participants",
                 description:
-                    "Upload a CSV file to update existing participants' information. Only matching participants will be updated.",
+                    "Upload a CSV file to update existing participants' information.",
                 buttonText: "Update Participants",
                 alertSeverity: "warning",
             };
@@ -145,21 +144,6 @@ const UploadParticipants = ({ onClose, programId }) => {
                 accept=".csv,.xlsx,.xls" // Add accepted file types
             />
 
-            {/* Show file info if selected */}
-            {files.fileBeneficiaries && (
-                <Box sx={{ mt: 2, p: 2, backgroundColor: "grey.50", borderRadius: 1 }}>
-                    <Typography variant="body2" color="text.secondary">
-                        Selected file: <strong>{files.fileBeneficiaries.name}</strong>
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                        Size: {(files.fileBeneficiaries.size / 1024 / 1024).toFixed(2)} MB
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                        Action: <strong>{action === "add" ? "Add New" : "Update Existing"}</strong>
-                    </Typography>
-                </Box>
-            )}
-
             <Box display="flex" justifyContent="flex-end" mt={3} gap={2}>
                 <Button variant="outlined" onClick={onClose} disabled={isLoading} sx={{ minWidth: 100 }}>
                     Cancel
@@ -169,7 +153,6 @@ const UploadParticipants = ({ onClose, programId }) => {
                     onClick={handleUpload}
                     disabled={isLoading || !files.fileBeneficiaries}
                     sx={{ minWidth: 140 }}
-                    color={action === "update" ? "warning" : "primary"}
                 >
                     {isLoading ? "Uploading..." : actionInfo.buttonText}
                 </Button>

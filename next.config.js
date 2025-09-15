@@ -49,6 +49,10 @@ const nextConfig = {
                 hostname: "www.shutterstock.com",
                 pathname: "/image-vector/**",
             },
+            {
+                protocol: "https",
+                hostname: "www.shutterstock.com",
+            },
         ],
     },
     reactStrictMode: true,
