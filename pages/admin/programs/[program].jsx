@@ -504,6 +504,21 @@ export default function ProgramDetails() {
             },
         },
         {
+            field: "hasOptedIn",
+            headerName: "Opted-in",
+            flex: 0.8,
+            headerAlign: "center",
+            align: "center",
+            renderCell: (params) => (
+                <Chip
+                    label={params.row.hasOptedIn ? "Yes" : "No"}
+                    size="small"
+                    color={params.row.hasOptedIn ? "success" : "default"}
+                    variant="outlined"
+                />
+            ),
+        },
+        {
             headerName: "Actions",
             field: "actions",
             type: "actions",
