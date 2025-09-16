@@ -49,6 +49,7 @@ const UploadParticipants = ({ onClose, programId }) => {
         }
 
         const formData = new FormData();
+        formData.append("fileBeneficiaries", files.fileBeneficiaries);
 
         try {
             const response = await uploadParticipants({
@@ -88,16 +89,14 @@ const UploadParticipants = ({ onClose, programId }) => {
         if (action === "add") {
             return {
                 title: "Add New Participants",
-                description:
-                    "Upload a CSV file to add new participants to the program.",
+                description: "Upload a CSV file to add new participants to the program.",
                 buttonText: "Add Participants",
                 alertSeverity: "info",
             };
         } else {
             return {
                 title: "Update Existing Participants",
-                description:
-                    "Upload a CSV file to update existing participants' information.",
+                description: "Upload a CSV file to update existing participants' information.",
                 buttonText: "Update Participants",
                 alertSeverity: "warning",
             };
