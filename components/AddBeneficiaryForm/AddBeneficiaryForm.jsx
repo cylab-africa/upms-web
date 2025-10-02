@@ -257,7 +257,6 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                     <Grid item xs={12} md={6}>
                         <FormControl fullWidth variant="outlined">
                             <TextField
-                                required
                                 id="gender"
                                 name="gender"
                                 size="small"
