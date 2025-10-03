@@ -1,11 +1,10 @@
-import * as React from "react";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import {
     DataGrid,
     GridToolbar,
-    GridToolbarQuickFilter,
     GridToolbarContainer,
+    GridToolbarQuickFilter,
 } from "@mui/x-data-grid";
-import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 export default function DataTable({
     rows,

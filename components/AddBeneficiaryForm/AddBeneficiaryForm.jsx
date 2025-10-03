@@ -312,7 +312,7 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                                 fullWidth
                                 label="Image URL"
                                 variant="outlined"
-                                helperText="Enter image URL (optional)"
+                                helperText="Enter image URL"
                                 value={formData.imageUrl}
                                 InputProps={{
                                     startAdornment: (

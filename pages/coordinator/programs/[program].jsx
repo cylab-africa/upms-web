@@ -405,14 +405,37 @@ export default function ProgramDetails() {
             flex: 0.8,
             headerAlign: "center",
             align: "center",
-            renderCell: (params) => (
-                <Chip
-                    label={params.row.hasOptedIn ? "Yes" : "No"}
-                    size="small"
-                    color={params.row.hasOptedIn ? "success" : "default"}
-                    variant="outlined"
-                />
-            ),
+            renderCell: (params) => {
+                const isOptedIn = params.row.auth_type === "MOSIP";
+                return (
+                   <Chip
+                        label={isOptedIn ? "Yes" : "No"}
+                        size="small"
+                        variant={isOptedIn ? "filled" : "outlined"}
+                        sx={{
+                            minWidth: 50,
+                            '& .MuiChip-label': {
+                                px: 1.5,
+                            },
+                            ...(isOptedIn && {
+                                backgroundColor: 'success.main',
+                                color: 'white',
+                                '&:hover': {
+                                    backgroundColor: 'success.dark',
+                                },
+                            }),
+                            ...(!isOptedIn && {
+                                borderColor: 'error.main',
+                                color: 'white',
+                                backgroundColor: 'error.light',
+                                '&:hover': {
+                                    backgroundColor: 'error.light',
+                                },
+                            }),
+                        }}
+                    />
+                );
+            },
         },
         {
             headerName: "Actions",
@@ -420,17 +443,26 @@ export default function ProgramDetails() {
             type: "actions",
             headerAlign: "center",
             align: "center",
-            // width: 100,
             flex: 1,
             getActions: (params) => [
                 <GridActionsCellItem
-                    icon={<BsEye />}
-                    label="View More"
+                    icon={
+                        <Tooltip title="View Details">
+                            <BsEye size={18} />
+                        </Tooltip>
+                    }
+                    label="View Details"
                     onClick={() => {
                         handleViewClick(params.row);
                     }}
                     key={params.id}
-                    showInMenu
+                    sx={{
+                        color: "primary.main",
+                        "&:hover": {
+                            backgroundColor: "primary.light",
+                            color: "white",
+                        },
+                    }}
                 />,
             ],
         },
