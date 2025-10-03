@@ -17,6 +17,7 @@ import {
     Skeleton,
     Tooltip,
     Typography,
+    alpha,
 } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
@@ -509,14 +510,37 @@ export default function ProgramDetails() {
             flex: 0.8,
             headerAlign: "center",
             align: "center",
-            renderCell: (params) => (
-                <Chip
-                    label={params.row.hasOptedIn ? "Yes" : "No"}
-                    size="small"
-                    color={params.row.hasOptedIn ? "success" : "default"}
-                    variant="outlined"
-                />
-            ),
+            renderCell: (params) => {
+                const isOptedIn = params.row.auth_type === "MOSIP";
+                return (
+                    <Chip
+                        label={isOptedIn ? "Yes" : "No"}
+                        size="small"
+                        variant={isOptedIn ? "filled" : "outlined"}
+                        sx={{
+                            minWidth: 50,
+                            '& .MuiChip-label': {
+                                px: 1.5,
+                            },
+                            ...(isOptedIn && {
+                                backgroundColor: 'success.main',
+                                color: 'white',
+                                '&:hover': {
+                                    backgroundColor: 'success.dark',
+                                },
+                            }),
+                            ...(!isOptedIn && {
+                                borderColor: 'error.main',
+                                color: 'white',
+                                backgroundColor: 'error.light',
+                                '&:hover': {
+                                    backgroundColor: 'error.light',
+                                },
+                            }),
+                        }}
+                    />
+                );
+            },
         },
         {
             headerName: "Actions",
@@ -530,23 +554,46 @@ export default function ProgramDetails() {
 
                 return [
                     <GridActionsCellItem
-                        icon={<BsEye />}
+                        icon={
+                            <Tooltip title="View Details">
+                                <BsEye size={18} />
+                            </Tooltip>
+                        }
                         label="View Details"
                         onClick={() => {
                             handleViewClick(params.row);
                         }}
                         key={`view-${params.id}`}
-                        showInMenu
+                        sx={{
+                            color: 'primary.main',
+                            '&:hover': {
+                                backgroundColor: 'primary.light',
+                                color: 'white',
+                            },
+                        }}
                     />,
                     ...(role !== "viewer" && role !== "coordinator"
                         ? [
                               <GridActionsCellItem
-                                  icon={<DeleteOutlined color="error.main" />}
+                                  icon={
+                                      <Tooltip title="Remove Participant">
+                                          <DeleteOutlined sx={{ fontSize: 18 }} />
+                                      </Tooltip>
+                                  }
                                   label="Remove"
                                   onClick={() => handleDeleteConfirmationOpen(params.row)}
                                   disabled={isCurrentlyDeleting}
                                   key={`delete-${params.id}`}
-                                  showInMenu
+                                  sx={{
+                                      color: 'error.main',
+                                      '&:hover': {
+                                          backgroundColor: 'error.light',
+                                          color: 'white',
+                                      },
+                                      '&.Mui-disabled': {
+                                          opacity: 0.4,
+                                      },
+                                  }}
                               />,
                           ]
                         : []),
@@ -960,145 +1007,112 @@ export default function ProgramDetails() {
                 </Box>
             </Modal>
 
-            {/* Delete Beneficiary Confirmation Dialog */}
+            {/* Delete Beneficiary Confirmation Dialog - Minimalistic Design */}
             <Dialog
                 open={deleteConfirmationOpen}
                 onClose={handleDeleteConfirmationClose}
                 aria-labelledby="delete-beneficiary-title"
                 aria-describedby="delete-beneficiary-description"
-                maxWidth="sm"
-                fullWidth
+                maxWidth="xs"
                 PaperProps={{
                     sx: {
                         borderRadius: 3,
+                        boxShadow: "0 8px 32px rgba(0, 0, 0, 0.08)",
                     },
                 }}
             >
                 <DialogTitle
-                    id="delete-beneficiary-title"
                     sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 2,
-                        color: "error.main",
-                        pb: 1,
+                        textAlign: "center",
+                        pt: 4,
+                        pb: 2,
+                        px: 3,
                     }}
                 >
                     <Box
                         sx={{
-                            p: 1,
+                            width: 56,
+                            height: 56,
                             borderRadius: "50%",
-                            backgroundColor: "grey.300",
+                            backgroundColor: (theme) => alpha(theme.palette.error.main, 0.1),
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
+                            margin: "0 auto 16px",
                         }}
                     >
-                        <Warning color="error" />
+                        <DeleteOutlined sx={{ fontSize: 28, color: "error.main" }} />
                     </Box>
-                    <Box>
-                        <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
-                            Remove Participant
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                            This action cannot be undone
-                        </Typography>
-                    </Box>
+                    <Typography variant="h6" sx={{ fontWeight: 600, mb: 0.5 }}>
+                        Remove Participant?
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 400 }}>
+                        This action cannot be undone
+                    </Typography>
                 </DialogTitle>
 
-                <DialogContent sx={{ pt: 2 }}>
+                <DialogContent sx={{ px: 3, pb: 2 }}>
                     {beneficiaryToDelete && (
-                        <Box>
-                            {/* Participant Info Card */}
+                        <Box sx={{ textAlign: "center" }}>
                             <Box
                                 sx={{
-                                    display: "flex",
+                                    display: "inline-flex",
                                     alignItems: "center",
-                                    gap: 2,
-                                    p: 2.5,
+                                    gap: 1.5,
+                                    px: 2,
+                                    py: 1.5,
                                     backgroundColor: "grey.50",
                                     borderRadius: 2,
-                                    mb: 3,
-                                    border: "1px solid",
-                                    borderColor: "grey.200",
+                                    mb: 2,
                                 }}
                             >
                                 {beneficiaryToDelete.imageUrl ? (
                                     <Avatar
                                         src={beneficiaryToDelete.imageUrl}
                                         alt={beneficiaryToDelete.fullName}
-                                        sx={{ width: 56, height: 56 }}
+                                        sx={{ width: 40, height: 40 }}
                                     />
                                 ) : (
                                     <Avatar
                                         sx={{
-                                            width: 56,
-                                            height: 56,
+                                            width: 40,
+                                            height: 40,
                                             backgroundColor: "primary.main",
-                                            fontSize: "1.5rem",
+                                            fontSize: "1rem",
                                             fontWeight: 600,
                                         }}
                                     >
                                         {(beneficiaryToDelete.fullName || "?")[0]?.toUpperCase()}
                                     </Avatar>
                                 )}
-
-                                <Box sx={{ flex: 1, minWidth: 0 }}>
-                                    <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 0.5 }}>
-                                        {beneficiaryToDelete.fullName || "Unknown Participant"}
-                                    </Typography>
-
-                                    {/* Authentication Status */}
-                                    <Box sx={{ mt: 1 }}>
-                                        <Chip
-                                            label={
-                                                beneficiaryToDelete.is_authenticated
-                                                    ? "Authenticated"
-                                                    : "Not Authenticated"
-                                            }
-                                            size="small"
-                                            color={beneficiaryToDelete.is_authenticated ? "success" : "default"}
-                                            variant="outlined"
-                                        />
-                                    </Box>
-                                </Box>
-                            </Box>
-
-                            <DialogContentText id="delete-beneficiary-description" sx={{ mb: 2 }}>
-                                Are you sure you want to remove{" "}
-                                <Typography component="span" fontWeight="600" color="text.primary">
-                                    {beneficiaryToDelete.fullName || "this participant"}
-                                </Typography>{" "}
-                                from the program?
-                            </DialogContentText>
-
-                            <Box
-                                sx={{
-                                    p: 2,
-                                    // backgroundColor: "error.light",
-                                    borderRadius: 1,
-                                    border: "1px solid",
-                                    borderColor: "error.main",
-                                }}
-                            >
-                                <Typography variant="body2" color="error.light" sx={{ fontWeight: 500 }}>
-                                    ⚠️ This will permanently remove the participant and all their associated data from
-                                    this program.
+                                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                                    {beneficiaryToDelete.fullName || "Unknown Participant"}
                                 </Typography>
                             </Box>
+
+                            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                                All participant data will be permanently deleted from this program.
+                            </Typography>
                         </Box>
                     )}
                 </DialogContent>
 
-                <DialogActions sx={{ p: 3, gap: 1 }}>
+                <DialogActions sx={{ px: 3, pb: 3, gap: 1.5, justifyContent: "space-between" }}>
                     <Button
                         onClick={handleDeleteConfirmationClose}
                         variant="outlined"
                         disabled={isDeleting}
                         sx={{
-                            minWidth: 100,
+                            minWidth: 110,
                             borderRadius: 2,
                             textTransform: "none",
+                            fontWeight: 500,
+                            borderColor: "grey.300",
+                            color: "text.primary",
+                            "&:hover": {
+                                borderColor: "grey.400",
+                                backgroundColor: "grey.50",
+                            },
                         }}
                     >
                         Cancel
@@ -1106,13 +1120,18 @@ export default function ProgramDetails() {
                     <Button
                         onClick={handleDeleteBeneficiary}
                         variant="contained"
-                        color="error"
                         disabled={isDeleting}
                         sx={{
-                            minWidth: 120,
+                            minWidth: 110,
                             borderRadius: 2,
                             textTransform: "none",
-                            fontWeight: 600,
+                            fontWeight: 500,
+                            backgroundColor: "error.main",
+                            boxShadow: "none",
+                            "&:hover": {
+                                backgroundColor: "error.dark",
+                                boxShadow: "none",
+                            },
                         }}
                     >
                         {isDeleting ? (
@@ -1121,10 +1140,7 @@ export default function ProgramDetails() {
                                 <span>Removing...</span>
                             </Box>
                         ) : (
-                            <>
-                                <DeleteOutlined sx={{ mr: 1, fontSize: 18 }} />
-                                Remove Participant
-                            </>
+                            "Remove"
                         )}
                     </Button>
                 </DialogActions>
