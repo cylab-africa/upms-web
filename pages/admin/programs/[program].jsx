@@ -511,37 +511,48 @@ export default function ProgramDetails() {
             headerAlign: "center",
             align: "center",
             renderCell: (params) => {
-                const isBiometric = params.row.auth_type === "MOSIP";
+                const authType = params.row.auth_type;
+                const isBiometric = authType === "MOSIP";
+                const isManual = authType === "MANUAL";
+                const label = isBiometric ? "Biometric" : isManual ? "Manual" : "N/A";
+
                 return (
                     <Chip
-                        label={isBiometric ? "Biometric" : "Manual"}
+                        label={label}
                         size="small"
                         sx={{
                             minWidth: 80,
                             fontWeight: 600,
-                            fontSize: '0.75rem',
+                            fontSize: "0.75rem",
                             height: 28,
-                            '& .MuiChip-label': {
+                            "& .MuiChip-label": {
                                 px: 2,
                             },
                             ...(isBiometric && {
                                 backgroundColor: (theme) => alpha(theme.palette.success.main, 0.15),
-                                color: 'success.dark',
-                                border: '1.5px solid',
-                                borderColor: 'success.main',
-                                '&:hover': {
+                                color: "success.dark",
+                                border: "1.5px solid",
+                                borderColor: "success.main",
+                                "&:hover": {
                                     backgroundColor: (theme) => alpha(theme.palette.success.main, 0.25),
                                 },
                             }),
-                            ...(!isBiometric && {
+                            ...(isManual && {
                                 backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.15),
-                                color: 'warning.dark',
-                                border: '1.5px solid',
-                                borderColor: 'warning.main',
-                                '&:hover': {
+                                color: "warning.dark",
+                                border: "1.5px solid",
+                                borderColor: "warning.main",
+                                "&:hover": {
                                     backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.25),
                                 },
                             }),
+                            ...(!isBiometric &&
+                                !isManual && {
+                                    backgroundColor: (theme) => alpha(theme.palette.grey[500], 0.15),
+                                    color: "text.secondary",
+                                    border: "1.5px solid",
+                                    borderColor: "grey.400",
+                                }),
                         }}
                     />
                 );
@@ -570,10 +581,10 @@ export default function ProgramDetails() {
                         }}
                         key={`view-${params.id}`}
                         sx={{
-                            color: 'primary.main',
-                            '&:hover': {
-                                backgroundColor: 'primary.light',
-                                color: 'white',
+                            color: "primary.main",
+                            "&:hover": {
+                                backgroundColor: "primary.light",
+                                color: "white",
                             },
                         }}
                     />,
@@ -590,12 +601,12 @@ export default function ProgramDetails() {
                                   disabled={isCurrentlyDeleting}
                                   key={`delete-${params.id}`}
                                   sx={{
-                                      color: 'error.main',
-                                      '&:hover': {
-                                          backgroundColor: 'error.light',
-                                          color: 'white',
+                                      color: "error.main",
+                                      "&:hover": {
+                                          backgroundColor: "error.light",
+                                          color: "white",
                                       },
-                                      '&.Mui-disabled': {
+                                      "&.Mui-disabled": {
                                           opacity: 0.4,
                                       },
                                   }}
@@ -608,8 +619,33 @@ export default function ProgramDetails() {
     ];
 
     function convertDriveLinkToDirectViewUrl(url) {
-        const match = url.match(/\/file\/d\/(.*?)\//);
-        return match ? `https://drive.google.com/uc?export=view&id=${match[1]}` : url;
+        if (!url) return url;
+
+        // Extract file ID from various Google Drive URL formats
+        let fileId = null;
+
+        // Format 1: /file/d/FILE_ID/view or /file/d/FILE_ID/edit
+        let match = url.match(/\/file\/d\/([^/?]+)/);
+        if (match) {
+            fileId = match[1];
+        }
+
+        // Format 2: /open?id=FILE_ID
+        if (!fileId) {
+            match = url.match(/[?&]id=([^&]+)/);
+            if (match) {
+                fileId = match[1];
+            }
+        }
+
+        // If we found a file ID, return the thumbnail URL which works better for embedding
+        if (fileId) {
+            // Using thumbnail endpoint which bypasses CORS issues
+            return `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
+        }
+
+        // If already in the correct format or unknown format, return as is
+        return url;
     }
 
     return (
@@ -819,16 +855,16 @@ export default function ProgramDetails() {
                                             border: "1px solid",
                                             borderColor: "primary.main",
                                             boxShadow: 1,
+                                            position: "relative",
                                         }}
                                     >
                                         <Image
                                             src={convertDriveLinkToDirectViewUrl(activeUser.imageUrl)}
-                                            alt="Participant Profile"
-                                            width={100}
-                                            height={100}
+                                            alt={activeUser.fullName || "Profile Image"}
+                                            fill
+                                            priority
+                                            unoptimized
                                             style={{
-                                                width: "100%",
-                                                height: "100%",
                                                 objectFit: "cover",
                                             }}
                                         />
@@ -919,7 +955,7 @@ export default function ProgramDetails() {
                                 }}
                             >
                                 <Typography variant="body2" color="warning.dark">
-                                    ⚠️ This action will mark them as verified for program access.
+                                    This action will mark them as eligible for program access.
                                 </Typography>
                             </Box>
                         </Box>
