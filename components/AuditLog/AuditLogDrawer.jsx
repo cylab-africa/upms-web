@@ -1,5 +1,5 @@
 import CloseIcon from "@mui/icons-material/Close";
-import { Box, Drawer, IconButton, Typography, Chip, Divider, Stack, Paper } from "@mui/material";
+import { Box, Chip, Divider, Drawer, IconButton, Paper, Stack, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import formatDate from "../DateFormatter";
 

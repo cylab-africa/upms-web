@@ -400,36 +400,41 @@ export default function ProgramDetails() {
             },
         },
         {
-            field: "hasOptedIn",
-            headerName: "Opted-in",
-            flex: 0.8,
+            field: "auth_type",
+            headerName: "Auth-Type",
+            flex: 1,
             headerAlign: "center",
             align: "center",
             renderCell: (params) => {
-                const isOptedIn = params.row.auth_type === "MOSIP";
+                const isBiometric = params.row.auth_type === "MOSIP";
                 return (
                    <Chip
-                        label={isOptedIn ? "Yes" : "No"}
+                        label={isBiometric ? "Biometric" : "Manual"}
                         size="small"
-                        variant={isOptedIn ? "filled" : "outlined"}
                         sx={{
-                            minWidth: 50,
+                            minWidth: 80,
+                            fontWeight: 600,
+                            fontSize: '0.75rem',
+                            height: 28,
                             '& .MuiChip-label': {
-                                px: 1.5,
+                                px: 2,
                             },
-                            ...(isOptedIn && {
-                                backgroundColor: 'success.main',
-                                color: 'white',
+                            ...(isBiometric && {
+                                backgroundColor: (theme) => alpha(theme.palette.success.main, 0.15),
+                                color: 'success.dark',
+                                border: '1.5px solid',
+                                borderColor: 'success.main',
                                 '&:hover': {
-                                    backgroundColor: 'success.dark',
+                                    backgroundColor: (theme) => alpha(theme.palette.success.main, 0.25),
                                 },
                             }),
-                            ...(!isOptedIn && {
-                                borderColor: 'error.main',
-                                color: 'white',
-                                backgroundColor: 'error.light',
+                            ...(!isBiometric && {
+                                backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.15),
+                                color: 'warning.dark',
+                                border: '1.5px solid',
+                                borderColor: 'warning.main',
                                 '&:hover': {
-                                    backgroundColor: 'error.light',
+                                    backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.25),
                                 },
                             }),
                         }}

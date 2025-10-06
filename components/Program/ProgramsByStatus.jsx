@@ -54,7 +54,7 @@ const ProgramsByStatus = ({ programs }) => {
     const getStatusColor = (status) => {
         return status === "Ongoing"
             ? { bg: theme.palette.success.main, text: "#fff" }
-            : { bg: theme.palette.grey[400], text: theme.palette.grey[700] };
+            : { bg: alpha(theme.palette.grey[500], 0.2), text: theme.palette.grey[600] };
     };
 
     return (
@@ -64,19 +64,19 @@ const ProgramsByStatus = ({ programs }) => {
                 p: 0,
                 height: "100%",
                 border: `1px solid ${theme.palette.divider}`,
-                borderRadius: 2,
                 overflow: "hidden",
             }}
         >
             {/* Header */}
             <Box
                 sx={{
-                    p: 3,
-                    background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.1)} 0%, ${alpha(
-                        theme.palette.primary.main,
-                        0.05
-                    )} 100%)`,
-                    borderBottom: `1px solid ${theme.palette.divider}`,
+                    py: 2,
+                    px: 3,
+                    // background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.1)} 0%, ${alpha(
+                    //     theme.palette.primary.main,
+                    //     0.05
+                    // )} 100%)`,
+                    // borderBottom: `1px solid ${theme.palette.divider}`,
                 }}
             >
                 <Stack direction="row" alignItems="center" spacing={2}>

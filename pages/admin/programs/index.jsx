@@ -2,6 +2,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import EditIcon from "@mui/icons-material/Edit";
 import SecurityIcon from "@mui/icons-material/Security";
 import UpdateIcon from "@mui/icons-material/Update";
+import HistoryIcon from "@mui/icons-material/History";
 import { Box, Button, Divider, IconButton, Modal, Stack, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
@@ -24,7 +25,6 @@ import NotificationManager from "../../../lib/NotificationManager";
 
 import styles from "./Event.module.scss";
 import ProgramAuditLogsModal from "../../../components/Program/ProgramAuditLogsModal";
-import { History } from "lucide-react";
 import UpdateStatusModal from "../../../components/Program/UpdateStatusModal";
 
 export default function ProgramsPage() {
@@ -302,7 +302,7 @@ export default function ProgramsPage() {
                     showInMenu
                 />,
                 <GridActionsCellItem
-                    icon={<History />}
+                    icon={<HistoryIcon />}
                     label="View Audit Logs"
                     onClick={handleAuditLogsClick(params.row)}
                     key={`audit-${params.id}`}
