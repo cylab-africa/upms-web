@@ -198,7 +198,7 @@ export default function NavDrawer({ user_role, sx }) {
                             textDecoration: "none",
                             transition: "opacity 0.3s ease",
                         }}
-                        href="/admin"
+                        href={`/${role}`}
                     >
                         <Image
                             src="/img/Upanzi Network transparent logo.png"
