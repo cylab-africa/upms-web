@@ -57,7 +57,7 @@ export default function DataTable({
             <DataGrid
                 sx={{ backgroundColor: "#fff", padding: 3, ...style }}
                 rows={tableRows}
-                // autoHeight
+                /* autoHeight is intentionally disabled to ensure the table always fills the specified height. */
                 disableColumnMenu={false}
                 flex={1}
                 MoreActionsIcon={<MoreVertIcon />}
