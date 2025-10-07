@@ -19,7 +19,7 @@ export default function DataTable({
     handleMenuClick = () => {},
 }) {
     const [page, setPage] = useState(0);
-    const [pageSizeState, setPageSizeState] = useState(10);
+    const [pageSizeState, setPageSizeState] = useState(pageSize || 10);
 
     let tableRows;
     if (rows?.length > 0) {
@@ -55,9 +55,9 @@ export default function DataTable({
     return (
         <div style={{ height: height, width: "100%" }}>
             <DataGrid
-                sx={{ backgroundColor: "#fff", padding: 2, ...style }}
+                sx={{ backgroundColor: "#fff", padding: 3, ...style }}
                 rows={tableRows}
-                autoHeight
+                // autoHeight
                 disableColumnMenu={false}
                 flex={1}
                 MoreActionsIcon={<MoreVertIcon />}

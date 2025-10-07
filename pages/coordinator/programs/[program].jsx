@@ -569,7 +569,6 @@ export default function ProgramDetails() {
                         columns={headCells}
                         rows={beneficiaries || []}
                         pageSize={10}
-                        height={"80vh"}
                     />
                 ) : (
                     <Skeleton animation="pulse" variant="rectangular" width={"100%"} height={"40vh"} />
