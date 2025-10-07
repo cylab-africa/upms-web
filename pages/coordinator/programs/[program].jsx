@@ -11,6 +11,7 @@ import {
     Skeleton,
     Tooltip,
     Typography,
+    alpha,
 } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
@@ -311,6 +312,22 @@ export default function ProgramDetails() {
 
     const headCells = [
         {
+            field: "fullName",
+            headerName: "Full Name",
+            flex: 1.5,
+            headerAlign: "left",
+            align: "left",
+            renderCell: (params) => (params.row.fullName ? params.row.fullName : "-"),
+        },
+        {
+            field: "email",
+            headerName: "Email",
+            flex: 1.2,
+            headerAlign: "center",
+            align: "center",
+            renderCell: (params) => (params.row.email ? params.row.email : "-"),
+        },
+        {
             field: "vid",
             headerName: "VID",
             // width: 200,
@@ -412,41 +429,42 @@ export default function ProgramDetails() {
                 const label = isBiometric ? "Biometric" : isManual ? "Manual" : "N/A";
 
                 return (
-                   <Chip
+                    <Chip
                         label={label}
                         size="small"
                         sx={{
                             minWidth: 80,
                             fontWeight: 600,
-                            fontSize: '0.75rem',
+                            fontSize: "0.75rem",
                             height: 28,
-                            '& .MuiChip-label': {
+                            "& .MuiChip-label": {
                                 px: 2,
                             },
                             ...(isBiometric && {
                                 backgroundColor: (theme) => alpha(theme.palette.success.main, 0.15),
-                                color: 'success.dark',
-                                border: '1.5px solid',
-                                borderColor: 'success.main',
-                                '&:hover': {
+                                color: "success.dark",
+                                border: "1.5px solid",
+                                borderColor: "success.main",
+                                "&:hover": {
                                     backgroundColor: (theme) => alpha(theme.palette.success.main, 0.25),
                                 },
                             }),
                             ...(isManual && {
                                 backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.15),
-                                color: 'warning.dark',
-                                border: '1.5px solid',
-                                borderColor: 'warning.main',
-                                '&:hover': {
+                                color: "warning.dark",
+                                border: "1.5px solid",
+                                borderColor: "warning.main",
+                                "&:hover": {
                                     backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.25),
                                 },
                             }),
-                            ...(!isBiometric && !isManual && {
-                                backgroundColor: (theme) => alpha(theme.palette.grey[500], 0.15),
-                                color: 'text.secondary',
-                                border: '1.5px solid',
-                                borderColor: 'grey.400',
-                            }),
+                            ...(!isBiometric &&
+                                !isManual && {
+                                    backgroundColor: (theme) => alpha(theme.palette.grey[500], 0.15),
+                                    color: "text.secondary",
+                                    border: "1.5px solid",
+                                    borderColor: "grey.400",
+                                }),
                         }}
                     />
                 );
@@ -551,7 +569,6 @@ export default function ProgramDetails() {
                         columns={headCells}
                         rows={beneficiaries || []}
                         pageSize={10}
-                        height={"70vh"}
                     />
                 ) : (
                     <Skeleton animation="pulse" variant="rectangular" width={"100%"} height={"40vh"} />

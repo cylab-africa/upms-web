@@ -483,7 +483,7 @@ export default function ProgramDetails() {
                         sx={{
                             minWidth: 80,
                             fontWeight: 600,
-                            fontSize: '0.75rem',
+                            fontSize: "0.75rem",
                             height: 28,
                             "& .MuiChip-label": {
                                 px: 2,
@@ -506,12 +506,13 @@ export default function ProgramDetails() {
                                     backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.25),
                                 },
                             }),
-                            ...(!isBiometric && !isManual && {
-                                backgroundColor: (theme) => alpha(theme.palette.grey[500], 0.15),
-                                color: "text.secondary",
-                                border: "1.5px solid",
-                                borderColor: "grey.400",
-                            }),
+                            ...(!isBiometric &&
+                                !isManual && {
+                                    backgroundColor: (theme) => alpha(theme.palette.grey[500], 0.15),
+                                    color: "text.secondary",
+                                    border: "1.5px solid",
+                                    borderColor: "grey.400",
+                                }),
                         }}
                     />
                 );
@@ -646,7 +647,7 @@ export default function ProgramDetails() {
                         columns={headCells}
                         rows={beneficiaries || []}
                         pageSize={10}
-                        height={"70vh"}
+                        height={"80vh"}
                     />
                 ) : (
                     <Skeleton animation="pulse" variant="rectangular" width={"100%"} height={"40vh"} />
