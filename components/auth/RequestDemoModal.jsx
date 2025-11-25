@@ -102,7 +102,7 @@ const RequestDemoModal = ({ open, onClose }) => {
         }
 
         try {
-            const result = await requestDemo({
+            await requestDemo({
                 name: formData.name.trim(),
                 email: formData.email.trim(),
                 organization: formData.organization.trim() || null,
