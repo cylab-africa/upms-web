@@ -11,6 +11,7 @@ import {
     Skeleton,
     Tooltip,
     Typography,
+    alpha,
 } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
@@ -311,6 +312,22 @@ export default function ProgramDetails() {
 
     const headCells = [
         {
+            field: "fullName",
+            headerName: "Full Name",
+            flex: 1.5,
+            headerAlign: "left",
+            align: "left",
+            renderCell: (params) => (params.row.fullName ? params.row.fullName : "-"),
+        },
+        {
+            field: "email",
+            headerName: "Email",
+            flex: 1.2,
+            headerAlign: "center",
+            align: "center",
+            renderCell: (params) => (params.row.email ? params.row.email : "-"),
+        },
+        {
             field: "vid",
             headerName: "VID",
             // width: 200,
@@ -400,38 +417,54 @@ export default function ProgramDetails() {
             },
         },
         {
-            field: "hasOptedIn",
-            headerName: "Opted-in",
-            flex: 0.8,
+            field: "auth_type",
+            headerName: "Auth-Type",
+            flex: 1,
             headerAlign: "center",
             align: "center",
             renderCell: (params) => {
-                const isOptedIn = params.row.auth_type === "MOSIP";
+                const authType = params.row.auth_type;
+                const isBiometric = authType === "MOSIP";
+                const isManual = authType === "MANUAL";
+                const label = isBiometric ? "Biometric" : isManual ? "Manual" : "N/A";
+
                 return (
-                   <Chip
-                        label={isOptedIn ? "Yes" : "No"}
+                    <Chip
+                        label={label}
                         size="small"
-                        variant={isOptedIn ? "filled" : "outlined"}
                         sx={{
-                            minWidth: 50,
-                            '& .MuiChip-label': {
-                                px: 1.5,
+                            minWidth: 80,
+                            fontWeight: 600,
+                            fontSize: "0.75rem",
+                            height: 28,
+                            "& .MuiChip-label": {
+                                px: 2,
                             },
-                            ...(isOptedIn && {
-                                backgroundColor: 'success.main',
-                                color: 'white',
-                                '&:hover': {
-                                    backgroundColor: 'success.dark',
+                            ...(isBiometric && {
+                                backgroundColor: (theme) => alpha(theme.palette.success.main, 0.15),
+                                color: "success.dark",
+                                border: "1.5px solid",
+                                borderColor: "success.main",
+                                "&:hover": {
+                                    backgroundColor: (theme) => alpha(theme.palette.success.main, 0.25),
                                 },
                             }),
-                            ...(!isOptedIn && {
-                                borderColor: 'error.main',
-                                color: 'white',
-                                backgroundColor: 'error.light',
-                                '&:hover': {
-                                    backgroundColor: 'error.light',
+                            ...(isManual && {
+                                backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.15),
+                                color: "warning.dark",
+                                border: "1.5px solid",
+                                borderColor: "warning.main",
+                                "&:hover": {
+                                    backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.25),
                                 },
                             }),
+                            ...(!isBiometric &&
+                                !isManual && {
+                                    backgroundColor: (theme) => alpha(theme.palette.grey[500], 0.15),
+                                    color: "text.secondary",
+                                    border: "1.5px solid",
+                                    borderColor: "grey.400",
+                                }),
                         }}
                     />
                 );
@@ -469,8 +502,33 @@ export default function ProgramDetails() {
     ];
 
     function convertDriveLinkToDirectViewUrl(url) {
-        const match = url.match(/\/file\/d\/(.*?)\//);
-        return match ? `https://drive.google.com/uc?export=view&id=${match[1]}` : url;
+        if (!url) return url;
+
+        // Extract file ID from various Google Drive URL formats
+        let fileId = null;
+
+        // Format 1: /file/d/FILE_ID/view or /file/d/FILE_ID/edit
+        let match = url.match(/\/file\/d\/([^/?]+)/);
+        if (match) {
+            fileId = match[1];
+        }
+
+        // Format 2: /open?id=FILE_ID
+        if (!fileId) {
+            match = url.match(/[?&]id=([^&]+)/);
+            if (match) {
+                fileId = match[1];
+            }
+        }
+
+        // If we found a file ID, return the thumbnail URL which works better for embedding
+        if (fileId) {
+            // Using thumbnail endpoint which bypasses CORS issues
+            return `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
+        }
+
+        // If already in the correct format or unknown format, return as is
+        return url;
     }
 
     return (
@@ -511,7 +569,6 @@ export default function ProgramDetails() {
                         columns={headCells}
                         rows={beneficiaries || []}
                         pageSize={10}
-                        height={"70vh"}
                     />
                 ) : (
                     <Skeleton animation="pulse" variant="rectangular" width={"100%"} height={"40vh"} />
@@ -663,16 +720,15 @@ export default function ProgramDetails() {
                                             border: "1px solid",
                                             borderColor: "primary.main",
                                             boxShadow: 1,
+                                            position: "relative",
                                         }}
                                     >
                                         <Image
                                             src={convertDriveLinkToDirectViewUrl(activeUser.imageUrl)}
                                             alt="Participant Profile"
-                                            width={100}
-                                            height={100}
+                                            fill
+                                            unoptimized
                                             style={{
-                                                width: "100%",
-                                                height: "100%",
                                                 objectFit: "cover",
                                             }}
                                         />
@@ -763,7 +819,7 @@ export default function ProgramDetails() {
                                 }}
                             >
                                 <Typography variant="body2" color="warning.dark">
-                                    ⚠️ This action will mark them as verified for program access.
+                                    This action will mark them as eligible for program access.
                                 </Typography>
                             </Box>
                         </Box>

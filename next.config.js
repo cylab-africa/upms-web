@@ -1,29 +1,3 @@
-// /** @type {import('next').NextConfig} */
-// const nextConfig = {
-// 	reactStrictMode: true,
-// 	i18n: {
-// 		locales: ['en'],
-// 		defaultLocale: 'en',
-// 	},
-// }
-
-// module.exports = () => {
-// 	const rewrites = () => {
-// 		return [{
-// 			source: "/api",
-// 			destination: "http://localhost:3000",
-// 		}];
-// 	};
-// 	return {
-// 		rewrites,
-// 	};
-// };
-
-// module.exports = {
-// 	reactStrictMode: true,
-// 	transpilePackages: ['@mui/x-charts', '@mui/x-date-pickers'],
-// };
-
 /** @type {import('next').NextConfig} */
 const withBundleAnalyzer = require("@next/bundle-analyzer")({
     enabled: process.env.ANALYZE === "true",
@@ -47,20 +21,12 @@ const nextConfig = {
             {
                 protocol: "https",
                 hostname: "www.shutterstock.com",
-                pathname: "/image-vector/**",
-            },
-            {
-                protocol: "https",
-                hostname: "www.shutterstock.com",
             },
         ],
     },
-    reactStrictMode: true,
-    i18n: {
-        locales: ["en"],
-        defaultLocale: "en",
-    },
+    reactStrictMode: false,
     transpilePackages: ["@mui/x-charts", "@mui/x-date-pickers"],
+
     modularizeImports: {
         "@mui/material": {
             transform: "@mui/material/{{member}}",
@@ -69,14 +35,9 @@ const nextConfig = {
             transform: "@mui/icons-material/{{member}}",
         },
     },
-    swcMinify: true,
-    async rewrites() {
-        return [
-            {
-                source: "/api",
-                destination: "http://localhost:3000",
-            },
-        ];
+
+    experimental: {
+        optimizePackageImports: ["@mui/material", "@mui/icons-material"],
     },
 };
 

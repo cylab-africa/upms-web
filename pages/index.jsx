@@ -10,7 +10,7 @@ import {
     Paper,
     TextField,
     Tooltip,
-    Typography
+    Typography,
 } from "@mui/material";
 import Head from "next/head";
 import Image from "next/image";
@@ -19,6 +19,7 @@ import { useRouter } from "next/router";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import ForgotPasswordModal from "../components/auth/ForgotPasswordModal";
+import RequestDemoModal from "../components/auth/RequestDemoModal";
 import Button from "../components/ui/Button";
 import { useAppContext } from "../context/AppContext";
 import { useLoginMutation } from "../lib/features/auth/authApi";
@@ -40,6 +41,7 @@ export default function Home() {
     });
     const [showPassword, setShowPassword] = useState(false);
     const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
+    const [requestDemoOpen, setRequestDemoOpen] = useState(false);
 
     const [login, { isLoading: isLoginLoading }] = useLoginMutation();
     const dispatch = useDispatch();
@@ -250,29 +252,31 @@ export default function Home() {
                                         }}
                                     />
 
-                                    <Tooltip title="Read more about Upanzi Network">
-                                        <Link
-                                            href="https://www.africa.engineering.cmu.edu/research/upanzi/index.html"
-                                            target="_blank"
-                                            style={{
-                                                display: "block",
-                                                marginBottom: "2rem",
-                                                transition: "transform 0.3s ease",
-                                            }}
-                                        >
-                                            <Image
-                                                src="/img/Upanzi Network transparent logo.png"
-                                                alt="Upanzi Network Logo"
-                                                width={300}
-                                                height={100}
+                                    <Box sx={{ zIndex: 1, textAlign: "center" }}>
+                                        <Tooltip title="Read more about Upanzi Network">
+                                            <Link
+                                                href="https://www.africa.engineering.cmu.edu/research/upanzi/index.html"
+                                                target="_blank"
                                                 style={{
-                                                    maxWidth: "100%",
-                                                    height: "auto",
-                                                    filter: "brightness(0) invert(1)",
+                                                    display: "block",
+                                                    marginBottom: "3rem",
+                                                    transition: "transform 0.3s ease",
                                                 }}
-                                            />
-                                        </Link>
-                                    </Tooltip>
+                                            >
+                                                <Image
+                                                    src="/img/Upanzi Network transparent logo.png"
+                                                    alt="Upanzi Network Logo"
+                                                    width={300}
+                                                    height={100}
+                                                    style={{
+                                                        maxWidth: "100%",
+                                                        height: "auto",
+                                                        filter: "brightness(0) invert(1)",
+                                                    }}
+                                                />
+                                            </Link>
+                                        </Tooltip>
+                                    </Box>
                                 </Grid>
 
                                 {/* Right Panel - Login Form */}
@@ -462,6 +466,38 @@ export default function Home() {
                                                     </Box>
                                                 )}
                                             </Box>
+
+                                            {/* Request Demo Link */}
+                                            <Box
+                                                sx={{
+                                                    textAlign: "center",
+                                                    mt: 3,
+                                                    pt: 3,
+                                                    borderTop: "1px solid",
+                                                    borderColor: "divider",
+                                                }}
+                                            >
+                                                <Typography variant="body2" sx={{ color: "text.secondary", mb: 1 }}>
+                                                    Interested in our platform?{" "}
+                                                    <Typography
+                                                        component="span"
+                                                        onClick={() => setRequestDemoOpen(true)}
+                                                        sx={{
+                                                            color: "primary.main",
+                                                            cursor: "pointer",
+                                                            fontWeight: 600,
+                                                            textDecoration: "none",
+                                                            transition: "all 0.2s ease",
+                                                            "&:hover": {
+                                                                textDecoration: "underline",
+                                                                color: "primary.dark",
+                                                            },
+                                                        }}
+                                                    >
+                                                        Request a demo
+                                                    </Typography>
+                                                </Typography>
+                                            </Box>
                                         </Box>
                                     </Box>
                                 </Grid>
@@ -472,6 +508,7 @@ export default function Home() {
             </main>
 
             <ForgotPasswordModal open={forgotPasswordOpen} onClose={() => setForgotPasswordOpen(false)} />
+            <RequestDemoModal open={requestDemoOpen} onClose={() => setRequestDemoOpen(false)} />
         </div>
     );
 }

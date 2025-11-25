@@ -1,6 +1,5 @@
-import { Close, InfoOutlined } from "@mui/icons-material";
+import { Close, InfoOutlined, Download, Upload } from "@mui/icons-material";
 import { Box, Button, Dialog, DialogContent, IconButton, Paper, Tooltip, Typography } from "@mui/material";
-import { Download, Upload } from "lucide-react";
 import Image from "next/image";
 import React, { useState } from "react";
 
