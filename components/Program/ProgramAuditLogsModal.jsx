@@ -1,34 +1,33 @@
 import {
-	Add as AddIcon,
-	Cancel as CancelIcon,
-	Check as CheckIcon,
-	Close as CloseIcon,
-	Delete as DeleteIcon,
-	Edit as EditIcon,
-	Event as EventIcon,
-	History as HistoryIcon,
-	Person as PersonIcon,
-	Security as SecurityIcon,
-	Update as UpdateIcon
+    Add as AddIcon,
+    Cancel as CancelIcon,
+    Check as CheckIcon,
+    Close as CloseIcon,
+    Delete as DeleteIcon,
+    Edit as EditIcon,
+    Event as EventIcon,
+    History as HistoryIcon,
+    Person as PersonIcon,
+    Security as SecurityIcon,
+    Update as UpdateIcon
 } from "@mui/icons-material";
 import {
-	Alert,
-	alpha,
-	Avatar,
-	Box,
-	Button,
-	Chip,
-	CircularProgress,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	DialogTitle,
-	IconButton,
-	Paper,
-	Stack,
-	Typography,
-	useTheme
+    Alert,
+    Avatar,
+    Box,
+    Button,
+    Chip,
+    CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    IconButton,
+    Paper,
+    Stack,
+    Typography,
 } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 import { useEffect, useState } from "react";
 import { useFilterAuditLogsMutation } from "../../lib/features/audit-logs/auditLogApi";
 import NotificationManager from "../../lib/NotificationManager";

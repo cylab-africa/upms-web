@@ -1,6 +1,6 @@
 import { CachedOutlined, EditOutlined } from "@mui/icons-material";
 import CloseIcon from "@mui/icons-material/Close";
-import { Box, CircularProgress, IconButton, Modal } from "@mui/material";
+import { Box, CircularProgress, IconButton, Modal, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
@@ -16,6 +16,7 @@ import {
     useUpdateCitizenStatusMutation
 } from "../../../lib/features/citizen/citizensApi";
 import NotificationManager from "../../../lib/NotificationManager";
+import { getStatusColor } from "../../../utils/getStatusColor";
 
 export default function Citizens() {
     const router = useRouter();
@@ -150,18 +151,23 @@ export default function Citizens() {
                             sx={{
                                 display: "inline-flex",
                                 alignItems: "center",
-                                px: 2,
-                                py: 0.5,
-                                borderRadius: 1,
-                                backgroundColor: params.row.is_active ? "primary.light" : "error.light",
-                                fontWeight: 500,
-                                fontSize: "0.875rem",
-                                minWidth: 80,
                                 justifyContent: "center",
-                                color: "primary.contrastText",
+                                px: 1.5,
+                                py: 0.2,
+                                borderRadius: "16px",
+                                backgroundColor: getStatusColor(params.row.is_active ? "active" : "inactive").bg,
+                                border: `1px solid ${getStatusColor(params.row.is_active ? "active" : "inactive").border}`,
                             }}
                         >
-                            {params.row.is_active ? "Active" : "Inactive"}
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: getStatusColor(params.row.is_active ? "active" : "inactive").text,
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {params.row.is_active ? "Active" : "Inactive"}
+                            </Typography>
                         </Box>
                     )}
                 </Box>

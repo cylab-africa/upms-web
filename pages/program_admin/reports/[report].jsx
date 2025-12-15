@@ -1,32 +1,31 @@
-import * as React from "react";
+import CloseIcon from "@mui/icons-material/Close";
 import {
     Box,
-    Grid,
-    Paper,
-    Typography,
+    Dialog, DialogContent, DialogTitle,
+    FormControl,
     FormHelperText,
-    OutlinedInput,
+    Grid,
+    IconButton,
     InputLabel,
     MenuItem,
-    FormControl,
+    OutlinedInput,
+    Paper,
     Select,
     Skeleton,
+    Typography,
     useMediaQuery,
 } from "@mui/material";
-import Layout from "../../../components/Layout/Layout";
-import AuthenticationManager from "../../../lib/AuthenticationManager";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/router";
-import { defaultConfig } from "../../../config/default";
-import NotificationManager from "../../../lib/NotificationManager";
-import { useAppContext } from "../../../context/AppContext";
-import TemporaryDrawer from "../../../components/TemporaryDrawer/TemporaryDrawer";
-import { styled } from "@mui/material/styles";
+import { styled, useTheme } from "@mui/material/styles";
 import { BarChart } from "@mui/x-charts/BarChart";
-import { useTheme } from "@mui/material/styles";
-import { Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
+import Layout from "../../../components/Layout/Layout";
+import TemporaryDrawer from "../../../components/TemporaryDrawer/TemporaryDrawer";
 import Button from "../../../components/ui/Button";
+import { defaultConfig } from "../../../config/default";
+import { useAppContext } from "../../../context/AppContext";
+import AuthenticationManager from "../../../lib/AuthenticationManager";
+import NotificationManager from "../../../lib/NotificationManager";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;

@@ -102,13 +102,34 @@ const RequestDemoModal = ({ open, onClose }) => {
         }
 
         try {
-            await requestDemo({
+            const demoRequestData = {
                 name: formData.name.trim(),
                 email: formData.email.trim(),
                 organization: formData.organization.trim() || null,
                 preffered_date: formData.preffered_date,
                 message: formData.message.trim(),
-            }).unwrap();
+            };
+
+            // Submit demo request to backend
+            await requestDemo(demoRequestData).unwrap();
+
+            // Send notification to Google Chat (non-blocking)
+            try {
+                const response = await fetch('/api/notify-google-chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(demoRequestData),
+                });
+
+                if (!response.ok) {
+                    console.warn('Failed to send Google Chat notification, but demo request was successful');
+                }
+            } catch (notificationError) {
+                // Log but don't fail the entire request if notification fails
+                console.warn('Google Chat notification error:', notificationError);
+            }
 
             // Show success dialog
             setShowSuccess(true);

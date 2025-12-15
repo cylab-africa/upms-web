@@ -1,5 +1,7 @@
-import { CalendarToday, Schedule, Circle } from "@mui/icons-material";
-import { Box, Card, CardContent, Chip, Paper, Stack, Typography, alpha, useTheme } from "@mui/material";
+import { CalendarToday, Circle, Schedule } from "@mui/icons-material";
+import { Box, Card, CardContent, Chip, Paper, Stack, Typography } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
+
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";

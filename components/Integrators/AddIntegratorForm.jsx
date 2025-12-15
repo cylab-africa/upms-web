@@ -17,8 +17,8 @@ import {
     TextField,
     Tooltip,
     Typography,
-    alpha,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { selectCurrentId } from "../../lib/features/auth/authSlice";
