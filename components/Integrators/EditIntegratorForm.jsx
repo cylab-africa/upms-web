@@ -16,8 +16,8 @@ import {
     TextField,
     Tooltip,
     Typography,
-    alpha,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useEffect, useState } from "react";
 import NotificationManager from "../../lib/NotificationManager";
 

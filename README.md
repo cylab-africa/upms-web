@@ -24,6 +24,12 @@ The Upanzi Program Management System is a robust platform designed to streamline
 -   **User Status Management**: Activate/deactivate user accounts
 -   **Dynamic Team Management**: Real-time addition and removal of program admins
 
+### Notifications & Integrations
+
+-   **Google Chat Integration**: Automatic notifications to team space when demo requests are submitted
+-   **Real-time Alerts**: Instant notifications with formatted cards showing contact details and demo preferences
+-   **Secure Webhook Management**: Server-side webhook handling for enhanced security
+
 ## 🏗️ Project Architecture
 
 ### Frontend Stack
@@ -201,6 +207,7 @@ Before coding the pages, we first created the wireframes of our pages using [Fig
 
 -   **Backend API Repository**: [https://example.com]
 -   **API Documentation**: [https://example.com/api-docs/]
+-   **Google Chat Notifications Setup**: [docs/GOOGLE-CHAT-NOTIFICATIONS.md](docs/GOOGLE-CHAT-NOTIFICATIONS.md)
 -   **Design System**: Material-UI documentation
 -   **State Management**: Redux Toolkit documentation
 

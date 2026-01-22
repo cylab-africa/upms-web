@@ -15,6 +15,7 @@ import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import { selectUsersByRole, useGetUsersQuery, useUpdateUserStatusMutation } from "../../../lib/features/user/userApi";
 import NotificationManager from "../../../lib/NotificationManager";
+import { getStatusColor } from "../../../utils/getStatusColor";
 import styles from "./Index.module.scss";
 
 export default function ProgramAdmins() {
@@ -149,18 +150,23 @@ export default function ProgramAdmins() {
                             sx={{
                                 display: "inline-flex",
                                 alignItems: "center",
-                                px: 2,
-                                py: 0.5,
-                                borderRadius: 1,
-                                backgroundColor: params.row.active ? "primary.light" : "error.light",
-                                fontWeight: 500,
-                                fontSize: "0.875rem",
-                                minWidth: 80,
                                 justifyContent: "center",
-                                color: "primary.contrastText",
+                                px: 1.5,
+                                py: 0.2,
+                                borderRadius: "16px",
+                                backgroundColor: getStatusColor(params.row.active ? "active" : "inactive").bg,
+                                border: `1px solid ${getStatusColor(params.row.active ? "active" : "inactive").border}`,
                             }}
                         >
-                            {params.row.active ? "Active" : "Inactive"}
+                            <Typography
+                                variant="caption"
+                                sx={{
+                                    color: getStatusColor(params.row.active ? "active" : "inactive").text,
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {params.row.active ? "Active" : "Inactive"}
+                            </Typography>
                         </Box>
                     )}
                 </Box>

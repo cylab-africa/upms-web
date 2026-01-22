@@ -17,8 +17,8 @@ import {
     Skeleton,
     Tooltip,
     Typography,
-    alpha,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";

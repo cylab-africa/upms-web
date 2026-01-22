@@ -1,46 +1,44 @@
-import * as React from "react";
-import {
-    Box,
-    Grid,
-    Paper,
-    Typography,
-    FormHelperText,
-    OutlinedInput,
-    InputLabel,
-    MenuItem,
-    FormControl,
-    Select,
-    Skeleton,
-    CircularProgress,
-    Button,
-    useMediaQuery,
-    Divider,
-    Accordion,
-    AccordionSummary,
-    AccordionDetails,
-} from "@mui/material";
-import Layout from "../../../components/Layout/Layout";
-import styles from "./Report.module.scss";
-import AuthenticationManager from "../../../lib/AuthenticationManager";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/router";
-import { defaultConfig } from "../../../config/default";
-import NotificationManager from "../../../lib/NotificationManager";
-import { useAppContext } from "../../../context/AppContext";
-import ReportCard from "../../../components/ReportCard/ReportCard";
-import TemporaryDrawer from "../../../components/TemporaryDrawer/TemporaryDrawer";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import CloseIcon from "@mui/icons-material/Close";
 import FingerprintIcon from "@mui/icons-material/Fingerprint";
 import HighlightOffIcon from "@mui/icons-material/HighlightOff";
-import VerifiedIcon from "@mui/icons-material/Verified";
 import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
-import { LineChart } from "@mui/x-charts/LineChart";
-import { styled } from "@mui/material/styles";
+import VerifiedIcon from "@mui/icons-material/Verified";
+import {
+    Accordion,
+    AccordionDetails,
+    AccordionSummary,
+    Box,
+    Button,
+    Dialog, DialogContent, DialogTitle,
+    Divider,
+    FormControl,
+    FormHelperText,
+    Grid,
+    IconButton,
+    InputLabel,
+    MenuItem,
+    OutlinedInput,
+    Paper,
+    Select,
+    Skeleton,
+    Typography,
+    useMediaQuery
+} from "@mui/material";
+import { styled, useTheme } from "@mui/material/styles";
 import { BarChart } from "@mui/x-charts/BarChart";
-import { useTheme } from "@mui/material/styles";
-import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
-import { Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { LineChart } from "@mui/x-charts/LineChart";
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
+import Layout from "../../../components/Layout/Layout";
 import PillBadge from "../../../components/PillBadge";
+import ReportCard from "../../../components/ReportCard/ReportCard";
+import TemporaryDrawer from "../../../components/TemporaryDrawer/TemporaryDrawer";
+import { defaultConfig } from "../../../config/default";
+import { useAppContext } from "../../../context/AppContext";
+import AuthenticationManager from "../../../lib/AuthenticationManager";
+import NotificationManager from "../../../lib/NotificationManager";
+import styles from "./Report.module.scss";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;

@@ -10,7 +10,7 @@ export default function Layout({ children, user_role, title, appBarTitle = "" })
     const { isLoading } = useAppContext();
     return (
         <>
-            <Meta title={`UPMS | ${title}`} />
+            <Meta title={title} />
             <Box sx={{ display: "flex" }}>
                 <NavDrawer user_role={user_role} />
                 <Box component="main" sx={{ width: "100%", backgroundColor: "#f5f5f5" }}>

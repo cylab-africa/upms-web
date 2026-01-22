@@ -1,5 +1,6 @@
 import { InfoOutlined } from "@mui/icons-material";
-import { Box, Chip, Skeleton, Tooltip, alpha } from "@mui/material";
+import { Box, Chip, Skeleton, Tooltip } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
