@@ -1,5 +1,5 @@
-import { ArrowForward, CheckCircle, School, Groups, Assessment, Speed } from "@mui/icons-material";
-import { Box, Button, Container, Grid, Typography, AppBar, Toolbar, Card, CardContent } from "@mui/material";
+import { ArrowForward, Assessment, CheckCircle, Groups, School, Speed } from "@mui/icons-material";
+import { AppBar, Box, Button, Card, CardContent, Container, Grid, Toolbar, Typography } from "@mui/material";
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
