@@ -18,8 +18,10 @@ export default function DataTable({
     handleRowClick = () => {},
     handleMenuClick = () => {},
 }) {
-    const [page, setPage] = useState(0);
-    const [pageSizeState, setPageSizeState] = useState(pageSize || 10);
+    const [paginationModel, setPaginationModel] = useState({
+        page: 0,
+        pageSize: pageSize || 10,
+    });
 
     let tableRows;
     if (rows?.length > 0) {
@@ -61,16 +63,14 @@ export default function DataTable({
                 disableColumnMenu={false}
                 flex={1}
                 MoreActionsIcon={<MoreVertIcon />}
-                page={page}
-                onPageChange={(newPage) => setPage(newPage)}
-                pageSize={pageSizeState}
-                onPageSizeChange={(newPageSize) => setPageSizeState(newPageSize)}
-                rowsPerPageOptions={[10, 25, 50, 100]}
+                paginationModel={paginationModel}
+                onPaginationModelChange={setPaginationModel}
+                pageSizeOptions={[10, 25, 50, 100]}
                 pagination
                 onRowClick={handleClickedRow}
                 columns={alignedColumns}
-                components={{
-                    Toolbar: () => (
+                slots={{
+                    toolbar: () => (
                         <GridToolbarContainer>
                             <GridToolbar />
                             <div style={{ marginLeft: "auto" }}>

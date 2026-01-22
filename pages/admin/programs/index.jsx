@@ -26,6 +26,7 @@ import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
 import ProgramAuditLogsModal from "../../../components/Program/ProgramAuditLogsModal";
 import UpdateStatusModal from "../../../components/Program/UpdateStatusModal";
+import { getStatusColor } from "../../../utils/getStatusColor";
 
 export default function ProgramsPage() {
     const router = useRouter();
@@ -148,41 +149,6 @@ export default function ProgramsPage() {
         }
     };
 
-    const getStatusColor = (status) => {
-        switch (status?.toLowerCase()) {
-            case "approved":
-                return {
-                    bg: "#E8F5E9",
-                    text: "#2E7D32",
-                    border: "#A5D6A7",
-                };
-            case "not-approved":
-                return {
-                    bg: "#FFF3E0",
-                    text: "#E65100",
-                    border: "#FFB74D",
-                };
-            case "pending":
-                return {
-                    bg: "#E3F2FD",
-                    text: "#1565C0",
-                    border: "#90CAF9",
-                };
-            case "rejected":
-                return {
-                    bg: "#FFEBEE",
-                    text: "#C62828",
-                    border: "#EF9A9A",
-                };
-            default:
-                return {
-                    bg: "#F5F5F5",
-                    text: "#616161",
-                    border: "#E0E0E0",
-                };
-        }
-    };
-
     const headCells = [
         {
             field: "name",
@@ -200,9 +166,7 @@ export default function ProgramsPage() {
             renderCell: (params) => {
                 const date = params.row.createdAt;
                 return (
-                    <Typography variant="body2">
-                        {date && date !== "" ? new Date(date).toDateString() : "N/A"}
-                    </Typography>
+                    <Typography variant="p">{date && date !== "" ? new Date(date).toDateString() : "N/A"}</Typography>
                 );
             },
         },
@@ -215,9 +179,7 @@ export default function ProgramsPage() {
             renderCell: (params) => {
                 const date = params.row.startDate;
                 return (
-                    <Typography variant="body2">
-                        {date && date !== "" ? new Date(date).toDateString() : "N/A"}
-                    </Typography>
+                    <Typography variant="p">{date && date !== "" ? new Date(date).toDateString() : "N/A"}</Typography>
                 );
             },
         },
@@ -230,9 +192,7 @@ export default function ProgramsPage() {
             renderCell: (params) => {
                 const date = params.row.endDate;
                 return (
-                    <Typography variant="body2">
-                        {date && date !== "" ? new Date(date).toDateString() : "N/A"}
-                    </Typography>
+                    <Typography variant="p">{date && date !== "" ? new Date(date).toDateString() : "N/A"}</Typography>
                 );
             },
         },
@@ -247,7 +207,7 @@ export default function ProgramsPage() {
             renderCell: (params) => (
                 <Box
                     sx={{
-                        display: "flex",
+                        display: "inline-flex",
                         alignItems: "center",
                         justifyContent: "center",
                         px: 1.5,
@@ -255,7 +215,6 @@ export default function ProgramsPage() {
                         borderRadius: "16px",
                         backgroundColor: getStatusColor(params.row.status).bg,
                         border: `1px solid ${getStatusColor(params.row.status).border}`,
-                        minWidth: "80px",
                     }}
                 >
                     <Typography
