@@ -464,7 +464,6 @@ export default function Login() {
                                                     </Box>
                                                 )}
                                             </Box>
-
                                         </Box>
                                     </Box>
                                 </Grid>
