@@ -1,5 +1,6 @@
-import { FeedOutlined, CalendarToday, AccessTime, Circle } from "@mui/icons-material";
-import { Box, Paper, Typography, Card, CardContent, Chip, Stack, useTheme, alpha } from "@mui/material";
+import { AccessTime, CalendarToday, Circle, FeedOutlined } from "@mui/icons-material";
+import { Box, Card, CardContent, Chip, Paper, Stack, Typography } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 import Link from "next/link";
 import { useSelector } from "react-redux";
 import { selectCurrentRole } from "../../lib/features/auth/authSlice";
@@ -9,6 +10,7 @@ const ProgramsByStatus = ({ programs }) => {
     const today = new Date();
 
     const role = useSelector(selectCurrentRole);
+    const userRole = role === "event_admin" ? "program_admin" : role;
 
     const ongoingPrograms =
         programs?.filter((program) => {
@@ -53,7 +55,7 @@ const ProgramsByStatus = ({ programs }) => {
     const getStatusColor = (status) => {
         return status === "Ongoing"
             ? { bg: theme.palette.success.main, text: "#fff" }
-            : { bg: theme.palette.grey[400], text: theme.palette.grey[700] };
+            : { bg: alpha(theme.palette.grey[500], 0.2), text: theme.palette.grey[600] };
     };
 
     return (
@@ -63,19 +65,19 @@ const ProgramsByStatus = ({ programs }) => {
                 p: 0,
                 height: "100%",
                 border: `1px solid ${theme.palette.divider}`,
-                borderRadius: 2,
                 overflow: "hidden",
             }}
         >
             {/* Header */}
             <Box
                 sx={{
-                    p: 3,
-                    background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.1)} 0%, ${alpha(
-                        theme.palette.primary.main,
-                        0.05
-                    )} 100%)`,
-                    borderBottom: `1px solid ${theme.palette.divider}`,
+                    py: 2,
+                    px: 3,
+                    // background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.1)} 0%, ${alpha(
+                    //     theme.palette.primary.main,
+                    //     0.05
+                    // )} 100%)`,
+                    // borderBottom: `1px solid ${theme.palette.divider}`,
                 }}
             >
                 <Stack direction="row" alignItems="center" spacing={2}>
@@ -128,7 +130,7 @@ const ProgramsByStatus = ({ programs }) => {
                             return (
                                 <Link
                                     key={program._id}
-                                    href={`/${encodeURIComponent(role)}/programs/${program._id}`}
+                                    href={`/${encodeURIComponent(userRole)}/programs/${program._id}`}
                                     style={{ textDecoration: "none" }}
                                 >
                                     <Card

@@ -1,4 +1,4 @@
-FROM node:18.20.3-alpine3.19
+FROM node:20-alpine
 
 # Create app directory
 WORKDIR /usr/src/app
@@ -6,7 +6,7 @@ WORKDIR /usr/src/app
 ENV NEXT_PUBLIC_MAIN_API=https://example.com
 ENV NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://example.com/programs/mosip/callback
 ENV NEXT_PUBLIC_MIDDLEWARE_URL=https://example.com/
-
+ENV GOOGLE_CHAT_WEBHOOK_URL=REMOVED
 
 
 # Install app dependencies

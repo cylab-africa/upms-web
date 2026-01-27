@@ -198,7 +198,7 @@ export default function NavDrawer({ user_role, sx }) {
                             textDecoration: "none",
                             transition: "opacity 0.3s ease",
                         }}
-                        href="/admin"
+                        href={`/${role}`}
                     >
                         <Image
                             src="/img/Upanzi Network transparent logo.png"
@@ -277,10 +277,6 @@ export default function NavDrawer({ user_role, sx }) {
                                 path="/program_admin/integrators"
                                 open={open}
                             />
-
-                            <SectionDivider open={open} />
-
-                            <NavItem icon={TiThList} label="Audit Logs" path="/program_admin/audit-logs" open={open} />
                         </>
                     )}
 

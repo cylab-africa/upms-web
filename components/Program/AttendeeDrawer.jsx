@@ -3,6 +3,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import SaveIcon from "@mui/icons-material/Save";
+import CancelIcon from "@mui/icons-material/Cancel";
 import {
     Box,
     Button,
@@ -18,6 +19,7 @@ import {
     Select,
     TextField,
     Typography,
+    Chip,
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
@@ -25,22 +27,7 @@ import { selectCurrentRole } from "../../lib/features/auth/authSlice";
 import { useUpdateBeneficiarySubsidyMutation } from "../../lib/features/program/programApi";
 import NotificationManager from "../../lib/NotificationManager";
 
-// Updated DetailRow component to support editing
-const DetailRow = ({ label, value, isEditing, onEdit, onSave, onChange, type = "text" }) => {
-    const [editValue, setEditValue] = useState(value);
-
-    const userRole = useSelector(selectCurrentRole);
-
-    useEffect(() => {
-        setEditValue(value);
-    }, [value]);
-
-    const handleSave = () => {
-        onSave(editValue);
-    };
-
-   
-
+const DetailRow = ({ label, value }) => {
     return (
         <Box
             sx={{
@@ -50,29 +37,177 @@ const DetailRow = ({ label, value, isEditing, onEdit, onSave, onChange, type = "
                 gap: 2,
             }}
         >
-            <Typography variant="body2" color="text.secondary" sx={{ minWidth: 50 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ minWidth: 80, fontWeight: 500 }}>
                 {label}:
             </Typography>
             <Box sx={{ flex: 1, display: "flex", alignItems: "center", gap: 1 }}>
-                {isEditing ? (
-                    <TextField
-                        size="small"
-                        type={type}
-                        value={editValue}
-                        onChange={(e) => setEditValue(e.target.value)}
-                        sx={{ flex: 1 }}
-                        autoFocus
-                    />
-                ) : (
-                    <Typography variant="body2" sx={{ flex: 1 }}>
-                        {value || "Not provided"}
-                    </Typography>
-                )}
-                {userRole !== "viewer" && userRole !== "coordinator" && (
-                    <IconButton size="small" color="primary" onClick={isEditing ? handleSave : onEdit}>
-                        {isEditing ? <SaveIcon fontSize="small" /> : <EditIcon fontSize="small" />}
-                    </IconButton>
-                )}
+                <Typography
+                    variant="body2"
+                    sx={{
+                        flex: 1,
+                        color: "text.primary",
+                    }}
+                >
+                    {value || "Not provided"}
+                </Typography>
+            </Box>
+        </Box>
+    );
+};
+
+// Editable form for personal information
+const EditablePersonalInfoForm = ({ personalInfo, onSave, onCancel, isLoading }) => {
+    const [formData, setFormData] = useState({
+        fullName: personalInfo.fullName || "",
+        email: personalInfo.email || "",
+        gender: personalInfo.gender || "",
+        imageUrl: personalInfo.imageUrl || "",
+        uin: personalInfo.uin || "",
+        vid: personalInfo.vid || "",
+    });
+
+    const [errors, setErrors] = useState({});
+
+    const handleChange = (field, value) => {
+        setFormData((prev) => ({
+            ...prev,
+            [field]: value,
+        }));
+
+        // Clear error when user starts typing
+        if (errors[field]) {
+            setErrors((prev) => ({
+                ...prev,
+                [field]: null,
+            }));
+        }
+    };
+
+    const validateForm = () => {
+        const newErrors = {};
+
+        if (!formData.fullName.trim()) {
+            newErrors.fullName = "Full name is required";
+        }
+
+        if (formData.email && !/\S+@\S+\.\S+/.test(formData.email)) {
+            newErrors.email = "Invalid email format";
+        }
+
+        if (!formData.uin.trim()) {
+            newErrors.uin = "UIN is required";
+        }
+
+        if (!formData.vid.trim()) {
+            newErrors.vid = "VID is required";
+        }
+
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+    const handleSave = () => {
+        if (validateForm()) {
+            onSave(formData);
+        }
+    };
+
+    const handleKeyPress = (e) => {
+        if (e.key === "Enter" && e.ctrlKey) {
+            handleSave();
+        } else if (e.key === "Escape") {
+            onCancel();
+        }
+    };
+
+    return (
+        <Box sx={{ py: 2 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontStyle: "italic" }}>
+                Press Ctrl+Enter to save, Esc to cancel
+            </Typography>
+
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                <TextField
+                    label="Full Name"
+                    value={formData.fullName}
+                    onChange={(e) => handleChange("fullName", e.target.value)}
+                    onKeyDown={handleKeyPress}
+                    error={!!errors.fullName}
+                    helperText={errors.fullName}
+                    size="small"
+                    required
+                    autoFocus
+                />
+
+                <TextField
+                    label="Email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => handleChange("email", e.target.value)}
+                    onKeyDown={handleKeyPress}
+                    error={!!errors.email}
+                    helperText={errors.email}
+                    size="small"
+                />
+
+                <FormControl size="small">
+                    <Select
+                        value={formData.gender}
+                        onChange={(e) => handleChange("gender", e.target.value)}
+                        displayEmpty
+                    >
+                        <MenuItem value="">
+                            <em>Select Gender</em>
+                        </MenuItem>
+                        <MenuItem value="male">Male</MenuItem>
+                        <MenuItem value="female">Female</MenuItem>
+                        <MenuItem value="other">Other</MenuItem>
+                    </Select>
+                </FormControl>
+
+                <TextField
+                    label="UIN"
+                    value={formData.uin}
+                    onChange={(e) => handleChange("uin", e.target.value)}
+                    onKeyDown={handleKeyPress}
+                    error={!!errors.uin}
+                    helperText={errors.uin}
+                    size="small"
+                    required
+                />
+
+                <TextField
+                    label="VID"
+                    value={formData.vid}
+                    onChange={(e) => handleChange("vid", e.target.value)}
+                    onKeyDown={handleKeyPress}
+                    error={!!errors.vid}
+                    helperText={errors.vid}
+                    size="small"
+                    required
+                />
+
+                <TextField
+                    label="Image URL"
+                    value={formData.imageUrl}
+                    onChange={(e) => handleChange("imageUrl", e.target.value)}
+                    onKeyDown={handleKeyPress}
+                    size="small"
+                />
+            </Box>
+
+            <Box sx={{ display: "flex", gap: 2, mt: 3, justifyContent: "flex-end" }}>
+                <Button variant="outlined" onClick={onCancel} disabled={isLoading} startIcon={<CancelIcon />}>
+                    Cancel
+                </Button>
+                <Button
+                    variant="contained"
+                    onClick={handleSave}
+                    disabled={isLoading}
+                    startIcon={isLoading ? <CircularProgress size={16} /> : <SaveIcon />}
+                >
+                    {isLoading ? "Saving..." : "Save Changes"}
+                </Button>
             </Box>
         </Box>
     );
@@ -121,7 +256,7 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy, handleRemoveSubsidy, onSaveSu
                     </Typography>
                 </Box>
                 <Typography variant="caption" color="text.secondary">
-                    {/* Product Code: {subsidy.item.code} */}
+                    Code: {subsidy.item.code}
                 </Typography>
             </Box>
 
@@ -163,14 +298,14 @@ const SubsidyCard = ({ subsidy, handleEditSubsidy, handleRemoveSubsidy, onSaveSu
                         <Typography variant="body2">{subsidy.percentage}%</Typography>
                     )}
                 </Box>
-                <Box sx={{ display: "flex", gap: 1 }}>
+                {/* <Box sx={{ display: "flex", gap: 1 }}>
                     <IconButton onClick={handleEditToggle} color="primary" size="small">
                         {isEditing ? <SaveIcon /> : <EditIcon />}
                     </IconButton>
                     <IconButton onClick={() => handleRemoveSubsidy(subsidy._id)} color="error" size="small">
                         <DeleteIcon />
                     </IconButton>
-                </Box>
+                </Box> */}
             </Box>
         </Box>
     );
@@ -189,22 +324,30 @@ const AttendeeDrawer = ({
     const [newProducts, setNewProducts] = useState([]);
     const [showNewProductForm, setShowNewProductForm] = useState(false);
 
-    // Personal information editing states
-    const [editingPersonalInfo, setEditingPersonalInfo] = useState({
-        uin: false,
-        vid: false,
-    });
+    // Personal information editing state - now just a boolean
+    const [isEditingPersonalInfo, setIsEditingPersonalInfo] = useState(false);
 
     // Personal information values
     const [personalInfo, setPersonalInfo] = useState({
+        fullName: "",
+        email: "",
+        gender: "",
+        imageUrl: "",
         uin: "",
         vid: "",
     });
+
+    const userRole = useSelector(selectCurrentRole);
+    const canEditPersonalInfo = userRole !== "viewer" && userRole !== "coordinator";
 
     // Update personal info when selectedRow changes
     useEffect(() => {
         if (selectedRow) {
             setPersonalInfo({
+                fullName: selectedRow.fullName || "",
+                email: selectedRow.email || "",
+                gender: selectedRow.gender || "",
+                imageUrl: selectedRow.imageUrl || "",
                 uin: selectedRow.uin || "",
                 vid: selectedRow.vid || "",
             });
@@ -220,56 +363,59 @@ const AttendeeDrawer = ({
     // Track edited subsidies to ensure they're saved properly
     const [editedSubsidies, setEditedSubsidies] = useState({});
 
-    // Handle personal information editing
-    const handleEditPersonalInfo = (field) => {
-        setEditingPersonalInfo((prev) => ({
-            ...prev,
-            [field]: true,
-        }));
-    };
-
-    const handleSavePersonalInfo = async (field, value) => {
+    // Handle personal information save
+    const handleSavePersonalInfo = async (updatedInfo) => {
         try {
             // Update the personal info state
             const updatedPersonalInfo = {
                 ...personalInfo,
-                [field]: value,
+                ...updatedInfo,
             };
             setPersonalInfo(updatedPersonalInfo);
 
             // Call the API to update the beneficiary information
-            const result = await updateBeneficiarySubsidy({
+            await updateBeneficiarySubsidy({
                 id: program._id,
                 body: {
                     programId: program._id,
-                    uin: field === "uin" ? value : personalInfo.uin,
-                    vid: field === "vid" ? value : personalInfo.vid,
-                    subsidies: selectedRow.subsidies.map((subsidy) => ({
-                        item: {
-                            code: subsidy.item.code,
-                            name: subsidy.item.name,
-                        },
-                        percentage: Number(subsidy.percentage),
-                    })),
+                    uin: updatedPersonalInfo.uin,
+                    vid: updatedPersonalInfo.vid,
+                    fullName: updatedPersonalInfo.fullName,
+                    email: updatedPersonalInfo.email,
+                    gender: updatedPersonalInfo.gender,
+                    imageUrl: updatedPersonalInfo.imageUrl,
                 },
             }).unwrap();
 
             // Success notification
             NotificationManager.notify({
-                message: `${field.toUpperCase()} updated successfully!`,
+                message: "Personal information updated successfully!",
                 type: "success",
             });
 
             // Stop editing
-            setEditingPersonalInfo((prev) => ({
-                ...prev,
-                [field]: false,
-            }));
+            setIsEditingPersonalInfo(false);
         } catch (error) {
-            console.error(`Error updating ${field}:`, error);
+            console.error("Error updating personal information:", error);
             NotificationManager.notify({
-                message: error?.data?.message || `Error updating ${field.toUpperCase()}!`,
+                message: error?.data?.message || "Error updating personal information!",
                 type: "error",
+            });
+        }
+    };
+
+    // Handle cancel editing
+    const handleCancelEdit = () => {
+        setIsEditingPersonalInfo(false);
+        // Reset personal info to original values
+        if (selectedRow) {
+            setPersonalInfo({
+                fullName: selectedRow.fullName || "",
+                email: selectedRow.email || "",
+                gender: selectedRow.gender || "",
+                imageUrl: selectedRow.imageUrl || "",
+                uin: selectedRow.uin || "",
+                vid: selectedRow.vid || "",
             });
         }
     };
@@ -390,20 +536,20 @@ const AttendeeDrawer = ({
     // Close drawer handler that also resets the new products state
     const handleClose = () => {
         // Check if any changes were made but not saved
-        const hasUnsavedChanges = newProducts.length > 0 || Object.values(editingPersonalInfo).some(Boolean);
+        const hasUnsavedChanges = newProducts.length > 0 || isEditingPersonalInfo;
 
         if (hasUnsavedChanges) {
             // Optionally show a confirmation dialog here
             if (window.confirm("You have unsaved changes. Are you sure you want to close?")) {
                 setNewProducts([]);
                 setShowNewProductForm(false);
-                setEditingPersonalInfo({ uin: false, vid: false });
+                setIsEditingPersonalInfo(false);
                 handleDrawerClose();
             }
         } else {
             setNewProducts([]);
             setShowNewProductForm(false);
-            setEditingPersonalInfo({ uin: false, vid: false });
+            setIsEditingPersonalInfo(false);
             handleDrawerClose();
         }
     };
@@ -436,7 +582,7 @@ const AttendeeDrawer = ({
                             justifyContent: "space-between",
                         }}
                     >
-                        <Typography variant="h6">Beneficiary Details</Typography>
+                        <Typography variant="h6">Participant Details</Typography>
                         <IconButton onClick={handleClose} sx={{ color: "inherit" }}>
                             <CloseIcon />
                         </IconButton>
@@ -450,32 +596,45 @@ const AttendeeDrawer = ({
                             pb: 10, // Add padding at bottom for FAB button
                         }}
                     >
-                        {/* User Information */}
-                        <Typography variant="subtitle1" sx={{ mb: 1.5, fontWeight: 600 }}>
-                            Personal Information
-                        </Typography>
+                        {/* Personal Information Section */}
+                        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1.5 }}>
+                            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                                Personal Information
+                            </Typography>
+                            {canEditPersonalInfo && !isEditingPersonalInfo && (
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    startIcon={<EditIcon />}
+                                    onClick={() => setIsEditingPersonalInfo(true)}
+                                >
+                                    Edit
+                                </Button>
+                            )}
+                        </Box>
 
-                        <DetailRow
-                            label="UIN"
-                            value={personalInfo.uin}
-                            isEditing={editingPersonalInfo.uin}
-                            onEdit={() => handleEditPersonalInfo("uin")}
-                            onSave={(value) => handleSavePersonalInfo("uin", value)}
-                        />
-
-                        <DetailRow
-                            label="VID"
-                            value={personalInfo.vid}
-                            isEditing={editingPersonalInfo.vid}
-                            onEdit={() => handleEditPersonalInfo("vid")}
-                            onSave={(value) => handleSavePersonalInfo("vid", value)}
-                        />
+                        {isEditingPersonalInfo ? (
+                            <EditablePersonalInfoForm
+                                personalInfo={personalInfo}
+                                onSave={handleSavePersonalInfo}
+                                onCancel={handleCancelEdit}
+                                isLoading={isUpdating}
+                            />
+                        ) : (
+                            <Box>
+                                <DetailRow label="Full Name" value={personalInfo.fullName} />
+                                <DetailRow label="Email" value={personalInfo.email} />
+                                <DetailRow label="Gender" value={personalInfo.gender} />
+                                <DetailRow label="UIN" value={personalInfo.uin} />
+                                <DetailRow label="VID" value={personalInfo.vid} />
+                            </Box>
+                        )}
 
                         <Divider sx={{ my: 2.5 }} />
 
-                        {/* Subsidy Information */}
+                        {/* Product Information */}
                         <Typography variant="subtitle1" sx={{ mb: 1.5, fontWeight: 600 }}>
-                            Subsidy Information
+                            Product Information
                         </Typography>
 
                         {/* Current Subsidies */}
@@ -493,7 +652,7 @@ const AttendeeDrawer = ({
                             </Box>
                         ) : (
                             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                                No subsidies found
+                                No products found
                             </Typography>
                         )}
 
@@ -609,7 +768,7 @@ const AttendeeDrawer = ({
                     </Box>
 
                     {/* Fixed Fab button at the bottom */}
-                    {hasMoreProductsToAdd && (
+                    {/* {hasMoreProductsToAdd && (
                         <Box
                             sx={{
                                 position: "absolute",
@@ -627,7 +786,7 @@ const AttendeeDrawer = ({
                                 <Add />
                             </Fab>
                         </Box>
-                    )}
+                    )} */}
                 </Box>
             )}
         </Drawer>

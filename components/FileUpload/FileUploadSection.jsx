@@ -1,15 +1,5 @@
-import { Close, InfoOutlined } from "@mui/icons-material";
-import {
-    Box,
-    Button,
-    Dialog,
-    DialogContent,
-    IconButton,
-    Paper,
-    Tooltip,
-    Typography,
-} from "@mui/material";
-import { Download, Upload } from "lucide-react";
+import { Close, InfoOutlined, Download, Upload } from "@mui/icons-material";
+import { Box, Button, Dialog, DialogContent, IconButton, Paper, Tooltip, Typography } from "@mui/material";
 import Image from "next/image";
 import React, { useState } from "react";
 
@@ -57,46 +47,48 @@ const FileUploadSection = ({ field, label, value, onChange, error }) => {
     };
     return (
         <Box sx={{ mb: 3 }}>
-            <Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
-                <Typography variant="subtitle2">{label}</Typography>
-                <Tooltip
-                    title={
-                        <Box
-                            sx={{
-                                p: 2,
-                                maxWidth: 500,
-                                backgroundColor: "white",
-                            }}
-                        >
-                            <Image
-                                src={sampleFiles[field].previewImage}
-                                alt="File format preview"
-                                style={{
-                                    width: "100%",
-                                    borderRadius: 8,
-                                    marginBottom: 2,
-                                    cursor: "pointer",
+            {sampleFiles[field] && (
+                <Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
+                    {/* <Typography variant="subtitle2">{label}</Typography> */}
+                    {/* <Tooltip
+                        title={
+                            <Box
+                                sx={{
+                                    p: 2,
+                                    maxWidth: 500,
+                                    backgroundColor: "white",
                                 }}
-                                width={500}
-                                height={200}
-                                onClick={handleImageClick}
-                            />
-                            <Button
-                                variant="contained"
-                                onClick={handleSampleDownload}
-                                startIcon={<Download />}
-                                fullWidth
                             >
-                                Download Sample File
-                            </Button>
-                        </Box>
-                    }
-                >
-                    <IconButton size="small">
-                        <InfoOutlined size={16} />
-                    </IconButton>
-                </Tooltip>
-            </Box>
+                                <Image
+                                    src={sampleFiles[field]?.previewImage}
+                                    alt="File format preview"
+                                    style={{
+                                        width: "100%",
+                                        borderRadius: 8,
+                                        marginBottom: 2,
+                                        cursor: "pointer",
+                                    }}
+                                    width={500}
+                                    height={200}
+                                    onClick={handleImageClick}
+                                />
+                                <Button
+                                    variant="contained"
+                                    onClick={handleSampleDownload}
+                                    startIcon={<Download />}
+                                    fullWidth
+                                >
+                                    View Sample File
+                                </Button>
+                            </Box>
+                        }
+                    >
+                        <IconButton size="small">
+                            <InfoOutlined size={16} />
+                        </IconButton>
+                    </Tooltip> */}
+                </Box>
+            )}
 
             <Dialog open={open} onClose={handleClose} maxWidth="lg">
                 <IconButton
@@ -113,7 +105,7 @@ const FileUploadSection = ({ field, label, value, onChange, error }) => {
                 </IconButton>
                 <DialogContent dividers>
                     <Image
-                        src={sampleFiles[field].previewImage}
+                        src={sampleFiles[field]?.previewImage}
                         alt="File format preview (enlarged)"
                         style={{
                             width: "100%",
@@ -144,7 +136,7 @@ const FileUploadSection = ({ field, label, value, onChange, error }) => {
                 </Typography>
                 <input
                     type="file"
-                    accept=".csv,.xlsx"
+                    accept=".csv,.xlsx,.xls"
                     onChange={(e) => {
                         const file = e.target.files[0];
                         if (file) {
@@ -155,22 +147,12 @@ const FileUploadSection = ({ field, label, value, onChange, error }) => {
                     style={{ display: "none" }}
                 />
                 <label htmlFor={`${field}-upload`}>
-                    <Button
-                        variant="outlined"
-                        color="primary"
-                        component="span"
-                        startIcon={<Upload />}
-                        sx={{ mt: 1 }}
-                    >
+                    <Button variant="outlined" color="primary" component="span" startIcon={<Upload />} sx={{ mt: 1 }}>
                         Choose File
                     </Button>
                 </label>
                 {value && (
-                    <Typography
-                        variant="body2"
-                        color="textSecondary"
-                        sx={{ mt: 1 }}
-                    >
+                    <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
                         Selected file: <strong>{value.name}</strong>
                     </Typography>
                 )}

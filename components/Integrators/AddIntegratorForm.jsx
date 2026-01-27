@@ -17,8 +17,8 @@ import {
     TextField,
     Tooltip,
     Typography,
-    alpha,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { selectCurrentId } from "../../lib/features/auth/authSlice";
@@ -154,25 +154,6 @@ export default function AddIntegratorForm({ onClose, webhookTypes }) {
                                 </Typography>
                             </Box>
 
-                            <Typography
-                                variant="body2"
-                                sx={{ mb: 2, display: "flex", alignItems: "center", wordBreak: "break-all" }}
-                            >
-                                <strong>Webhook URL:</strong>
-                                <Box component="span" sx={{ ml: 1 }}>
-                                    {createdIntegrator.webhookUrl}
-                                </Box>
-                            </Typography>
-
-                            {createdIntegrator.webhookUrlType && (
-                                <Typography variant="body2" sx={{ mb: 2, display: "flex", alignItems: "center" }}>
-                                    <strong>Method:</strong>
-                                    <Box component="span" sx={{ ml: 1 }}>
-                                        {createdIntegrator.webhookUrlType}
-                                    </Box>
-                                </Typography>
-                            )}
-
                             <Divider sx={{ my: 2 }} />
 
                             <Box sx={{ mb: 3 }}>
@@ -269,17 +250,8 @@ export default function AddIntegratorForm({ onClose, webhookTypes }) {
                         </Box>
                     </Box>
 
-                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <Button
-                            variant="outlined"
-                            color="primary"
-                            onClick={() => setShowPayloadPreview(true)}
-                            startIcon={<DataObjectOutlined />}
-                            sx={{ px: 2, borderRadius: 1 }}
-                        >
-                            View Payload
-                        </Button>
-                        <Button onClick={handleClose} variant="contained" sx={{ px: 3, borderRadius: 1 }}>
+                    <Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center" }}>
+                        <Button onClick={handleClose} variant="outlined" sx={{ px: 3, borderRadius: 1 }}>
                             Close
                         </Button>
                     </Box>

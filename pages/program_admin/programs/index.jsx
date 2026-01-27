@@ -2,6 +2,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import EditIcon from "@mui/icons-material/Edit";
 import SecurityIcon from "@mui/icons-material/Security";
 import UpdateIcon from "@mui/icons-material/Update";
+import HistoryIcon from "@mui/icons-material/History";
 import { Box, IconButton, Modal, Typography } from "@mui/material";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
@@ -22,7 +23,6 @@ import {
 } from "../../../lib/features/program/programApi";
 import NotificationManager from "../../../lib/NotificationManager";
 
-import { HistoryIcon } from "lucide-react";
 import ProgramAuditLogsModal from "../../../components/Program/ProgramAuditLogsModal";
 import UpdateStatusModal from "../../../components/Program/UpdateStatusModal";
 import styles from "./Event.module.scss";
@@ -200,9 +200,7 @@ export default function ProgramsPage() {
             renderCell: (params) => {
                 const date = params.row.createdAt;
                 return (
-                    <Typography variant="body2">
-                        {date && date !== "" ? new Date(date).toDateString() : "N/A"}
-                    </Typography>
+                    <Typography variant="p">{date && date !== "" ? new Date(date).toDateString() : "N/A"}</Typography>
                 );
             },
         },
@@ -215,9 +213,7 @@ export default function ProgramsPage() {
             renderCell: (params) => {
                 const date = params.row.startDate;
                 return (
-                    <Typography variant="body2">
-                        {date && date !== "" ? new Date(date).toDateString() : "N/A"}
-                    </Typography>
+                    <Typography variant="p">{date && date !== "" ? new Date(date).toDateString() : "N/A"}</Typography>
                 );
             },
         },
@@ -230,9 +226,7 @@ export default function ProgramsPage() {
             renderCell: (params) => {
                 const date = params.row.endDate;
                 return (
-                    <Typography variant="body2">
-                        {date && date !== "" ? new Date(date).toDateString() : "N/A"}
-                    </Typography>
+                    <Typography variant="p">{date && date !== "" ? new Date(date).toDateString() : "N/A"}</Typography>
                 );
             },
         },

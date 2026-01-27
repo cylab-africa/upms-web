@@ -58,7 +58,7 @@ function AuditLogPage() {
             actor: searchFilters.username || "",
             start_date: searchFilters.fromDate ? searchFilters.fromDate.format("YYYY-MM-DD") : "",
             end_date: searchFilters.toDate ? searchFilters.toDate.format("YYYY-MM-DD") : "",
-            limit: 20,
+            limit: 100,
         };
 
         try {
@@ -130,20 +130,27 @@ function AuditLogPage() {
             renderCell: (params) => (
                 <Box
                     sx={{
-                        bgcolor: "primary.light",
-                        color: "background.default",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
                         px: 2,
                         py: 0.5,
                         borderRadius: 10,
-                        fontSize: "0.75rem",
-                        fontWeight: 600,
-                        letterSpacing: "0.5px",
-                        textTransform: "uppercase",
-                        display: "inline-block",
-                        minWidth: "fit-content",
+                        bgcolor: "#E3F2FD",
+                        border: "1px solid #90CAF9",
                     }}
                 >
-                    {params.value}
+                    <Typography
+                        sx={{
+                            color: "#1565C0",
+                            fontSize: "0.75rem",
+                            fontWeight: 600,
+                            letterSpacing: "0.5px",
+                            textTransform: "uppercase",
+                        }}
+                    >
+                        {params.value}
+                    </Typography>
                 </Box>
             ),
         },
@@ -154,8 +161,20 @@ function AuditLogPage() {
             minWidth: 180,
             headerAlign: "center",
             align: "center",
-            valueGetter: (params) => {
-                return formatDate(params.row.createdAt, true);
+            renderCell: (params) => {
+                return (
+                    <Box
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                        }}
+                    >
+                        <Typography variant="body2">
+                            {params.row?.createdAt ? formatDate(params.row.createdAt, true) : "N/A"}
+                        </Typography>
+                    </Box>
+                );
             },
         },
         {

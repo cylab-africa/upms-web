@@ -5,7 +5,12 @@ import {
     FormControl,
     LinearProgress,
     TextField,
-    Typography
+    Typography,
+    MenuItem,
+    Paper,
+    Grid,
+    InputAdornment,
+    Chip,
 } from "@mui/material";
 import { useState } from "react";
 import { useAppContext } from "../../context/AppContext";
@@ -14,6 +19,10 @@ import {
     useAddBeneficiaryToProgramMutation,
     useGetProgramBeneficiariesQuery,
 } from "../../lib/features/program/programApi";
+import PersonIcon from "@mui/icons-material/Person";
+import EmailIcon from "@mui/icons-material/Email";
+import ImageIcon from "@mui/icons-material/Image";
+import BadgeIcon from "@mui/icons-material/Badge";
 
 export default function AddBeneficiaryForm({ programId, program, onClose }) {
     const { setLoading } = useAppContext();
@@ -22,6 +31,10 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
     const [formData, setFormData] = useState({
         uin: "",
         vid: "",
+        fullName: "",
+        gender: "",
+        imageUrl: "",
+        email: "",
         productSubsidies:
             program?.products?.length > 0
                 ? [
@@ -37,18 +50,13 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
     const availableProducts = program?.products || [];
 
     // Get the already selected product codes
-    const selectedProductCodes = formData.productSubsidies.map(
-        (p) => p.productCode
-    );
+    const selectedProductCodes = formData.productSubsidies.map((p) => p.productCode);
 
     // Check if all products have been added
-    const allProductsAdded =
-        selectedProductCodes.length >= availableProducts.length;
+    const allProductsAdded = selectedProductCodes.length >= availableProducts.length;
 
     // Get list of unselected products
-    const unselectedProducts = availableProducts.filter(
-        (product) => !selectedProductCodes.includes(product.code)
-    );
+    const unselectedProducts = availableProducts.filter((product) => !selectedProductCodes.includes(product.code));
 
     const handleChange = (evt) => {
         setFormData({
@@ -92,46 +100,9 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
         });
     };
 
-    const [addBeneficiaryToProgram, { isLoading: isBeneficiaryLoading }] =
-        useAddBeneficiaryToProgramMutation();
+    const [addBeneficiaryToProgram, { isLoading: isBeneficiaryLoading }] = useAddBeneficiaryToProgramMutation();
 
     const { refetch } = useGetProgramBeneficiariesQuery(programId);
-
-    // const handleFormSubmission = async (event) => {
-    //     event.preventDefault();
-    //     try {
-    //         const submissionData = {
-    //             programId,
-    //             formData: {
-    //                 ...formData,
-    //                 productSubsidies: formData.productSubsidies.filter(
-    //                     (subsidy) => subsidy.productCode !== ""
-    //                 ),
-    //             },
-    //         };
-
-    //         console.log("submissionData", submissionData);
-
-    //         const result = await addBeneficiaryToProgram(
-    //             submissionData
-    //         ).unwrap();
-
-    //         NotificationManager.notify({
-    //             message: result.message || "Beneficiary added successfully!",
-    //             type: "success",
-    //         });
-    //         onClose();
-    //         refetch();
-    //     } catch (error) {
-    //         NotificationManager.notify({
-    //             message: error?.data?.message || "Error adding beneficiary!",
-    //             type: "error",
-    //         });
-    //         setLoading(false);
-    //     }
-    // };
-
-    // Get available products for a specific dropdown index
 
     const handleFormSubmission = async (event) => {
         event.preventDefault();
@@ -139,15 +110,12 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
             const subsidies = formData.productSubsidies
                 .filter((subsidy) => subsidy.productCode !== "")
                 .map((subsidy) => {
-                    // Find the corresponding product to get the correct name
-                    const productDetails = program?.products?.find(
-                        (p) => p.code === subsidy.productCode
-                    );
+                    const productDetails = program?.products?.find((p) => p.code === subsidy.productCode);
 
                     return {
                         item: {
                             code: subsidy.productCode,
-                            name: productDetails?.name || subsidy.productCode, // Use product name or code as fallback
+                            name: productDetails?.name || subsidy.productCode,
                         },
                         percentage: Number(subsidy.discount),
                     };
@@ -158,7 +126,10 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
                 programId: programId,
                 uin: formData.uin,
                 vid: formData.vid || "",
-                // subsidies: subsidies,
+                fullName: formData.fullName,
+                gender: formData.gender,
+                imageUrl: formData.imageUrl,
+                email: formData.email,
                 subsidies: [],
             };
 
@@ -179,225 +150,221 @@ export default function AddBeneficiaryForm({ programId, program, onClose }) {
         }
     };
 
-    const getAvailableProductsForIndex = (index) => {
-        // Get current product code for this row
-        const currentProductCode =
-            formData.productSubsidies[index]?.productCode;
-
-        // Filter products to include current selection and unselected products
-        return availableProducts.filter(
-            (product) =>
-                product.code === currentProductCode ||
-                !selectedProductCodes.includes(product.code) ||
-                product.code === ""
-        );
-    };
-
-    console.log("availableProducts", availableProducts);
-
     return (
-        <Box component="form">
-            <Typography variant="h5">Add Beneficiary</Typography>
-
-            <Box sx={{ py: 2 }}>
-                <Divider />
+        <Box component="form" sx={{ position: "relative" }}>
+            {/* Header Section */}
+            <Box sx={{ mb: 4 }}>
+                <Typography
+                    variant="h5"
+                    color={"primary"}
+                    sx={{
+                        fontWeight: 600,
+                        mb: 1,
+                    }}
+                >
+                    Add New Participant
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                    Please fill in the required information below
+                </Typography>
+                <Divider sx={{ mt: 2 }} />
             </Box>
 
-            <FormControl
-                sx={{ mb: "1rem", mt: "0.5rem" }}
-                fullWidth
-                variant="outlined"
-                required
+            {/* Form Fields */}
+            <Paper
+                elevation={0}
+                sx={{
+                    py: 1,
+                }}
             >
-                <TextField
-                    required
-                    type="text"
-                    id="uin"
-                    name="uin"
-                    size="small"
-                    onChange={handleChange}
-                    fullWidth
-                    label="UIN"
-                    variant="outlined"
-                    helperText={"Enter UIN"}
-                    value={formData.uin}
-                    inputProps={{ maxLength: 10, minLength: 10 }}
-                />
-            </FormControl>
-
-            <FormControl
-                sx={{ marginBottom: "1em" }}
-                fullWidth
-                variant="outlined"
-            >
-                <TextField
-                    required
-                    id="vid"
-                    name="vid"
-                    size="small"
-                    onChange={handleChange}
-                    fullWidth
-                    label="VID"
-                    variant="outlined"
-                    helperText={"Enter VID "}
-                    value={formData.vid}
-                />
-            </FormControl>
-            {/* {availableProducts.length > 0 && (
-                <Box>
-                    {formData.productSubsidies.map(
-                        (productSubsidy, index, arr) => (
-                            <Box
-                                key={index}
-                                sx={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 2,
-                                    mb: 3,
+                <Grid container spacing={3}>
+                    {/* Row 1: UIN and VID */}
+                    <Grid item xs={12} md={6}>
+                        <FormControl fullWidth variant="outlined" required>
+                            <TextField
+                                required
+                                type="text"
+                                id="uin"
+                                name="uin"
+                                size="small"
+                                onChange={handleChange}
+                                fullWidth
+                                label="UIN"
+                                variant="outlined"
+                                helperText="Enter 10-digit UIN"
+                                value={formData.uin}
+                                inputProps={{ maxLength: 10, minLength: 10 }}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <BadgeIcon color="primary" fontSize="small" />
+                                        </InputAdornment>
+                                    ),
                                 }}
+                            />
+                        </FormControl>
+                    </Grid>
+
+                    <Grid item xs={12} md={6}>
+                        <FormControl fullWidth variant="outlined">
+                            <TextField
+                                required
+                                id="vid"
+                                name="vid"
+                                size="small"
+                                onChange={handleChange}
+                                fullWidth
+                                label="VID"
+                                variant="outlined"
+                                helperText="Enter VID"
+                                value={formData.vid}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <BadgeIcon color="primary" fontSize="small" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </FormControl>
+                    </Grid>
+
+                    {/* Row 2: Full Name and Gender */}
+                    <Grid item xs={12} md={6}>
+                        <FormControl fullWidth variant="outlined">
+                            <TextField
+                                required
+                                id="fullName"
+                                name="fullName"
+                                size="small"
+                                onChange={handleChange}
+                                fullWidth
+                                label="Full Name"
+                                variant="outlined"
+                                helperText="Enter participant's full name"
+                                value={formData.fullName}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <PersonIcon color="primary" fontSize="small" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </FormControl>
+                    </Grid>
+
+                    <Grid item xs={12} md={6}>
+                        <FormControl fullWidth variant="outlined">
+                            <TextField
+                                id="gender"
+                                name="gender"
+                                size="small"
+                                select
+                                onChange={handleChange}
+                                fullWidth
+                                label="Gender"
+                                variant="outlined"
+                                helperText="Select gender"
+                                value={formData.gender}
                             >
-                                <Grid
-                                    container
-                                    spacing={2}
-                                    key={index}
-                                    // sx={{ mb: 2 }}
-                                >
-                                    <Grid item xs={6}>
-                                        <FormControl
-                                            fullWidth
-                                            variant="outlined"
-                                            required
-                                            sx={{ flex: 3 }}
-                                            size="small"
-                                        >
-                                            <Select
-                                                id={`product-${index}`}
-                                                value={
-                                                    productSubsidy.productCode
-                                                }
-                                                onChange={(e) =>
-                                                    handleProductChange(
-                                                        index,
-                                                        "productCode",
-                                                        e.target.value
-                                                    )
-                                                }
-                                                displayEmpty
-                                            >
-                                                <MenuItem disabled value="">
-                                                    Select product
-                                                </MenuItem>
-                                                {getAvailableProductsForIndex(
-                                                    index
-                                                ).map((product) => (
-                                                    <MenuItem
-                                                        key={product.code}
-                                                        value={product.code}
-                                                    >
-                                                        {product.name}
-                                                    </MenuItem>
-                                                ))}
-                                            </Select>
-                                        </FormControl>
-                                    </Grid>
-                                    <Grid item xs={3}>
-                                        <FormControl
-                                            variant="outlined"
-                                            sx={{ flex: 1 }}
-                                        >
-                                            <TextField
-                                                size="small"
-                                                fullWidth
-                                                type="number"
-                                                label="Discount"
-                                                value={productSubsidy.discount}
-                                                onChange={(e) =>
-                                                    handleProductChange(
-                                                        index,
-                                                        "discount",
-                                                        e.target.value
-                                                    )
-                                                }
-                                                InputProps={{
-                                                    endAdornment: (
-                                                        <InputAdornment position="end">
-                                                            %
-                                                        </InputAdornment>
-                                                    ),
-                                                    inputProps: {
-                                                        min: 0,
-                                                        max: 100,
-                                                    },
-                                                }}
-                                            />
-                                        </FormControl>
-                                    </Grid>
-                                    <Grid item xs={1}>
-                                        {index > 0 && (
-                                            <IconButton
-                                                disabled={isBeneficiaryLoading}
-                                                onClick={() =>
-                                                    removeProductSubsidy(index)
-                                                }
-                                                color="error"
-                                                size="small"
-                                            >
-                                                <DeleteIcon />
-                                            </IconButton>
-                                        )}
-                                    </Grid>
+                                <MenuItem value="Male">Male</MenuItem>
+                                <MenuItem value="Female">Female</MenuItem>
+                                <MenuItem value="Other">Other</MenuItem>
+                            </TextField>
+                        </FormControl>
+                    </Grid>
 
-                                    <Grid item xs={2}>
-                                        {index === arr.length - 1 && (
-                                            <Tooltip
-                                                title={
-                                                    allProductsAdded
-                                                        ? "All available products have been added"
-                                                        : "Add another product"
-                                                }
-                                            >
-                                                <span>
-                                                    <Button
-                                                        size="large"
-                                                        type="button"
-                                                        sx={{ px: 1, py: 0.5 }}
-                                                        variant="outlined"
-                                                        color="primary"
-                                                        disabled={
-                                                            isBeneficiaryLoading ||
-                                                            allProductsAdded ||
-                                                            unselectedProducts.length ===
-                                                                0
-                                                        }
-                                                        onClick={
-                                                            addProductSubsidy
-                                                        }
-                                                        startIcon={<AddIcon />}
-                                                    >
-                                                        Add
-                                                    </Button>
-                                                </span>
-                                            </Tooltip>
-                                        )}
-                                    </Grid>
-                                </Grid>
-                            </Box>
-                        )
-                    )}
-                </Box>
-            )} */}
+                    {/* Row 3: Email */}
+                    <Grid item xs={12} md={6}>
+                        <FormControl fullWidth variant="outlined">
+                            <TextField
+                                required
+                                id="email"
+                                name="email"
+                                type="email"
+                                size="small"
+                                onChange={handleChange}
+                                fullWidth
+                                label="Email"
+                                variant="outlined"
+                                helperText="Enter email address"
+                                value={formData.email}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <EmailIcon color="primary" fontSize="small" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </FormControl>
+                    </Grid>
 
-            <Button
-                sx={{ mt: 3 }}
-                variant="contained"
-                type="submit"
-                disabled={isBeneficiaryLoading}
-                onClick={handleFormSubmission}
-            >
-                Add Beneficiary
-            </Button>
+                    {/* Row 4: Image URL */}
+                    <Grid item xs={12} md={6}>
+                        <FormControl fullWidth variant="outlined">
+                            <TextField
+                                id="imageUrl"
+                                name="imageUrl"
+                                size="small"
+                                onChange={handleChange}
+                                fullWidth
+                                label="Image URL"
+                                variant="outlined"
+                                helperText="Enter image URL"
+                                value={formData.imageUrl}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <ImageIcon color="primary" fontSize="small" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </FormControl>
+                    </Grid>
+                </Grid>
+            </Paper>
+
+            {/* Submit Button */}
+            <Box sx={{ mt: 4, display: "flex", justifyContent: "space-between" }}>
+                {onClose && (
+                    <Button
+                        variant="outlined"
+                        onClick={onClose}
+                        disabled={isBeneficiaryLoading}
+                        sx={{
+                            px: 4,
+                            py: 1,
+                            textTransform: "none",
+                            fontWeight: 500,
+                        }}
+                    >
+                        Cancel
+                    </Button>
+                )}
+                <Button
+                    variant="contained"
+                    type="submit"
+                    disabled={isBeneficiaryLoading}
+                    onClick={handleFormSubmission}
+                    sx={{
+                        px: 4,
+                        py: 1,
+                        textTransform: "none",
+                        fontWeight: 500,
+                    }}
+                >
+                    {isBeneficiaryLoading ? "Adding Participant..." : "Add Participant"}
+                </Button>
+            </Box>
+
+            {/* Loading Progress */}
             {isBeneficiaryLoading && (
-                <LinearProgress sx={{ width: "100%", height: "5px", mt: 1 }} />
+                <Box sx={{ mt: 2 }}>
+                    <LinearProgress />
+                </Box>
             )}
         </Box>
     );

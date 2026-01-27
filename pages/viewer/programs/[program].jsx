@@ -1,9 +1,12 @@
 import { InfoOutlined } from "@mui/icons-material";
-import { Box, Skeleton } from "@mui/material";
+import { Box, Chip, Skeleton, Tooltip } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { BsEye } from "react-icons/bs";
+import { FaFingerprint } from "react-icons/fa";
+import { SiAuthelia } from "react-icons/si";
 import { useSelector } from "react-redux";
 import DataTable from "../../../components/DataTable/DataTable";
 import Layout from "../../../components/Layout/Layout";
@@ -69,21 +72,89 @@ export default function ProgramDetails() {
 
     const headCells = [
         {
-            field: "vid",
-            headerName: "VID",
-            // width: 200,
-            flex: 1,
+            field: "fullName",
+            headerName: "Full Name",
+            flex: 1.5,
             headerAlign: "left",
             align: "left",
+            renderCell: (params) => (params.row.fullName ? params.row.fullName : "-"),
+        },
+        {
+            field: "email",
+            headerName: "Email",
+            flex: 1.2,
+            headerAlign: "center",
+            align: "center",
+            renderCell: (params) => (params.row.email ? params.row.email : "-"),
+        },
+        {
+            field: "vid",
+            headerName: "VID",
+            flex: 0.8,
+            headerAlign: "center",
+            align: "center",
             renderCell: (params) => (params.row.vid ? params.row.vid : "-"),
         },
         {
             field: "uin",
             headerName: "UIN",
-            // width: 250,
             flex: 1,
             align: "center",
             headerAlign: "center",
+        },
+        {
+            field: "auth_type",
+            headerName: "Auth-Type",
+            flex: 1,
+            headerAlign: "center",
+            align: "center",
+            renderCell: (params) => {
+                const authType = params.row.auth_type;
+                const isBiometric = authType === "MOSIP";
+                const isManual = authType === "MANUAL";
+                const label = isBiometric ? "Biometric" : isManual ? "Manual" : "N/A";
+
+                return (
+                    <Chip
+                        label={label}
+                        size="small"
+                        sx={{
+                            minWidth: 80,
+                            fontWeight: 600,
+                            fontSize: "0.75rem",
+                            height: 28,
+                            "& .MuiChip-label": {
+                                px: 2,
+                            },
+                            ...(isBiometric && {
+                                backgroundColor: (theme) => alpha(theme.palette.success.main, 0.15),
+                                color: "success.dark",
+                                border: "1.5px solid",
+                                borderColor: "success.main",
+                                "&:hover": {
+                                    backgroundColor: (theme) => alpha(theme.palette.success.main, 0.25),
+                                },
+                            }),
+                            ...(isManual && {
+                                backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.15),
+                                color: "warning.dark",
+                                border: "1.5px solid",
+                                borderColor: "warning.main",
+                                "&:hover": {
+                                    backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.25),
+                                },
+                            }),
+                            ...(!isBiometric &&
+                                !isManual && {
+                                    backgroundColor: (theme) => alpha(theme.palette.grey[500], 0.15),
+                                    color: "text.secondary",
+                                    border: "1.5px solid",
+                                    borderColor: "grey.400",
+                                }),
+                        }}
+                    />
+                );
+            },
         },
         {
             headerName: "Actions",
@@ -91,17 +162,26 @@ export default function ProgramDetails() {
             type: "actions",
             headerAlign: "center",
             align: "center",
-            // width: 100,
-            flex: 1,
+            flex: 1.2,
             getActions: (params) => [
                 <GridActionsCellItem
-                    icon={<BsEye />}
-                    label="View More"
+                    icon={
+                        <Tooltip title="View Details">
+                            <BsEye size={18} />
+                        </Tooltip>
+                    }
+                    label="View Details"
                     onClick={() => {
                         handleViewClick(params.row);
                     }}
-                    key={params.id}
-                    showInMenu
+                    key={`view-${params.id}`}
+                    sx={{
+                        color: "primary.main",
+                        "&:hover": {
+                            backgroundColor: "primary.light",
+                            color: "white",
+                        },
+                    }}
                 />,
             ],
         },
@@ -119,7 +199,7 @@ export default function ProgramDetails() {
             <Box display={"flex"} alignItems={"center"} mb={2} justifyContent={"space-between"}>
                 <ModalButton
                     variant={"outlined"}
-                    text="View Details"
+                    text="Manage Program"
                     width={"720px"}
                     startIcon={<InfoOutlined size={20} />}
                 >
@@ -133,7 +213,7 @@ export default function ProgramDetails() {
                         columns={headCells}
                         rows={beneficiaries || []}
                         pageSize={10}
-                        height={"70vh"}
+                        height={"80vh"}
                     />
                 ) : (
                     <Skeleton animation="pulse" variant="rectangular" width={"100%"} height={"40vh"} />

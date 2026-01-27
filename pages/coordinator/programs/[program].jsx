@@ -1,5 +1,18 @@
 import { Close as CloseIcon, FileUpload, InfoOutlined } from "@mui/icons-material";
-import { Box, Button, Divider, IconButton, LinearProgress, Modal, Skeleton, Tooltip, Typography } from "@mui/material";
+import {
+    Box,
+    Button,
+    Chip,
+    CircularProgress,
+    Divider,
+    IconButton,
+    LinearProgress,
+    Modal,
+    Skeleton,
+    Tooltip,
+    Typography,
+} from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -28,6 +41,9 @@ import {
 } from "../../../lib/features/program/programApi";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
+import Image from "next/image";
+import { MdOutlineFileUpload } from "react-icons/md";
+import UploadParticipants from "../../../components/UploadParticipants";
 
 export default function ProgramDetails() {
     const router = useRouter();
@@ -296,6 +312,22 @@ export default function ProgramDetails() {
 
     const headCells = [
         {
+            field: "fullName",
+            headerName: "Full Name",
+            flex: 1.5,
+            headerAlign: "left",
+            align: "left",
+            renderCell: (params) => (params.row.fullName ? params.row.fullName : "-"),
+        },
+        {
+            field: "email",
+            headerName: "Email",
+            flex: 1.2,
+            headerAlign: "center",
+            align: "center",
+            renderCell: (params) => (params.row.email ? params.row.email : "-"),
+        },
+        {
             field: "vid",
             headerName: "VID",
             // width: 200,
@@ -385,26 +417,119 @@ export default function ProgramDetails() {
             },
         },
         {
+            field: "auth_type",
+            headerName: "Auth-Type",
+            flex: 1,
+            headerAlign: "center",
+            align: "center",
+            renderCell: (params) => {
+                const authType = params.row.auth_type;
+                const isBiometric = authType === "MOSIP";
+                const isManual = authType === "MANUAL";
+                const label = isBiometric ? "Biometric" : isManual ? "Manual" : "N/A";
+
+                return (
+                    <Chip
+                        label={label}
+                        size="small"
+                        sx={{
+                            minWidth: 80,
+                            fontWeight: 600,
+                            fontSize: "0.75rem",
+                            height: 28,
+                            "& .MuiChip-label": {
+                                px: 2,
+                            },
+                            ...(isBiometric && {
+                                backgroundColor: (theme) => alpha(theme.palette.success.main, 0.15),
+                                color: "success.dark",
+                                border: "1.5px solid",
+                                borderColor: "success.main",
+                                "&:hover": {
+                                    backgroundColor: (theme) => alpha(theme.palette.success.main, 0.25),
+                                },
+                            }),
+                            ...(isManual && {
+                                backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.15),
+                                color: "warning.dark",
+                                border: "1.5px solid",
+                                borderColor: "warning.main",
+                                "&:hover": {
+                                    backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.25),
+                                },
+                            }),
+                            ...(!isBiometric &&
+                                !isManual && {
+                                    backgroundColor: (theme) => alpha(theme.palette.grey[500], 0.15),
+                                    color: "text.secondary",
+                                    border: "1.5px solid",
+                                    borderColor: "grey.400",
+                                }),
+                        }}
+                    />
+                );
+            },
+        },
+        {
             headerName: "Actions",
             field: "actions",
             type: "actions",
             headerAlign: "center",
             align: "center",
-            // width: 100,
             flex: 1,
             getActions: (params) => [
                 <GridActionsCellItem
-                    icon={<BsEye />}
-                    label="View More"
+                    icon={
+                        <Tooltip title="View Details">
+                            <BsEye size={18} />
+                        </Tooltip>
+                    }
+                    label="View Details"
                     onClick={() => {
                         handleViewClick(params.row);
                     }}
                     key={params.id}
-                    showInMenu
+                    sx={{
+                        color: "primary.main",
+                        "&:hover": {
+                            backgroundColor: "primary.light",
+                            color: "white",
+                        },
+                    }}
                 />,
             ],
         },
     ];
+
+    function convertDriveLinkToDirectViewUrl(url) {
+        if (!url) return url;
+
+        // Extract file ID from various Google Drive URL formats
+        let fileId = null;
+
+        // Format 1: /file/d/FILE_ID/view or /file/d/FILE_ID/edit
+        let match = url.match(/\/file\/d\/([^/?]+)/);
+        if (match) {
+            fileId = match[1];
+        }
+
+        // Format 2: /open?id=FILE_ID
+        if (!fileId) {
+            match = url.match(/[?&]id=([^&]+)/);
+            if (match) {
+                fileId = match[1];
+            }
+        }
+
+        // If we found a file ID, return the thumbnail URL which works better for embedding
+        if (fileId) {
+            // Using thumbnail endpoint which bypasses CORS issues
+            return `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
+        }
+
+        // If already in the correct format or unknown format, return as is
+        return url;
+    }
 
     return (
         <Layout
@@ -418,27 +543,20 @@ export default function ProgramDetails() {
             <Box display={"flex"} alignItems={"center"} mb={2} justifyContent={"space-between"}>
                 <ModalButton
                     variant={"outlined"}
-                    text="View Details"
+                    text="Manage Program"
                     width={"720px"}
                     startIcon={<InfoOutlined size={20} />}
                 >
                     <ProgramDetailsModal eventDetails={program} attendees={beneficiaries} />
                 </ModalButton>
                 <Box display="flex" gap={2}>
-                    {/* {hasMissingFiles && (
-                        <ModalButton
-                            width={600}
-                            variant={"outlined"}
-                            text="Upload missing files"
-                            startIcon={<FileUpload size={20} />}
-                        >
-                            <UploadMissingFilesModal
-                                title="Upload missing files"
-                                program={program}
-                                beneficiariesData={beneficiaries}
-                            />
-                        </ModalButton>
-                    )} */}
+                    <ModalButton
+                        text="Upload Participants"
+                        variant="outlined"
+                        startIcon={<MdOutlineFileUpload size={20} />}
+                    >
+                        <UploadParticipants onClose={handleModalClose} programId={programId} />
+                    </ModalButton>
                     <ModalButton text="Add Beneficiary" startIcon={<IoMdAdd size={20} />}>
                         <AddBeneficiaryForm title="Beneficiary" programId={programId} program={program} />
                     </ModalButton>
@@ -451,7 +569,6 @@ export default function ProgramDetails() {
                         columns={headCells}
                         rows={beneficiaries || []}
                         pageSize={10}
-                        height={"70vh"}
                     />
                 ) : (
                     <Skeleton animation="pulse" variant="rectangular" width={"100%"} height={"40vh"} />
@@ -513,47 +630,219 @@ export default function ProgramDetails() {
                     justifyContent: "center",
                 }}
             >
-                <Box className={styles.Modal}>
-                    {/* Header Section */}
-                    <Box className={styles.CloseButton}>
-                        <IconButton onClick={handleManualModalClose}>
-                            <CloseIcon sx={{ color: "#fff" }} />
+                <Box
+                    sx={{
+                        position: "relative",
+                        width: "90%",
+                        maxWidth: 500,
+                        bgcolor: "background.paper",
+                        borderRadius: 1,
+                        boxShadow: 24,
+                        overflow: "hidden",
+                    }}
+                >
+                    {/* Header Section with Gradient */}
+                    <Box
+                        sx={{
+                            background: "linear-gradient(135deg, #009647 0%, #00b359 100%)",
+                            color: "white",
+                            p: 3,
+                            position: "relative",
+                        }}
+                    >
+                        <IconButton
+                            onClick={handleManualModalClose}
+                            sx={{
+                                position: "absolute",
+                                top: 8,
+                                right: 8,
+                                color: "white",
+                                "&:hover": {
+                                    backgroundColor: "rgba(255, 255, 255, 0.1)",
+                                },
+                            }}
+                        >
+                            <CloseIcon />
                         </IconButton>
+
+                        <Box display="flex" alignItems="center" gap={2}>
+                            <Box
+                                sx={{
+                                    p: 1.5,
+                                    borderRadius: "50%",
+                                    backgroundColor: "rgba(255, 255, 255, 0.15)",
+                                    backdropFilter: "blur(10px)",
+                                }}
+                            >
+                                <SiAuthelia size={32} color="white" />
+                            </Box>
+                            <Box>
+                                <Typography variant="h5" component="div" sx={{ fontWeight: 600, mb: 0.5 }}>
+                                    Manual Authentication
+                                </Typography>
+                                <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                                    Verify participant identity
+                                </Typography>
+                            </Box>
+                        </Box>
                     </Box>
 
-                    <Box p={3}>
+                    {/* Content Section */}
+                    <Box p={4}>
+                        {/* User Profile Section */}
                         <Box
-                            display="flex"
-                            gap={2}
-                            // justifyContent=" center"
-                            alignItems={"center"}
-                            mb={2}
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 3,
+                                p: 3,
+                                backgroundColor: "grey.50",
+                                borderRadius: 2,
+                                mb: 3,
+                                border: "1px solid",
+                                borderColor: "grey.200",
+                            }}
                         >
-                            <SiAuthelia size={40} color="#009647" />
-                            <Typography variant="h6" component="div" gutterBottom sx={{ fontWeight: 500 }}>
-                                Manual Authentication
-                            </Typography>
+                            {/* User Avatar/Image */}
+                            <Box
+                                sx={{
+                                    position: "relative",
+                                    flexShrink: 0,
+                                }}
+                            >
+                                {activeUser?.imageUrl ? (
+                                    <Box
+                                        sx={{
+                                            width: 170,
+                                            height: 170,
+                                            borderRadius: "50%",
+                                            overflow: "hidden",
+                                            border: "1px solid",
+                                            borderColor: "primary.main",
+                                            boxShadow: 1,
+                                            position: "relative",
+                                        }}
+                                    >
+                                        <Image
+                                            src={convertDriveLinkToDirectViewUrl(activeUser.imageUrl)}
+                                            alt="Participant Profile"
+                                            fill
+                                            unoptimized
+                                            style={{
+                                                objectFit: "cover",
+                                            }}
+                                        />
+                                    </Box>
+                                ) : (
+                                    <Box
+                                        sx={{
+                                            width: 100,
+                                            height: 100,
+                                            borderRadius: "50%",
+                                            backgroundColor: "primary.main",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            border: "1px solid",
+                                            borderColor: "primary.light",
+                                            boxShadow: 1,
+                                        }}
+                                    >
+                                        <Typography
+                                            variant="h3"
+                                            sx={{
+                                                color: "white",
+                                                fontWeight: 600,
+                                            }}
+                                        >
+                                            {(activeUser?.fullName ||
+                                                activeUser?.metadata?.beneficiaryName ||
+                                                "?")[0]?.toUpperCase()}
+                                        </Typography>
+                                    </Box>
+                                )}
+                            </Box>
+
+                            {/* User Details */}
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                                <Typography
+                                    variant="h6"
+                                    sx={{
+                                        fontWeight: 600,
+                                        mb: 0.5,
+                                        color: "text.primary",
+                                    }}
+                                >
+                                    {activeUser?.fullName ||
+                                        activeUser?.metadata?.beneficiaryName ||
+                                        "Unknown Participant"}
+                                </Typography>
+
+                                <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+                                    {activeUser?.uin && (
+                                        <Typography variant="body2" color="text.secondary">
+                                            <strong>UIN:</strong> {activeUser.uin}
+                                        </Typography>
+                                    )}
+                                    {activeUser?.vid && (
+                                        <Typography variant="body2" color="text.secondary">
+                                            <strong>VID:</strong> {activeUser.vid}
+                                        </Typography>
+                                    )}
+                                </Box>
+                            </Box>
                         </Box>
 
-                        <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-                            Would you like to authenticate{" "}
-                            <Typography component="span" color="text.primary" fontWeight="500">
-                                {activeUser?.metadata?.beneficiaryName}
-                            </Typography>{" "}
-                            manually?
-                        </Typography>
+                        {/* Authentication Confirmation */}
+                        <Box
+                            sx={{
+                                textAlign: "center",
+                                mb: 4,
+                            }}
+                        >
+                            <Typography variant="body1" color="text.secondary" sx={{ mb: 3, lineHeight: 1.6 }}>
+                                You are about to manually authenticate{" "}
+                                <Typography component="span" color="primary.main" fontWeight="600">
+                                    {activeUser?.fullName ||
+                                        activeUser?.metadata?.beneficiaryName ||
+                                        "this participant"}
+                                </Typography>
+                            </Typography>
 
-                        <Divider sx={{ my: 2 }} />
+                            {/* Warning Notice */}
+                            <Box
+                                sx={{
+                                    backgroundColor: "background.default",
+                                    borderRadius: 1,
+                                    borderColor: "warning.main",
+                                    mb: 3,
+                                }}
+                            >
+                                <Typography variant="body2" color="warning.dark">
+                                    This action will mark them as eligible for program access.
+                                </Typography>
+                            </Box>
+                        </Box>
 
+                        {/* Action Buttons */}
                         <Box
                             sx={{
                                 display: "flex",
                                 gap: 2,
                                 justifyContent: "flex-end",
-                                mt: 3,
                             }}
                         >
-                            <Button variant="outlined" onClick={handleManualModalClose} sx={{ minWidth: 100 }}>
+                            <Button
+                                variant="outlined"
+                                onClick={handleManualModalClose}
+                                sx={{
+                                    minWidth: 100,
+                                    height: 36,
+                                    borderRadius: 1,
+                                    textTransform: "none",
+                                }}
+                                disabled={isAttendeeManuallyAuth}
+                            >
                                 Cancel
                             </Button>
                             <Button
@@ -562,26 +851,61 @@ export default function ProgramDetails() {
                                 onClick={() => handleButtonClick(activeUser)}
                                 sx={{
                                     minWidth: 100,
-                                    bgcolor: "success.main",
+                                    height: 36,
+                                    borderRadius: 1,
+                                    textTransform: "none",
+                                    bgcolor: "primary.main",
+                                    boxShadow: 3,
                                     "&:hover": {
-                                        bgcolor: "success.dark",
+                                        bgcolor: "primary.dark",
+                                        boxShadow: 4,
+                                    },
+                                    "&:disabled": {
+                                        bgcolor: "primary.light",
                                     },
                                 }}
                             >
-                                Authenticate
+                                {isAttendeeManuallyAuth ? (
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                        <CircularProgress size={20} color="inherit" />
+                                        <span>Authenticating...</span>
+                                    </Box>
+                                ) : (
+                                    <>
+                                        <SiAuthelia size={18} style={{ marginRight: 8 }} />
+                                        Authenticate
+                                    </>
+                                )}
                             </Button>
                         </Box>
 
                         {/* Loading Progress */}
-                        {isLoading && (
-                            <Box sx={{ mt: 2 }}>
+                        {isAttendeeManuallyAuth && (
+                            <Box sx={{ mt: 3 }}>
                                 <LinearProgress
                                     sx={{
                                         width: "100%",
-                                        height: "4px",
-                                        borderRadius: "2px",
+                                        height: 6,
+                                        borderRadius: 3,
+                                        backgroundColor: "success.light",
+                                        "& .MuiLinearProgress-bar": {
+                                            backgroundColor: "success.main",
+                                            borderRadius: 3,
+                                        },
                                     }}
                                 />
+                                <Typography
+                                    variant="caption"
+                                    color="text.secondary"
+                                    sx={{
+                                        display: "block",
+                                        textAlign: "center",
+                                        mt: 1,
+                                        fontStyle: "italic",
+                                    }}
+                                >
+                                    Processing authentication request...
+                                </Typography>
                             </Box>
                         )}
                     </Box>

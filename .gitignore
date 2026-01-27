@@ -32,6 +32,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# claude
+.claude
+
 # typescript
 *.tsbuildinfo
 
@@ -78,3 +81,5 @@ yarn-error.log*
 update_routes.sh
 patterns.txt
 .qodo
+
+docs/
