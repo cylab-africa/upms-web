@@ -42,8 +42,10 @@ import {
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
 import Image from "next/image";
-import { MdOutlineFileUpload } from "react-icons/md";
+import { MdOutlineFileUpload, MdFace } from "react-icons/md";
 import UploadParticipants from "../../../components/UploadParticipants";
+import FaceEnrollmentModal from "../../../components/FaceAuth/FaceEnrollmentModal";
+import FaceVerificationModal from "../../../components/FaceAuth/FaceVerificationModal";
 
 export default function ProgramDetails() {
     const router = useRouter();
@@ -60,6 +62,10 @@ export default function ProgramDetails() {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [selectedRow, setSelectedRow] = useState();
     const [modifiedSubsidies, setModifiedSubsidies] = useState([]);
+
+    const [openFaceEnrollModal, setOpenFaceEnrollModal] = useState(false);
+    const [openFaceVerifyModal, setOpenFaceVerifyModal] = useState(false);
+    const [faceAuthActiveUser, setFaceAuthActiveUser] = useState({});
 
     const { isLoading: isProgramLoading } = useGetProgramsQuery();
     const { data: mosipSecret } = useGetMosipSecretsQuery();
@@ -310,6 +316,30 @@ export default function ProgramDetails() {
         }
     };
 
+    const handleFaceEnrollOpen = () => {
+        setFaceAuthActiveUser({});
+        setOpenFaceEnrollModal(true);
+    };
+
+    const handleFaceVerifyOpen = (params) => {
+        return () => {
+            setFaceAuthActiveUser(params.row);
+            setOpenFaceVerifyModal(true);
+        };
+    };
+
+    const handleFaceEnrollClose = (event, reason) => {
+        if (reason !== "backdropClick") {
+            setOpenFaceEnrollModal(false);
+        }
+    };
+
+    const handleFaceVerifyClose = (event, reason) => {
+        if (reason !== "backdropClick") {
+            setOpenFaceVerifyModal(false);
+        }
+    };
+
     const headCells = [
         {
             field: "fullName",
@@ -345,126 +375,34 @@ export default function ProgramDetails() {
             headerAlign: "center",
         },
         {
-            field: "biometric_auth",
-            // width: 250,
-            flex: 1,
-            type: "actions",
-            headerName: "Biometric Auth",
-            headerAlign: "center",
-            align: "center",
-            getActions: (params) => {
-                const isBiometricallyAuthenticated = params.row.is_authenticated;
-
-                if (isBiometricallyAuthenticated) {
-                    return [
-                        <Tooltip title="Authentication with MOSIP" key={params.id}>
-                            <GridActionsCellItem
-                                icon={<FaFingerprint size={24} />}
-                                label="Authenticate"
-                                key={params.id}
-                                disabled
-                            />
-                        </Tooltip>,
-                    ];
-                } else {
-                    return [
-                        <Tooltip title="Authentication with MOSIP" key={params.id}>
-                            <GridActionsCellItem
-                                icon={<FaFingerprint size={24} color="#555" />}
-                                label="Authenticate"
-                                key={params.id}
-                                onClick={authenticateUser(params)}
-                            />
-                        </Tooltip>,
-                    ];
-                }
-            },
-        },
-        {
-            field: "manual_auth",
-            // width: 250,
-            flex: 1,
-            type: "actions",
-            headerName: "Manual Auth",
-            headerAlign: "center",
-            align: "center",
-            getActions: (params) => {
-                const isManuallyAuthenticated = params.row.is_authenticated;
-
-                if (isManuallyAuthenticated) {
-                    return [
-                        <Tooltip title="Manual Authentication" key={params.id}>
-                            <GridActionsCellItem
-                                icon={<SiAuthelia size={24} />}
-                                label="Manual Authentication"
-                                key={params.id}
-                                disabled
-                            />
-                        </Tooltip>,
-                    ];
-                } else {
-                    return [
-                        <Tooltip title="Manual Authentication" key={params.id}>
-                            <GridActionsCellItem
-                                icon={<SiAuthelia size={24} color="#555" />}
-                                label="Manual Authentication"
-                                key={params.id}
-                                onClick={manuallyAuthenticateUser(params)}
-                            />
-                        </Tooltip>,
-                    ];
-                }
-            },
-        },
-        {
-            field: "auth_type",
-            headerName: "Auth-Type",
-            flex: 1,
+            field: "is_authenticated",
+            headerName: "Status",
+            flex: 0.8,
             headerAlign: "center",
             align: "center",
             renderCell: (params) => {
-                const authType = params.row.auth_type;
-                const isBiometric = authType === "MOSIP";
-                const isManual = authType === "MANUAL";
-                const label = isBiometric ? "Biometric" : isManual ? "Manual" : "N/A";
-
+                const isAuth = params.row.is_authenticated;
                 return (
                     <Chip
-                        label={label}
+                        label={isAuth ? "Authenticated" : "Pending"}
                         size="small"
                         sx={{
-                            minWidth: 80,
                             fontWeight: 600,
                             fontSize: "0.75rem",
-                            height: 28,
-                            "& .MuiChip-label": {
-                                px: 2,
-                            },
-                            ...(isBiometric && {
-                                backgroundColor: (theme) => alpha(theme.palette.success.main, 0.15),
-                                color: "success.dark",
-                                border: "1.5px solid",
-                                borderColor: "success.main",
-                                "&:hover": {
-                                    backgroundColor: (theme) => alpha(theme.palette.success.main, 0.25),
-                                },
-                            }),
-                            ...(isManual && {
-                                backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.15),
-                                color: "warning.dark",
-                                border: "1.5px solid",
-                                borderColor: "warning.main",
-                                "&:hover": {
-                                    backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.25),
-                                },
-                            }),
-                            ...(!isBiometric &&
-                                !isManual && {
-                                    backgroundColor: (theme) => alpha(theme.palette.grey[500], 0.15),
-                                    color: "text.secondary",
-                                    border: "1.5px solid",
-                                    borderColor: "grey.400",
-                                }),
+                            height: 26,
+                            ...(isAuth
+                                ? {
+                                      backgroundColor: (theme) => alpha(theme.palette.success.main, 0.12),
+                                      color: "success.dark",
+                                      border: "1px solid",
+                                      borderColor: "success.main",
+                                  }
+                                : {
+                                      backgroundColor: (theme) => alpha(theme.palette.warning.main, 0.12),
+                                      color: "warning.dark",
+                                      border: "1px solid",
+                                      borderColor: "warning.main",
+                                  }),
                         }}
                     />
                 );
@@ -477,27 +415,59 @@ export default function ProgramDetails() {
             headerAlign: "center",
             align: "center",
             flex: 1,
-            getActions: (params) => [
-                <GridActionsCellItem
-                    icon={
-                        <Tooltip title="View Details">
-                            <BsEye size={18} />
-                        </Tooltip>
-                    }
-                    label="View Details"
-                    onClick={() => {
-                        handleViewClick(params.row);
-                    }}
-                    key={params.id}
-                    sx={{
-                        color: "primary.main",
-                        "&:hover": {
-                            backgroundColor: "primary.light",
-                            color: "white",
-                        },
-                    }}
-                />,
-            ],
+            getActions: (params) => {
+                const isAuthenticated = params.row.is_authenticated;
+
+                const actions = [
+                    <GridActionsCellItem
+                        icon={
+                            <Tooltip title="View Details">
+                                <BsEye size={18} />
+                            </Tooltip>
+                        }
+                        label="View Details"
+                        onClick={() => {
+                            handleViewClick(params.row);
+                        }}
+                        key={`view-${params.id}`}
+                        sx={{
+                            color: "primary.main",
+                            "&:hover": {
+                                backgroundColor: "primary.light",
+                                color: "white",
+                            },
+                        }}
+                    />,
+                ];
+
+                if (!isAuthenticated) {
+                    actions.push(
+                        <GridActionsCellItem
+                            icon={<FaFingerprint size={18} />}
+                            label="Biometric Auth (MOSIP)"
+                            onClick={authenticateUser(params)}
+                            showInMenu
+                            key={`biometric-${params.id}`}
+                        />,
+                        <GridActionsCellItem
+                            icon={<SiAuthelia size={18} />}
+                            label="Manual Auth"
+                            onClick={manuallyAuthenticateUser(params)}
+                            showInMenu
+                            key={`manual-${params.id}`}
+                        />,
+                        <GridActionsCellItem
+                            icon={<MdFace size={18} />}
+                            label="Verify Face"
+                            onClick={handleFaceVerifyOpen(params)}
+                            showInMenu
+                            key={`face-verify-${params.id}`}
+                        />,
+                    );
+                }
+
+                return actions;
+            },
         },
     ];
 
@@ -541,14 +511,28 @@ export default function ProgramDetails() {
             title={program?.name}
         >
             <Box display={"flex"} alignItems={"center"} mb={2} justifyContent={"space-between"}>
-                <ModalButton
-                    variant={"outlined"}
-                    text="Manage Program"
-                    width={"720px"}
-                    startIcon={<InfoOutlined size={20} />}
-                >
-                    <ProgramDetailsModal eventDetails={program} attendees={beneficiaries} />
-                </ModalButton>
+                <Box display="flex" gap={2} alignItems="center">
+                    <ModalButton
+                        variant={"outlined"}
+                        text="Manage Program"
+                        width={"720px"}
+                        startIcon={<InfoOutlined size={20} />}
+                    >
+                        <ProgramDetailsModal eventDetails={program} attendees={beneficiaries} />
+                    </ModalButton>
+                    <Button
+                        variant="outlined"
+                        startIcon={<MdFace size={20} />}
+                        onClick={handleFaceEnrollOpen}
+                        sx={{
+                            textTransform: "none",
+                            borderRadius: 1,
+                            fontWeight: 600,
+                        }}
+                    >
+                        Enroll Face
+                    </Button>
+                </Box>
                 <Box display="flex" gap={2}>
                     <ModalButton
                         text="Upload Participants"
@@ -610,7 +594,7 @@ export default function ProgramDetails() {
                                     userId: activeUser?._id,
                                     programId: programId,
                                     authenticator: currentUserID,
-                                })
+                                }),
                             )}`}
                             title="MOSIP Middleware"
                         ></iframe>
@@ -911,6 +895,22 @@ export default function ProgramDetails() {
                     </Box>
                 </Box>
             </Modal>
+
+            {/* Face Enrollment Modal */}
+            <FaceEnrollmentModal
+                open={openFaceEnrollModal}
+                onClose={handleFaceEnrollClose}
+                user={faceAuthActiveUser}
+                programId={programId}
+            />
+
+            {/* Face Verification Modal */}
+            <FaceVerificationModal
+                open={openFaceVerifyModal}
+                onClose={handleFaceVerifyClose}
+                user={faceAuthActiveUser}
+                programId={programId}
+            />
         </Layout>
     );
 }

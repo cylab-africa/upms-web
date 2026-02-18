@@ -3,7 +3,6 @@ import { Divider } from "@mui/material";
 import ResponsiveAppBar from "@mui/material/AppBar";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
-import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
@@ -71,96 +70,94 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
     return (
         <>
             <ResponsiveAppBar position="sticky" top={0} sx={{ backgroundColor: "primary.main", py: 0.5 }}>
-                <Container maxWidth="xl" disableGutters sx={{ px: { xs: 1.5, xxl: 0 } }}>
-                    <Toolbar disableGutters sx={{ justifyContent: "space-between" }}>
-                        <Typography
-                            variant="h6"
-                            noWrap
-                            component="a"
-                            sx={{
-                                fontSize: { xs: "1rem", xl: "1.1rem" },
-                                textTransform: "uppercase",
-                            }}
-                        >
-                            {title}
-                        </Typography>
-                        <Box sx={{ flexGrow: 0 }}>
-                            <Tooltip title="Open settings">
+                <Toolbar sx={{ justifyContent: "space-between", px: { xs: 1.5, sm: 2, md: 3 } }}>
+                    <Typography
+                        variant="h6"
+                        noWrap
+                        component="a"
+                        sx={{
+                            fontSize: { xs: "1rem", xl: "1.1rem" },
+                            textTransform: "uppercase",
+                        }}
+                    >
+                        {title}
+                    </Typography>
+                    <Box sx={{ flexGrow: 0 }}>
+                        <Tooltip title="Open settings">
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 1,
+                                }}
+                            >
                                 <Box
-                                    sx={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        gap: 1,
-                                    }}
+                                    display={"flex"}
+                                    alignItems={"flex-end"}
+                                    flexDirection={"column"}
+                                    sx={{ display: { xs: "none", md: "flex" } }}
                                 >
-                                    <Box
-                                        display={"flex"}
-                                        alignItems={"flex-end"}
-                                        flexDirection={"column"}
-                                        sx={{ display: { xs: "none", md: "flex" } }}
-                                    >
-                                        <Typography variant="link">{email}</Typography>
-                                        {role && (
-                                            <Box
-                                                component={"div"}
-                                                sx={{
-                                                    padding: "0 8px",
-                                                    width: "fit-content",
-                                                    borderRadius: "20px",
-                                                    fontSize: "12px",
-                                                    border: "1px solid #fff",
-                                                }}
-                                            >
-                                                {userRole}
-                                            </Box>
-                                        )}
-                                    </Box>
-                                    <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                                        <Avatar
+                                    <Typography variant="link">{email}</Typography>
+                                    {role && (
+                                        <Box
+                                            component={"div"}
                                             sx={{
-                                                width: 50,
-                                                height: 50,
-                                                fontSize: 16,
+                                                padding: "0 8px",
+                                                width: "fit-content",
+                                                borderRadius: "20px",
+                                                fontSize: "12px",
+                                                border: "1px solid #fff",
                                             }}
                                         >
-                                            {initials.toUpperCase()}
-                                        </Avatar>
-                                    </IconButton>
+                                            {userRole}
+                                        </Box>
+                                    )}
                                 </Box>
-                            </Tooltip>
-                            <Menu
-                                sx={{ mt: "45px" }}
-                                id="menu-appbar"
-                                anchorEl={anchorElUser}
-                                anchorOrigin={{
-                                    vertical: "top",
-                                    horizontal: "right",
-                                }}
-                                keepMounted
-                                transformOrigin={{
-                                    vertical: "top",
-                                    horizontal: "right",
-                                }}
-                                open={Boolean(anchorElUser)}
-                                onClose={handleCloseUserMenu}
-                            >
-                                <MenuItem key="changePassword" onClick={handleChangePasswordClick}>
-                                    <ChangeCircleOutlined color="primary" />
-                                    <Typography sx={{ marginLeft: 1 }} textAlign="center">
-                                        Change Password
-                                    </Typography>
-                                </MenuItem>
-                                <Divider />
-                                <MenuItem key="logout" onClick={handleLogoutClick}>
-                                    <AiOutlineLogout color="red" />
-                                    <Typography sx={{ marginLeft: 1 }} textAlign="center">
-                                        Logout
-                                    </Typography>
-                                </MenuItem>
-                            </Menu>
-                        </Box>
-                    </Toolbar>
-                </Container>
+                                <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
+                                    <Avatar
+                                        sx={{
+                                            width: 50,
+                                            height: 50,
+                                            fontSize: 16,
+                                        }}
+                                    >
+                                        {initials.toUpperCase()}
+                                    </Avatar>
+                                </IconButton>
+                            </Box>
+                        </Tooltip>
+                        <Menu
+                            sx={{ mt: "45px" }}
+                            id="menu-appbar"
+                            anchorEl={anchorElUser}
+                            anchorOrigin={{
+                                vertical: "top",
+                                horizontal: "right",
+                            }}
+                            keepMounted
+                            transformOrigin={{
+                                vertical: "top",
+                                horizontal: "right",
+                            }}
+                            open={Boolean(anchorElUser)}
+                            onClose={handleCloseUserMenu}
+                        >
+                            <MenuItem key="changePassword" onClick={handleChangePasswordClick}>
+                                <ChangeCircleOutlined color="primary" />
+                                <Typography sx={{ marginLeft: 1 }} textAlign="center">
+                                    Change Password
+                                </Typography>
+                            </MenuItem>
+                            <Divider />
+                            <MenuItem key="logout" onClick={handleLogoutClick}>
+                                <AiOutlineLogout color="red" />
+                                <Typography sx={{ marginLeft: 1 }} textAlign="center">
+                                    Logout
+                                </Typography>
+                            </MenuItem>
+                        </Menu>
+                    </Box>
+                </Toolbar>
             </ResponsiveAppBar>
 
             {/* Change Password Modal */}
