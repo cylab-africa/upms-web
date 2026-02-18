@@ -1,4 +1,4 @@
-import { Email, Lock, Visibility, VisibilityOff } from "@mui/icons-material";
+import { ArrowBack, Email, Lock, Visibility, VisibilityOff } from "@mui/icons-material";
 import {
     Box,
     CircularProgress,
@@ -322,7 +322,7 @@ export default function Login() {
                                                 id="email"
                                                 name="email"
                                                 type="email"
-                                                placeholder="you@example.com"
+                                                placeholder="Enter your email"
                                                 fullWidth
                                                 label="Email Address"
                                                 required
@@ -453,6 +453,19 @@ export default function Login() {
                                                 )}
                                             </Button>
                                         </Box>
+                                        <Link href="/">
+                                            <Box
+                                                sx={{
+                                                    display: "flex",
+                                                    justifyContent: "center",
+                                                    mt: 4,
+                                                    alignItems: "end",
+                                                }}
+                                            >
+                                                <ArrowBack sx={{ fontSize: 16, color: "text.secondary", mr: 1 }} />
+                                                Back to home
+                                            </Box>
+                                        </Link>
                                     </Box>
                                 </Grid>
                             </Grid>

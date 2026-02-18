@@ -41,14 +41,15 @@ export default function FaceVerificationModal({ open, onClose, user, programId }
             }).unwrap();
 
             const data = result.data || result;
+            const verification = data.verificationResult || data;
             setVerificationResult({
-                similarityScore: data.confidence,
-                isMatch: data.verified || data.match_found,
+                similarityScore: verification.confidence,
+                isMatch: verification.verified || verification.match_found,
             });
 
-            if (data.verified || data.match_found) {
+            if (verification.verified || verification.match_found) {
                 NotificationManager.notify({
-                    message: result.message || "Face verification successful!",
+                    message: result.message || data.message || "Face verification successful!",
                     type: "success",
                 });
             } else {
