@@ -1,39 +1,96 @@
 import { CalendarToday, Circle, Schedule } from "@mui/icons-material";
-import { Box, Card, CardContent, Chip, Paper, Stack, Typography } from "@mui/material";
+import { Badge, Box, Card, CardContent, Chip, Paper, Stack, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { PickersDay } from "@mui/x-date-pickers/PickersDay";
 import dayjs from "dayjs";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useSelector } from "react-redux";
+import { selectCurrentRole } from "../../lib/features/auth/authSlice";
+
+const HighlightedDay = ({ day, outsideCurrentMonth, programDates, theme, ...other }) => {
+    const hasProgram = !outsideCurrentMonth && programDates.has(day.format("YYYY-MM-DD"));
+
+    return (
+        <Badge
+            key={day.toString()}
+            overlap="circular"
+            variant="dot"
+            invisible={!hasProgram}
+            sx={{
+                "& .MuiBadge-dot": {
+                    backgroundColor: theme.palette.primary.main,
+                    width: 6,
+                    height: 6,
+                    minWidth: 6,
+                    bottom: 2,
+                },
+            }}
+        >
+            <PickersDay {...other} outsideCurrentMonth={outsideCurrentMonth} day={day} />
+        </Badge>
+    );
+};
+
+const getStatusColor = (status, theme) => {
+    switch (status) {
+        case "Ongoing":
+            return { bg: theme.palette.success.main, text: "#fff" };
+        case "Upcoming":
+            return { bg: alpha(theme.palette.info.main, 0.15), text: theme.palette.info.main };
+        default:
+            return { bg: theme.palette.grey[300], text: theme.palette.grey[700] };
+    }
+};
 
 const ProgramsByDate = ({ programs = [] }) => {
     const theme = useTheme();
     const [selectedDate, setSelectedDate] = useState(dayjs());
     const today = dayjs();
 
+    const role = useSelector(selectCurrentRole);
+    const userRole = role === "event_admin" ? "program_admin" : role;
+
+    // Build a Set of date strings that have programs for calendar dot indicators
+    const programDates = useMemo(() => {
+        const dates = new Set();
+        programs?.forEach((p) => {
+            dates.add(dayjs(p.startDate).format("YYYY-MM-DD"));
+        });
+        return dates;
+    }, [programs]);
+
     const handleDateChange = (newDate) => {
         setSelectedDate(newDate);
     };
 
-    const isPastEvent = (date) => {
-        return dayjs(date).isBefore(today, "day");
+    const getStatus = (program) => {
+        if (program.isClosed) return "Closed";
+        const end = dayjs(program.endDate);
+        if (end.isBefore(today, "day")) return "Ended";
+        const start = dayjs(program.startDate);
+        if (start.isAfter(today, "day")) return "Upcoming";
+        return "Ongoing";
     };
 
     const formatTime = (dateStr) => {
         return dayjs(dateStr).format("hh:mm A");
     };
 
-    const getFilteredPrograms = () => {
-        return programs?.filter((program) => {
-            const programDate = dayjs(program.startDate);
-            return programDate.format("YYYY-MM-DD") === selectedDate.format("YYYY-MM-DD");
-        });
-    };
+    const filteredPrograms = useMemo(() => {
+        const dateStr = selectedDate.format("YYYY-MM-DD");
+        return (
+            programs?.filter((program) => {
+                return dayjs(program.startDate).format("YYYY-MM-DD") === dateStr;
+            }) || []
+        );
+    }, [programs, selectedDate]);
 
-    const filteredPrograms = getFilteredPrograms();
+    const renderDay = (props) => <HighlightedDay {...props} programDates={programDates} theme={theme} />;
 
     return (
         <Paper
@@ -70,6 +127,7 @@ const ProgramsByDate = ({ programs = [] }) => {
                     <DateCalendar
                         value={selectedDate}
                         onChange={handleDateChange}
+                        slots={{ day: renderDay }}
                         sx={{
                             width: "100%",
                             maxHeight: "100%",
@@ -128,18 +186,16 @@ const ProgramsByDate = ({ programs = [] }) => {
                         },
                     }}
                 >
-                    {filteredPrograms?.length > 0 ? (
+                    {filteredPrograms.length > 0 ? (
                         <Stack spacing={2}>
-                            {filteredPrograms?.map((program) => {
-                                const isPast = isPastEvent(program.startDate);
-                                const statusColor = isPast
-                                    ? { bg: theme.palette.grey[300], text: theme.palette.grey[700] }
-                                    : { bg: theme.palette.success.main, text: "#fff" };
+                            {filteredPrograms.map((program) => {
+                                const status = getStatus(program);
+                                const statusColor = getStatusColor(status, theme);
 
                                 return (
                                     <Link
                                         key={program._id}
-                                        href={`/admin/programs/${program._id}`}
+                                        href={`/${encodeURIComponent(userRole)}/programs/${program._id}`}
                                         style={{ textDecoration: "none" }}
                                     >
                                         <Card
@@ -179,13 +235,14 @@ const ProgramsByDate = ({ programs = [] }) => {
                                                                 <Circle
                                                                     sx={{
                                                                         fontSize: "10px !important",
-                                                                        color: !isPast
-                                                                            ? "white !important"
-                                                                            : "text.secondary",
+                                                                        color:
+                                                                            status === "Ongoing"
+                                                                                ? "white !important"
+                                                                                : "inherit",
                                                                     }}
                                                                 />
                                                             }
-                                                            label={isPast ? "Closed" : "Ongoing"}
+                                                            label={status}
                                                             size="small"
                                                             sx={{
                                                                 backgroundColor: statusColor.bg,

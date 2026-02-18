@@ -92,7 +92,7 @@ const ProgramsByStatus = ({ programs }) => {
                     </Box>
                     <Box>
                         <Typography variant="h6" fontWeight={600} color="text.primary">
-                            Administered Programs
+                            Recent Programs
                         </Typography>
                     </Box>
                 </Stack>
