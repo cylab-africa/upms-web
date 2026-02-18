@@ -222,21 +222,6 @@ export default function FaceVerificationModal({ open, onClose, user, programId }
                                 )}
                             </Box>
                         </Box>
-                        {/* <Chip
-                                               label="Face Registration"
-                                               size="small"
-                                               sx={{
-                                                   ml: "auto",
-                                                   backgroundColor: "rgba(255, 255, 255, 0.2)",
-                                                   color: "white",
-                                                   fontWeight: 700,
-                                                   fontSize: "0.65rem",
-                                                   height: 24,
-                                                   letterSpacing: 1,
-                                                   border: "1px solid rgba(255, 255, 255, 0.3)",
-                                                   alignSelf: "flex-end",
-                                               }}
-                                           /> */}
                     </Box>
                 </Box>
 

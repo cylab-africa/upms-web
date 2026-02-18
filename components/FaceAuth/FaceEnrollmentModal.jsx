@@ -1,6 +1,5 @@
 import { Close as CloseIcon } from "@mui/icons-material";
-import { Alert, Box, Chip, IconButton, LinearProgress, Modal, TextField, Typography } from "@mui/material";
-import Image from "next/image";
+import { Alert, Box, IconButton, LinearProgress, Modal, TextField, Typography } from "@mui/material";
 import { useState } from "react";
 import { MdFace } from "react-icons/md";
 import { useEnrollFaceMutation } from "../../lib/features/faceAuth/faceAuthApi";
