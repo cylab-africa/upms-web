@@ -1,4 +1,11 @@
-import { Close as CloseIcon, DeleteOutlined, InfoOutlined, Warning } from "@mui/icons-material";
+import {
+    Close as CloseIcon,
+    ContentCopy,
+    Check as CheckIcon,
+    DeleteOutlined,
+    InfoOutlined,
+    Warning,
+} from "@mui/icons-material";
 import {
     Avatar,
     Box,
@@ -21,7 +28,7 @@ import {
 import { alpha } from "@mui/material/styles";
 import { GridActionsCellItem } from "@mui/x-data-grid";
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BsEye } from "react-icons/bs";
 import { FaFingerprint } from "react-icons/fa";
 import { IoMdAdd } from "react-icons/io";
@@ -72,6 +79,14 @@ export default function ProgramDetails() {
     const [openFaceEnrollModal, setOpenFaceEnrollModal] = useState(false);
     const [openFaceVerifyModal, setOpenFaceVerifyModal] = useState(false);
     const [faceAuthActiveUser, setFaceAuthActiveUser] = useState({});
+    const [copiedEmail, setCopiedEmail] = useState(null);
+
+    const handleCopyEmail = useCallback((email) => {
+        navigator.clipboard.writeText(email).then(() => {
+            setCopiedEmail(email);
+            setTimeout(() => setCopiedEmail(null), 1500);
+        });
+    }, []);
 
     const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false);
     const [beneficiaryToDelete, setBeneficiaryToDelete] = useState(null);
@@ -403,10 +418,40 @@ export default function ProgramDetails() {
         {
             field: "email",
             headerName: "Email",
-            flex: 1.2,
+            flex: 1.4,
             headerAlign: "center",
             align: "center",
-            renderCell: (params) => (params.row.email ? params.row.email : "-"),
+            renderCell: (params) => {
+                const email = params.row.email;
+                if (!email) return "-";
+                const isCopied = copiedEmail === email;
+                return (
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                        <Typography variant="body2" noWrap sx={{ fontSize: "0.85rem" }}>
+                            {email}
+                        </Typography>
+                        <Tooltip title={isCopied ? "Copied!" : "Copy email"} arrow>
+                            <IconButton
+                                size="small"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleCopyEmail(email);
+                                }}
+                                sx={{
+                                    p: 0.4,
+                                    color: isCopied ? "success.main" : "action.active",
+                                    transition: "color 0.2s ease",
+                                    "&:hover": {
+                                        backgroundColor: "action.hover",
+                                    },
+                                }}
+                            >
+                                {isCopied ? <CheckIcon sx={{ fontSize: 16 }} /> : <ContentCopy sx={{ fontSize: 14 }} />}
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                );
+            },
         },
 
         {
