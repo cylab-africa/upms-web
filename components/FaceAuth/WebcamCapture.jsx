@@ -1,19 +1,27 @@
 import { useCallback, useRef, useState } from "react";
 import Webcam from "react-webcam";
-import { Box, Button, CircularProgress, Alert } from "@mui/material";
-import { CameraAlt } from "@mui/icons-material";
-import { WEBCAM_CONFIG } from "../../utils/faceAuthHelpers";
+import { Box, Button, CircularProgress, Alert, IconButton, Tooltip } from "@mui/material";
+import { CameraAlt, CameraswitchRounded } from "@mui/icons-material";
+import { WEBCAM_CONFIG, FACING_MODES } from "../../utils/faceAuthHelpers";
 
 export default function WebcamCapture({ onCapture, disabled = false, width, height }) {
     const webcamRef = useRef(null);
     const [isCameraReady, setIsCameraReady] = useState(false);
     const [cameraError, setCameraError] = useState(null);
+    const [facingMode, setFacingMode] = useState(WEBCAM_CONFIG.facingMode);
+
+    const isBackCamera = facingMode === FACING_MODES.BACK;
 
     const videoConstraints = {
         width: width || WEBCAM_CONFIG.width,
         height: height || WEBCAM_CONFIG.height,
-        facingMode: WEBCAM_CONFIG.facingMode,
+        facingMode,
     };
+
+    const handleToggleCamera = useCallback(() => {
+        setIsCameraReady(false);
+        setFacingMode((prev) => (prev === FACING_MODES.FRONT ? FACING_MODES.BACK : FACING_MODES.FRONT));
+    }, []);
 
     const handleCapture = useCallback(() => {
         if (webcamRef.current) {
@@ -71,6 +79,7 @@ export default function WebcamCapture({ onCapture, disabled = false, width, heig
                 )}
 
                 <Webcam
+                    key={facingMode}
                     ref={webcamRef}
                     audio={false}
                     screenshotFormat={WEBCAM_CONFIG.screenshotFormat}
@@ -83,7 +92,7 @@ export default function WebcamCapture({ onCapture, disabled = false, width, heig
                         height: "100%",
                         objectFit: "cover",
                     }}
-                    mirrored
+                    mirrored={!isBackCamera}
                 />
 
                 {/* Face guide overlay */}
@@ -107,6 +116,31 @@ export default function WebcamCapture({ onCapture, disabled = false, width, heig
                             }}
                         />
                     </Box>
+                )}
+
+                {/* Camera switch button */}
+                {isCameraReady && (
+                    <Tooltip title={isBackCamera ? "Switch to front camera" : "Switch to back camera"}>
+                        <IconButton
+                            onClick={handleToggleCamera}
+                            disabled={disabled}
+                            sx={{
+                                position: "absolute",
+                                top: 8,
+                                right: 8,
+                                zIndex: 2,
+                                color: "white",
+                                backgroundColor: "rgba(0, 0, 0, 0.45)",
+                                backdropFilter: "blur(4px)",
+                                "&:hover": {
+                                    backgroundColor: "rgba(0, 0, 0, 0.65)",
+                                },
+                                transition: "transform 0.3s ease",
+                            }}
+                        >
+                            <CameraswitchRounded />
+                        </IconButton>
+                    </Tooltip>
                 )}
             </Box>
 

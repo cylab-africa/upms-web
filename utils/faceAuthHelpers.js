@@ -1,10 +1,18 @@
 /**
+ * Camera facing modes
+ */
+export const FACING_MODES = {
+    FRONT: "user",
+    BACK: "environment",
+};
+
+/**
  * Webcam configuration constants
  */
 export const WEBCAM_CONFIG = {
     width: 640,
     height: 480,
-    facingMode: "user",
+    facingMode: FACING_MODES.FRONT,
     screenshotFormat: "image/jpeg",
     screenshotQuality: 0.92,
 };
