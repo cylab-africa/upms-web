@@ -23,14 +23,46 @@ export default function WebcamCapture({ onCapture, disabled = false, width, heig
         setFacingMode((prev) => (prev === FACING_MODES.FRONT ? FACING_MODES.BACK : FACING_MODES.FRONT));
     }, []);
 
+    // Guide oval dimensions (must match the overlay below)
+    const GUIDE_WIDTH = 200;
+    const GUIDE_HEIGHT = 260;
+    const GUIDE_PADDING = 40; // extra pixels around the guide for a natural crop
+
     const handleCapture = useCallback(() => {
-        if (webcamRef.current) {
-            const screenshot = webcamRef.current.getScreenshot();
-            if (screenshot && onCapture) {
-                onCapture(screenshot);
-            }
-        }
-    }, [onCapture]);
+        if (!webcamRef.current) return;
+        const screenshot = webcamRef.current.getScreenshot();
+        if (!screenshot || !onCapture) return;
+
+        // Crop the screenshot to the face guide region
+        const img = new window.Image();
+        img.onload = () => {
+            const videoW = videoConstraints.width;
+            const videoH = videoConstraints.height;
+
+            // The guide is centered in the video container
+            const cropW = GUIDE_WIDTH + GUIDE_PADDING * 2;
+            const cropH = GUIDE_HEIGHT + GUIDE_PADDING * 2;
+
+            // Scale from CSS pixels to actual image pixels
+            const scaleX = img.width / videoW;
+            const scaleY = img.height / videoH;
+
+            const sx = ((videoW - cropW) / 2) * scaleX;
+            const sy = ((videoH - cropH) / 2) * scaleY;
+            const sw = cropW * scaleX;
+            const sh = cropH * scaleY;
+
+            const canvas = document.createElement("canvas");
+            canvas.width = sw;
+            canvas.height = sh;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+
+            const croppedDataUrl = canvas.toDataURL(WEBCAM_CONFIG.screenshotFormat, WEBCAM_CONFIG.screenshotQuality);
+            onCapture(croppedDataUrl);
+        };
+        img.src = screenshot;
+    }, [onCapture, videoConstraints.width, videoConstraints.height]);
 
     const handleUserMedia = () => {
         setIsCameraReady(true);
@@ -109,8 +141,8 @@ export default function WebcamCapture({ onCapture, disabled = false, width, heig
                     >
                         <Box
                             sx={{
-                                width: 200,
-                                height: 260,
+                                width: GUIDE_WIDTH,
+                                height: GUIDE_HEIGHT,
                                 border: "2px dashed rgba(255,255,255,0.5)",
                                 borderRadius: "50%",
                             }}
