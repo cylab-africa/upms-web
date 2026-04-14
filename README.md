@@ -78,14 +78,13 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
 
 3. **Set up environment variables**
 
-    Create a `.env.local` file in the project root:
+    Copy the example file and fill in your values:
 
-    ```env
-    NEXT_PUBLIC_MAIN_API=https://example.com
-    NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://example.com/programs/mosip/callback
-    NEXT_PUBLIC_MIDDLEWARE_URL=https://example.com/
-    GOOGLE_CHAT_WEBHOOK_URL=<your-webhook-url>
+    ```bash
+    cp .env.example .env.local
     ```
+
+    See [Configuration & Environment Variables](#configuration--environment-variables) for descriptions of each variable.
 
 4. **Run the development server**
 
@@ -117,8 +116,15 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
 
 1. **Build the Docker image**
 
+    Pass your environment values as build arguments (`NEXT_PUBLIC_*` variables are inlined into the client bundle at build time):
+
     ```bash
-    docker build -t ceb-frontend:latest .
+    docker build \
+      --build-arg NEXT_PUBLIC_MAIN_API=https://your-api-domain.example.com \
+      --build-arg NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://your-api-domain.example.com/programs/mosip/callback \
+      --build-arg NEXT_PUBLIC_MIDDLEWARE_URL=https://your-middleware-domain.example.com/ \
+      --build-arg GOOGLE_CHAT_WEBHOOK_URL=<your-webhook-url> \
+      -t ceb-frontend:latest .
     ```
 
 2. **Run the container**
@@ -156,32 +162,37 @@ The project uses GitHub Actions for continuous integration and deployment:
 
 ### Kubernetes Deployment
 
-The application includes a Kubernetes manifest (`kubernetes-deployment.yaml`) for cluster deployment:
+The application includes a reference Kubernetes manifest (`kubernetes-deployment.yaml`).
 
-1. **Apply the manifest**
+> **Note**: The manifest contains deployment-specific values (namespace, ingress hostname, TLS secret name, image name). Update these for your own cluster before applying.
+
+1. **Edit the manifest** — update the following fields to match your environment:
+    - `namespace` → your target namespace
+    - `host` in the Ingress rules → your domain
+    - `secretName` in the TLS block → your TLS certificate secret
+    - `image` in the Deployment → your Docker image reference
+
+2. **Apply the manifest**
 
     ```bash
     kubectl apply -f kubernetes-deployment.yaml
     ```
 
-2. **Resources created**:
-    - **Service**: `ceb-frontend-service-prod` (ClusterIP, port 3000)
-    - **Deployment**: `ceb-frontend-deployment-prod` (1 replica)
-    - **Ingress**: Routes traffic from `example.com`
-    - **ServiceAccount**: `ceb-frontend-account`
-    - **Secret**: `ceb-frontend-secret-prod`
+3. **Resources created**:
+    - **Service**: ClusterIP on port 3000
+    - **Deployment**: 1 replica (scale as needed)
+    - **Ingress**: NGINX with TLS
+    - **ServiceAccount** and **Secret** for env vars
 
-3. **Resource Limits**:
+4. **Resource Limits**:
     - CPU: 100m
     - Memory: 300Mi request, 500Mi limit
-
-4. **Namespace**: `dhis-mosip`
 
 **Prerequisites for Kubernetes:**
 
 - Active Kubernetes cluster with NGINX Ingress Controller
-- TLS certificate secret (`mosip-tls-cert`)
-- Configured namespace (`dhis-mosip`)
+- TLS certificate secret in your namespace
+- `kubectl` configured for your cluster
 
 ---
 
@@ -201,9 +212,9 @@ The application includes a Kubernetes manifest (`kubernetes-deployment.yaml`) fo
 ### Production Environment
 
 ```env
-NEXT_PUBLIC_MAIN_API=https://example.com
-NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://example.com/programs/mosip/callback
-NEXT_PUBLIC_MIDDLEWARE_URL=https://example.com/
+NEXT_PUBLIC_MAIN_API=https://your-api-domain.example.com
+NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://your-api-domain.example.com/programs/mosip/callback
+NEXT_PUBLIC_MIDDLEWARE_URL=https://your-middleware-domain.example.com/
 NODE_ENV=production
 ```
 
@@ -212,7 +223,7 @@ NODE_ENV=production
 ```env
 NEXT_PUBLIC_MAIN_API=http://localhost:3000
 NEXT_PUBLIC_MOSIP_CALLBACK_URL=http://localhost:3000/programs/mosip/callback
-NEXT_PUBLIC_MIDDLEWARE_URL=https://example.com/
+NEXT_PUBLIC_MIDDLEWARE_URL=http://localhost:3001/
 ```
 
 ---
@@ -419,11 +430,24 @@ The application integrates with the backend API for:
 
 ## Contributing
 
-1. Follow the existing code structure and patterns
-2. Use Material-UI components consistently
-3. Implement proper error handling and loading states
-4. Test all functionality thoroughly
-5. Document any new features or changes
+Contributions are welcome! Here's how to get started:
+
+1. **Report bugs or request features** — open an issue on GitHub and include steps to reproduce (for bugs) or a clear use-case description (for features).
+
+2. **Submit a pull request**:
+    - Fork the repository and create a branch from `main`
+    - Follow the existing code structure and patterns
+    - Use Material-UI components consistently
+    - Implement proper error handling and loading states
+    - Test all functionality before submitting
+    - Open a PR with a clear description of what changed and why
+
+3. **Code conventions**:
+    - Components live in `components/`, pages in `pages/`
+    - State management via Redux Toolkit slices in `lib/features/`
+    - Use Axios instances from `lib/` for API calls, not raw `fetch`
+
+4. **Environment setup** — follow the [Getting Started](#getting-started) guide; use `.env.example` as your template.
 
 ---
 
@@ -443,4 +467,4 @@ The application integrates with the backend API for:
 
 ## License
 
-See [LICENSE](LICENSE) for details.
+This project is released under the [Unlicense](LICENSE) — it is free and unencumbered software released into the public domain. You may copy, modify, publish, use, or distribute it for any purpose without restriction.
