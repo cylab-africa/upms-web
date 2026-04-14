@@ -1,24 +1,26 @@
 FROM node:20-alpine
 
-# Create app directory
 WORKDIR /usr/src/app
 
-ENV NEXT_PUBLIC_MAIN_API=https://example.com
-ENV NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://example.com/programs/mosip/callback
-ENV NEXT_PUBLIC_MIDDLEWARE_URL=https://example.com/
-ENV GOOGLE_CHAT_WEBHOOK_URL=REMOVED
+# NEXT_PUBLIC_* vars are inlined into the client bundle at build time by Next.js.
+# They are not secrets — just API endpoint URLs — so it is safe to set them here.
+# To override for a different environment, pass --build-arg at docker build time.
+ARG NEXT_PUBLIC_MAIN_API=https://example.com
+ARG NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://example.com/programs/mosip/callback
+ARG NEXT_PUBLIC_MIDDLEWARE_URL=https://example.com/
 
+ENV NEXT_PUBLIC_MAIN_API=$NEXT_PUBLIC_MAIN_API
+ENV NEXT_PUBLIC_MOSIP_CALLBACK_URL=$NEXT_PUBLIC_MOSIP_CALLBACK_URL
+ENV NEXT_PUBLIC_MIDDLEWARE_URL=$NEXT_PUBLIC_MIDDLEWARE_URL
 
-# Install app dependencies
-# A wildcard is used to ensure both package.json AND package-lock.json are copied
-# where available (npm@5+)
+# GOOGLE_CHAT_WEBHOOK_URL is a server-side secret (no NEXT_PUBLIC_ prefix).
+# Do NOT set it here — inject it at runtime via Kubernetes secretRef.
+# Next.js reads it at request time, so Kubernetes injection works correctly.
+
 COPY package*.json ./
 
 RUN npm install --legacy-peer-deps
-# If you are building your code for production
-# RUN npm ci --only=production
 
-# Bundle app source
 COPY . .
 
 RUN npm run build
