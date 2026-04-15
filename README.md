@@ -33,7 +33,6 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
 - **Team Assignment**: Assign and manage coordinators and integrators for each program
 - **Beneficiary Management**: Handle beneficiary profiles, subsidies, and authentication
 - **Role-Based Access Control**: Support for Admin, Program Admin, Viewer, Coordinator, and Integrator roles
-- **Notifications**: Google Chat integration for demo request notifications
 - **Data Import**: Bulk import of beneficiaries and products via CSV files
 
 ---
@@ -123,9 +122,9 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
       --build-arg NEXT_PUBLIC_MAIN_API=https://your-api-domain.example.com \
       --build-arg NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://your-api-domain.example.com/programs/mosip/callback \
       --build-arg NEXT_PUBLIC_MIDDLEWARE_URL=https://your-middleware-domain.example.com/ \
-      --build-arg GOOGLE_CHAT_WEBHOOK_URL=<your-webhook-url> \
       -t ceb-frontend:latest .
     ```
+
 
 2. **Run the container**
 
@@ -145,20 +144,23 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
 
 ### CI/CD Pipeline (GitHub Actions)
 
-The project uses GitHub Actions for continuous integration and deployment:
+The project uses GitHub Actions for continuous integration and deployment. The included workflow (`.github/workflows/main.yml`) is configured for the reference deployment — adapt the trigger branch and image tags for your own setup.
 
-- **Trigger**: Push to `bridge-main` branch
+- **Trigger**: Push to the configured branch
 - **Actions**:
-    1. Build Docker image
-    2. Push to DockerHub with tags:
-        - `cylabinterop/ceb-frontend:staging`
-        - `cylabinterop/ceb-frontend:staging-<version>`
+    1. Build Docker image with `NEXT_PUBLIC_*` vars baked in via build args
+    2. Push to DockerHub
 
 **Required GitHub Secrets:**
 
-- `DOCKERHUB_USERNAME`
-- `DOCKERHUB_PASSWORD`
-- `IMAGE_NAME`
+| Secret | Description |
+|---|---|
+| `DOCKERHUB_USERNAME` | DockerHub account username |
+| `DOCKERHUB_PASSWORD` | DockerHub account password |
+| `IMAGE_NAME` | Target Docker image name |
+| `NEXT_PUBLIC_MAIN_API` | Backend API base URL (baked into the build) |
+| `NEXT_PUBLIC_MOSIP_CALLBACK_URL` | MOSIP callback URL (baked into the build) |
+| `NEXT_PUBLIC_MIDDLEWARE_URL` | Middleware service URL (baked into the build) |
 
 ### Kubernetes Deployment
 
@@ -205,7 +207,6 @@ The application includes a reference Kubernetes manifest (`kubernetes-deployment
 | `NEXT_PUBLIC_MAIN_API`           | Backend API base URL                                     | Yes      | -             |
 | `NEXT_PUBLIC_MOSIP_CALLBACK_URL` | MOSIP callback URL                                       | Yes      | -             |
 | `NEXT_PUBLIC_MIDDLEWARE_URL`     | Middleware service URL                                   | Yes      | -             |
-| `GOOGLE_CHAT_WEBHOOK_URL`        | Google Chat webhook for notifications (server-side only) | No       | -             |
 | `NODE_ENV`                       | Environment mode                                         | No       | `development` |
 | `PORT`                           | Application port                                         | No       | `3000`        |
 
@@ -247,7 +248,6 @@ NEXT_PUBLIC_MIDDLEWARE_URL=http://localhost:3001/
 | --------------- | ---------------------------- | ------------------------------------------------------- |
 | **Backend API** | Core data and business logic | [API Docs](https://example.com/api-docs/) |
 | **MOSIP**       | Identity verification        | [MOSIP Integration](https://docs.mosip.io)              |
-| **Google Chat** | Demo request notifications   | [Google Chat Setup](docs/GOOGLE-CHAT-NOTIFICATIONS.md)  |
 | **Middleware**  | Integration middleware       | Internal service                                        |
 
 ### Key Dependencies
@@ -347,11 +347,6 @@ ceb-frontend/
 - Role-based access control (Admin, Program Admin, Viewer, Coordinator, Integrator)
 - User status management (activate/deactivate)
 - Dynamic team management
-
-### Notifications & Integrations
-
-- Google Chat integration for demo request notifications
-- Real-time alerts with formatted cards
 
 ---
 
@@ -455,15 +450,11 @@ Contributions are welcome! Here's how to get started:
 
 - **Backend API**: [https://example.com](https://example.com)
 - **API Documentation**: [https://example.com/api-docs/](https://example.com/api-docs/)
-- **Google Chat Setup**: [docs/GOOGLE-CHAT-NOTIFICATIONS.md](docs/GOOGLE-CHAT-NOTIFICATIONS.md)
 - **Material-UI Docs**: [https://mui.com/](https://mui.com/)
 - **Redux Toolkit Docs**: [https://redux-toolkit.js.org/](https://redux-toolkit.js.org/)
 
 ---
 
-![System Architecture](./docs/system-architecure/image.png)
-
----
 
 ## License
 
