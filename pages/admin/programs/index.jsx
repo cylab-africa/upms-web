@@ -44,7 +44,7 @@ export default function ProgramsPage() {
             setSelectedProgram(row);
             setAuditLogsModalOpen(true);
         },
-        []
+        [],
     );
 
     const handleAuditLogsModalClose = () => {
@@ -80,9 +80,9 @@ export default function ProgramsPage() {
 
     const administerEvent = useCallback(
         (id) => {
-            router.push(`programs/${id}`);
+            router.push(`/admin/programs/${id}`);
         },
-        [router]
+        [router],
     );
 
     const EditEvent = useCallback(
@@ -90,7 +90,7 @@ export default function ProgramsPage() {
             setCurrentRow(row);
             setOpenModal(true);
         },
-        []
+        [],
     );
 
     const handleStatusModalOpen = () => {
@@ -106,7 +106,7 @@ export default function ProgramsPage() {
             setCurrentRow(row);
             handleStatusModalOpen();
         },
-        []
+        [],
     );
 
     const handleApproveButtonClick = async (row) => {

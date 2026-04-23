@@ -1,4 +1,4 @@
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell, CartesianGrid } from "recharts";
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Cell, CartesianGrid, LabelList } from "recharts";
 
 const ProgramStatusChart = ({ programs }) => {
     // Professional color palette
@@ -39,21 +39,27 @@ const ProgramStatusChart = ({ programs }) => {
         },
     ];
 
+    const maxCount = Math.max(...chartData.map((d) => d.count), 1);
+
     const CustomTooltip = ({ active, payload, label }) => {
         if (active && payload && payload.length) {
             const data = payload[0];
+            const total = programs?.numberOfPrograms || 1;
+            const percentage = ((data.value / total) * 100).toFixed(1);
             return (
                 <div
                     style={{
                         backgroundColor: "white",
-                        padding: "12px",
+                        padding: "12px 16px",
                         border: "1px solid #e0e0e0",
                         borderRadius: "8px",
                         boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
                     }}
                 >
                     <p style={{ margin: 0, fontWeight: 600, color: "#333" }}>{label}</p>
-                    <p style={{ margin: "4px 0 0 0", color: "#666" }}>Count: {data.value}</p>
+                    <p style={{ margin: "4px 0 0 0", color: "#666" }}>
+                        {data.value} {data.value === 1 ? "program" : "programs"} ({percentage}%)
+                    </p>
                 </div>
             );
         }
@@ -73,24 +79,29 @@ const ProgramStatusChart = ({ programs }) => {
                     <XAxis
                         dataKey="name"
                         axisLine={{ stroke: "#e0e0e0", strokeWidth: 1 }}
-                        tickLine={{ stroke: "#e0e0e0", strokeWidth: 1 }}
+                        tickLine={false}
                         tick={{ fontSize: 12, fill: "#666" }}
-                        angle={-45}
-                        textAnchor="end"
-                        height={60}
+                        interval={0}
                     />
                     <YAxis
                         axisLine={{ stroke: "#e0e0e0", strokeWidth: 1 }}
-                        tickLine={{ stroke: "#e0e0e0", strokeWidth: 1 }}
+                        tickLine={false}
                         tick={{ fontSize: 12, fill: "#666" }}
-                        width={40}
+                        width={35}
+                        allowDecimals={false}
+                        domain={[0, (dm) => Math.max(dm, 4)]}
                     />
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Bar dataKey="count" radius={[4, 4, 0, 0]} stroke="#e0e0e0" strokeWidth={1}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
+                    <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(0,0,0,0.04)" }} />
+                    <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={48}>
                         {chartData.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={entry.color} />
                         ))}
+                        <LabelList
+                            dataKey="count"
+                            position="top"
+                            style={{ fontSize: 12, fontWeight: 600, fill: "#555" }}
+                        />
                     </Bar>
                 </BarChart>
             </ResponsiveContainer>

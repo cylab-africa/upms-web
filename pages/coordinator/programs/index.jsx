@@ -37,9 +37,9 @@ export default function ProgramsPage() {
 
     const administerEvent = useCallback(
         (id) => {
-            router.push(`programs/${id}`);
+            router.push(`/coordinator/programs/${id}`);
         },
-        [router]
+        [router],
     );
 
     const getStatusColor = (status) => {

@@ -1,4 +1,4 @@
-import { Email, Lock, Visibility, VisibilityOff } from "@mui/icons-material";
+import { ArrowBack, Email, Lock, Visibility, VisibilityOff } from "@mui/icons-material";
 import {
     Box,
     CircularProgress,
@@ -16,7 +16,7 @@ import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useDispatch } from "react-redux";
 import ForgotPasswordModal from "../components/auth/ForgotPasswordModal";
 import Button from "../components/ui/Button";
@@ -24,7 +24,6 @@ import { useAppContext } from "../context/AppContext";
 import { useLoginMutation } from "../lib/features/auth/authApi";
 import { setCredentials } from "../lib/features/auth/authSlice";
 import NotificationManager from "../lib/NotificationManager";
-import styles from "../styles/Home.module.scss";
 
 export default function Login() {
     const router = useRouter();
@@ -52,11 +51,12 @@ export default function Login() {
         };
 
         // Email validation
+        const trimmedEmail = formData.email.trim();
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!formData.email) {
+        if (!trimmedEmail) {
             newErrors.email = "Email is required";
             isValid = false;
-        } else if (!emailRegex.test(formData.email)) {
+        } else if (!emailRegex.test(trimmedEmail)) {
             newErrors.email = "Please enter a valid email address";
             isValid = false;
         }
@@ -65,8 +65,7 @@ export default function Login() {
         if (!formData.password) {
             newErrors.password = "Password is required";
             isValid = false;
-        } else if (formData.password.length < 3) {
-            // @TODO: Fix password length validation - should be 8 characters minimum, currently checking for 3
+        } else if (formData.password.length < 8) {
             newErrors.password = "Password must be at least 8 characters";
             isValid = false;
         }
@@ -78,57 +77,53 @@ export default function Login() {
     const handleFormSubmit = async (e) => {
         e?.preventDefault();
 
+        // Prevent double-submit while a request is in flight
+        if (isLoginLoading) return;
+
         if (!validateForm()) {
-            NotificationManager.notify({
-                message: "Please fix the form errors",
-                type: "error",
-            });
             return;
         }
 
-        setLoading(isLoginLoading);
+        setLoading(true);
 
         try {
             const userData = await login({
-                email: formData.email,
+                email: formData.email.trim(),
                 password: formData.password,
             }).unwrap();
 
             dispatch(setCredentials(userData));
 
-            switch (userData.data.role) {
-                case "admin":
-                    router.push("/admin");
-                    break;
-                case "coordinator":
-                    router.push("/coordinator");
-                    break;
-                case "viewer":
-                    router.push("/viewer");
-                    break;
-                case "event_admin":
-                    router.push("/program_admin");
-                    break;
-                default:
-                    setLoading(false);
-                    NotificationManager.notify({
-                        message: "User role is unknown",
-                        type: "error",
-                    });
+            const roleRoutes = {
+                admin: "/admin",
+                coordinator: "/coordinator",
+                viewer: "/viewer",
+                event_admin: "/program_admin",
+            };
+
+            const route = roleRoutes[userData.data.role];
+
+            if (route) {
+                router.push(route);
+            } else {
+                setLoading(false);
+                NotificationManager.notify({
+                    message: "User role is unknown",
+                    type: "error",
+                });
             }
         } catch (err) {
             const errorMessage = err?.data?.message || "Login failed. Please try again.";
             setErrors((prev) => ({
                 ...prev,
                 email: errorMessage,
-                password: errorMessage,
             }));
 
             NotificationManager.notify({
                 message: errorMessage,
                 type: "error",
             });
-            setLoading(isLoginLoading);
+            setLoading(false);
         }
     };
 
@@ -146,42 +141,39 @@ export default function Login() {
         }));
     };
 
-    const togglePasswordVisibility = () => {
-        setShowPassword(!showPassword);
-    };
+    const togglePasswordVisibility = useCallback(() => {
+        setShowPassword((prev) => !prev);
+    }, []);
 
     return (
-        <div className={styles.container}>
+        <div style={{ padding: 0 }}>
             <Head>
                 <title>UPMS | Login</title>
                 <meta name="description" content="Upanzi Program Management System - Secure Login" />
                 <link rel="icon" href="/favicon.ico" />
             </Head>
 
-            {/* Background with overlay */}
-            <Box
-                sx={{
-                    position: "fixed",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "100%",
-                    backgroundImage: "url('/img/upanzi-background.png')",
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                    backgroundRepeat: "no-repeat",
-                    // zIndex: -1,
+            {/* Optimized background using Next.js Image (auto WebP/AVIF, responsive) */}
+            <Image
+                src="/img/upanzi-background.png"
+                alt=""
+                fill
+                priority
+                quality={75}
+                sizes="100vw"
+                style={{
+                    objectFit: "cover",
+                    objectPosition: "center",
+                    zIndex: 0,
                 }}
             />
+            {/* Dark overlay */}
             <Box
                 sx={{
                     position: "fixed",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "100%",
-                    background: "linear-gradient(135deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.25) 100%)",
-                    // zIndex: -1,
+                    inset: 0,
+                    background: "linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.5) 100%)",
+                    zIndex: 0,
                 }}
             />
 
@@ -191,11 +183,13 @@ export default function Login() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    padding: "2rem 0",
+                    padding: "1rem",
+                    position: "relative",
+                    zIndex: 1,
                 }}
             >
-                <Container maxWidth="lg">
-                    <Fade in={true} timeout={800}>
+                <Container maxWidth="md">
+                    <Fade in={true} timeout={600}>
                         <Paper
                             elevation={24}
                             sx={{
@@ -203,30 +197,28 @@ export default function Login() {
                                 overflow: "hidden",
                                 background: "rgba(255, 255, 255, 0.98)",
                                 backdropFilter: "blur(10px)",
-                                boxShadow: "0 20px 40px rgba(0,0,0,0.3)",
+                                boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
                             }}
                         >
-                            <Grid container sx={{ minHeight: "70vh" }}>
+                            <Grid container sx={{ minHeight: { xs: "auto", md: "520px" } }}>
                                 {/* Left Panel - Logo & Branding */}
                                 <Grid
                                     item
                                     xs={12}
-                                    md={6}
+                                    md={5}
                                     sx={{
-                                        // background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
                                         background: "linear-gradient(135deg, #33a76b 0%, #006631 100%)",
-
                                         display: "flex",
                                         flexDirection: "column",
                                         alignItems: "center",
                                         justifyContent: "center",
-                                        padding: 4,
+                                        p: { xs: 4, md: 5 },
                                         color: "white",
                                         position: "relative",
                                         overflow: "hidden",
                                     }}
                                 >
-                                    {/* Decorative elements */}
+                                    {/* Decorative circles */}
                                     <Box
                                         sx={{
                                             position: "absolute",
@@ -235,7 +227,7 @@ export default function Login() {
                                             width: 200,
                                             height: 200,
                                             borderRadius: "50%",
-                                            background: "rgba(255,255,255,0.1)",
+                                            background: "rgba(255,255,255,0.08)",
                                         }}
                                     />
                                     <Box
@@ -257,15 +249,16 @@ export default function Login() {
                                                 target="_blank"
                                                 style={{
                                                     display: "block",
-                                                    marginBottom: "3rem",
+                                                    marginBottom: "2rem",
                                                     transition: "transform 0.3s ease",
                                                 }}
                                             >
                                                 <Image
                                                     src="/img/Upanzi Network transparent logo.png"
                                                     alt="Upanzi Network Logo"
-                                                    width={300}
-                                                    height={100}
+                                                    width={260}
+                                                    height={87}
+                                                    priority
                                                     style={{
                                                         maxWidth: "100%",
                                                         height: "auto",
@@ -274,6 +267,17 @@ export default function Login() {
                                                 />
                                             </Link>
                                         </Tooltip>
+                                        <Typography
+                                            variant="body2"
+                                            sx={{
+                                                opacity: 0.85,
+                                                fontWeight: 400,
+                                                letterSpacing: 0.5,
+                                                mt: 1,
+                                            }}
+                                        >
+                                            Program Management System
+                                        </Typography>
                                     </Box>
                                 </Grid>
 
@@ -281,38 +285,38 @@ export default function Login() {
                                 <Grid
                                     item
                                     xs={12}
-                                    md={6}
+                                    md={7}
                                     sx={{
                                         display: "flex",
                                         alignItems: "center",
                                         justifyContent: "center",
-                                        p: { xs: 3, md: 5 },
+                                        p: { xs: 3, sm: 4, md: 5 },
                                     }}
                                 >
-                                    <Box sx={{ width: "100%", maxWidth: 400 }}>
+                                    <Box sx={{ width: "100%", maxWidth: 380 }}>
                                         <Typography
                                             variant="h5"
                                             component="h2"
                                             sx={{
-                                                fontWeight: 600,
-                                                marginBottom: 1,
+                                                fontWeight: 700,
+                                                mb: 0.5,
                                                 color: "text.primary",
                                             }}
                                         >
-                                            Sign In
+                                            Welcome back
                                         </Typography>
 
                                         <Typography
                                             variant="body2"
                                             sx={{
                                                 color: "text.secondary",
-                                                marginBottom: 4,
+                                                mb: 3.5,
                                             }}
                                         >
                                             Enter your credentials to access your account
                                         </Typography>
 
-                                        <Box component="form" onSubmit={handleFormSubmit}>
+                                        <Box component="form" onSubmit={handleFormSubmit} noValidate>
                                             <TextField
                                                 onChange={handleChange}
                                                 id="email"
@@ -323,29 +327,22 @@ export default function Login() {
                                                 label="Email Address"
                                                 required
                                                 variant="outlined"
+                                                autoComplete="email"
+                                                autoFocus
                                                 error={Boolean(errors.email)}
                                                 helperText={errors.email}
                                                 value={formData.email}
                                                 InputProps={{
                                                     startAdornment: (
                                                         <InputAdornment position="start">
-                                                            <Email sx={{ color: "text.secondary" }} />
+                                                            <Email sx={{ color: "action.active", fontSize: 20 }} />
                                                         </InputAdornment>
                                                     ),
                                                 }}
                                                 sx={{
-                                                    marginBottom: 3,
+                                                    mb: 2.5,
                                                     "& .MuiOutlinedInput-root": {
                                                         borderRadius: 2,
-                                                        transition: "all 0.3s ease",
-                                                        "&:hover": {
-                                                            transform: "translateY(-1px)",
-                                                            boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                                                        },
-                                                        "&.Mui-focused": {
-                                                            transform: "translateY(-1px)",
-                                                            boxShadow: "0 4px 12px rgba(102, 126, 234, 0.2)",
-                                                        },
                                                     },
                                                 }}
                                             />
@@ -360,13 +357,14 @@ export default function Login() {
                                                 required
                                                 type={showPassword ? "text" : "password"}
                                                 variant="outlined"
+                                                autoComplete="current-password"
                                                 error={Boolean(errors.password)}
                                                 helperText={errors.password}
                                                 value={formData.password}
                                                 InputProps={{
                                                     startAdornment: (
                                                         <InputAdornment position="start">
-                                                            <Lock sx={{ color: "text.secondary" }} />
+                                                            <Lock sx={{ color: "action.active", fontSize: 20 }} />
                                                         </InputAdornment>
                                                     ),
                                                     endAdornment: (
@@ -375,25 +373,21 @@ export default function Login() {
                                                                 aria-label="toggle password visibility"
                                                                 onClick={togglePasswordVisibility}
                                                                 edge="end"
+                                                                size="small"
                                                             >
-                                                                {showPassword ? <VisibilityOff /> : <Visibility />}
+                                                                {showPassword ? (
+                                                                    <VisibilityOff fontSize="small" />
+                                                                ) : (
+                                                                    <Visibility fontSize="small" />
+                                                                )}
                                                             </IconButton>
                                                         </InputAdornment>
                                                     ),
                                                 }}
                                                 sx={{
-                                                    marginBottom: 2,
+                                                    mb: 1.5,
                                                     "& .MuiOutlinedInput-root": {
                                                         borderRadius: 2,
-                                                        transition: "all 0.3s ease",
-                                                        "&:hover": {
-                                                            transform: "translateY(-1px)",
-                                                            boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                                                        },
-                                                        "&.Mui-focused": {
-                                                            transform: "translateY(-1px)",
-                                                            boxShadow: "0 4px 12px rgba(102, 126, 234, 0.2)",
-                                                        },
                                                     },
                                                 }}
                                             />
@@ -402,7 +396,7 @@ export default function Login() {
                                                 sx={{
                                                     display: "flex",
                                                     justifyContent: "flex-end",
-                                                    marginBottom: 3,
+                                                    mb: 3,
                                                 }}
                                             >
                                                 <Typography
@@ -415,9 +409,10 @@ export default function Login() {
                                                         border: "none",
                                                         background: "none",
                                                         cursor: "pointer",
-                                                        fontSize: "0.875rem",
+                                                        fontSize: "0.813rem",
                                                         fontWeight: 500,
-                                                        transition: "all 0.3s ease",
+                                                        p: 0,
+                                                        transition: "color 0.2s ease",
                                                         "&:hover": {
                                                             textDecoration: "underline",
                                                             color: "primary.dark",
@@ -428,43 +423,49 @@ export default function Login() {
                                                 </Typography>
                                             </Box>
 
-                                            <Box sx={{ marginBottom: 2 }}>
-                                                {!isLoginLoading ? (
-                                                    <Button
-                                                        onClick={handleFormSubmit}
-                                                        type="submit"
-                                                        fullWidth={true}
-                                                        sx={{
-                                                            py: 1.5,
-                                                            borderRadius: 2,
-                                                            fontSize: "1rem",
-                                                            fontWeight: 600,
-                                                            textTransform: "none",
-                                                            background:
-                                                                "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                                                            transition: "all 0.3s ease",
-                                                            "&:hover": {
-                                                                transform: "translateY(-2px)",
-                                                                boxShadow: "0 8px 25px rgba(102, 126, 234, 0.4)",
-                                                            },
-                                                        }}
-                                                    >
-                                                        Sign In
-                                                    </Button>
+                                            <Button
+                                                type="submit"
+                                                fullWidth={true}
+                                                disabled={isLoginLoading}
+                                                sx={{
+                                                    py: 1.5,
+                                                    borderRadius: 2,
+                                                    fontSize: "0.95rem",
+                                                    fontWeight: 600,
+                                                    textTransform: "none",
+                                                    background: "linear-gradient(135deg, #33a76b 0%, #006631 100%)",
+                                                    color: "#fff",
+                                                    transition: "all 0.2s ease",
+                                                    "&:hover": {
+                                                        background: "linear-gradient(135deg, #009647 0%, #004d25 100%)",
+                                                        boxShadow: "0 6px 20px rgba(0,150,71,0.35)",
+                                                    },
+                                                    "&:disabled": {
+                                                        background: "linear-gradient(135deg, #33a76b 0%, #006631 100%)",
+                                                        opacity: 0.7,
+                                                    },
+                                                }}
+                                            >
+                                                {isLoginLoading ? (
+                                                    <CircularProgress size={22} sx={{ color: "#fff" }} />
                                                 ) : (
-                                                    <Box
-                                                        sx={{
-                                                            display: "flex",
-                                                            justifyContent: "center",
-                                                            alignItems: "center",
-                                                            py: 1.5,
-                                                        }}
-                                                    >
-                                                        <CircularProgress size={24} sx={{ color: "primary.main" }} />
-                                                    </Box>
+                                                    "Sign In"
                                                 )}
-                                            </Box>
+                                            </Button>
                                         </Box>
+                                        <Link href="/">
+                                            <Box
+                                                sx={{
+                                                    display: "flex",
+                                                    justifyContent: "center",
+                                                    mt: 4,
+                                                    alignItems: "end",
+                                                }}
+                                            >
+                                                <ArrowBack sx={{ fontSize: 16, color: "text.secondary", mr: 1 }} />
+                                                Back to home
+                                            </Box>
+                                        </Link>
                                     </Box>
                                 </Grid>
                             </Grid>
