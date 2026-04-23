@@ -17,7 +17,6 @@
 - [Key Features](#key-features)
 - [API Integration](#api-integration)
 - [User Workflows](#user-workflows)
-- [Design & UI/UX](#design--uiux)
 - [Contributing](#contributing)
 - [Additional Resources](#additional-resources)
 
@@ -39,14 +38,14 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
 
 ## Current Status
 
-| Aspect            | Status                                                                            |
-| ----------------- | --------------------------------------------------------------------------------- |
-| **Project Phase** | Production                                                                        |
-| **Version**       | 1.0.12                                                                             |
-| **Live URL**      | [https://example.com](https://example.com/) |
-| **Backend API**   | [https://example.com](https://example.com)                        |
+| Aspect            | Status                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| **Project Phase** | Production                                                                               |
+| **Version**       | 1.0.12                                                                                   |
+| **Live URL**      | [https://example.com](https://example.com/)                                      |
+| **Backend API**   | [https://example.com](https://example.com)                               |
 | **Docker Image**  | [`cylabinterop/ceb-frontend:latest`](https://hub.docker.com/r/cylabinterop/ceb-frontend) |
-| **CI/CD**         | GitHub Actions → DockerHub                                                              |
+| **CI/CD**         | GitHub Actions → DockerHub                                                               |
 
 ---
 
@@ -125,7 +124,6 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
       -t ceb-frontend:latest .
     ```
 
-
 2. **Run the container**
 
     ```bash
@@ -153,14 +151,14 @@ The project uses GitHub Actions for continuous integration and deployment. The i
 
 **Required GitHub Secrets:**
 
-| Secret | Description |
-|---|---|
-| `DOCKERHUB_USERNAME` | DockerHub account username |
-| `DOCKERHUB_PASSWORD` | DockerHub account password |
-| `IMAGE_NAME` | Target Docker image name |
-| `NEXT_PUBLIC_MAIN_API` | Backend API base URL (baked into the build) |
-| `NEXT_PUBLIC_MOSIP_CALLBACK_URL` | MOSIP callback URL (baked into the build) |
-| `NEXT_PUBLIC_MIDDLEWARE_URL` | Middleware service URL (baked into the build) |
+| Secret                           | Description                                   |
+| -------------------------------- | --------------------------------------------- |
+| `DOCKERHUB_USERNAME`             | DockerHub account username                    |
+| `DOCKERHUB_PASSWORD`             | DockerHub account password                    |
+| `IMAGE_NAME`                     | Target Docker image name                      |
+| `NEXT_PUBLIC_MAIN_API`           | Backend API base URL (baked into the build)   |
+| `NEXT_PUBLIC_MOSIP_CALLBACK_URL` | MOSIP callback URL (baked into the build)     |
+| `NEXT_PUBLIC_MIDDLEWARE_URL`     | Middleware service URL (baked into the build) |
 
 ### Kubernetes Deployment
 
@@ -202,13 +200,13 @@ The application includes a reference Kubernetes manifest (`kubernetes-deployment
 
 ### Environment Variables
 
-| Variable                         | Description                                              | Required | Default       |
-| -------------------------------- | -------------------------------------------------------- | -------- | ------------- |
-| `NEXT_PUBLIC_MAIN_API`           | Backend API base URL                                     | Yes      | -             |
-| `NEXT_PUBLIC_MOSIP_CALLBACK_URL` | MOSIP callback URL                                       | Yes      | -             |
-| `NEXT_PUBLIC_MIDDLEWARE_URL`     | Middleware service URL                                   | Yes      | -             |
-| `NODE_ENV`                       | Environment mode                                         | No       | `development` |
-| `PORT`                           | Application port                                         | No       | `3000`        |
+| Variable                         | Description            | Required | Default       |
+| -------------------------------- | ---------------------- | -------- | ------------- |
+| `NEXT_PUBLIC_MAIN_API`           | Backend API base URL   | Yes      | -             |
+| `NEXT_PUBLIC_MOSIP_CALLBACK_URL` | MOSIP callback URL     | Yes      | -             |
+| `NEXT_PUBLIC_MIDDLEWARE_URL`     | Middleware service URL | Yes      | -             |
+| `NODE_ENV`                       | Environment mode       | No       | `development` |
+| `PORT`                           | Application port       | No       | `3000`        |
 
 ### Production Environment
 
@@ -246,7 +244,7 @@ NEXT_PUBLIC_MIDDLEWARE_URL=http://localhost:3001/
 
 | Service         | Purpose                      | Documentation                                           |
 | --------------- | ---------------------------- | ------------------------------------------------------- |
-| **Backend API** | Core data and business logic | [API Docs](https://example.com/api-docs/) |
+| **Backend API** | Core data and business logic | See your deployed backend's `/api-docs/` endpoint |
 | **MOSIP**       | Identity verification        | [MOSIP Integration](https://docs.mosip.io)              |
 | **Middleware**  | Integration middleware       | Internal service                                        |
 
@@ -407,22 +405,6 @@ The application integrates with the backend API for:
 
 ---
 
-## Design & UI/UX
-
-### Wireframes
-
-- Created using [Figma](https://www.figma.com/)
-- [View Wireframes](https://example.com/prototype)
-
-### Design System
-
-- **Material-UI Components**: Consistent design language
-- **Responsive Design**: Mobile-first approach
-- **Color Scheme**: Primary blue theme with semantic colors
-- **Typography**: Material Design typography scales
-
----
-
 ## Contributing
 
 Contributions are welcome! Here's how to get started:
@@ -448,14 +430,16 @@ Contributions are welcome! Here's how to get started:
 
 ## Additional Resources
 
-- **Backend API**: [https://example.com](https://example.com)
-- **API Documentation**: [https://example.com/api-docs/](https://example.com/api-docs/)
+- **API Documentation**: See your deployed backend's `/api-docs/` endpoint
 - **Material-UI Docs**: [https://mui.com/](https://mui.com/)
 - **Redux Toolkit Docs**: [https://redux-toolkit.js.org/](https://redux-toolkit.js.org/)
 
 ---
 
-
 ## License
 
-This project is released under the [Unlicense](LICENSE) — it is free and unencumbered software released into the public domain. You may copy, modify, publish, use, or distribute it for any purpose without restriction.
+Copyright 2024 CyLab Africa
+
+Licensed under the [Apache License, Version 2.0](LICENSE). You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the [LICENSE](LICENSE) file for the specific language governing permissions and limitations under the License.
