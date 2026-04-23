@@ -63,8 +63,10 @@ const RequestDemoModal = ({ open, onClose }) => {
             newErrors.email = "Please enter a valid email address";
         }
 
-        // Organization validation (optional)
-        if (formData.organization.trim() && formData.organization.trim().length < 2) {
+        // Organization validation (required)
+        if (!formData.organization.trim()) {
+            newErrors.organization = "Organization is required";
+        } else if (formData.organization.trim().length < 2) {
             newErrors.organization = "Organization must be at least 2 characters";
         }
 
@@ -105,31 +107,13 @@ const RequestDemoModal = ({ open, onClose }) => {
             const demoRequestData = {
                 name: formData.name.trim(),
                 email: formData.email.trim(),
-                organization: formData.organization.trim() || null,
+                organization: formData.organization.trim(),
                 preffered_date: formData.preffered_date,
                 message: formData.message.trim(),
             };
 
             // Submit demo request to backend
             await requestDemo(demoRequestData).unwrap();
-
-            // Send notification to Google Chat (non-blocking)
-            try {
-                const response = await fetch('/api/notify-google-chat', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(demoRequestData),
-                });
-
-                if (!response.ok) {
-                    console.warn('Failed to send Google Chat notification, but demo request was successful');
-                }
-            } catch (notificationError) {
-                // Log but don't fail the entire request if notification fails
-                console.warn('Google Chat notification error:', notificationError);
-            }
 
             // Show success dialog
             setShowSuccess(true);
@@ -174,176 +158,178 @@ const RequestDemoModal = ({ open, onClose }) => {
 
     return (
         <>
-        <Dialog
-            open={open}
-            onClose={!isSubmitting ? handleClose : undefined}
-            maxWidth="sm"
-            fullWidth
-            PaperProps={{
-                sx: { borderRadius: 2, maxHeight: "90vh" },
-            }}
-        >
-            <DialogTitle
-                sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    pb: 2,
+            <Dialog
+                open={open}
+                onClose={!isSubmitting ? handleClose : undefined}
+                maxWidth="sm"
+                fullWidth
+                PaperProps={{
+                    sx: { borderRadius: 2, maxHeight: "90vh" },
                 }}
             >
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    <Send color="primary" />
-                    <Typography variant="h6">Request a Demo</Typography>
-                </Box>
-                <IconButton onClick={handleClose} size="small" disabled={isSubmitting}>
-                    <CloseIcon />
-                </IconButton>
-            </DialogTitle>
-
-            <DialogContent sx={{ pt: 2 }}>
-                <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                    <Alert severity="info">
-                        Fill out the form and we&apos;ll get in touch with you to schedule a demo.
-                    </Alert>
-
-                    {/* Name */}
-                    <TextField
-                        fullWidth
-                        label="Full Name"
-                        type="text"
-                        value={formData.name}
-                        onChange={handleInputChange("name")}
-                        error={!!errors.name}
-                        helperText={errors.name}
-                        disabled={isSubmitting}
-                        required
-                        autoComplete="name"
-                        InputProps={{
-                            startAdornment: <Person sx={{ mr: 1, color: "text.secondary" }} />,
-                        }}
-                    />
-
-                    {/* Email */}
-                    <TextField
-                        fullWidth
-                        label="Email Address"
-                        type="email"
-                        value={formData.email}
-                        onChange={handleInputChange("email")}
-                        error={!!errors.email}
-                        helperText={errors.email}
-                        disabled={isSubmitting}
-                        required
-                        autoComplete="email"
-                        InputProps={{
-                            startAdornment: <Email sx={{ mr: 1, color: "text.secondary" }} />,
-                        }}
-                    />
-
-                    {/* Organization */}
-                    <TextField
-                        fullWidth
-                        label="Organization (Optional)"
-                        type="text"
-                        value={formData.organization}
-                        onChange={handleInputChange("organization")}
-                        error={!!errors.organization}
-                        helperText={errors.organization}
-                        disabled={isSubmitting}
-                        autoComplete="organization"
-                        InputProps={{
-                            startAdornment: <Business sx={{ mr: 1, color: "text.secondary" }} />,
-                        }}
-                    />
-
-                    {/* Preferred Date */}
-                    <TextField
-                        fullWidth
-                        label="Preferred Date"
-                        type="date"
-                        value={formData.preffered_date}
-                        onChange={handleInputChange("preffered_date")}
-                        error={!!errors.preffered_date}
-                        helperText={errors.preffered_date || "Select your preferred date for the demo"}
-                        disabled={isSubmitting}
-                        required
-                        InputLabelProps={{
-                            shrink: true,
-                        }}
-                        InputProps={{
-                            startAdornment: <CalendarToday sx={{ mr: 1, color: "text.secondary" }} />,
-                        }}
-                        inputProps={{
-                            min: new Date().toISOString().split("T")[0],
-                        }}
-                    />
-
-                    {/* Message */}
-                    <TextField
-                        fullWidth
-                        label="Message"
-                        multiline
-                        rows={3}
-                        value={formData.message}
-                        onChange={handleInputChange("message")}
-                        error={!!errors.message}
-                        helperText={errors.message || "Tell us more about your needs or any specific requirements"}
-                        disabled={isSubmitting}
-                        required
-                        placeholder="Tell us about your organization and what you'd like to see in the demo..."
-                    />
-                </Box>
-            </DialogContent>
-
-            <DialogActions sx={{ p: 3, pt: 2, gap: 1 }}>
-                <Button onClick={handleClose} variant="outlined" disabled={isSubmitting}>
-                    Cancel
-                </Button>
-                <Button
-                    onClick={handleSubmit}
-                    variant="contained"
-                    disabled={
-                        isSubmitting ||
-                        !formData.name.trim() ||
-                        !formData.email.trim() ||
-                        !formData.preffered_date ||
-                        !formData.message.trim()
-                    }
-                    startIcon={isSubmitting ? <CircularProgress size={16} /> : <Send />}
+                <DialogTitle
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        pb: 2,
+                    }}
                 >
-                    {isSubmitting ? "Submitting..." : "Submit Request"}
-                </Button>
-            </DialogActions>
-        </Dialog>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <Send color="primary" />
+                        <Typography variant="h6">Request a Demo</Typography>
+                    </Box>
+                    <IconButton onClick={handleClose} size="small" disabled={isSubmitting}>
+                        <CloseIcon />
+                    </IconButton>
+                </DialogTitle>
 
-        {/* Success Dialog */}
-        <Dialog
-            open={showSuccess}
-            onClose={handleSuccessClose}
-            maxWidth="sm"
-            fullWidth
-            PaperProps={{
-                sx: { borderRadius: 2, textAlign: "center", py: 2 },
-            }}
-        >
-            <DialogContent>
-                <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, py: 2 }}>
-                    <CheckCircle sx={{ fontSize: 80, color: "success.main" }} />
-                    <Typography variant="h5" fontWeight="bold">
-                        Request Submitted Successfully!
-                    </Typography>
-                    <Typography variant="body1" color="text.secondary">
-                        Thank you for your interest! Our admin team will review your demo request and contact you
-                        shortly.
-                    </Typography>
-                </Box>
-            </DialogContent>
-            <DialogActions sx={{ justifyContent: "center", pb: 3 }}>
-                <Button onClick={handleSuccessClose} variant="contained" size="large">
-                    Got it
-                </Button>
-            </DialogActions>
-        </Dialog>
+                <DialogContent sx={{ pt: 2 }}>
+                    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                        <Alert severity="info">
+                            Fill out the form and we&apos;ll get in touch with you to schedule a demo.
+                        </Alert>
+
+                        {/* Name */}
+                        <TextField
+                            fullWidth
+                            label="Full Name"
+                            type="text"
+                            value={formData.name}
+                            onChange={handleInputChange("name")}
+                            error={!!errors.name}
+                            helperText={errors.name}
+                            disabled={isSubmitting}
+                            required
+                            autoComplete="name"
+                            InputProps={{
+                                startAdornment: <Person sx={{ mr: 1, color: "text.secondary" }} />,
+                            }}
+                        />
+
+                        {/* Email */}
+                        <TextField
+                            fullWidth
+                            label="Email Address"
+                            type="email"
+                            value={formData.email}
+                            onChange={handleInputChange("email")}
+                            error={!!errors.email}
+                            helperText={errors.email}
+                            disabled={isSubmitting}
+                            required
+                            autoComplete="email"
+                            InputProps={{
+                                startAdornment: <Email sx={{ mr: 1, color: "text.secondary" }} />,
+                            }}
+                        />
+
+                        {/* Organization */}
+                        <TextField
+                            fullWidth
+                            label="Organization"
+                            type="text"
+                            value={formData.organization}
+                            onChange={handleInputChange("organization")}
+                            error={!!errors.organization}
+                            helperText={errors.organization}
+                            disabled={isSubmitting}
+                            required
+                            autoComplete="organization"
+                            InputProps={{
+                                startAdornment: <Business sx={{ mr: 1, color: "text.secondary" }} />,
+                            }}
+                        />
+
+                        {/* Preferred Date */}
+                        <TextField
+                            fullWidth
+                            label="Preferred Date"
+                            type="date"
+                            value={formData.preffered_date}
+                            onChange={handleInputChange("preffered_date")}
+                            error={!!errors.preffered_date}
+                            helperText={errors.preffered_date || "Select your preferred date for the demo"}
+                            disabled={isSubmitting}
+                            required
+                            InputLabelProps={{
+                                shrink: true,
+                            }}
+                            InputProps={{
+                                startAdornment: <CalendarToday sx={{ mr: 1, color: "text.secondary" }} />,
+                            }}
+                            inputProps={{
+                                min: new Date().toISOString().split("T")[0],
+                            }}
+                        />
+
+                        {/* Message */}
+                        <TextField
+                            fullWidth
+                            label="Message"
+                            multiline
+                            rows={3}
+                            value={formData.message}
+                            onChange={handleInputChange("message")}
+                            error={!!errors.message}
+                            helperText={errors.message || "Tell us more about your needs or any specific requirements"}
+                            disabled={isSubmitting}
+                            required
+                            placeholder="Tell us about your organization and what you'd like to see in the demo..."
+                        />
+                    </Box>
+                </DialogContent>
+
+                <DialogActions sx={{ p: 3, pt: 2, gap: 1 }}>
+                    <Button onClick={handleClose} variant="outlined" disabled={isSubmitting}>
+                        Cancel
+                    </Button>
+                    <Button
+                        onClick={handleSubmit}
+                        variant="contained"
+                        disabled={
+                            isSubmitting ||
+                            !formData.name.trim() ||
+                            !formData.email.trim() ||
+                            !formData.organization.trim() ||
+                            !formData.preffered_date ||
+                            !formData.message.trim()
+                        }
+                        startIcon={isSubmitting ? <CircularProgress size={16} /> : <Send />}
+                    >
+                        {isSubmitting ? "Submitting..." : "Submit Request"}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+            {/* Success Dialog */}
+            <Dialog
+                open={showSuccess}
+                onClose={handleSuccessClose}
+                maxWidth="sm"
+                fullWidth
+                PaperProps={{
+                    sx: { borderRadius: 2, textAlign: "center", py: 2 },
+                }}
+            >
+                <DialogContent>
+                    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, py: 2 }}>
+                        <CheckCircle sx={{ fontSize: 80, color: "success.main" }} />
+                        <Typography variant="h5" fontWeight="bold">
+                            Request Submitted Successfully!
+                        </Typography>
+                        <Typography variant="body1" color="text.secondary">
+                            Thank you for your interest! Our admin team will review your demo request and contact you
+                            shortly.
+                        </Typography>
+                    </Box>
+                </DialogContent>
+                <DialogActions sx={{ justifyContent: "center", pb: 3 }}>
+                    <Button onClick={handleSuccessClose} variant="contained" size="large">
+                        Got it
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </>
     );
 };

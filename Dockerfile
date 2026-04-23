@@ -1,24 +1,29 @@
 FROM node:20-alpine
 
-# Create app directory
 WORKDIR /usr/src/app
 
-ENV NEXT_PUBLIC_MAIN_API=https://example.com
-ENV NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://example.com/programs/mosip/callback
-ENV NEXT_PUBLIC_MIDDLEWARE_URL=https://example.com/
-ENV GOOGLE_CHAT_WEBHOOK_URL=REMOVED
+# NEXT_PUBLIC_* vars are inlined into the client bundle at build time by Next.js.
+# Pass your own values via --build-arg when building locally, or via your CI/CD pipeline.
+# See .env.example for descriptions of each variable.
+#
+# Example:
+#   docker build \
+#     --build-arg NEXT_PUBLIC_MAIN_API=https://your-api-domain.example.com \
+#     --build-arg NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://your-api-domain.example.com/programs/mosip/callback \
+#     --build-arg NEXT_PUBLIC_MIDDLEWARE_URL=https://your-middleware-domain.example.com/ \
+#     -t ceb-frontend:latest .
+ARG NEXT_PUBLIC_MAIN_API
+ARG NEXT_PUBLIC_MOSIP_CALLBACK_URL
+ARG NEXT_PUBLIC_MIDDLEWARE_URL
 
+ENV NEXT_PUBLIC_MAIN_API=$NEXT_PUBLIC_MAIN_API
+ENV NEXT_PUBLIC_MOSIP_CALLBACK_URL=$NEXT_PUBLIC_MOSIP_CALLBACK_URL
+ENV NEXT_PUBLIC_MIDDLEWARE_URL=$NEXT_PUBLIC_MIDDLEWARE_URL
 
-# Install app dependencies
-# A wildcard is used to ensure both package.json AND package-lock.json are copied
-# where available (npm@5+)
 COPY package*.json ./
 
 RUN npm install --legacy-peer-deps
-# If you are building your code for production
-# RUN npm ci --only=production
 
-# Bundle app source
 COPY . .
 
 RUN npm run build
