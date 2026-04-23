@@ -41,7 +41,7 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
 | Aspect            | Status                                                                                   |
 | ----------------- | ---------------------------------------------------------------------------------------- |
 | **Project Phase** | Production                                                                               |
-| **Version**       | 1.0.12                                                                                   |
+| **Version**       | 0.0.1                                                                                    |
 | **Live URL**      | [https://example.com](https://example.com/)                                      |
 | **Backend API**   | [https://example.com](https://example.com)                               |
 | **Docker Image**  | [`cylabinterop/ceb-frontend:latest`](https://hub.docker.com/r/cylabinterop/ceb-frontend) |
