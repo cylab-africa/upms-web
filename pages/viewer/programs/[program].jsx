@@ -200,7 +200,7 @@ export default function ProgramDetails() {
                 <ModalButton
                     variant={"outlined"}
                     text="Manage Program"
-                    width={"720px"}
+                    width={"960px"}
                     startIcon={<InfoOutlined size={20} />}
                 >
                     <ProgramDetailsModal eventDetails={program} attendees={beneficiaries} />

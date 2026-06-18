@@ -1,10 +1,9 @@
 import {
+    Check as CheckIcon,
     Close as CloseIcon,
     ContentCopy,
-    Check as CheckIcon,
     DeleteOutlined,
-    InfoOutlined,
-    Warning,
+    InfoOutlined
 } from "@mui/icons-material";
 import {
     Avatar,
@@ -15,50 +14,48 @@ import {
     Dialog,
     DialogActions,
     DialogContent,
-    DialogContentText,
     DialogTitle,
-    Divider,
     IconButton,
     LinearProgress,
     Modal,
     Skeleton,
     Tooltip,
-    Typography,
+    Typography
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { GridActionsCellItem } from "@mui/x-data-grid";
+import Image from "next/image";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
 import { BsEye } from "react-icons/bs";
 import { FaFingerprint } from "react-icons/fa";
 import { IoMdAdd } from "react-icons/io";
+import { MdFace, MdOutlineFileUpload } from "react-icons/md";
 import { SiAuthelia } from "react-icons/si";
 import { useSelector } from "react-redux";
 import AddBeneficiaryForm from "../../../components/AddBeneficiaryForm/AddBeneficiaryForm";
 import DataTable from "../../../components/DataTable/DataTable";
+import FaceEnrollmentModal from "../../../components/FaceAuth/FaceEnrollmentModal";
+import FaceVerificationModal from "../../../components/FaceAuth/FaceVerificationModal";
 import Layout from "../../../components/Layout/Layout";
 import AttendeeDrawer from "../../../components/Program/AttendeeDrawer";
 import ProgramDetailsModal from "../../../components/Program/ProgramDetailsModal";
 import ModalButton from "../../../components/ui/ModalButton";
+import UploadParticipants from "../../../components/UploadParticipants";
 import { defaultConfig } from "../../../config/default";
 import { useAppContext } from "../../../context/AppContext";
 import { selectCurrentId, selectCurrentRole } from "../../../lib/features/auth/authSlice";
 import { useGetMosipSecretsQuery } from "../../../lib/features/mosip/mosipApi";
 import {
     selectProgramById,
+    useDeleteBeneficiaryMutation,
     useGetProgramBeneficiariesQuery,
     useGetProgramsQuery,
     useManuallyAuthenticateBeneficiaryMutation,
     useUpdateBeneficiarySubsidyMutation,
-    useDeleteBeneficiaryMutation,
 } from "../../../lib/features/program/programApi";
 import NotificationManager from "../../../lib/NotificationManager";
 import styles from "./Event.module.scss";
-import Image from "next/image";
-import { MdOutlineFileUpload, MdFace } from "react-icons/md";
-import UploadParticipants from "../../../components/UploadParticipants";
-import FaceEnrollmentModal from "../../../components/FaceAuth/FaceEnrollmentModal";
-import FaceVerificationModal from "../../../components/FaceAuth/FaceVerificationModal";
 
 export default function ProgramDetails() {
     const router = useRouter();
@@ -426,7 +423,7 @@ export default function ProgramDetails() {
                 if (!email) return "-";
                 const isCopied = copiedEmail === email;
                 return (
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, height: "100%" }}>
                         <Typography variant="body2" noWrap sx={{ fontSize: "0.85rem" }}>
                             {email}
                         </Typography>
@@ -667,7 +664,7 @@ export default function ProgramDetails() {
                     <ModalButton
                         variant={"outlined"}
                         text="Manage Program"
-                        width={"720px"}
+                        width={"960px"}
                         startIcon={<InfoOutlined size={20} />}
                     >
                         <ProgramDetailsModal eventDetails={program} attendees={beneficiaries} />

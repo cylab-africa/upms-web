@@ -426,7 +426,7 @@ export default function ProgramDetails() {
                 if (!email) return "-";
                 const isCopied = copiedEmail === email;
                 return (
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, height: "100%" }}>
                         <Typography variant="body2" noWrap sx={{ fontSize: "0.85rem" }}>
                             {email}
                         </Typography>
@@ -627,7 +627,7 @@ export default function ProgramDetails() {
                     <ModalButton
                         variant={"outlined"}
                         text="Manage Program"
-                        width={"720px"}
+                        width={"960px"}
                         startIcon={<InfoOutlined size={20} />}
                     >
                         <ProgramDetailsModal eventDetails={program} attendees={beneficiaries} />

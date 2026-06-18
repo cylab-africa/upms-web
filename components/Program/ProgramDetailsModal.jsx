@@ -731,17 +731,22 @@ const ProgramDetailsModal = ({ eventDetails, attendees }) => {
     const isLoading = removingCoordinator || removingIntegrator || removingProduct;
 
     return (
-        <Box sx={{ height: "65vh", overflowY: "auto" }}>
+        <Box sx={{ height: "65vh", display: "flex", flexDirection: "column" }}>
             <Typography variant="h6">{eventDetails?.name}</Typography>
             <Divider sx={{ py: 1 }} />
 
-            <Box sx={{ minHeight: "55vh", overflowY: "auto", pr: 3, pb: 3 }}>
-                <Tabs value={tabValue} onChange={handleTabChange} variant="scrollable" scrollButtons="auto">
-                    <Tab icon={<DescriptionOutlined />} label="Basic Info" iconPosition="start" />
-                    <Tab icon={<PersonOutline />} label="Coordinators" iconPosition="start" />
-                    <Tab icon={<Groups />} label="Integrators" iconPosition="start" />
-                    <Tab icon={<Inventory />} label="Products" iconPosition="start" />
-                </Tabs>
+            <Tabs
+                value={tabValue}
+                onChange={handleTabChange}
+                sx={{ "& .MuiTab-root:first-of-type": { pl: 0 }, flexShrink: 0 }}
+            >
+                <Tab label="Basic Info" />
+                <Tab label="Coordinators" />
+                <Tab label="Integrators" />
+                <Tab label="Products" />
+            </Tabs>
+
+            <Box sx={{ flex: 1, overflowY: "auto", pr: 3, pb: 3 }}>
 
                 <TabPanel value={tabValue} index={0}>
                     <Box
