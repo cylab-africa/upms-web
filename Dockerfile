@@ -12,13 +12,6 @@ WORKDIR /usr/src/app
 #     --build-arg NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://your-api-domain.example.com/programs/mosip/callback \
 #     --build-arg NEXT_PUBLIC_MIDDLEWARE_URL=https://your-middleware-domain.example.com/ \
 #     -t ceb-frontend:latest .
-ARG NEXT_PUBLIC_MAIN_API
-ARG NEXT_PUBLIC_MOSIP_CALLBACK_URL
-ARG NEXT_PUBLIC_MIDDLEWARE_URL
-
-ENV NEXT_PUBLIC_MAIN_API=$NEXT_PUBLIC_MAIN_API
-ENV NEXT_PUBLIC_MOSIP_CALLBACK_URL=$NEXT_PUBLIC_MOSIP_CALLBACK_URL
-ENV NEXT_PUBLIC_MIDDLEWARE_URL=$NEXT_PUBLIC_MIDDLEWARE_URL
 
 COPY package*.json ./
 
@@ -29,4 +22,8 @@ COPY . .
 RUN npm run build
 
 EXPOSE 3000
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD [ "npm", "start" ]
