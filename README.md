@@ -26,6 +26,16 @@
 
 The **Upanzi Program Management System (UPMS)** is a robust frontend application designed to streamline the organization and management of social protection programs. It consumes the API gateway from the Backend API and provides a comprehensive interface for program administrators, coordinators, and integrators.
 
+> **This is a multi-repo project.** This repository is the frontend only — it has no built-in mock data or demo API, so most screens (login, program lists, beneficiary management) will not work until you also run the backend. See [Related Repositories](#related-repositories) below.
+
+### Related Repositories
+
+| Repository  | Purpose                                        |
+| ----------- | ----------------------------------------------- |
+| `ceb-api`   | Backend API — required to run this app locally |
+
+Clone and follow that repository's own README to get it running (typically on `http://localhost:3000`) *before* starting this frontend — see [Getting Started](#getting-started).
+
 ### What This Service Does
 
 - **Program Lifecycle Management**: Create, approve, reject, and manage programs with multi-step workflows
@@ -56,6 +66,7 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
 - **Node.js**: version 16.0 or higher
 - **npm** or **yarn**: package manager
 - **Git**: for cloning the repository
+- **The backend running locally** — clone [`ceb-api`](#related-repositories) and follow its README first. Without it, the app will start but login and all data-driven pages will fail.
 
 ### Installation
 
@@ -76,15 +87,17 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
 
 3. **Set up environment variables**
 
-    Copy the example file and fill in your values:
+    Copy the example file:
 
     ```bash
     cp .env.example .env.local
     ```
 
-    See [Configuration & Environment Variables](#configuration--environment-variables) for descriptions of each variable.
+    By default, `NEXT_PUBLIC_MAIN_API` points at `http://localhost:3000`, matching the backend's default port. Adjust it (and the other variables) only if your backend runs elsewhere. See [Configuration & Environment Variables](#configuration--environment-variables) for descriptions of each variable.
 
 4. **Run the development server**
+
+    Make sure the backend (`ceb-api`) is already running, then:
 
     ```bash
     npm run dev
@@ -94,7 +107,7 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
 
 5. **Access the application**
 
-    Open [http://localhost:3005](http://localhost:3005) in your browser.
+    Open [http://localhost:3005](http://localhost:3005) in your browser. You should land on a working login page. If pages load but data requests fail, double-check the backend is running and `NEXT_PUBLIC_MAIN_API` in `.env.local` points at it.
 
 ### Available Scripts
 
@@ -112,23 +125,25 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
 
 ### Docker Deployment
 
+`NEXT_PUBLIC_*` variables are injected at **container startup**, not baked into the image at build time. This means the same image can be built once and deployed to any environment (dev, staging, prod) just by changing the env vars passed to `docker run`.
+
 1. **Build the Docker image**
 
-    Pass your environment values as build arguments (`NEXT_PUBLIC_*` variables are inlined into the client bundle at build time):
-
     ```bash
-    docker build \
-      --build-arg NEXT_PUBLIC_MAIN_API=https://your-api-domain.example.com \
-      --build-arg NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://your-api-domain.example.com/programs/mosip/callback \
-      --build-arg NEXT_PUBLIC_MIDDLEWARE_URL=https://your-middleware-domain.example.com/ \
-      -t ceb-frontend:latest .
+    docker build -t ceb-frontend:latest .
     ```
 
-2. **Run the container**
+2. **Run the container**, passing your environment values as regular container env vars:
 
     ```bash
-    docker run -p 3005:3000 ceb-frontend:latest
+    docker run -p 3005:3000 \
+      -e NEXT_PUBLIC_MAIN_API=https://your-api-domain.example.com \
+      -e NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://your-api-domain.example.com/programs/mosip/callback \
+      -e NEXT_PUBLIC_MIDDLEWARE_URL=https://your-middleware-domain.example.com/ \
+      ceb-frontend:latest
     ```
+
+    On startup, `docker-entrypoint.sh` writes these values into `public/env.js` as `window.__ENV`, which the app reads at runtime (see `config/default.js`).
 
 3. **Access the application** at [http://localhost:3005](http://localhost:3005)
 
@@ -138,27 +153,29 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
 - **Working Directory**: `/usr/src/app`
 - **Exposed Port**: `3000`
 - **Build Command**: `npm run build`
+- **Entrypoint**: `docker-entrypoint.sh` (writes runtime env vars to `public/env.js` before starting)
 - **Start Command**: `npm start`
 
 ### CI/CD Pipeline (GitHub Actions)
 
-The project uses GitHub Actions for continuous integration and deployment. The included workflow (`.github/workflows/main.yml`) is configured for the reference deployment — adapt the trigger branch and image tags for your own setup.
+The project uses GitHub Actions for continuous integration and deployment. The included workflows (`.github/workflows/prod.yml`, `.github/workflows/staging.yml`) build and push a Docker image on push to their configured branches — adapt the trigger branch and image tags for your own setup.
 
 - **Trigger**: Push to the configured branch
 - **Actions**:
-    1. Build Docker image with `NEXT_PUBLIC_*` vars baked in via build args
+    1. Build Docker image (no app secrets needed at build time)
     2. Push to DockerHub
+
+Because `NEXT_PUBLIC_*` values are supplied at container runtime rather than build time, CI does not need them as secrets — only registry credentials:
 
 **Required GitHub Secrets:**
 
-| Secret                           | Description                                   |
-| -------------------------------- | --------------------------------------------- |
-| `DOCKERHUB_USERNAME`             | DockerHub account username                    |
-| `DOCKERHUB_PASSWORD`             | DockerHub account password                    |
-| `IMAGE_NAME`                     | Target Docker image name                      |
-| `NEXT_PUBLIC_MAIN_API`           | Backend API base URL (baked into the build)   |
-| `NEXT_PUBLIC_MOSIP_CALLBACK_URL` | MOSIP callback URL (baked into the build)     |
-| `NEXT_PUBLIC_MIDDLEWARE_URL`     | Middleware service URL (baked into the build) |
+| Secret                | Description                |
+| ---------------------- | --------------------------- |
+| `DOCKERHUB_USERNAME` | DockerHub account username |
+| `DOCKERHUB_PASSWORD` | DockerHub account password |
+| `IMAGE_NAME`          | Target Docker image name   |
+
+Set `NEXT_PUBLIC_MAIN_API`, `NEXT_PUBLIC_MOSIP_CALLBACK_URL`, and `NEXT_PUBLIC_MIDDLEWARE_URL` wherever the container actually runs (e.g. as Kubernetes Secret/ConfigMap values — see below), not as build-time CI secrets.
 
 ### Kubernetes Deployment
 
@@ -224,6 +241,8 @@ NEXT_PUBLIC_MAIN_API=http://localhost:3000
 NEXT_PUBLIC_MOSIP_CALLBACK_URL=http://localhost:3000/programs/mosip/callback
 NEXT_PUBLIC_MIDDLEWARE_URL=http://localhost:3001/
 ```
+
+> **Note**: The table above describes `.env.local` for `npm run dev`, where Next.js inlines `NEXT_PUBLIC_*` at build time as usual. In Docker, these same variables are instead injected at **container startup** — see [Docker Deployment](#docker-deployment).
 
 ---
 
@@ -407,24 +426,7 @@ The application integrates with the backend API for:
 
 ## Contributing
 
-Contributions are welcome! Here's how to get started:
-
-1. **Report bugs or request features** — open an issue on GitHub and include steps to reproduce (for bugs) or a clear use-case description (for features).
-
-2. **Submit a pull request**:
-    - Fork the repository and create a branch from `main`
-    - Follow the existing code structure and patterns
-    - Use Material-UI components consistently
-    - Implement proper error handling and loading states
-    - Test all functionality before submitting
-    - Open a PR with a clear description of what changed and why
-
-3. **Code conventions**:
-    - Components live in `components/`, pages in `pages/`
-    - State management via Redux Toolkit slices in `lib/features/`
-    - Use Axios instances from `lib/` for API calls, not raw `fetch`
-
-4. **Environment setup** — follow the [Getting Started](#getting-started) guide; use `.env.example` as your template.
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report bugs, request features, and submit pull requests. This project follows a [Code of Conduct](CODE_OF_CONDUCT.md), and security issues should be reported per [SECURITY.md](SECURITY.md) rather than as public issues.
 
 ---
 
