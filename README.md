@@ -30,9 +30,9 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
 
 ### Related Repositories
 
-| Repository  | Purpose                                        |
-| ----------- | ----------------------------------------------- |
-| `ceb-api`   | Backend API — required to run this app locally |
+| Repository        | Purpose                                        |
+| ------------------ | ----------------------------------------------- |
+| `upms-api-gateway` | Backend API — required to run this app locally |
 
 Clone and follow that repository's own README to get it running (typically on `http://localhost:3000`) *before* starting this frontend — see [Getting Started](#getting-started).
 
@@ -66,7 +66,7 @@ Clone and follow that repository's own README to get it running (typically on `h
 - **Node.js**: version 16.0 or higher
 - **npm** or **yarn**: package manager
 - **Git**: for cloning the repository
-- **The backend running locally** — clone [`ceb-api`](#related-repositories) and follow its README first. Without it, the app will start but login and all data-driven pages will fail.
+- **The backend running locally** — clone [`upms-api-gateway`](#related-repositories) and follow its README first. Without it, the app will start but login and all data-driven pages will fail.
 
 ### Installation
 
@@ -97,7 +97,7 @@ Clone and follow that repository's own README to get it running (typically on `h
 
 4. **Run the development server**
 
-    Make sure the backend (`ceb-api`) is already running, then:
+    Make sure the backend (`upms-api-gateway`) is already running, then:
 
     ```bash
     npm run dev
