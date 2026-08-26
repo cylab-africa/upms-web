@@ -125,7 +125,7 @@ Clone and follow that repository's own README to get it running (typically on `h
 
 ### Docker Deployment
 
-`NEXT_PUBLIC_*` variables are injected at **container startup**, not baked into the image at build time. This means the same image can be built once and deployed to any environment (dev, staging, prod) just by changing the env vars passed to `docker run`.
+`NEXT_PUBLIC_*` variables are injected at **container startup**, not baked into the image at build time. This means the same image can be built once and deployed to any environment (dev, uat, prod) just by changing the env vars passed to `docker run`.
 
 1. **Build the Docker image**
 
@@ -158,7 +158,7 @@ Clone and follow that repository's own README to get it running (typically on `h
 
 ### CI/CD Pipeline (GitHub Actions)
 
-The project uses GitHub Actions for continuous integration and deployment. The included workflows (`.github/workflows/prod.yml`, `.github/workflows/staging.yml`) build and push a Docker image on push to their configured branches — adapt the trigger branch and image tags for your own setup.
+The project uses GitHub Actions for continuous integration and deployment. The included workflows (`.github/workflows/prod.yml`, `.github/workflows/uat.yml`) build and push a Docker image on push to their configured branches — adapt the trigger branch and image tags for your own setup.
 
 - **Trigger**: Push to the configured branch
 - **Actions**:
