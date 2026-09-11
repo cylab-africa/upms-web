@@ -30,9 +30,9 @@ The **Upanzi Program Management System (UPMS)** is a robust frontend application
 
 ### Related Repositories
 
-| Repository  | Purpose                                        |
-| ----------- | ----------------------------------------------- |
-| `ceb-api`   | Backend API — required to run this app locally |
+| Repository        | Purpose                                        |
+| ------------------ | ----------------------------------------------- |
+| `upms-api-gateway` | Backend API — required to run this app locally |
 
 Clone and follow that repository's own README to get it running (typically on `http://localhost:3000`) *before* starting this frontend — see [Getting Started](#getting-started).
 
@@ -66,7 +66,7 @@ Clone and follow that repository's own README to get it running (typically on `h
 - **Node.js**: version 16.0 or higher
 - **npm** or **yarn**: package manager
 - **Git**: for cloning the repository
-- **The backend running locally** — clone [`ceb-api`](#related-repositories) and follow its README first. Without it, the app will start but login and all data-driven pages will fail.
+- **The backend running locally** — clone [`upms-api-gateway`](#related-repositories) and follow its README first. Without it, the app will start but login and all data-driven pages will fail.
 
 ### Installation
 
@@ -97,7 +97,7 @@ Clone and follow that repository's own README to get it running (typically on `h
 
 4. **Run the development server**
 
-    Make sure the backend (`ceb-api`) is already running, then:
+    Make sure the backend (`upms-api-gateway`) is already running, then:
 
     ```bash
     npm run dev
@@ -125,7 +125,7 @@ Clone and follow that repository's own README to get it running (typically on `h
 
 ### Docker Deployment
 
-`NEXT_PUBLIC_*` variables are injected at **container startup**, not baked into the image at build time. This means the same image can be built once and deployed to any environment (dev, staging, prod) just by changing the env vars passed to `docker run`.
+`NEXT_PUBLIC_*` variables are injected at **container startup**, not baked into the image at build time. This means the same image can be built once and deployed to any environment (dev, uat, prod) just by changing the env vars passed to `docker run`.
 
 1. **Build the Docker image**
 
@@ -158,7 +158,7 @@ Clone and follow that repository's own README to get it running (typically on `h
 
 ### CI/CD Pipeline (GitHub Actions)
 
-The project uses GitHub Actions for continuous integration and deployment. The included workflows (`.github/workflows/prod.yml`, `.github/workflows/staging.yml`) build and push a Docker image on push to their configured branches — adapt the trigger branch and image tags for your own setup.
+The project uses GitHub Actions for continuous integration and deployment. The included workflows (`.github/workflows/prod.yml`, `.github/workflows/uat.yml`) build and push a Docker image on push to their configured branches — adapt the trigger branch and image tags for your own setup.
 
 - **Trigger**: Push to the configured branch
 - **Actions**:
