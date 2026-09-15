@@ -179,37 +179,22 @@ Set `NEXT_PUBLIC_MAIN_API`, `NEXT_PUBLIC_MOSIP_CALLBACK_URL`, and `NEXT_PUBLIC_M
 
 ### Kubernetes Deployment
 
-The application includes a reference Kubernetes manifest (`kubernetes-deployment.yaml`).
+This repo does not deploy itself — CI only builds and pushes the Docker image (see above). The cluster side (Rancher) is managed manually today: there is no automated `helm upgrade`/`kubectl apply`/GitOps step wired up from this repository.
 
-> **Note**: The manifest contains deployment-specific values (namespace, ingress hostname, TLS secret name, image name). Update these for your own cluster before applying.
+`.github/kubernetes/values-prod.yaml` and `.github/kubernetes/values-uat.yaml` are **Helm values files**, not standalone manifests — they're meant to be passed to whatever Helm chart backs the Rancher workload (not included in this repo) as a reference for the values Rancher should have configured. They are **not applied automatically**; if you change them, you must also apply the equivalent change manually in Rancher (or via `helm upgrade -f .github/kubernetes/values-prod.yaml <release> <chart>` if you have direct cluster/Helm access), or the two will drift out of sync, as happened with `NEXT_PUBLIC_MAIN_API`.
 
-1. **Edit the manifest** — update the following fields to match your environment:
-    - `namespace` → your target namespace
-    - `host` in the Ingress rules → your domain
-    - `secretName` in the TLS block → your TLS certificate secret
-    - `image` in the Deployment → your Docker image reference
-
-2. **Apply the manifest**
-
-    ```bash
-    kubectl apply -f kubernetes-deployment.yaml
-    ```
-
-3. **Resources created**:
-    - **Service**: ClusterIP on port 3000
-    - **Deployment**: 1 replica (scale as needed)
-    - **Ingress**: NGINX with TLS
-    - **ServiceAccount** and **Secret** for env vars
-
-4. **Resource Limits**:
-    - CPU: 100m
-    - Memory: 300Mi request, 500Mi limit
+Key values set per environment:
+- `ingress.hosts[0].host` / `ingress.tls.secretName` — domain and TLS cert
+- `service.port` — container port exposed by the Service
+- `pod.replicas` — replica count
+- `container.env` — runtime env vars (see [Configuration & Environment Variables](#configuration--environment-variables) for the names the app actually reads — they must match exactly, e.g. `NEXT_PUBLIC_MAIN_API`, not `NEXT_PUBLIC_API_URL`)
+- `container.resources` — CPU/memory requests and limits
 
 **Prerequisites for Kubernetes:**
 
-- Active Kubernetes cluster with NGINX Ingress Controller
+- Active Kubernetes cluster (managed via Rancher) with NGINX Ingress Controller
 - TLS certificate secret in your namespace
-- `kubectl` configured for your cluster
+- Access to the Rancher UI or `helm`/`kubectl` configured for your cluster
 
 ---
 
