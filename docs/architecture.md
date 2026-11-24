@@ -133,7 +133,7 @@ sequenceDiagram
 Details worth knowing:
 
 - Concurrent requests share one refresh. While a refresh is in progress, other failing requests wait instead of starting their own.
-- The login response includes the user's role, which decides where they land: `/admin`, `/program_admin`, `/coordinator` or `/viewer`.
+- The login response includes the user's role, which decides where they land: `/admin`, `/program_admin`, `/coordinator` or `/viewer`. (The backend calls the program admin role `event_admin`.)
 - Tokens are stored in `localStorage` (used for API calls) and in cookies (read by the route guard below).
 
 ## Verifying a beneficiary
@@ -199,4 +199,6 @@ flowchart TD
     ROLE -->|No| LOGIN
 ```
 
-This guard only decides whether to show a page. It checks that a token cookie exists and that the URL belongs to a role area. It does **not** verify the token or check that the user belongs to that role. **Real authorization is enforced by the API Gateway on every request**, so a user who edits their cookies or URL can see a page's shell but gets no data.
+This guard only decides whether to show a page. It checks that a token cookie exists and that the URL belongs to a role area. It does **not** verify the token or check that the user belongs to that role.
+
+Each page then compares the signed-in user's role (from the Redux store) with the area it belongs to, and redirects on a mismatch. That is also a client-side check, meant for a clean user experience rather than security. **Real authorization is enforced by the API Gateway on every request**, so a user who edits their cookies, URL or local state can see a page's shell but gets no data. See [User roles](user-roles.md) for what each role can do.

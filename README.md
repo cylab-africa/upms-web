@@ -118,8 +118,10 @@ The URLs are read when the container starts, so one image works in every environ
 | --- | --- |
 | **Admin** | Manages everything: users, programs, integrators, reports and audit logs. |
 | **Program Admin** | Manages programs, coordinators and integrators. |
-| **Coordinator** | Runs assigned programs and verifies beneficiaries. |
-| **Viewer** | Read-only access to programs and reports. |
+| **Coordinator** | Works with beneficiaries in assigned programs and verifies them. |
+| **Viewer** | Read-only access to programs, people and audit logs. |
+
+The full list of what each role can do is in [docs/user-roles.md](docs/user-roles.md).
 
 ## Tech stack
 
@@ -145,6 +147,8 @@ Details in the [development guide](docs/development.md#project-layout).
 | Guide | Description |
 | --- | --- |
 | [Architecture](docs/architecture.md) | System context, frontend design, sign-in, verification flow |
+| [User roles](docs/user-roles.md) | What each role can see and do |
+| [Program lifecycle](docs/program-lifecycle.md) | Program status, creating programs, beneficiaries and verification |
 | [Deployment](docs/deployment.md) | Configuration, Docker, HTTPS, CI/CD, troubleshooting |
 | [Development](docs/development.md) | Local setup, conventions, adding endpoints and pages |
 
