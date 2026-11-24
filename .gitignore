@@ -82,4 +82,6 @@ update_routes.sh
 patterns.txt
 .qodo
 
-docs/
+# Local-only presentation and demo material (not part of the open-source repo)
+docs/UPMS-*.md
+docs/tour-happy-paths.md
