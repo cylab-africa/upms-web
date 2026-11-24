@@ -28,6 +28,18 @@ UPMS helps governments and partner organisations deliver subsidies and benefits 
 
 This repository is the **frontend**, the web app people use. It needs the UPMS backend to run. [See how the pieces fit together](#how-it-fits-together).
 
+## In practice: the CMU-Africa Bridge Program
+
+Carnegie Mellon University Africa's Bridge Program is a free, six-week graduate preparation course that provides transportation and refreshments to its students. The challenge was making sure those services reached enrolled students, and only them.
+
+UPMS was the program's **single source of truth** for who belongs:
+
+1. **Enrol.** The list of 276 participants was uploaded from a CSV, and each student became a beneficiary of the program.
+2. **Verify.** Before receiving a service, a student proved who they were with fingerprint or face recognition. When those didn't work, staff verified them manually.
+3. **Serve.** A student who is in UPMS as a beneficiary of the program can claim services. A student who isn't can't.
+
+Coordinators and administrators could see who had been verified, and every action was recorded in the audit log.
+
 ## Features
 
 | | |
