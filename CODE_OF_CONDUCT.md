@@ -52,8 +52,8 @@ community in public spaces.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement via the contact
-listed in [SECURITY.md](SECURITY.md). All complaints will be reviewed and
+reported to the community leaders responsible for enforcement by emailing
+[upanzi@andrew.cmu.edu](mailto:upanzi@andrew.cmu.edu). All complaints will be reviewed and
 investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the

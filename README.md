@@ -74,7 +74,7 @@ Clone and follow that repository's own README to get it running (typically on `h
 
     ```bash
     git clone <repository-url>
-    cd ceb-frontend
+    cd upms-frontend
     ```
 
 2. **Install dependencies**
@@ -130,7 +130,7 @@ Clone and follow that repository's own README to get it running (typically on `h
 1. **Build the Docker image**
 
     ```bash
-    docker build -t ceb-frontend:latest .
+    docker build -t upms-frontend:latest .
     ```
 
 2. **Run the container**, passing your environment values as regular container env vars:
@@ -140,7 +140,7 @@ Clone and follow that repository's own README to get it running (typically on `h
       -e NEXT_PUBLIC_MAIN_API=https://your-api-domain.example.com \
       -e NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://your-api-domain.example.com/programs/mosip/callback \
       -e NEXT_PUBLIC_MIDDLEWARE_URL=https://your-middleware-domain.example.com/ \
-      ceb-frontend:latest
+      upms-frontend:latest
     ```
 
     On startup, `docker-entrypoint.sh` writes these values into `public/env.js` as `window.__ENV`, which the app reads at runtime (see `config/default.js`).
@@ -324,7 +324,7 @@ NEXT_PUBLIC_MIDDLEWARE_URL=http://localhost:3001/
 ### Directory Structure
 
 ```
-ceb-frontend/
+upms-frontend/
 ├── components/           # Reusable UI components
 │   ├── Program/          # Program management components
 │   ├── DataTable/        # Data table components
@@ -440,8 +440,8 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to rep
 
 ## License
 
-Copyright 2024 CyLab Africa
+Copyright (c) 2022-2026 Upanzi Network
 
-Licensed under the [Apache License, Version 2.0](LICENSE). You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.
+This project is open source under the [MIT License](LICENSE).
 
-Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the [LICENSE](LICENSE) file for the specific language governing permissions and limitations under the License.
+The MIT License covers the source code in this repository. The Upanzi name, logos, and other branding in `public/img/` are trademarks/assets of their respective owners and are **not** licensed for reuse under the MIT License — replace them if you deploy your own fork under a different identity.
