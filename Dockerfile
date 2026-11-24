@@ -2,16 +2,17 @@ FROM node:20-alpine
 
 WORKDIR /usr/src/app
 
-# NEXT_PUBLIC_* vars are inlined into the client bundle at build time by Next.js.
-# Pass your own values via --build-arg when building locally, or via your CI/CD pipeline.
-# See .env.example for descriptions of each variable.
+# NEXT_PUBLIC_* variables are NOT baked in at build time. docker-entrypoint.sh
+# writes them into public/env.js when the container starts, so one image works
+# in any environment. See .env.example for what each variable means.
 #
 # Example:
-#   docker build \
-#     --build-arg NEXT_PUBLIC_MAIN_API=https://your-api-domain.example.com \
-#     --build-arg NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://your-api-domain.example.com/programs/mosip/callback \
-#     --build-arg NEXT_PUBLIC_MIDDLEWARE_URL=https://your-middleware-domain.example.com/ \
-#     -t ceb-frontend:latest .
+#   docker build -t upms-frontend .
+#   docker run -p 3005:3000 \
+#     -e NEXT_PUBLIC_MAIN_API=https://your-api-domain.example.com \
+#     -e NEXT_PUBLIC_MIDDLEWARE_URL=https://your-middleware-domain.example.com/ \
+#     -e NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://your-api-domain.example.com/programs/mosip/callback \
+#     upms-frontend
 
 COPY package*.json ./
 

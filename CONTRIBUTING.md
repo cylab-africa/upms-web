@@ -19,22 +19,24 @@ Do **not** open a public issue for security vulnerabilities. See [SECURITY.md](S
 
 ## Submitting a pull request
 
-1. Fork the repository and create a branch from `main`
-2. Follow the existing code structure and patterns
+1. Fork the repository and create a branch from `uat`
+2. Follow the existing code structure and patterns (see the [development guide](docs/development.md))
 3. Use Material-UI components consistently
 4. Implement proper error handling and loading states
-5. Test all functionality before submitting
-6. Open a PR with a clear description of what changed and why
+5. Run `npm run lint` and `npm run build`, and test your change in the browser
+6. Open a PR **targeting `uat`**, using the PR template to describe what changed and why
+
+Changes are tested on `uat` and then promoted to `main` by the maintainers.
 
 ## Code conventions
 
 - Components live in `components/`, pages in `pages/`
 - State management via Redux Toolkit slices in `lib/features/`
-- Use Axios instances from `lib/` for API calls, not raw `fetch`
+- Add API calls as RTK Query endpoints in `lib/features/`, not as raw `fetch` calls in components (see [Adding an API endpoint](docs/development.md#adding-an-api-endpoint))
 
 ## Environment setup
 
-Follow the [Getting Started](README.md#getting-started) guide in the README, using `.env.example` as your template. Never commit `.env.local` or any file containing real credentials.
+Follow the [Quick start](README.md#quick-start) guide in the README, using `.env.example` as your template. Never commit `.env.local` or any file containing real credentials.
 
 ## Docker / runtime configuration
 

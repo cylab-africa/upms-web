@@ -76,11 +76,10 @@ const STEPS = [
 ];
 
 const CASE_STUDY_POINTS = [
-    "Multi-step program creation with a guided setup wizard",
-    "Bulk beneficiary import and individual subsidy configuration",
-    "Subsidy management with configurable percentage discounts",
-    "Role-based coordination across administrators and program staff",
-    "Comprehensive audit logs for full accountability",
+    "The participant list was uploaded from a CSV, and each of the 276 students became a beneficiary of the program.",
+    "Students proved who they were with fingerprint or face recognition, with manual verification as the fallback when those didn't work.",
+    "UPMS was the single source of truth for membership: a student who isn't in the program can't claim any service.",
+    "Coordinators and administrators could see who had been verified, and every action was recorded in the audit log.",
 ];
 
 export default function Home() {
@@ -485,7 +484,7 @@ export default function Home() {
                                     color: "text.primary",
                                 }}
                             >
-                                Powering the CMU-Africa Bridge Program
+                                One source of truth for the CMU-Africa Bridge Program
                             </Typography>
                             <Typography
                                 sx={{
@@ -496,9 +495,10 @@ export default function Home() {
                                 }}
                             >
                                 Carnegie Mellon University Africa&apos;s Bridge Program is a free, six-week intensive
-                                graduate preparation course. UPMS helped enroll 276 participants, manage transportation
-                                and refreshment subsidies, and coordinate across administrators, coordinators, and
-                                program staff — all in a single platform.
+                                graduate preparation course that provides transportation and refreshments to its
+                                students. The challenge was making sure those services reached enrolled students, and
+                                only them. UPMS became the program&apos;s official record of who belongs, and the
+                                place where every student was verified before receiving a service.
                             </Typography>
                             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.75 }}>
                                 {CASE_STUDY_POINTS.map((point) => (
