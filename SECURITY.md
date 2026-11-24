@@ -6,8 +6,8 @@ If you discover a security vulnerability in this project, please **do not** open
 a public GitHub issue.
 
 Instead, report it privately using [GitHub's private vulnerability reporting](../../security/advisories/new)
-for this repository. If that is not available, contact the maintainers directly
-through the CyLab Africa organization.
+for this repository. If that is not available, email the maintainers at
+[upanzi@andrew.cmu.edu](mailto:upanzi@andrew.cmu.edu).
 
 Please include:
 
