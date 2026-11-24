@@ -30,5 +30,7 @@ This policy covers the UPMS frontend application in this repository, including:
 
 ## Supported Versions
 
-This project does not yet maintain multiple release lines. Security fixes are
-applied to the `main` branch.
+This project does not yet maintain multiple release lines. Only the latest release on `main`
+is supported. Security fixes are developed on a branch, tested on `uat`, and then promoted to `main`.
+
+
