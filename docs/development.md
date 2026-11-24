@@ -101,9 +101,11 @@ Pages follow Next.js [pages-router](https://nextjs.org/docs/pages) conventions: 
 | Role | Folder | Typical access |
 | --- | --- | --- |
 | Admin | `pages/admin` | Everything |
-| Program Admin | `pages/program_admin` | Programs, coordinators, integrators, reports |
+| Program Admin | `pages/program_admin` | Programs, coordinators and integrators |
 | Coordinator | `pages/coordinator` | Their assigned programs and beneficiary verification |
 | Viewer | `pages/viewer` | Read-only |
+
+The full permission tables are in [user-roles.md](user-roles.md). Note that the backend names the Program Admin role `event_admin`.
 
 The route guard in `proxy.js` only checks that a token cookie exists and the URL starts with a known role. **It is not a security boundary.** Authorization is enforced by the API Gateway, so never rely on hiding a button or a page to protect data.
 
