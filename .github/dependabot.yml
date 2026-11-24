@@ -1,0 +1,26 @@
+# Dependabot opens pull requests for outdated or vulnerable dependencies.
+# PRs target `uat`, where changes are tested before being promoted to `main`.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: uat
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # One PR for routine minor/patch bumps instead of many small ones
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /
+    target-branch: uat
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: uat
+    schedule:
+      interval: weekly
