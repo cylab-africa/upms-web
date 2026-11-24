@@ -11,7 +11,7 @@ WORKDIR /usr/src/app
 #     --build-arg NEXT_PUBLIC_MAIN_API=https://your-api-domain.example.com \
 #     --build-arg NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://your-api-domain.example.com/programs/mosip/callback \
 #     --build-arg NEXT_PUBLIC_MIDDLEWARE_URL=https://your-middleware-domain.example.com/ \
-#     -t ceb-frontend:latest .
+#     -t upms-frontend:latest .
 
 COPY package*.json ./
 
