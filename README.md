@@ -53,7 +53,7 @@ The frontend sends its data requests to the [API Gateway](https://github.com/cyl
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org/) 20.9 or later, Git, and a running [API Gateway](https://github.com/cylab-africa/upms-api-gateway). Its README explains how to set up the backend.
+You need [Node.js](https://nodejs.org/) 24, Git, and a running [API Gateway](https://github.com/cylab-africa/upms-api-gateway). Its README explains how to set up the backend.
 
 ```bash
 git clone https://github.com/cylab-africa/upms-web.git
