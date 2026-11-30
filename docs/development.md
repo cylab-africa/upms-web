@@ -67,7 +67,7 @@ Add any new tag, such as `"Thing"`, to `tagTypes` in `lib/api/baseQuery.js`.
 - Show loading and error states. Errors use `sonner` toasts.
 - Read URLs from `config/default.js`. Don't hard-code them.
 
-There is no automated test suite yet, so run `npm run lint` and `npm run build`, then test in the browser.
+GitHub runs `npm run lint` and `npm run build` on pull requests into `uat` and `main`. There is no automated test suite yet, so also test your change in the browser.
 
 ## Known gaps
 
