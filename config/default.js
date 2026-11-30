@@ -15,8 +15,6 @@ const getEnvValue = (windowKey, staticValue) => {
 
 export const defaultConfig = {
     mainApi: getEnvValue("NEXT_PUBLIC_MAIN_API", process.env.NEXT_PUBLIC_MAIN_API),
-    mainApiLocal: getEnvValue("NEXT_PUBLIC_MAIN_API_LOCAL", process.env.NEXT_PUBLIC_MAIN_API_LOCAL),
-    mainApiLive: getEnvValue("NEXT_PUBLIC_MAIN_API_LIVE", process.env.NEXT_PUBLIC_MAIN_API_LIVE),
     mosipCallbackUrl: getEnvValue("NEXT_PUBLIC_MOSIP_CALLBACK_URL", process.env.NEXT_PUBLIC_MOSIP_CALLBACK_URL),
     middlewareUrl: getEnvValue("NEXT_PUBLIC_MIDDLEWARE_URL", process.env.NEXT_PUBLIC_MIDDLEWARE_URL),
 };
