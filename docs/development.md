@@ -13,12 +13,14 @@ pages/        Routes, with one folder per role
 public/       Static assets and the runtime env.js
 styles/       Global Sass and the MUI theme
 utils/        Small helpers
-proxy.js      Route guard (see Known gaps)
+proxy.js      Redirects signed-out visitors to the home page
 ```
 
 ## How it works
 
 **API calls.** Most go through RTK Query. The shared client in `lib/api/baseQuery.js` adds the `auth-token` header. On a 401 or 403, it requests new tokens and retries. If that fails, it signs the user out. The report pages are an exception: they call `fetch` directly.
+
+**Sessions.** Sign-in saves the session in Redux (kept in `localStorage`) and sets a 24-hour cookie, which a token refresh renews. `proxy.js` sends visitors without that cookie to the home page. It only checks that the cookie exists, not that the token is valid. If you add a public page or file, add it to the lists in `proxy.js`.
 
 **Roles.** The sign-in response includes the user's role, which decides where they go: `/admin`, `/program_admin`, `/coordinator` or `/viewer`. The backend calls the Program Admin role `event_admin`. Pages check the role in the browser. That check is **not** security: the backend must enforce permissions.
 
@@ -71,7 +73,7 @@ There is no automated test suite yet, so run `npm run lint` and `npm run build`,
 
 Good places to contribute:
 
-- **Route guard:** `proxy.js` is meant to redirect signed-out visitors, but lets every request through. `"/"` is in its public list, and every path starts with `/`.
+- **Sign-out:** it clears the session in the browser but doesn't call the backend's `POST /users/logout`.
 - **Subsidies:** the beneficiary panel only displays them. Its add, edit and remove buttons are commented out, and the Add Participant form sends an empty list.
 - **Reports:** the pages at `/admin/reports` and `/program_admin/reports` aren't linked from the app.
 - **Missing files:** the "Upload missing files" button is commented out.
