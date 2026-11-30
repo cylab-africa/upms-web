@@ -16,7 +16,7 @@ Create programs, manage beneficiaries and subsidies, and confirm that benefits r
 
 <br />
 
-<img src="docs/images/dashboard.png" alt="UPMS dashboard showing program status, verification status and a breakdown of users" width="880" />
+<img src="public/img/dashboard.png" alt="UPMS dashboard showing program status, verification status and a breakdown of users" width="880" />
 
 </div>
 
@@ -30,15 +30,11 @@ This repository is the **frontend**, the web app people use. It needs the UPMS b
 
 ## In practice: the CMU-Africa Bridge Program
 
-Carnegie Mellon University Africa's Bridge Program is a free, six-week graduate preparation course that provides transportation and refreshments to its students. The challenge was making sure those services reached enrolled students, and only them.
+Carnegie Mellon University Africa's Bridge Program, a free six-week graduate preparation course, provides its students with transportation and refreshments. UPMS was its **single source of truth** for who was entitled to them:
 
-UPMS was the program's **single source of truth** for who belongs:
-
-1. **Enrol.** The list of 276 participants was uploaded from a CSV, and each student became a beneficiary of the program.
-2. **Verify.** Before receiving a service, a student proved who they were with fingerprint or face recognition. When those didn't work, staff verified them manually.
-3. **Serve.** A student who is in UPMS as a beneficiary of the program can claim services. A student who isn't can't.
-
-Coordinators and administrators could see who had been verified, and every action was recorded in the audit log.
+- **276 students enrolled** from a single CSV file.
+- **Identity checked** by fingerprint or face, with a manual check as the fallback.
+- **Members only.** Anyone not on the program couldn't claim its services.
 
 ## Features
 

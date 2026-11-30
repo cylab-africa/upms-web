@@ -1,7 +1,6 @@
 import {
     ArrowForward,
     Assessment,
-    CheckCircle,
     Fingerprint,
     Groups,
     ManageAccounts,
@@ -75,11 +74,19 @@ const STEPS = [
     },
 ];
 
-const CASE_STUDY_POINTS = [
-    "The participant list was uploaded from a CSV, and each of the 276 students became a beneficiary of the program.",
-    "Students proved who they were with fingerprint or face recognition, with manual verification as the fallback when those didn't work.",
-    "UPMS was the single source of truth for membership: a student who isn't in the program can't claim any service.",
-    "Coordinators and administrators could see who had been verified, and every action was recorded in the audit log.",
+const CASE_STUDY_OUTCOMES = [
+    {
+        title: "276 students enrolled",
+        description: "Added as beneficiaries from a single CSV file.",
+    },
+    {
+        title: "Identity checked",
+        description: "By fingerprint or face, with a manual check as the fallback.",
+    },
+    {
+        title: "Members only",
+        description: "Anyone not on the program couldn't claim its services.",
+    },
 ];
 
 export default function Home() {
@@ -249,7 +256,7 @@ export default function Home() {
                     </Stack>
                 </Container>
 
-                {/* Video */}
+                {/* Product screenshot */}
                 <Container maxWidth="lg">
                     <Box
                         sx={{
@@ -260,23 +267,15 @@ export default function Home() {
                             borderBottom: "none",
                         }}
                     >
-                        <Box
-                            component="video"
-                            autoPlay
-                            muted
-                            loop
-                            playsInline
-                            poster="/img/dashboard.png"
-                            sx={{
-                                width: "100%",
-                                display: "block",
-                                maxHeight: { xs: 260, sm: 440, md: 640 },
-                                objectFit: "cover",
-                                objectPosition: "top",
-                            }}
-                        >
-                            <source src="/demo/upms-demo-video.mp4" type="video/mp4" />
-                        </Box>
+                        <Image
+                            src="/img/dashboard.png"
+                            alt="UPMS dashboard showing program status, verification status and a breakdown of users"
+                            width={1594}
+                            height={833}
+                            priority
+                            sizes="(max-width: 1200px) 100vw, 1152px"
+                            style={{ width: "100%", height: "auto", display: "block" }}
+                        />
                     </Box>
                 </Container>
             </Box>
@@ -457,80 +456,68 @@ export default function Home() {
             </Box>
 
             {/* Case Study Section */}
-            <Box sx={{ bgcolor: "#f8faf8", py: { xs: 8, md: 14 } }}>
+            <Box sx={{ bgcolor: "#f8faf8", py: { xs: 8, md: 12 } }}>
                 <Container maxWidth="lg">
-                    <Grid2 container spacing={{ xs: 4, md: 10 }} alignItems="center">
-                        <Grid2 size={{ xs: 12, md: 5 }}>
-                            <Typography
-                                sx={{
-                                    color: "#009647",
-                                    fontWeight: 700,
-                                    fontSize: "0.72rem",
-                                    letterSpacing: "0.12em",
-                                    textTransform: "uppercase",
-                                    mb: 2,
-                                }}
-                            >
-                                Case Study
-                            </Typography>
-                            <Typography
-                                variant="h2"
-                                sx={{
-                                    fontWeight: 800,
-                                    fontSize: { xs: "1.75rem", sm: "2.25rem", md: "2.5rem" },
-                                    letterSpacing: "-0.025em",
-                                    mb: 3,
-                                    lineHeight: 1.2,
-                                    color: "text.primary",
-                                }}
-                            >
-                                One source of truth for the CMU-Africa Bridge Program
-                            </Typography>
-                            <Typography
-                                sx={{
-                                    color: "text.secondary",
-                                    fontSize: "0.975rem",
-                                    lineHeight: 1.8,
-                                    mb: 4,
-                                }}
-                            >
-                                Carnegie Mellon University Africa&apos;s Bridge Program is a free, six-week intensive
-                                graduate preparation course that provides transportation and refreshments to its
-                                students. The challenge was making sure those services reached enrolled students, and
-                                only them. UPMS became the program&apos;s official record of who belongs, and the
-                                place where every student was verified before receiving a service.
-                            </Typography>
-                            <Box sx={{ display: "flex", flexDirection: "column", gap: 1.75 }}>
-                                {CASE_STUDY_POINTS.map((point) => (
-                                    <Box key={point} sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}>
-                                        <CheckCircle
-                                            sx={{ color: "#009647", fontSize: 20, mt: "2px", flexShrink: 0 }}
-                                        />
-                                        <Typography sx={{ fontSize: "0.9rem", color: "text.secondary" }}>
-                                            {point}
-                                        </Typography>
-                                    </Box>
-                                ))}
-                            </Box>
-                        </Grid2>
-                        <Grid2 size={{ xs: 12, md: 7 }}>
-                            <Box
-                                sx={{
-                                    borderRadius: "16px",
-                                    overflow: "hidden",
-                                    boxShadow: "0 24px 64px rgba(0,0,0,0.12)",
-                                    border: "1px solid rgba(0,0,0,0.07)",
-                                }}
-                            >
-                                <Image
-                                    src="/img/dashboard.png"
-                                    alt="UPMS Dashboard"
-                                    width={800}
-                                    height={500}
-                                    style={{ width: "100%", height: "auto", display: "block" }}
-                                />
-                            </Box>
-                        </Grid2>
+                    <Box sx={{ textAlign: "center", maxWidth: 680, mx: "auto", mb: { xs: 5, md: 7 } }}>
+                        <Typography
+                            sx={{
+                                color: "#009647",
+                                fontWeight: 700,
+                                fontSize: "0.72rem",
+                                letterSpacing: "0.12em",
+                                textTransform: "uppercase",
+                                mb: 2,
+                            }}
+                        >
+                            Case Study
+                        </Typography>
+                        <Typography
+                            variant="h2"
+                            sx={{
+                                fontWeight: 800,
+                                fontSize: { xs: "1.75rem", sm: "2.25rem", md: "2.5rem" },
+                                letterSpacing: "-0.025em",
+                                mb: 2,
+                                lineHeight: 1.2,
+                                color: "text.primary",
+                            }}
+                        >
+                            One source of truth for the{" "}
+                            <Box component="span" sx={{ whiteSpace: "nowrap" }}>
+                                CMU-Africa
+                            </Box>{" "}
+                            Bridge Program
+                        </Typography>
+                        <Typography
+                            sx={{ color: "text.secondary", fontSize: { xs: "1rem", md: "1.05rem" }, lineHeight: 1.7 }}
+                        >
+                            The program, a free six-week graduate preparation course, provides its students with
+                            transportation and refreshments. UPMS kept track of who was entitled to them.
+                        </Typography>
+                    </Box>
+
+                    <Grid2 container spacing={{ xs: 3, md: 4 }}>
+                        {CASE_STUDY_OUTCOMES.map((outcome) => (
+                            <Grid2 key={outcome.title} size={{ xs: 12, md: 4 }}>
+                                <Box
+                                    sx={{
+                                        height: "100%",
+                                        textAlign: "center",
+                                        pt: 3,
+                                        borderTop: "3px solid #009647",
+                                    }}
+                                >
+                                    <Typography
+                                        sx={{ fontWeight: 800, fontSize: "1.25rem", mb: 1, color: "text.primary" }}
+                                    >
+                                        {outcome.title}
+                                    </Typography>
+                                    <Typography sx={{ color: "text.secondary", fontSize: "0.95rem", lineHeight: 1.7 }}>
+                                        {outcome.description}
+                                    </Typography>
+                                </Box>
+                            </Grid2>
+                        ))}
                     </Grid2>
                 </Container>
             </Box>
