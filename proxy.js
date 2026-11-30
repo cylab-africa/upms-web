@@ -1,79 +1,43 @@
 import { NextResponse } from "next/server";
 
+// Pages anyone can open. The whole path must match.
+const PUBLIC_PAGES = ["/", "/login"];
+
+// Files anyone can load. /env.js holds the runtime configuration, which the app needs before sign-in.
+const PUBLIC_FILES = ["/env.js", "/favicon.ico"];
+
+const PUBLIC_FOLDERS = ["/_next/", "/img/", "/sample-files/"];
+
+const ROLE_AREAS = ["admin", "program_admin", "coordinator", "viewer"];
+
+/**
+ * Sends visitors without a session cookie to the home page.
+ * It does not validate the token or check the user's role. The backend must enforce permissions.
+ */
 export function proxy(request) {
     const { pathname } = request.nextUrl;
 
-    // Public routes that don't need authentication
-    const publicRoutes = [
-        "/", // Login page
-        "/login", // Alternative login route if you have one
-        "/_next", // Next.js static files
-        "/api", // API routes
-        "/favicon.ico",
-        "/img", // Images
-        "/static", // Static assets
-    ];
+    const isPublic =
+        PUBLIC_PAGES.includes(pathname) ||
+        PUBLIC_FILES.includes(pathname) ||
+        PUBLIC_FOLDERS.some((folder) => pathname.startsWith(folder));
 
-    // Check if current path is public
-    const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route) || pathname === route);
-
-    if (isPublicRoute) {
+    if (isPublic) {
         return NextResponse.next();
     }
 
-    // Get token from cookies
-    const authToken =
-        request.cookies.get("auth-token")?.value ||
-        request.cookies.get("userToken")?.value ||
-        request.cookies.get("accessToken")?.value; // Added this based on your cookie strategy
+    // Set by AuthenticationManager.saveUser
+    const authToken = request.cookies.get("auth-token")?.value || request.cookies.get("userToken")?.value;
+    const isRoleArea = ROLE_AREAS.includes(pathname.split("/")[1]);
 
-    // If no token found, redirect to login
-    if (!authToken) {
-        console.log("No auth token found, redirecting to login");
-        return NextResponse.redirect(new URL("/", request.url));
+    if (authToken && isRoleArea) {
+        return NextResponse.next();
     }
 
-    try {
-        // Simple token validation
-        if (!authToken || authToken.length < 10) {
-            throw new Error("Invalid token format");
-        }
-
-        // Extract role from path to validate against user role
-        const pathSegments = pathname.split("/").filter(Boolean);
-        const roleFromPath = pathSegments[0]; // admin, viewer, coordinator, program_admin
-
-        // Valid roles in your system
-        const validRoles = ["admin", "viewer", "coordinator", "program_admin"];
-
-        // If path starts with a role, validate it
-        if (validRoles.includes(roleFromPath)) {
-            return NextResponse.next();
-        }
-
-        // If path doesn't start with a valid role, redirect to login
-        return NextResponse.redirect(new URL("/", request.url));
-    } catch (error) {
-        console.log("Token validation failed:", error.message);
-        // Clear invalid token and redirect
-        const response = NextResponse.redirect(new URL("/", request.url));
-        response.cookies.delete("auth-token");
-        response.cookies.delete("userToken");
-        response.cookies.delete("accessToken");
-        return response;
-    }
+    return NextResponse.redirect(new URL("/", request.url));
 }
 
 export const config = {
-    matcher: [
-        /*
-         * Match all request paths except for the ones starting with:
-         * - api (API routes)
-         * - _next/static (static files)
-         * - _next/image (image optimization files)
-         * - favicon.ico (favicon file)
-         * - public folder files
-         */
-        "/((?!api|_next/static|_next/image|favicon.ico|img|static).*)",
-    ],
+    // Skip Next.js build assets and images
+    matcher: ["/((?!_next/static|_next/image|favicon.ico|img/).*)"],
 };

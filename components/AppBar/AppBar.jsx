@@ -12,13 +12,15 @@ import Typography from "@mui/material/Typography";
 import { useRouter } from "next/router";
 import React, { useState } from "react";
 import { AiOutlineLogout } from "react-icons/ai";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import AuthenticationManager from "../../lib/AuthenticationManager";
-import { selectCurrentEmail, selectCurrentName, selectCurrentRole } from "../../lib/features/auth/authSlice";
+import { logOut, selectCurrentEmail, selectCurrentName, selectCurrentRole } from "../../lib/features/auth/authSlice";
+import { persistor } from "../../lib/store";
 import ChangePasswordModal from "../auth/ChangePasswordModal";
 
 const AppBar = ({ title = "", userLetter = "U" }) => {
     const router = useRouter();
+    const dispatch = useDispatch();
 
     const role = useSelector(selectCurrentRole);
     const currentUser = useSelector(selectCurrentName);
@@ -39,10 +41,14 @@ const AppBar = ({ title = "", userLetter = "U" }) => {
     }
     const [anchorElUser, setAnchorElUser] = React.useState(null);
 
-    const handleLogoutClick = () => {
+    const handleLogoutClick = async () => {
         handleCloseUserMenu();
         AuthenticationManager.deleteSavedUser();
-        router.push("/");
+        dispatch(logOut());
+
+        // Save the signed-out state first, then do a full page load so no cached data stays in memory
+        await persistor.flush();
+        window.location.assign("/");
     };
 
     const initials =

@@ -21,6 +21,7 @@ import { useDispatch } from "react-redux";
 import ForgotPasswordModal from "../components/auth/ForgotPasswordModal";
 import Button from "../components/ui/Button";
 import { useAppContext } from "../context/AppContext";
+import AuthenticationManager from "../lib/AuthenticationManager";
 import { useLoginMutation } from "../lib/features/auth/authApi";
 import { setCredentials } from "../lib/features/auth/authSlice";
 import NotificationManager from "../lib/NotificationManager";
@@ -94,6 +95,10 @@ export default function Login() {
 
             dispatch(setCredentials(userData));
 
+            // Sets the session cookie that the route guard (proxy.js) checks, so do this before navigating
+            const { name, email, role, token, refreshToken } = userData.data;
+            AuthenticationManager.saveUser({ name, email, role, accessToken: token, refreshToken });
+
             const roleRoutes = {
                 admin: "/admin",
                 coordinator: "/coordinator",
@@ -101,7 +106,7 @@ export default function Login() {
                 event_admin: "/program_admin",
             };
 
-            const route = roleRoutes[userData.data.role];
+            const route = roleRoutes[role];
 
             if (route) {
                 router.push(route);

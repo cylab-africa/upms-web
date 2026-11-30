@@ -124,7 +124,7 @@ export default function EventsReport() {
             headers: {
                 "Content-Type": "application/json",
                 Accept: "application/json",
-                "auth-token": AuthenticationManager.getUserToken(),
+                "auth-token": AuthenticationManager.getToken(),
             },
         })
             .then((res) => res.json())
@@ -167,7 +167,7 @@ export default function EventsReport() {
             headers: {
                 "Content-Type": "application/json",
                 Accept: "application/json",
-                "auth-token": AuthenticationManager.getUserToken(),
+                "auth-token": AuthenticationManager.getToken(),
             },
         })
             .then((res) => res.json())
