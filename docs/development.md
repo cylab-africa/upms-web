@@ -1,66 +1,42 @@
 # Development guide
 
-Everything you need to work on the UPMS frontend. For first-time setup, start with the [README](../README.md#quick-start).
-
-- [Setup](#setup)
-- [Project layout](#project-layout)
-- [Conventions](#conventions)
-- [Adding an API endpoint](#adding-an-api-endpoint)
-- [Adding a page](#adding-a-page)
-- [Working with roles](#working-with-roles)
-- [Linting and checks](#linting-and-checks)
-- [Making a change](#making-a-change)
-
-## Setup
-
-```bash
-git clone https://github.com/cylab-africa/upms-web.git
-cd upms-web
-npm install --legacy-peer-deps
-cp .env.example .env.local
-npm run dev
-```
-
-The app runs at <http://localhost:3005> and needs the [API Gateway](https://github.com/cylab-africa/upms-api-gateway) running. Next.js reloads the page when you save a file.
-
-**Tools**: Node.js 20 or later, npm. The editor setup is up to you. ESLint runs through `npm run lint`.
+How the frontend works and how to change it. To run it locally, follow the [Quick start](../README.md#quick-start).
 
 ## Project layout
 
 ```
-components/        Reusable UI, grouped by feature (Program/, FaceAuth/, AuditLog/, ...)
-config/            default.js reads the API and middleware URLs
-context/           React context providers
-docs/              Documentation (you are here)
-lib/
-  api/baseQuery.js   Shared API client: auth header + token refresh
-  features/          One RTK Query slice per area (program, citizen, user, reports, ...)
-  store.js           Redux store
-  AuthenticationManager.js   Token storage (localStorage + cookies)
-pages/             Routes. One folder per role: admin, program_admin, coordinator, viewer
-proxy.js           Redirects unauthenticated visitors to the login page
-public/            Static assets, sample CSV screenshots, runtime env.js
-styles/            Global Sass and the MUI theme
-utils/             Small helpers
+components/   Reusable UI, grouped by feature
+config/       Reads the API and middleware URLs
+context/      React context
+lib/          Redux store, token storage and API calls (lib/features/*)
+pages/        Routes, with one folder per role
+public/       Static assets and the runtime env.js
+styles/       Global Sass and the MUI theme
+utils/        Small helpers
+proxy.js      Route guard (see Known gaps)
 ```
 
-For how these parts connect, see [architecture.md](architecture.md).
+## How it works
 
-## Conventions
+**API calls.** Most go through RTK Query. The shared client in `lib/api/baseQuery.js` adds the `auth-token` header. On a 401 or 403, it requests new tokens and retries. If that fails, it signs the user out. The report pages are an exception: they call `fetch` directly.
 
-- **Data fetching goes through RTK Query** (`lib/features/*`). Don't call `fetch` directly from components for normal API access, because you'd bypass token handling and caching.
-- **UI uses Material UI (MUI) v6.** Reuse existing components in `components/` before writing new ones, and follow the theme in `styles/theme.js`.
-- **Page-specific styles** live next to the page as `*.module.scss`. Shared styles go in `styles/`.
-- **Every screen needs loading and error states.** Show a spinner while loading and a toast (`sonner`) on failure.
-- **Never hard-code URLs.** Read them from `config/default.js`.
-- **Never commit secrets.** `.env.local` is git-ignored. Keep it that way.
+**Roles.** The sign-in response includes the user's role, which decides where they go: `/admin`, `/program_admin`, `/coordinator` or `/viewer`. The backend calls the Program Admin role `event_admin`. Pages check the role in the browser. That check is **not** security: the backend must enforce permissions.
 
-## Adding an API endpoint
+**Verification.**
 
-Endpoints are added to the shared API with `injectEndpoints`. Create the slice in `lib/features/<area>/`, or add to an existing one.
+| Method | What the frontend does |
+| --- | --- |
+| Face | Takes a webcam photo and sends it to `POST /programs/:id/verify-face`. Faces are enrolled with `POST /citizens/onboard-face`. |
+| MOSIP | Opens the Digital ID middleware in an iframe. The iframe address includes the beneficiary's UIN, a value from `GET /mosip/secrets` and the callback URL for the result. |
+| Manual | Calls `PATCH /programs/:id/citizen/:uin`. |
+
+**Configuration.** In Docker, `docker-entrypoint.sh` writes the [three URLs](deployment.md#configuration) to `public/env.js` when the container starts. `config/default.js` uses those values first, then the build-time ones. It must name each `process.env.NEXT_PUBLIC_*` variable in full, or Next.js won't include it in the browser code.
+
+## Add an API call
+
+Add it to a slice in `lib/features/<area>/` with `injectEndpoints`:
 
 ```js
-// lib/features/example/exampleApi.js
 import { apiSlice } from "../../api/baseQuery";
 
 export const exampleApiSlice = apiSlice.injectEndpoints({
@@ -69,60 +45,34 @@ export const exampleApiSlice = apiSlice.injectEndpoints({
             query: () => "/things",
             providesTags: ["Thing"],
         }),
-        createThing: builder.mutation({
-            query: (body) => ({ url: "/things", method: "POST", body }),
-            invalidatesTags: ["Thing"],   // refetches getThings automatically
-        }),
     }),
 });
 
-export const { useGetThingsQuery, useCreateThingMutation } = exampleApiSlice;
+export const { useGetThingsQuery } = exampleApiSlice;
 ```
 
-Then use the generated hook in a component:
+Add any new tag, such as `"Thing"`, to `tagTypes` in `lib/api/baseQuery.js`.
 
-```jsx
-const { data, isLoading, error } = useGetThingsQuery();
-```
+## Add a page
 
-If you introduce a new tag name (like `"Thing"`), add it to the `tagTypes` list in `lib/api/baseQuery.js`. The access token and token refresh are handled for you.
+1. Create the file in the role's folder, for example `pages/admin/things/index.jsx`.
+2. Wrap its content in `components/Layout/Layout.js`. See `pages/admin/citizens/index.jsx` for an example.
+3. To show it in the menu, add it to `components/NavDrawer/NavDrawer.jsx`.
 
-## Adding a page
+## Conventions
 
-Pages follow Next.js [pages-router](https://nextjs.org/docs/pages) conventions: a file in `pages/` becomes a route.
+- Reuse the existing components and the theme in `styles/theme.js`.
+- Show loading and error states. Errors use `sonner` toasts.
+- Read URLs from `config/default.js`. Don't hard-code them.
 
-1. Put the file under the right role folder, for example `pages/admin/things/index.jsx` for `/admin/things`.
-2. Wrap the page content in `components/Layout/Layout.js`, which provides the app bar and navigation: `<Layout user_role={role} title="Things" appBarTitle="Things">`. See `pages/admin/citizens/index.jsx` for a complete example.
-3. Add a link in `components/NavDrawer/NavDrawer.jsx` if it should appear in the menu for that role.
-4. If several roles need the page, add it to each role's folder. Share the UI by putting it in `components/`.
+There is no automated test suite yet, so run `npm run lint` and `npm run build`, then test in the browser.
 
-## Working with roles
+## Known gaps
 
-| Role | Folder | Typical access |
-| --- | --- | --- |
-| Admin | `pages/admin` | Everything |
-| Program Admin | `pages/program_admin` | Programs, coordinators and integrators |
-| Coordinator | `pages/coordinator` | Their assigned programs and beneficiary verification |
-| Viewer | `pages/viewer` | Read-only |
+Good places to contribute:
 
-The full permission tables are in [user-roles.md](user-roles.md). Note that the backend names the Program Admin role `event_admin`.
-
-The route guard in `proxy.js` only checks that a token cookie exists and the URL starts with a known role. **It is not a security boundary.** Authorization is enforced by the API Gateway, so never rely on hiding a button or a page to protect data.
-
-## Linting and checks
-
-```bash
-npm run lint      # ESLint with the Next.js config
-npm run build     # catches compile errors across all pages
-```
-
-Run both before opening a pull request. The repository does not have an automated test suite yet, so please also check your change by hand in the browser, for each role it affects.
-
-## Making a change
-
-1. Fork the repository and create a branch from `uat` (or `main`, if instructed).
-2. Make your change in small, focused commits.
-3. Run `npm run lint` and `npm run build`.
-4. Open a pull request using the template and describe what changed and why. Include screenshots for UI changes.
-
-More detail, including how to report bugs and security issues, is in [CONTRIBUTING.md](../CONTRIBUTING.md).
+- **Route guard:** `proxy.js` is meant to redirect signed-out visitors, but lets every request through. `"/"` is in its public list, and every path starts with `/`.
+- **Subsidies:** the beneficiary panel only displays them. Its add, edit and remove buttons are commented out, and the Add Participant form sends an empty list.
+- **Reports:** the pages at `/admin/reports` and `/program_admin/reports` aren't linked from the app.
+- **Missing files:** the "Upload missing files" button is commented out.
+- **Token refresh:** requests that fail while another request is refreshing the tokens aren't retried.
