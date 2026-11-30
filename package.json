@@ -7,7 +7,7 @@
         "dev": "next dev -p 3005",
         "build": "next build",
         "start": "next start",
-        "lint": "eslint --ext .js,.jsx components config context lib pages utils proxy.js",
+        "lint": "eslint --ext .js,.jsx components config context lib pages styles utils proxy.js",
         "analyze": "cross-env ANALYZE=true next build"
     },
     "dependencies": {
