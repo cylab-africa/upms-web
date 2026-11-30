@@ -12,12 +12,25 @@ updates:
       # One PR for routine minor/patch bumps instead of many small ones
       minor-and-patch:
         update-types: [minor, patch]
+    # These major upgrades need code changes, so we plan them ourselves.
+    # Only limit update-types here: adding `versions` would also block security fixes.
+    ignore:
+      - dependency-name: "@mui/*" # upgrade all MUI packages together
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint-config-next
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /
     target-branch: uat
     schedule:
       interval: weekly
+    ignore:
+      # A new Node major also means updating .github/workflows/ci.yml and the docs
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

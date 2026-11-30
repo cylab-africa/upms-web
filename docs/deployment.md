@@ -36,7 +36,7 @@ Then open <http://localhost:3005>.
 
 ## Without Docker
 
-Here the URLs are built into the app, so set them **before** you build, and rebuild after changing them.
+You need Node.js 24. Here the URLs are built into the app, so set them **before** you build, and rebuild after changing them.
 
 ```bash
 npm ci --legacy-peer-deps
