@@ -41,7 +41,17 @@ flowchart LR
 
 The form validates each step before you can continue. When you submit, the files and details are sent together as one request (`POST /programs`).
 
-**CSV files.** The upload screen shows a preview image of the expected columns for each file. Follow it closely, because the backend parses the files. If a file is missing, an admin can add it later with **Upload missing files**.
+**CSV files.** These examples, filled with made-up data, show the columns for each file:
+
+| File | Example |
+| --- | --- |
+| Citizens | [citizens.png](../public/sample-files/citizens.png) |
+| Beneficiaries | [beneficiaries-sample.png](../public/sample-files/beneficiaries-sample.png) |
+| Products | [products.png](../public/sample-files/products.png) |
+| Coordinators | [coordinators.png](../public/sample-files/coordinators.png) |
+| Integrators | [integrators.png](../public/sample-files/integrators.png) |
+
+The backend parses these files, so it has the final say on the format. If a file is missing, an admin can add it later with **Upload missing files**.
 
 ## Managing a program
 
