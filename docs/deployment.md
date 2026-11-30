@@ -104,16 +104,12 @@ Make sure that:
 
 ## CI/CD in this repository
 
-The workflows in [`.github/workflows/`](../.github/workflows/) and the Kubernetes values in [`.github/kubernetes/`](../.github/kubernetes/) are what Upanzi uses for its own deployment. **They depend on private infrastructure** (a shared pipeline in a private repository and private secrets), so they will not run as-is in a fork. Use them as a reference, and delete or replace them for your own setup.
+This repository does not deploy anything. Build and ship the image with your own pipeline. The app's URLs don't need to be CI secrets, because they are supplied when the container runs.
 
-| Workflow | Trigger | What it does |
-| --- | --- | --- |
-| `prod.yml` | Push to `main` or a tag | Builds the Docker image and pushes it to Docker Hub as `main` and `main-<version>`. |
-| `uat.yml` | Push to `uat` | Same, tagged `uat` and `uat-<version>`. |
-| `deploy-k8.yaml` | Pull request to `main` or `uat`; pushes | Calls Upanzi's shared build, test and deploy pipeline. |
-| `vapt.yml` | Push or PR to `main`, weekly | Security scans (CodeQL, Semgrep, Trivy, dependency audit). |
-
-Docker Hub publishing needs the repository secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD` and `IMAGE_NAME`. The app's own URLs are **not** CI secrets, because they are supplied when the container runs.
+| Automation | What it does |
+| --- | --- |
+| [CodeQL](../.github/workflows/codeql.yml) | Scans the JavaScript for security problems on pushes and pull requests, and weekly. It is skipped while a repository is private. |
+| [Dependabot](../.github/dependabot.yml) | Opens weekly pull requests into `uat` to update npm packages, the Docker base image and GitHub Actions. |
 
 Release flow: changes go through a pull request into `uat`, are tested there, and are then promoted to `main`.
 
