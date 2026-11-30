@@ -43,7 +43,7 @@ const FEATURES = [
         icon: <Security />,
         title: "Role-Based Access Control",
         description:
-            "Five distinct roles — Admin, Program Admin, Coordinator, Viewer, Integrator — each with granular permissions tailored to their responsibilities.",
+            "Four roles — Admin, Program Admin, Coordinator and Viewer — each with its own home page, menu and set of actions.",
     },
     {
         icon: <TrendingUp />,
