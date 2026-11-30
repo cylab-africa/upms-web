@@ -63,7 +63,7 @@ flowchart LR
 
 | Component | Repository |
 | --- | --- |
-| **Frontend** (this repo) | [upms-frontend](https://github.com/cylab-africa/upms-frontend) |
+| **Frontend** (this repo) | [upms-web](https://github.com/cylab-africa/upms-web) |
 | **API Gateway** (required) | [upms-api-gateway](https://github.com/cylab-africa/upms-api-gateway) |
 | **Authentication and Programs services** (run behind the gateway) | [upms-authentication](https://github.com/cylab-africa/upms-authentication), [upms-programs](https://github.com/cylab-africa/upms-programs) |
 | **Digital ID middleware** (only for MOSIP verification) | Not required to explore the rest of the app |
@@ -80,8 +80,8 @@ For the full picture, including sign-in, token refresh and verification flows, r
 **Run the frontend**
 
 ```bash
-git clone https://github.com/cylab-africa/upms-frontend.git
-cd upms-frontend
+git clone https://github.com/cylab-africa/upms-web.git
+cd upms-web
 
 npm install --legacy-peer-deps
 
@@ -109,13 +109,13 @@ More on how and where to set these in [docs/deployment.md](docs/deployment.md#co
 ## Run with Docker
 
 ```bash
-docker build -t upms-frontend .
+docker build -t upms-web .
 
 docker run -p 3005:3000 \
   -e NEXT_PUBLIC_MAIN_API=https://api.example.com \
   -e NEXT_PUBLIC_MIDDLEWARE_URL=https://middleware.example.com/ \
   -e NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://api.example.com/programs/mosip/callback \
-  upms-frontend
+  upms-web
 ```
 
 The URLs are read when the container starts, so one image works in every environment. See the [deployment guide](docs/deployment.md) for Docker Compose, HTTPS and troubleshooting.

@@ -14,8 +14,8 @@ Everything you need to work on the UPMS frontend. For first-time setup, start wi
 ## Setup
 
 ```bash
-git clone https://github.com/cylab-africa/upms-frontend.git
-cd upms-frontend
+git clone https://github.com/cylab-africa/upms-web.git
+cd upms-web
 npm install --legacy-peer-deps
 cp .env.example .env.local
 npm run dev

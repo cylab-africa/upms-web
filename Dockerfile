@@ -7,12 +7,12 @@ WORKDIR /usr/src/app
 # in any environment. See .env.example for what each variable means.
 #
 # Example:
-#   docker build -t upms-frontend .
+#   docker build -t upms-web .
 #   docker run -p 3005:3000 \
 #     -e NEXT_PUBLIC_MAIN_API=https://your-api-domain.example.com \
 #     -e NEXT_PUBLIC_MIDDLEWARE_URL=https://your-middleware-domain.example.com/ \
 #     -e NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://your-api-domain.example.com/programs/mosip/callback \
-#     upms-frontend
+#     upms-web
 
 COPY package*.json ./
 

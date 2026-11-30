@@ -43,13 +43,13 @@ How you set them depends on how you run the app:
 The image reads its configuration when the container starts, so you build it once and reuse it for every environment.
 
 ```bash
-docker build -t upms-frontend .
+docker build -t upms-web .
 
 docker run -p 3005:3000 \
   -e NEXT_PUBLIC_MAIN_API=https://api.example.com \
   -e NEXT_PUBLIC_MIDDLEWARE_URL=https://middleware.example.com/ \
   -e NEXT_PUBLIC_MOSIP_CALLBACK_URL=https://api.example.com/programs/mosip/callback \
-  upms-frontend
+  upms-web
 ```
 
 Then open <http://localhost:3005>.
